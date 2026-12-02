@@ -23,6 +23,7 @@ import {
 } from "./cube.ts";
 import {
   cameraOf,
+  ease,
   GIF,
   type Place,
   placeAt,
@@ -171,9 +172,6 @@ export function drawings(s: RubikState) {
     canvas.draw("#rings", ringsOps(s.stickers, turn, RINGS)),
   ];
 }
-
-/** slow in, slow out: a move starts and lands softly */
-const ease = (t: number): number => t * t * (3 - 2 * t);
 
 /** the next state after `ms` of animation: starts the next move, advances it, lands it */
 export function step(s: RubikState, ms: number): RubikState | null {

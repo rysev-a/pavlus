@@ -68,6 +68,9 @@ body {
     border-color: var(--accent);
   }
 }
+.rb-help {
+  text-decoration: none;
+}
 .rb-speed {
   font-weight: 600;
 }

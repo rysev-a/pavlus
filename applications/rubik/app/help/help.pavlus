@@ -1,0 +1,33 @@
+// The help page, in Russian: the picture of the step, its text and numbers, the
+// slider, and the way to the next step. The template only reads.
+main.hp
+  header.hp-head
+    a.hp-button(href="../") ← Куб
+    h1.hp-name Как устроена схема
+    span.hp-count {counter}
+
+  div.hp-stage
+    canvas#stage.hp-canvas(aria-label="Рисунок шага")
+
+  section.hp-text
+    h2.hp-title {title}
+    p.hp-words {text}
+    if hasCircles
+      div.hp-row
+        button.hp-button(type="button" @click=ringA) {ringALabel}
+        button.hp-button(type="button" @click=ringB) {ringBLabel}
+    if hasMoves
+      div.hp-row.hp-row--moves(role="group" aria-label="Ход")
+        for m in moves key m.name
+          button.hp-button(type="button" title={m.label} aria-label={m.label} class:hp-button--on={m.isOn} @click=move(m.name)) {m.name}
+    div.hp-lines
+      for l in lines key l.id
+        div.hp-line {l.text}
+
+  footer.hp-panel
+    div.hp-play
+      button.hp-button.hp-button--play(type="button" @click=play) {playLabel}
+      input.hp-slider(type="range" min="0" max="1000" step="1" value=slider aria-label="Ход шага" @input=seek)
+    div.hp-steps
+      button.hp-button(type="button" disabled={isFirst} @click=back) Назад
+      button.hp-button.hp-button--next(type="button" disabled={isLast} @click=next) Дальше

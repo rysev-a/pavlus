@@ -24,6 +24,7 @@ app/cube.ts     the model: 54 stickers (cubie position + face normal); a move ro
 app/scene.ts    the drawings: the 3D scene (polygons), the circles (canvas ops), pure
 app/app.ts      the component: messages (tick, speed, control, scramble, undo, reset, mouse) -> effects
 app/app.pavlus  the template: the canvases and the controls; it only reads
+app/help/       the page help/: how the diagram is built and moves, step by step (in Russian)
 frontend/       the wiring: store, dom, time, canvas, canvas3d
 tests/          the app, the model and the drawings, checked against what was measured in the GIF
 ```
@@ -32,6 +33,14 @@ The application is pure: a `tick` message from the canvas plugin's animation fra
 move in flight, and the answer is the new state plus the drawings. The 3D projection lives in the plugin
 ([`framework/client/src/plugins/canvas3d`](../../framework/client/src/plugins/canvas3d)), so a
 turning layer is nothing more than rotated polygons in the scene.
+
+## The help page
+
+`/help/` (the `?` button) explains the diagram and its motion step by step, in Russian: the centres,
+the circles, the crossings, which dot is which sticker, the way of a dot and the easing. Every step
+plays, has a slider and shows its numbers live. [`app/help/steps.ts`](app/help/steps.ts) draws the
+steps with the functions of `app/scene.ts` the cube itself is drawn with, so the page cannot tell
+anything else than what the cube does.
 
 ## The diagram of circles
 

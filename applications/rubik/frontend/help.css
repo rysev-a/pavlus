@@ -1,0 +1,192 @@
+:root {
+  color-scheme: dark;
+  --bg: #0f0f14;
+  --panel: #16161d;
+  --line: #2a2a36;
+  --text: #ecebf2;
+  --dim: #b4b2c3;
+  --accent: #7c9cff;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+/* One screen: the bar, the picture, the text (it scrolls when it is long), the
+   panel with the slider under the thumb. */
+.hp {
+  display: grid;
+  grid-template: 52px auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  grid-template-areas: "head" "stage" "text" "panel";
+  height: 100vh;
+  height: 100svh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.hp-head {
+  grid-area: head;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px;
+}
+.hp-name {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hp-count {
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.hp-stage {
+  grid-area: stage;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #fff;
+}
+/* the canvas plugin sizes canvases in px, so the sizes here are forced */
+.hp-canvas {
+  display: block;
+  width: min(100%, 46svh * 620 / 500) !important;
+  height: auto !important;
+  aspect-ratio: 620 / 500;
+  touch-action: manipulation;
+}
+.hp-text {
+  grid-area: text;
+  padding: 14px 16px;
+  overflow-y: auto;
+}
+.hp-title {
+  margin: 0 0 6px;
+  font-size: 20px;
+  line-height: 1.25;
+}
+.hp-words {
+  margin: 0 0 12px;
+  color: var(--dim);
+}
+.hp-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.hp-row--moves > .hp-button {
+  flex: 1 1 0;
+  padding: 0;
+}
+.hp-lines {
+  padding: 10px 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: 14px/1.7 ui-monospace, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.hp-panel {
+  grid-area: panel;
+  display: grid;
+  gap: 8px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--line);
+}
+.hp-play,
+.hp-steps {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hp-steps > .hp-button {
+  flex: 1 1 0;
+}
+.hp-slider {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.hp-button {
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--text);
+  text-decoration: none;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.hp-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+@media (hover: hover) {
+  .hp-button:hover:not(:disabled) {
+    border-color: var(--accent);
+  }
+}
+.hp-button--play {
+  min-width: 108px;
+}
+.hp-button--on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.hp-button--next {
+  font-weight: 600;
+  color: #0f0f14;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+/* a phone: the numbers stay in view above the slider */
+@media (max-width: 799px) {
+  .hp-text {
+    padding: 10px 14px;
+  }
+  .hp-title {
+    margin-bottom: 4px;
+    font-size: 18px;
+  }
+  .hp-words {
+    margin-bottom: 8px;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .hp-row {
+    margin-bottom: 8px;
+  }
+  .hp-lines {
+    padding: 8px 10px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+}
+/* a wide screen, or a phone on its side: the picture at the left, the rest beside it */
+@media (min-width: 800px), (orientation: landscape) {
+  .hp {
+    grid-template: 52px minmax(0, 1fr) auto / minmax(0, 1fr) minmax(300px, 420px);
+    grid-template-areas: "head head" "stage text" "stage panel";
+  }
+  .hp-stage {
+    container-type: size;
+  }
+  .hp-canvas {
+    width: min(100cqw, 100cqh * 620 / 500) !important;
+  }
+}

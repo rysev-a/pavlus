@@ -53,6 +53,9 @@ type Size = { width: number; height: number };
 /** a move in flight and how far it has got (0..1) */
 export type Turn = { move: Move; t: number };
 
+/** slow in, slow out: a move starts and lands softly */
+export const ease = (t: number): number => t * t * (3 - 2 * t);
+
 /** the GIF's camera for a drawing `size.height` px tall */
 export const cameraOf = (size: Size): Camera3 => ({
   ...GIF.camera,
@@ -245,20 +248,38 @@ export function circlesOf(size: Size): Circle[][] {
   });
 }
 
-type Pt = { x: number; y: number };
+export type Pt = { x: number; y: number };
 
-function cross2(a: Circle, b: Circle): [Pt, Pt] {
+/** Where two circles cross, with the steps of the calculation (the help page shows them). */
+export interface Crossing {
+  /** the distance between the centres */
+  d: number;
+  /** from the centre of `a` to the foot of the perpendicular, and the foot */
+  l: number;
+  foot: Pt;
+  /** from the foot to either crossing */
+  h: number;
+  points: [Pt, Pt];
+}
+
+export function crossingOf(a: Circle, b: Circle): Crossing {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const d = Math.hypot(dx, dy);
   const l = (a.r * a.r - b.r * b.r + d * d) / (2 * d);
   const h = Math.sqrt(Math.max(0, a.r * a.r - l * l));
-  const mx = a.x + (l * dx) / d;
-  const my = a.y + (l * dy) / d;
-  return [
-    { x: mx + (h * dy) / d, y: my - (h * dx) / d },
-    { x: mx - (h * dy) / d, y: my + (h * dx) / d },
-  ];
+  const foot = { x: a.x + (l * dx) / d, y: a.y + (l * dy) / d };
+  const [ox, oy] = [(h * dy) / d, (h * dx) / d];
+  return {
+    d,
+    l,
+    foot,
+    h,
+    points: [
+      { x: foot.x + ox, y: foot.y - oy },
+      { x: foot.x - ox, y: foot.y + oy },
+    ],
+  };
 }
 
 const axisOf = (v: Vec): number => (v[0] !== 0 ? 0 : v[1] !== 0 ? 1 : 2);
@@ -267,7 +288,7 @@ const axisOf = (v: Vec): number => (v[0] !== 0 ? 0 : v[1] !== 0 ? 1 : 2);
 export function slotOf(circles: Circle[][], p: Vec, n: Vec): Pt {
   const c = axisOf(n);
   const [a, b] = [0, 1, 2].filter((i) => i !== c);
-  const [u, v] = cross2(circles[a][p[a] + 1], circles[b][p[b] + 1]);
+  const [u, v] = crossingOf(circles[a][p[a] + 1], circles[b][p[b] + 1]).points;
   // the two crossings are the two faces on axis c: the + face is the one around c's own centre
   const centre = circles[c][1];
   const far = (q: Pt) => Math.hypot(q.x - centre.x, q.y - centre.y);
@@ -313,55 +334,78 @@ export interface Dot {
   moving: boolean;
 }
 
+/** The way of one dot during a move, in polar coordinates about the centre of the family. */
+export interface Path {
+  /** the centre the dot goes round */
+  o: Pt;
+  /** angle and distance at the start (the y axis goes down, so angles grow clockwise) */
+  a0: number;
+  r0: number;
+  /** how far the angle goes, with its sign */
+  da: number;
+  /** the distance at the end */
+  r1: number;
+}
+
 /**
- * Every dot where the state and the move in flight put it.
- *
- * A move turns its dots about the centre of its family, the way the GIF does:
- * both the angle and the distance from that centre go evenly from the old
- * place to the new one. So a dot of the ring keeps its distance and slides
+ * The way a move takes the dot of a sticker, the way the GIF does: about the
+ * centre of the family, both the angle and the distance going evenly from the
+ * old place to the new one. So a dot of the ring keeps its distance and slides
  * along its circle — the long way round when its next place is on the far side
  * — and the nine dots of a turning face swing round to each other's places.
  * (Checked against all 181 in-between frames of the GIF.)
  */
+export function pathOf(
+  circles: Circle[][],
+  m: Move,
+  s: { p: Vec; n: Vec },
+  wind = windOf(circles, m),
+): Path {
+  const { x, y } = circles[m.axis][1];
+  const here = slotOf(circles, s.p, s.n);
+  const there = slotOf(circles, turned(s.p, m), turned(s.n, m));
+  const a0 = Math.atan2(here.y - y, here.x - x);
+  let da = Math.atan2(there.y - y, there.x - x) - a0;
+  if (s.n[m.axis] < 0) {
+    // the face on the far side of the family does not go round its centre: the short way
+    da = wrap(da);
+  } else {
+    // every other dot goes round the centre with the turn (the middle of the near face stays)
+    da = mod(wind * da, TURN);
+    da = da > TURN - 1e-9 ? 0 : wind * da;
+  }
+  return {
+    o: { x, y },
+    a0,
+    r0: Math.hypot(here.x - x, here.y - y),
+    da,
+    r1: Math.hypot(there.x - x, there.y - y),
+  };
+}
+
+/** where the dot is at `t` of its way (0..1) */
+export function along(path: Path, t: number): Pt {
+  const a = path.a0 + path.da * t;
+  const r = path.r0 + (path.r1 - path.r0) * t;
+  return { x: path.o.x + r * Math.cos(a), y: path.o.y + r * Math.sin(a) };
+}
+
+/** Every dot where the state and the move in flight put it. */
 export function dotsOf(
   stickers: Sticker[],
   turn: Turn | null,
   circles: Circle[][],
 ): Dot[] {
-  if (!turn)
-    return stickers.map((s) => ({
-      ...slotOf(circles, s.p, s.n),
-      c: s.c,
-      moving: false,
-    }));
-  const m = turn.move;
-  const o = circles[m.axis][1];
-  const wind = windOf(circles, m);
-  return stickers.map((s) => {
-    const here = slotOf(circles, s.p, s.n);
-    if (!inLayer(s, m)) return { ...here, c: s.c, moving: false };
-    const there = slotOf(circles, turned(s.p, m), turned(s.n, m));
-    const a0 = Math.atan2(here.y - o.y, here.x - o.x);
-    const r0 = Math.hypot(here.x - o.x, here.y - o.y);
-    const r1 = Math.hypot(there.x - o.x, there.y - o.y);
-    let d = Math.atan2(there.y - o.y, there.x - o.x) - a0;
-    if (s.n[m.axis] < 0) {
-      // the face on the far side of the family does not go round its centre: the short way
-      d = wrap(d);
-    } else {
-      // every other dot goes round the centre with the turn (the middle of the near face stays)
-      d = mod(wind * d, TURN);
-      d = d > TURN - 1e-9 ? 0 : wind * d;
-    }
-    const a = a0 + d * turn.t;
-    const r = r0 + (r1 - r0) * turn.t;
-    return {
-      x: o.x + r * Math.cos(a),
-      y: o.y + r * Math.sin(a),
-      c: s.c,
-      moving: true,
-    };
-  });
+  const wind = turn ? windOf(circles, turn.move) : 1;
+  return stickers.map((s) =>
+    turn && inLayer(s, turn.move)
+      ? {
+          ...along(pathOf(circles, turn.move, s, wind), turn.t),
+          c: s.c,
+          moving: true,
+        }
+      : { ...slotOf(circles, s.p, s.n), c: s.c, moving: false },
+  );
 }
 
 /** The diagram of circles on white: the nine rings and the 54 dots. */

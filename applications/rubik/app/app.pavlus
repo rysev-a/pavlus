@@ -6,6 +6,7 @@
 main.rb
   header.rb-head
     h1.rb-title Rubik
+    a.rb-button.rb-help(href="help/" aria-label="Как устроена схема" title="Как устроена схема") ?
     button.rb-button(type="button" @click=scramble) Random
     button.rb-button(type="button" @click=reset) Reset
 
