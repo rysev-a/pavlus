@@ -20,6 +20,10 @@ main.hp
       div.hp-row.hp-row--moves(role="group" aria-label="Ход")
         for m in moves key m.name
           button.hp-button(type="button" title={m.label} aria-label={m.label} class:hp-button--on={m.isOn} @click=move(m.name)) {m.name}
+    if hasViews
+      div.hp-row.hp-row--moves(role="group" aria-label="Какие точки показать")
+        for v in views key v.name
+          button.hp-button.hp-button--view(type="button" class:hp-button--on={v.isOn} @click=show(v.name)) {v.label}
     div.hp-lines
       for l in lines key l.id
         div.hp-line {l.text}

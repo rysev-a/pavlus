@@ -22,6 +22,8 @@ import {
   MOVES,
   pictureOf,
   STEPS,
+  slantest,
+  VIEWS,
 } from "../app/help/steps.ts";
 import { along, crossingOf, dotsOf, pathOf, slotOf } from "../app/scene.ts";
 
@@ -30,6 +32,7 @@ const choice = (by: Partial<Choice> = {}): Choice => ({
   ringB: 1,
   move: "U",
   dot: longest(solved(), by.move ?? "U"),
+  view: "all",
   stickers: solved(),
   ...by,
 });
@@ -37,13 +40,23 @@ const choice = (by: Partial<Choice> = {}): Choice => ({
 describe("the steps of the help page", () => {
   it("every step draws something the canvas accepts, all the way through, for every choice", () => {
     STEPS.forEach((step, i) => {
-      for (const { name } of MOVES)
+      for (const { name } of MOVES.filter(
+        (m) => step.pick !== "face" || !"My".includes(m.name),
+      ))
         for (const p of [0, 0.01, 0.25, 0.5, 0.77, 0.999, 1])
           for (const ring of [0, 1, 2]) {
             const { ops, lines } = pictureOf(
               i,
               p,
-              choice({ move: name, ringA: ring, ringB: 2 - ring }),
+              choice({
+                move: name,
+                ringA: ring,
+                ringB: 2 - ring,
+                view: VIEWS[ring].name,
+                ...(step.pick === "face"
+                  ? { dot: slantest(solved(), name) }
+                  : {}),
+              }),
             );
             expect(validateOps(ops), `${step.title} ${name} ${p}`).toBeNull();
             expect(lines.join()).not.toMatch(/NaN|undefined|Infinity/);
@@ -90,8 +103,8 @@ describe("the steps of the help page", () => {
     const c = choice();
     const s = c.stickers[c.dot];
     const q = slotOf(CIRCLES, s.p, s.n);
-    expect(dotAt(c, q.x + 5, q.y - 5)).toBe(c.dot);
-    expect(dotAt(c, 2, 2)).toBeNull();
+    expect(dotAt(6, c, q.x + 5, q.y - 5)).toBe(c.dot);
+    expect(dotAt(6, c, 2, 2)).toBeNull();
   });
 });
 
@@ -117,19 +130,22 @@ describe("the help page", () => {
 
   it("goes through the steps and back, each from its beginning", () => {
     const h = page();
-    expect(h.s).toMatchObject({ counter: "1 / 10", isFirst: true });
+    expect(h.s).toMatchObject({
+      counter: `1 / ${STEPS.length}`,
+      isFirst: true,
+    });
     h.send("back");
     expect(h.s.step).toBe(0);
-    for (let i = 1; i < 10; i++) {
+    for (let i = 1; i < STEPS.length; i++) {
       h.play(500);
       h.send("next");
       expect(h.s).toMatchObject({ step: i, ms: 0, title: STEPS[i].title });
     }
     expect(h.s.isLast).toBe(true);
     h.send("next");
-    expect(h.s.step).toBe(9);
+    expect(h.s.step).toBe(STEPS.length - 1);
     h.send("back");
-    expect(h.s.step).toBe(8);
+    expect(h.s.step).toBe(STEPS.length - 2);
   });
 
   it("a step plays to its end and stops; the slider puts it anywhere; play starts it over", () => {
@@ -152,8 +168,8 @@ describe("the help page", () => {
 
   it("the last step goes on turning the cube", () => {
     const h = page();
-    for (let i = 0; i < 9; i++) h.send("next");
-    h.play(2 * (STEPS[9].ms + HOLD_MS) + 100);
+    for (let i = 1; i < STEPS.length; i++) h.send("next");
+    h.play(2 * (STEPS[STEPS.length - 1].ms + HOLD_MS) + 100);
     expect(h.s.stickers).toEqual(applyAll(solved(), ["U", "U"]));
     h.send("move", { payload: "R" });
     expect(h.s.stickers).toEqual(applyAll(solved(), ["U", "U"]));
@@ -173,5 +189,38 @@ describe("the help page", () => {
     for (let i = 0; i < 6; i++) h.send("next");
     h.send("touch", { payload: at });
     expect(h.s.dot).toBe(other);
+  });
+
+  it("the steps about the face follow a dot whose distance changes, of a move that has a face", () => {
+    const h = page();
+    const first = STEPS.findIndex((s) => s.pick === "face");
+    for (let i = 0; i < first - 1; i++) h.send("next");
+    h.send("move", { payload: "M" });
+    h.send("next");
+    expect(h.s).toMatchObject({ step: first, move: "U" });
+    expect(h.s.moves.map((m) => m.name)).toEqual(["U", "R", "F", "D"]);
+    for (const { name } of h.s.moves) {
+      h.send("move", { payload: name });
+      const m = parseMove(name) as Move;
+      const s = h.s.stickers[h.s.dot];
+      expect(Math.abs(s.n[m.axis])).toBe(1);
+      const { r0, r1, da } = pathOf(CIRCLES, m, s);
+      expect(Math.abs(r1 - r0)).toBeGreaterThan(1);
+      expect(Math.abs(da)).toBeGreaterThan(0.1);
+    }
+  });
+
+  it("the switch chooses the dots; a slice has no face to show", () => {
+    const h = page();
+    const at = STEPS.findIndex((s) => s.view === "face");
+    for (let i = 0; i < at; i++) h.send("next");
+    expect(h.s).toMatchObject({ hasViews: true, view: "face" });
+    for (const v of ["all", "moving", "face"]) {
+      h.send("show", { payload: v });
+      expect(h.s.views.filter((b) => b.isOn)).toMatchObject([{ name: v }]);
+    }
+    h.send("move", { payload: "M" });
+    expect(h.s.view).toBe("moving");
+    expect(h.send("show", { payload: "face" })).toEqual([]);
   });
 });

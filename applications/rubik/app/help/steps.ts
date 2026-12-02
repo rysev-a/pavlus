@@ -5,13 +5,16 @@
 import type { CanvasOp } from "@pavlus/client/plugins/canvas";
 import { sceneOps } from "@pavlus/client/plugins/canvas3d";
 import {
+  AXES,
   type Axis,
+  angleOf,
   COLOR,
   type Face,
   faceNow,
   inLayer,
   type Move,
   parseMove,
+  rotate,
   type Sticker,
   solved,
 } from "../cube.ts";
@@ -53,8 +56,18 @@ export interface Choice {
   move: string;
   /** the dot they follow: index in the stickers */
   dot: number;
+  /** which dots the steps with the switch show */
+  view: View;
   stickers: Sticker[];
 }
+
+/** all the dots, the ones that move, or only the ones of the turning face */
+export type View = "all" | "moving" | "face";
+export const VIEWS: { name: View; label: string }[] = [
+  { name: "all", label: "Все точки" },
+  { name: "moving", label: "Только едут" },
+  { name: "face", label: "Только грань" },
+];
 
 export interface Picture {
   ops: CanvasOp[];
@@ -70,7 +83,9 @@ export interface Step {
   /** plays again and again */
   loop?: boolean;
   /** what can be chosen on it */
-  pick?: "circles" | "move" | "dot";
+  pick?: "circles" | "move" | "dot" | "face";
+  /** has the switch of the dots, and starts with this */
+  view?: View;
   draw(p: number, c: Choice): Picture;
 }
 
@@ -182,7 +197,7 @@ const num = (v: number, digits = 2): string =>
     .replace(/^-(?=0[.]?0*$)/, "")
     .replace("-", "−")
     .replace(".", ",");
-const inU = (px: number): string => `${num(px / U)}u`;
+const inU = (px: number, unit = U): string => `${num(px / unit)}u`;
 const deg = (a: number): string => `${num((a * 180) / Math.PI, 0)}°`;
 /** the part of `p` that belongs to phase `i` of `n`, 0..1 */
 const phase = (p: number, i: number, n: number): number =>
@@ -216,12 +231,71 @@ export function longest(stickers: Sticker[], name: string): number {
   return best.i;
 }
 
-/** the dot of the move nearest to a point of the canvas, if the point is near one */
-export function dotAt(c: Choice, x: number, y: number): number | null {
-  let best = { i: -1, far: 30 };
+/** a sticker of a face that turns: its dot is not on the circle of the move */
+const onFace = (s: Sticker, m: Move): boolean =>
+  inLayer(s, m) && s.n[m.axis] !== 0;
+export const hasFace = (name: string): boolean =>
+  solved().some((s) => onFace(s, parseMove(name) as Move));
+
+/** the dot of the face whose distance from the centre changes most */
+export function slantest(stickers: Sticker[], name: string): number {
+  const m = parseMove(name) as Move;
+  let best = { i: 0, by: -1 };
+  stickers.forEach((s, i) => {
+    if (!onFace(s, m)) return;
+    const { r0, r1 } = pathOf(CIRCLES, m, s);
+    const by = Math.abs(r1 - r0);
+    if (by > best.by + 1e-9) best = { i, by };
+  });
+  return best.i;
+}
+
+/** the circles as a picture shows them, and the length of `u` in it */
+interface Scale {
+  circles: Circle[][];
+  unit: number;
+}
+const WHOLE: Scale = { circles: CIRCLES, unit: U };
+
+/** the turning face and the centre it goes round, as big as fits beside the small cube */
+function closeUp(c: Choice): Scale {
+  const m = moveOf(c);
+  const points = c.stickers
+    .filter((s) => onFace(s, m))
+    .flatMap((s) => {
+      const way = pathOf(CIRCLES, m, s);
+      return [way.o, ...[0, 0.25, 0.5, 0.75, 1].map((t) => along(way, t))];
+    });
+  if (points.length === 0) return WHOLE;
+  const xs = points.map((q) => q.x);
+  const ys = points.map((q) => q.y);
+  const [x0, x1] = [Math.min(...xs), Math.max(...xs)];
+  const [y0, y1] = [Math.min(...ys), Math.max(...ys)];
+  const k = Math.min(330 / (x1 - x0), 390 / (y1 - y0), 4);
+  const at = (q: Pt): Pt => ({
+    x: 225 + (q.x - (x0 + x1) / 2) * k,
+    y: STAGE.height / 2 + (q.y - (y0 + y1) / 2) * k,
+  });
+  return {
+    circles: CIRCLES.map((f) => f.map((o) => ({ ...at(o), r: o.r * k }))),
+    unit: U * k,
+  };
+}
+
+/** the dot that can be chosen nearest to a point of the canvas, if the point is near one */
+export function dotAt(
+  step: number,
+  c: Choice,
+  x: number,
+  y: number,
+): number | null {
+  const m = moveOf(c);
+  const face = STEPS[step].pick === "face";
+  const { circles } = face ? closeUp(c) : WHOLE;
+  let best = { i: -1, far: face ? 44 : 30 };
   c.stickers.forEach((s, i) => {
-    if (!inLayer(s, moveOf(c))) return;
-    const q = slotOf(CIRCLES, s.p, s.n);
+    if (!(face ? onFace(s, m) : inLayer(s, m))) return;
+    const q = slotOf(circles, s.p, s.n);
     const far = Math.hypot(q.x - x, q.y - y);
     if (far < best.far) best = { i, far };
   });
@@ -246,6 +320,62 @@ function moving(c: Choice, t: number, only?: number): CanvasOp[] {
   ];
 }
 
+/** corners, edges and the middle of a face go differently: each kind has its colour */
+const KIND = ["#868e96", "#1971c2", HOT];
+const kindOf = (s: Sticker): number => s.p.filter((v) => v !== 0).length - 1;
+
+/** the dots the switch leaves, at `t` of the move, with the way of every one of them */
+function shownDots(c: Choice, t: number): CanvasOp[] {
+  const m = moveOf(c);
+  if (c.view === "all") return moving(c, t);
+  const close = c.view === "face";
+  const { circles } = close ? closeUp(c) : WHOLE;
+  const r = close ? DOT * 1.5 : DOT;
+  const dots = dotsOf(c.stickers, { move: m, t }, circles);
+  const list = c.stickers
+    .map((s, i) => ({ s, at: dots[i], way: pathOf(circles, m, s) }))
+    .filter(({ s }) => (close ? onFace(s, m) : inLayer(s, m)));
+  const color = (s: Sticker) => (onFace(s, m) ? KIND[kindOf(s)] : AXIS[m.axis]);
+  return [
+    ...circles.flat().flatMap((o) => ring(o, "#e4e4ea", 1.5)),
+    ...list.flatMap(({ s, way }) =>
+      dashed(trail(way, 1, pale(color(s), 0.55), 2)),
+    ),
+    ...list.flatMap(({ s, way }) => trail(way, t, color(s), 4)),
+    ...disc(circles[m.axis][0], 6, AXIS[m.axis]),
+    ...list.flatMap(({ s, at }) => disc(at, r, COLOR[s.c])),
+  ];
+}
+
+/** the steps about one dot of the face: what they all need, close up */
+function faceDot(c: Choice) {
+  const m = moveOf(c);
+  const s = c.stickers[c.dot];
+  const { circles, unit } = closeUp(c);
+  const way = pathOf(circles, m, s);
+  const others = c.stickers.flatMap((k) =>
+    onFace(k, m) && k !== s
+      ? paleDisc(slotOf(circles, k.p, k.n), DOT * 1.5, COLOR[k.c], 0.3)
+      : [],
+  );
+  const still = Math.abs(way.da) < 1e-6 && Math.abs(way.r1 - way.r0) < 1e-6;
+  return { m, s, circles, unit, way, others, still, r: DOT * 1.7 };
+}
+
+/** the small cube over a picture that may reach under it */
+const overCube = (ops: CanvasOp[]): CanvasOp[] => [
+  { op: "fillStyle", value: "#ffffff" },
+  { op: "fillRect", x: STAGE.width - 172, y: 0, w: 172, h: 186 },
+  ...ops,
+];
+
+/** "x = +1, z = 0": the layers a sticker of the face is in, besides its own */
+const layersOf = (p: Sticker["p"], axis: number): string =>
+  [0, 1, 2]
+    .filter((a) => a !== axis)
+    .map((a) => `${AXIS_NAME[a]} = ${p[a] > 0 ? "+1" : num(p[a], 0)}`)
+    .join(", ");
+
 /** a line from the centre to a dot, with its name */
 const spoke = (o: Pt, q: Pt, color: string, t = 1): CanvasOp[] =>
   path([o, mix(o, q, t)], color, 3);
@@ -264,9 +394,9 @@ const trail = (
   );
 
 /** a name put a little farther from the centre than the dot it names */
-const named = (o: Pt, q: Pt, text: string): CanvasOp[] => {
+const named = (o: Pt, q: Pt, text: string, gap = 28): CanvasOp[] => {
   const far = Math.hypot(q.x - o.x, q.y - o.y) || 1;
-  const k = (far + 28) / far;
+  const k = (far + gap) / far;
   return label(text, o.x + (q.x - o.x) * k, o.y + (q.y - o.y) * k);
 };
 
@@ -498,10 +628,11 @@ export const STEPS: Step[] = [
   },
   {
     title: "Что едет при повороте",
-    text: "Окружности всегда стоят на месте, двигаются только точки. Едут наклейки повёрнутого слоя: 12 на его окружности и, если это крайний слой, ещё 9 на самой грани. Выберите ход и сравните с кубом.",
+    text: "Окружности стоят, едут только точки повёрнутого слоя: 12 на его окружности и, если слой крайний, ещё 9 на самой грани. Выберите ход и сравните с кубом.",
     ms: 4000,
     loop: true,
     pick: "move",
+    view: "all",
     draw(p, c) {
       const m = moveOf(c);
       const t = ease(p);
@@ -509,8 +640,8 @@ export const STEPS: Step[] = [
       const onRing = all.filter((s) => s.n[m.axis] === 0).length;
       return {
         ops: [
-          ...moving(c, t),
-          ...cube(c.stickers, { move: m, t }, (s) => inLayer(s, m)),
+          ...shownDots(c, t),
+          ...overCube(cube(c.stickers, { move: m, t }, (s) => inLayer(s, m))),
         ],
         lines: [
           `ход ${MOVES.find((v) => v.name === c.move)?.label}: вокруг оси ${AXIS_NAME[m.axis]} на 90°`,
@@ -523,7 +654,7 @@ export const STEPS: Step[] = [
   },
   {
     title: "Откуда и куда едет точка",
-    text: "Считаем, где точка сейчас (A) и где окажется после хода (B). Оба места записываем через угол и расстояние от центра O. Нажмите на другую точку, чтобы следить за ней.",
+    text: "Считаем, где точка сейчас (A) и где окажется после хода (B). Оба места записываем через угол и расстояние от центра O. Нажмите на другую точку, чтобы следить за ней. Сначала возьмём точку на окружности, с ней проще.",
     ms: 5000,
     pick: "dot",
     draw(p, c) {
@@ -590,6 +721,185 @@ export const STEPS: Step[] = [
           `r = r₀ + Δr · t = ${inU(way.r0 + (way.r1 - way.r0) * p)}`,
           "x = Ox + r · cos θ,  y = Oy + r · sin θ",
         ],
+      };
+    },
+  },
+  {
+    title: "Точки грани: откуда и куда",
+    text: "Девять точек самой грани не лежат на повёрнутой окружности. Но их места — тоже пересечения окружностей. Ход меняет слои наклейки, значит, меняется и пара окружностей. Было пересечение A, станет B.",
+    ms: 8000,
+    pick: "face",
+    draw(p, c) {
+      const { m, s, circles, unit, way, others, still, r } = faceDot(c);
+      const p2 = turnedPlace(s, m);
+      const t = [0, 1, 2, 3].map((i) => ease(phase(p, i, 4)));
+      const [A, B] = [along(way, 0), along(way, 1)];
+      const through = (place: Sticker["p"], color: string, k: number) =>
+        [0, 1, 2]
+          .filter((a) => a !== m.axis)
+          .flatMap((a) => {
+            const o = circles[a][place[a] + 1];
+            return arc(o, o.r, -Math.PI / 2, -Math.PI / 2 + FULL * k, color, 3);
+          });
+      return {
+        ops: [
+          ...circles.flat().flatMap((o) => ring(o, "#e4e4ea", 1.5)),
+          ...others,
+          ...(t[0] > 0 ? through(s.p, "#1971c2", t[0]) : []),
+          ...(t[1] > 0 && !still ? through(p2, HOT, t[1]) : []),
+          ...(t[2] > 0 ? spoke(way.o, A, "#1971c2", t[2]) : []),
+          ...(t[3] > 0 && !still ? spoke(way.o, B, HOT, t[3]) : []),
+          ...disc(way.o, 7, AXIS[m.axis]),
+          ...label("O", way.o.x - 4, way.o.y + 26),
+          ...(t[1] >= 1 && !still
+            ? [...disc(B, r, "#ffffff", HOT), ...label("B", B.x, B.y, HOT)]
+            : []),
+          ...disc(A, r, COLOR[s.c]),
+          ...label("A", A.x, A.y, "#1971c2"),
+          ...overCube(cube(c.stickers, null, (k) => k === s, isBehind(s))),
+        ],
+        lines: [
+          `A: слои ${layersOf(s.p, m.axis)}`,
+          `B: слои ${layersOf(p2, m.axis)}`,
+          `|OA| = r₀ = ${inU(way.r0, unit)}`,
+          still
+            ? "слои те же: эта точка стоит на месте"
+            : `|OB| = r₁ = ${inU(way.r1, unit)}: расстояние другое!`,
+        ],
+      };
+    },
+  },
+  {
+    title: "Два движения сразу",
+    text: "Пустой кружок просто поворачивается вокруг центра по пунктирной окружности. Точка всегда на том же луче, но ещё скользит вдоль него: зелёный отрезок растёт от 0 до Δr. Вместе это и даёт её дугу.",
+    ms: 5000,
+    loop: true,
+    pick: "face",
+    draw(p, c) {
+      const { m, s, unit, way, others, still, r } = faceDot(c);
+      const a = way.a0 + way.da * p;
+      const ray = (far: number): Pt => ({
+        x: way.o.x + far * Math.cos(a),
+        y: way.o.y + far * Math.sin(a),
+      });
+      const now = way.r0 + (way.r1 - way.r0) * p;
+      const [ghost, q] = [ray(way.r0), ray(now)];
+      const [A, B] = [along(way, 0), along(way, 1)];
+      const GREEN = "#2b8a3e";
+      return {
+        ops: [
+          ...others,
+          ...dashed(ring({ ...way.o, r: way.r0 }, "#868e96", 2)),
+          ...dashed(ring({ ...way.o, r: way.r1 }, "#f3a683", 2)),
+          ...dashed(trail(way, 1, "#f3a683", 2)),
+          ...trail(way, p, HOT, 5),
+          ...disc(A, 5, "#868e96"),
+          ...disc(B, 5, HOT),
+          ...(still ? [] : [...named(way.o, A, "A"), ...named(way.o, B, "B")]),
+          ...path([way.o, ray(Math.max(way.r0, now))], "#adb5bd", 2),
+          ...arc(way.o, 30, way.a0, a, HOT, 4),
+          ...disc(way.o, 7, AXIS[m.axis]),
+          ...dashed(ring({ ...ghost, r }, "#495057", 2.5)),
+          ...disc(q, r, COLOR[s.c]),
+          ...path([ghost, q], GREEN, 7),
+          ...overCube(
+            cube(c.stickers, { move: m, t: p }, (k) => k === s, isBehind(s)),
+          ),
+        ],
+        lines: [
+          `t = ${num(p)}`,
+          `1. поворот: Δθ · t = ${deg(way.da * p)} из ${deg(way.da)}`,
+          `2. вдоль луча: Δr · t = ${inU((way.r1 - way.r0) * p, unit)} из ${inU(way.r1 - way.r0, unit)}`,
+          `r = ${inU(way.r0, unit)} → ${inU(now, unit)}`,
+        ],
+      };
+    },
+  },
+  {
+    title: "Строим траекторию по точкам",
+    text: "Делим ход на четыре части. За каждую угол меняется на четверть Δθ, а расстояние — на четверть Δr. Откладываем пять лучей и соединяем концы: это и есть траектория.",
+    ms: 8000,
+    pick: "face",
+    draw(p, c) {
+      const { m, s, unit, way, others, r } = faceDot(c);
+      const marks = [0, 0.25, 0.5, 0.75, 1];
+      const t = ease(phase(p, 5, 6));
+      const now = marks.filter((_, i) => phase(p, i, 6) > 0);
+      return {
+        ops: [
+          ...others,
+          ...now.flatMap((v, i) =>
+            spoke(way.o, along(way, v), "#74a9d8", ease(phase(p, i, 6))),
+          ),
+          ...(t > 0 ? trail(way, t, HOT, 6) : []),
+          ...disc(way.o, 7, AXIS[m.axis]),
+          ...label("O", way.o.x - 4, way.o.y + 26),
+          ...now.flatMap((v, i) => {
+            if (phase(p, i, 6) < 1) return [];
+            const q = along(way, v);
+            return v === 0
+              ? disc(q, r, COLOR[s.c])
+              : disc(q, 8, v === 1 ? HOT : "#1971c2");
+          }),
+          ...(t > 0 ? disc(along(way, t), r, COLOR[s.c]) : []),
+          ...now.flatMap((v, i) =>
+            phase(p, i, 6) < 1
+              ? []
+              : named(
+                  way.o,
+                  along(way, v),
+                  ["0", "¼", "½", "¾", "1"][i],
+                  v % 1 ? 28 : 38,
+                ),
+          ),
+          ...overCube(
+            cube(c.stickers, { move: m, t }, (k) => k === s, isBehind(s)),
+          ),
+        ],
+        lines: [
+          `${"t".padEnd(6)}${"θ".padStart(5)}${"r".padStart(9)}`,
+          ...marks.map((v, i) =>
+            phase(p, i, 6) > 0
+              ? `${num(v).padEnd(6)}${deg(way.a0 + way.da * v).padStart(6)}${inU(way.r0 + (way.r1 - way.r0) * v, unit).padStart(9)}`
+              : num(v),
+          ),
+        ],
+      };
+    },
+  },
+  {
+    title: "Все девять точек вместе",
+    text: "У каждой точки своя дуга, но центр и время общие. Углы переходят в углы, рёбра в рёбра, середина стоит. Кнопками ниже можно оставить только нужные точки.",
+    ms: 4000,
+    loop: true,
+    pick: "move",
+    view: "face",
+    draw(p, c) {
+      const m = moveOf(c);
+      const t = ease(p);
+      const face = c.stickers.filter((s) => onFace(s, m));
+      const count = (kind: number) =>
+        face.filter((s) => kindOf(s) === kind).length;
+      return {
+        ops: [
+          ...shownDots(c, t),
+          ...overCube(
+            cube(c.stickers, { move: m, t }, (s) =>
+              c.view === "face" ? onFace(s, m) : inLayer(s, m),
+            ),
+          ),
+        ],
+        lines: face.length
+          ? [
+              `углы: ${count(2)}, оранжевые дуги`,
+              `рёбра: ${count(1)}, синие дуги`,
+              `середина: ${count(0)}, стоит на месте`,
+              `t = ${num(p)}`,
+            ]
+          : [
+              "у среднего слоя нет своей грани:",
+              "едут только точки на окружности",
+            ],
       };
     },
   },
@@ -670,6 +980,13 @@ export const STEPS: Step[] = [
     },
   },
 ];
+
+/** the cubie place a sticker goes to with the move */
+function turnedPlace(s: Sticker, m: Move): Sticker["p"] {
+  return rotate(s.p, AXES[m.axis], angleOf(m, 1)).map(
+    (v) => Math.round(v) + 0,
+  ) as unknown as Sticker["p"];
+}
 
 /** is the sticker on a side the small cube shows only from behind? */
 function isBehind(s: Sticker): boolean {

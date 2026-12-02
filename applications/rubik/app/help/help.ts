@@ -8,11 +8,15 @@ import { apply, solved } from "../cube.ts";
 import {
   type Choice,
   dotAt,
+  hasFace,
   longest,
   MOVES,
   pictureOf,
   STAGE,
   STEPS,
+  slantest,
+  VIEWS,
+  type View,
 } from "./steps.ts";
 import view from "./help.pavlus";
 
@@ -37,10 +41,19 @@ export interface HelpState extends Choice {
   isLast: boolean;
   hasCircles: boolean;
   hasMoves: boolean;
+  hasViews: boolean;
   ringALabel: string;
   ringBLabel: string;
   moves: { name: string; label: string; isOn: boolean }[];
+  views: { name: View; label: string; isOn: boolean }[];
 }
+
+/** turns one face: not a middle slice, not the whole cube */
+const isFaceMove = (name: string): boolean => hasFace(name) && name !== "y";
+
+/** the dot a step follows until another is chosen */
+const firstDot = (step: number, stickers: Choice["stickers"], move: string) =>
+  (STEPS[step].pick === "face" ? slantest : longest)(stickers, move);
 
 type Core = Choice & Pick<HelpState, "step" | "ms" | "playing">;
 
@@ -62,10 +75,15 @@ function shown(s: Core): HelpState {
     isFirst: s.step === 0,
     isLast: s.step === STEPS.length - 1,
     hasCircles: step.pick === "circles",
-    hasMoves: step.pick === "move" || step.pick === "dot",
+    hasMoves: step.pick !== undefined && step.pick !== "circles",
+    hasViews: step.view !== undefined,
     ringALabel: `r₁ = ${RADII[s.ringA]}`,
     ringBLabel: `r₂ = ${RADII[s.ringB]}`,
-    moves: MOVES.map((m) => ({ ...m, isOn: m.name === s.move })),
+    // the steps about the dots of a face have only the moves that turn one
+    moves: MOVES.filter((m) => step.pick !== "face" || isFaceMove(m.name)).map(
+      (m) => ({ ...m, isOn: m.name === s.move }),
+    ),
+    views: VIEWS.map((v) => ({ ...v, isOn: v.name === s.view })),
   };
 }
 
@@ -78,6 +96,7 @@ export const initialState = (): HelpState =>
     ringB: 1,
     move: "U",
     dot: longest(solved(), "U"),
+    view: "all",
     stickers: solved(),
   });
 
@@ -91,13 +110,20 @@ function change(s: HelpState, by: Partial<Core>) {
 }
 
 /** the step from its beginning, with a solved cube */
-const start = (s: HelpState, step: number): Partial<Core> => ({
-  step: Math.max(0, Math.min(STEPS.length - 1, step)),
-  ms: 0,
-  playing: true,
-  stickers: solved(),
-  dot: longest(solved(), s.move),
-});
+function start(s: HelpState, to: number): Partial<Core> {
+  const step = Math.max(0, Math.min(STEPS.length - 1, to));
+  const { pick, view } = STEPS[step];
+  const move = pick === "face" && !isFaceMove(s.move) ? "U" : s.move;
+  return {
+    step,
+    ms: 0,
+    playing: true,
+    stickers: solved(),
+    move,
+    dot: firstDot(step, solved(), move),
+    view: view === "face" && !hasFace(move) ? "moving" : (view ?? s.view),
+  };
+}
 
 class Help extends Component<HelpState> {
   view = view;
@@ -165,15 +191,26 @@ class Help extends Component<HelpState> {
       move,
       ms: 0,
       playing: true,
-      dot: longest(s.stickers, move),
+      dot: firstDot(s.step, s.stickers, move),
+      // a middle slice has no face to show alone
+      view: s.view === "face" && !hasFace(move) ? "moving" : s.view,
     });
+  }
+
+  /** which dots to show */
+  show(msg: Message, s: HelpState) {
+    const view = VIEWS.find((v) => v.name === msg.payload)?.name;
+    if (!view || (view === "face" && !hasFace(s.move))) return [];
+    return change(s, { view });
   }
 
   /** a tap on the picture chooses the dot to follow */
   touch(msg: Message, s: HelpState) {
     const p = msg.payload as { type: string; x: number; y: number };
-    if (p.type !== "pointerdown" || STEPS[s.step].pick !== "dot") return [];
-    const dot = dotAt(s, p.x, p.y);
+    const { pick } = STEPS[s.step];
+    if (p.type !== "pointerdown" || (pick !== "dot" && pick !== "face"))
+      return [];
+    const dot = dotAt(s.step, s, p.x, p.y);
     return dot === null ? [] : change(s, { dot, ms: 0, playing: true });
   }
 }

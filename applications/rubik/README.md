@@ -37,7 +37,9 @@ turning layer is nothing more than rotated polygons in the scene.
 ## The help page
 
 `/help/` (the `?` button) explains the diagram and its motion step by step, in Russian: the centres,
-the circles, the crossings, which dot is which sticker, the way of a dot and the easing. Every step
+the circles, the crossings, which dot is which sticker, the way of a dot and the easing. Four steps
+are about the dots of the turning face, close up: they turn about the centre and slide along the ray
+at once. Every step
 plays, has a slider and shows its numbers live. [`app/help/steps.ts`](app/help/steps.ts) draws the
 steps with the functions of `app/scene.ts` the cube itself is drawn with, so the page cannot tell
 anything else than what the cube does.
