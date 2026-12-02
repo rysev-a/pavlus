@@ -1,6 +1,7 @@
 // The cube as data: 54 stickers, each with the position of its cubie and the
-// face it looks at. A move rotates the stickers of one layer by a quarter turn,
-// so there is no permutation table to get wrong. Everything here is pure.
+// face it looks at. A move rotates the stickers of its layers by a quarter turn
+// — one face, a middle slice, or the whole cube — so there is no permutation
+// table to get wrong. Everything here is pure.
 
 export type Vec = readonly [number, number, number];
 export type Face = "U" | "D" | "F" | "B" | "R" | "L";
@@ -25,13 +26,14 @@ export const NORMAL: Record<Face, Vec> = {
   L: [-1, 0, 0],
 };
 
+/** the colours of the reference animation: yellow on top, magenta in front, cyan on the right */
 export const COLOR: Record<Face, string> = {
-  U: "#f5f5f5",
-  D: "#ffd500",
-  F: "#00a651",
-  B: "#0046ad",
-  R: "#b71234",
-  L: "#ff5800",
+  U: "#ffff00",
+  D: "#ff0000",
+  F: "#ff00ff",
+  B: "#0000ff",
+  R: "#00ffff",
+  L: "#00ff00",
 };
 
 const faceOf = (n: Vec): Face =>
@@ -74,40 +76,82 @@ export function rotate(
   ];
 }
 
+export type Axis = 0 | 1 | 2;
+
+/** the unit vector of each axis: x, y, z */
+export const AXES: readonly Vec[] = [
+  [1, 0, 0],
+  [0, 1, 0],
+  [0, 0, 1],
+];
+
 export interface Move {
-  face: Face;
-  /** 1 = clockwise as seen from outside the face, -1 = counter-clockwise */
-  dir: 1 | -1;
+  /** the axis the layers turn about: 0 = x, 1 = y, 2 = z */
+  axis: Axis;
+  /** the layers that turn, by their coordinate on the axis: [1] is a face, [0] a middle slice, all three the whole cube */
+  layers: readonly number[];
+  /** a quarter turn, right-handed about the positive axis (1) or the other way (-1) */
+  turn: 1 | -1;
 }
 
-/** "R" or "R'" */
+const WHOLE = [-1, 0, 1];
+
+/**
+ * What a plain letter turns. A face turns clockwise as seen from outside it; a
+ * middle slice follows the face it is named after (M: L, E: D, S: F) and so
+ * does the whole cube (x: R, y: U, z: F).
+ */
+const LETTERS: Record<string, Move> = {
+  R: { axis: 0, layers: [1], turn: -1 },
+  L: { axis: 0, layers: [-1], turn: 1 },
+  M: { axis: 0, layers: [0], turn: 1 },
+  x: { axis: 0, layers: WHOLE, turn: -1 },
+  U: { axis: 1, layers: [1], turn: -1 },
+  D: { axis: 1, layers: [-1], turn: 1 },
+  E: { axis: 1, layers: [0], turn: 1 },
+  y: { axis: 1, layers: WHOLE, turn: -1 },
+  F: { axis: 2, layers: [1], turn: -1 },
+  B: { axis: 2, layers: [-1], turn: 1 },
+  S: { axis: 2, layers: [0], turn: -1 },
+  z: { axis: 2, layers: WHOLE, turn: -1 },
+};
+
+/** "R", "R'", a slice ("M", "E", "S") or the whole cube ("x", "y", "z"), each with or without the prime */
 export function parseMove(name: string): Move | null {
-  const m = /^([UDFBRL])('?)$/.exec(name);
-  return m ? { face: m[1] as Face, dir: m[2] ? -1 : 1 } : null;
+  const m = /^([UDFBRLMESxyz])('?)$/.exec(name);
+  if (!m) return null;
+  const plain = LETTERS[m[1]];
+  return m[2] ? { ...plain, turn: -plain.turn as 1 | -1 } : plain;
 }
 
-export const moveName = (m: Move): string => m.face + (m.dir === -1 ? "'" : "");
+/** The name of the move that turns one layer: `layer` is its coordinate on the axis. */
+export const layerMove = (axis: Axis, layer: number, turn: 1 | -1): string => {
+  const [letter, plain] = Object.entries(LETTERS).find(
+    ([, m]) =>
+      m.axis === axis && m.layers.length === 1 && m.layers[0] === layer,
+  ) as [string, Move];
+  return plain.turn === turn ? letter : `${letter}'`;
+};
+
 export const inverse = (name: string): string =>
   name.endsWith("'") ? name.slice(0, -1) : `${name}'`;
 
-/** Is the sticker in the layer the move turns? */
-export function inLayer(s: Sticker, face: Face): boolean {
-  const a = NORMAL[face];
-  return a[0] * s.p[0] + a[1] * s.p[1] + a[2] * s.p[2] === 1;
-}
+/** Is the cubie at `p` in a layer the move turns? */
+export const inLayer = (s: { p: Vec }, m: Move): boolean =>
+  m.layers.includes(s.p[m.axis]);
 
-/** The angle (radians, right-handed about the face's outward axis) of a move turned by `t` of its way. */
+/** The angle (radians, right-handed about the move's axis) of a move turned by `t` of its way. */
 export const angleOf = (m: Move, t: number): number =>
-  -m.dir * (Math.PI / 2) * t;
+  m.turn * (Math.PI / 2) * t;
 
 /** The stickers after a whole move. */
 export function apply(stickers: Sticker[], name: string): Sticker[] {
   const m = parseMove(name);
   if (!m) return stickers;
-  const axis = NORMAL[m.face];
+  const axis = AXES[m.axis];
   const a = angleOf(m, 1);
   return stickers.map((s) =>
-    inLayer(s, m.face)
+    inLayer(s, m)
       ? {
           ...s,
           p: rotate(s.p, axis, a).map(clean) as unknown as Vec,

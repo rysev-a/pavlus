@@ -2,7 +2,7 @@
   "name": "rubik",
   "private": true,
   "version": "0.1.0",
-  "description": "A Rubik's cube in pavlus: 3D on the canvas3d plugin and the flat net next to it",
+  "description": "A Rubik's cube in pavlus: 3D on the canvas3d plugin and a diagram of circles next to it",
   "type": "module",
   "scripts": {
     "dev": "vite",

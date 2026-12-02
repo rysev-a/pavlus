@@ -10,7 +10,7 @@ import {
 import { initialState, rubik, type RubikState } from "../app/app.ts";
 
 // The application code is pure. The outside world is plugins, wired here:
-// the DOM, the state, the clock, and the two canvases (the 3D plugin draws
+// the DOM, the state, the clock, and the canvases (the 3D plugin draws
 // through the plain canvas plugin).
 export const app = createApp<RubikState>({
   app: paintOnWrite(rubik),

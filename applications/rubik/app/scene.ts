@@ -1,31 +1,76 @@
-// The cube as drawings: a 3D scene for the canvas3d plugin and the flat net
-// (the unfolded cross) as plain canvas ops. Pure functions of the stickers.
+// The cube as drawings: a 3D scene for the canvas3d plugin and the diagram of
+// circles as plain canvas ops. Pure functions of the stickers.
+//
+// The diagram and the 3D cube are drawn the way the reference GIF draws them
+// (see the README): `GIF` holds what was measured in it, and every proportion
+// below comes from those numbers.
 import type { CanvasOp } from "@pavlus/client/plugins/canvas";
-import type {
-  Camera3,
-  Poly3,
-  Scene3,
-  Vec3,
+import {
+  type Camera3,
+  type Poly3,
+  pick,
+  project,
+  type Scene3,
+  type Vec3,
 } from "@pavlus/client/plugins/canvas3d";
 import {
+  AXES,
+  type Axis,
   angleOf,
   COLOR,
   type Face,
-  FACES,
   faceNow,
   inLayer,
+  layerMove,
   type Move,
-  NORMAL,
   rotate,
   type Sticker,
+  solved,
   type Vec,
 } from "./cube.ts";
 
-const BODY = "#0c0c0f";
-const INSET = 0.43; // half the side of a sticker, in cubie units (a cubie is 1 wide)
+/**
+ * The reference animation, measured: a 426 × 214 frame, the diagram of circles
+ * on the left and the cube on the right. Lengths are in GIF px; a drawing
+ * `height` px tall scales them by `height / GIF.height`.
+ */
+export const GIF = {
+  width: 426,
+  height: 214,
+  /** the middle of the diagram: the centre of the triangle of the three families */
+  rings: { x: 115.64, y: 107 },
+  /** the step between two circles of a family. In units: the families are 2.5 from the middle, the radii are 3.5, 4.5, 5.5 */
+  unit: 12.2,
+  /** the radius of a dot */
+  dot: 4.6,
+  /** the point of the frame the camera looks at */
+  cube: { x: 310.48, y: 107.09 },
+  /** the camera of the cube, a cubie being 1 wide; `focal` in GIF px */
+  camera: { yaw: -0.688, pitch: 0.507, distance: 9.22, focal: 281.76 },
+} as const;
+
+type Size = { width: number; height: number };
+/** a move in flight and how far it has got (0..1) */
+export type Turn = { move: Move; t: number };
+
+/** the GIF's camera for a drawing `size.height` px tall */
+export const cameraOf = (size: Size): Camera3 => ({
+  ...GIF.camera,
+  focal: (GIF.camera.focal * size.height) / GIF.height,
+});
+
+const EDGE = "#222222"; // the thin lines between the stickers
+const RING = "#8a8a8a"; // the circles of the diagram
+const PAPER = "#ffffff";
 
 const add = (a: Vec, b: Vec): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const mul = (a: Vec, k: number): Vec3 => [a[0] * k, a[1] * k, a[2] * k];
+const dot = (a: Vec, b: Vec) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a: Vec, b: Vec): Vec3 => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
+];
 
 /** two unit vectors that span the plane of a face */
 function tangents(n: Vec): [Vec, Vec] {
@@ -45,155 +90,124 @@ function tangents(n: Vec): [Vec, Vec] {
   ];
 }
 
-/** a square on the face `n` of the cubie at `p`, `half` wide, counter-clockwise from outside */
-function square(p: Vec, n: Vec, half: number, lift: number): Vec3[] {
+/** the side `n` of the cubie at `p`: a whole square, counter-clockwise from outside */
+function square(p: Vec, n: Vec): Vec3[] {
   const [u, v] = tangents(n);
-  const c = add(p, mul(n, 0.5 + lift));
+  const c = add(p, mul(n, 0.5));
   const corner = (a: number, b: number) =>
-    add(c, add(mul(u, a * half), mul(v, b * half)));
+    add(c, add(mul(u, a * 0.5), mul(v, b * 0.5)));
   const q = [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)];
   // `tangents` is not always right-handed with n: flip when its normal points inwards
-  const [a, b, d] = [q[0], q[1], q[2]];
-  const cr = [
-    (b[1] - a[1]) * (d[2] - a[2]) - (b[2] - a[2]) * (d[1] - a[1]),
-    (b[2] - a[2]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[2] - a[2]),
-    (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0]),
-  ];
-  return cr[0] * n[0] + cr[1] * n[1] + cr[2] * n[2] > 0 ? q : q.reverse();
+  return dot(cross(add(q[1], mul(q[0], -1)), add(q[2], mul(q[0], -1))), n) > 0
+    ? q
+    : q.reverse();
 }
 
-const POSITIONS: Vec[] = [];
-for (let x = -1; x <= 1; x++)
-  for (let y = -1; y <= 1; y++)
-    for (let z = -1; z <= 1; z++) if (x || y || z) POSITIONS.push([x, y, z]);
-
-/** `turn` is the move in flight and how far it has got (0..1). */
+/**
+ * The cube as polygons: the 54 stickers, each a whole side of its cubie with a
+ * thin dark edge — and nothing else. As in the GIF the cube is hollow: while a
+ * layer turns you look in through the gap and see the stickers of the far
+ * sides from behind, in their own colours. So while the cube is open the
+ * stickers are drawn from both sides.
+ */
 export function polysOf(
   stickers: Sticker[],
-  turn: { move: Move; t: number } | null,
+  turn: Turn | null,
+  line = 1.5,
 ): Poly3[] {
-  const polys: Poly3[] = [];
-  const spin = (v: Vec, face: Face, m: Move, t: number): Vec3 =>
-    rotate(v, NORMAL[face], angleOf(m, t));
-  const place = (pts: Vec3[], layer: boolean): Vec3[] =>
-    turn && layer
-      ? pts.map((q) => spin(q, turn.move.face, turn.move, turn.t))
-      : pts;
-  const inTurn = (p: Vec) =>
-    turn ? inLayer({ p, n: p, c: "U" }, turn.move.face) : false;
-
-  // the dark body of every cubie: six faces, so a turning layer shows no holes
-  for (const p of POSITIONS) {
-    const layer = inTurn(p);
-    for (const f of FACES) {
-      const n = NORMAL[f];
-      polys.push({
-        points: place(square(p, n, 0.5, 0), layer),
-        normal: place([n as Vec3], layer)[0],
-        fill: BODY,
-        stroke: BODY,
-        lineWidth: 1,
-      });
-    }
-  }
-  for (const s of stickers) {
-    const layer = inTurn(s.p);
-    polys.push({
-      points: place(square(s.p, s.n, INSET, 0.004), layer),
-      normal: place([s.n as Vec3], layer)[0],
+  // the whole cube turning stays closed; a face or a slice opens it
+  const open = turn !== null && turn.move.layers.length < 3;
+  return stickers.map((s) => {
+    const place = (pts: Vec3[]): Vec3[] =>
+      turn && inLayer(s, turn.move)
+        ? pts.map((q) =>
+            rotate(q, AXES[turn.move.axis], angleOf(turn.move, turn.t)),
+          )
+        : pts;
+    return {
+      points: place(square(s.p, s.n)),
+      normal: place([s.n as Vec3])[0],
       fill: COLOR[s.c],
+      stroke: EDGE,
+      lineWidth: line,
+      twoSided: open,
       tag: `${s.p.join(",")}|${faceNow(s)}`,
-    });
-  }
-  return polys;
+    };
+  });
 }
 
+/** The scene of the cube. No background: the page shows through, as the white of the GIF. */
 export const sceneOf = (
   stickers: Sticker[],
-  turn: { move: Move; t: number } | null,
+  turn: Turn | null,
   camera: Camera3,
-): Scene3 => ({
-  camera,
-  polys: polysOf(stickers, turn),
-  background: "#16161d",
-});
+  line = 1.5,
+): Scene3 => ({ camera, polys: polysOf(stickers, turn, line) });
 
-// ---------------------------------------------------------------- flat net
+// ------------------------------------------------------------ swipes on the cube
 
-/** how each face is read when it is unfolded: the direction of its columns and rows */
-const READ: Record<Face, { right: Vec; down: Vec; at: [number, number] }> = {
-  U: { right: [1, 0, 0], down: [0, 0, 1], at: [1, 0] },
-  L: { right: [0, 0, 1], down: [0, -1, 0], at: [0, 1] },
-  F: { right: [1, 0, 0], down: [0, -1, 0], at: [1, 1] },
-  R: { right: [0, 0, -1], down: [0, -1, 0], at: [2, 1] },
-  B: { right: [-1, 0, 0], down: [0, -1, 0], at: [3, 1] },
-  D: { right: [1, 0, 0], down: [0, 0, -1], at: [1, 2] },
-};
-
-const dot = (a: Vec, b: Vec) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-
-/** where the sticker sits in the net, in cells (a face is 3 × 3 cells, the net 12 × 9) */
-export function netCell(s: Sticker): { x: number; y: number } {
-  const f = faceNow(s);
-  const r = READ[f];
-  return {
-    x: r.at[0] * 3 + dot(s.p, r.right) + 1,
-    y: r.at[1] * 3 + dot(s.p, r.down) + 1,
-  };
+/** a place on the surface of the cube: the cubie and the side of it */
+export interface Place {
+  p: Vec;
+  n: Vec;
 }
 
-export const NET_COLS = 12;
-export const NET_ROWS = 9;
+const PLACES = solved();
+const CLOSED = polysOf(PLACES, null);
 
-/** The flat diagram: every face unfolded in the cross, the centre letters on top. */
-export function netOps(
-  stickers: Sticker[],
-  size: { width: number; height: number },
-): CanvasOp[] {
-  const cell = Math.floor(
-    Math.min(size.width / NET_COLS, size.height / NET_ROWS),
-  );
-  const ox = Math.round((size.width - cell * NET_COLS) / 2);
-  const oy = Math.round((size.height - cell * NET_ROWS) / 2);
-  const ops: CanvasOp[] = [
-    { op: "fillStyle", value: "#16161d" },
-    { op: "fillRect", x: 0, y: 0, w: size.width, h: size.height },
-    { op: "lineWidth", value: 1.5 },
-    { op: "strokeStyle", value: BODY },
-  ];
-  const pad = Math.max(1, Math.round(cell * 0.06));
-  for (const s of stickers) {
-    const { x, y } = netCell(s);
-    ops.push(
-      { op: "fillStyle", value: COLOR[s.c] },
-      {
-        op: "fillRect",
-        x: ox + x * cell + pad,
-        y: oy + y * cell + pad,
-        w: cell - 2 * pad,
-        h: cell - 2 * pad,
-      },
-    );
+/**
+ * The place of the cube under a point of its canvas, or null beside the cube.
+ * Places do not move with the stickers, so a layer in flight does not matter.
+ */
+export function placeAt(
+  camera: Camera3,
+  size: Size,
+  x: number,
+  y: number,
+): Place | null {
+  const hit = pick({ camera, polys: CLOSED }, size, x, y);
+  return hit && { p: PLACES[hit.index].p, n: PLACES[hit.index].n };
+}
+
+/**
+ * The move a swipe asks for: of the two layers through the place, each turning
+ * either way, the one that carries the sticker the way the finger went on the
+ * screen.
+ */
+export function swipeMove(
+  camera: Camera3,
+  size: Size,
+  place: Place,
+  dx: number,
+  dy: number,
+): string {
+  const from = add(place.p, mul(place.n, 0.5));
+  let best = { cos: -2, name: "" };
+  for (const axis of [0, 1, 2] as Axis[]) {
+    if (place.n[axis] !== 0) continue; // it would only spin the face under the finger
+    for (const turn of [1, -1] as const) {
+      const along = cross(mul(AXES[axis], turn), place.n);
+      const [line] = project(
+        {
+          camera,
+          polys: [
+            {
+              points: [from, add(from, mul(along, 0.5)), from],
+              twoSided: true,
+            },
+          ],
+        },
+        size,
+      );
+      const [a, b] = line.screen;
+      const [ux, uy] = [b[0] - a[0], b[1] - a[1]];
+      const cos =
+        (ux * dx + uy * dy) / (Math.hypot(ux, uy) * Math.hypot(dx, dy) || 1);
+      if (cos > best.cos)
+        best = { cos, name: layerMove(axis, place.p[axis], turn) };
+    }
   }
-  ops.push(
-    { op: "fillStyle", value: "#16161d" },
-    {
-      op: "font",
-      value: `600 ${Math.round(cell * 0.5)}px system-ui, sans-serif`,
-    },
-    { op: "textAlign", value: "center" },
-    { op: "textBaseline", value: "middle" },
-  );
-  for (const f of FACES) {
-    const [fx, fy] = READ[f].at;
-    ops.push({
-      op: "fillText",
-      text: f,
-      x: ox + (fx * 3 + 1.5) * cell,
-      y: oy + (fy * 3 + 1.5) * cell,
-    });
-  }
-  return ops;
+  return best.name;
 }
 
 // ------------------------------------------------------------ the rings diagram
@@ -203,8 +217,12 @@ export function netOps(
 // stickers that a turn of that layer carries around. Every sticker lies on
 // exactly two rings (the two axes of its face), so its dot sits where two
 // circles of different families cross: 3 pairs of families × 9 pairs of circles
-// × 2 crossings = 54 places. The geometry never changes; the cube's state is
-// mapped onto the places, and a turn slides the dots along the circles.
+// × 2 crossings = 54 places. The circles never move; the cube's state is mapped
+// onto the places, and a turn carries the dots from place to place.
+//
+// The proportions are the GIF's, to a quarter of a pixel of its 54 dots: with
+// the step between two circles as the unit, the three families sit 2.5 units
+// from the middle of the diagram and their circles have radii 3.5, 4.5 and 5.5.
 
 export interface Circle {
   x: number;
@@ -212,19 +230,18 @@ export interface Circle {
   r: number;
 }
 
-/** the nine circles: `[axis][layer + 1]` */
-export function circlesOf(size: { width: number; height: number }): Circle[][] {
-  const s = Math.min(size.width * 0.31, size.height * 0.33);
-  const R = s / Math.sqrt(3);
-  const cx = size.width / 2;
-  const cy = size.height / 2 + s * 0.04;
-  const radii = [0.6, 0.77, 0.94].map((k) => k * s);
-  // x on top, y at the bottom left, z at the bottom right
-  return [90, 210, 330].map((deg) => {
+/** where the family of each axis sits, degrees: x at the bottom right, y on top, z at the bottom left */
+const FAMILY_AT = [330, 90, 210];
+
+/** the nine circles, `[axis][layer + 1]`: the +1 layer has the smallest circle */
+export function circlesOf(size: Size): Circle[][] {
+  const k = size.height / GIF.height;
+  const u = GIF.unit * k;
+  return FAMILY_AT.map((deg) => {
     const a = (deg * Math.PI) / 180;
-    const x = cx + R * Math.cos(a);
-    const y = cy - R * Math.sin(a);
-    return radii.map((r) => ({ x, y, r }));
+    const x = GIF.rings.x * k + 2.5 * u * Math.cos(a);
+    const y = GIF.rings.y * k - 2.5 * u * Math.sin(a);
+    return [5.5, 4.5, 3.5].map((r) => ({ x, y, r: r * u }));
   });
 }
 
@@ -251,102 +268,138 @@ export function slotOf(circles: Circle[][], p: Vec, n: Vec): Pt {
   const c = axisOf(n);
   const [a, b] = [0, 1, 2].filter((i) => i !== c);
   const [u, v] = cross2(circles[a][p[a] + 1], circles[b][p[b] + 1]);
-  // the two crossings are the two faces on axis c: the one farther from c's centre is +
+  // the two crossings are the two faces on axis c: the + face is the one around c's own centre
   const centre = circles[c][1];
   const far = (q: Pt) => Math.hypot(q.x - centre.x, q.y - centre.y);
-  const [outer, inner] = far(u) >= far(v) ? [u, v] : [v, u];
-  return n[c] > 0 ? outer : inner;
+  const [inner, outer] = far(u) <= far(v) ? [u, v] : [v, u];
+  return n[c] > 0 ? inner : outer;
 }
 
-const wrap = (a: number): number =>
-  a > Math.PI ? a - 2 * Math.PI : a < -Math.PI ? a + 2 * Math.PI : a;
+const TURN = Math.PI * 2;
+const mod = (a: number, m: number): number => ((a % m) + m) % m;
+/** the same angle, between -π and π */
+const wrap = (a: number): number => a - TURN * Math.round(a / TURN);
 
-/** every dot where the state and the turn in flight put it */
+/** where a place goes when the whole move is done */
+const turned = (v: Vec, m: Move): Vec =>
+  rotate(v, AXES[m.axis], angleOf(m, 1)).map(Math.round) as unknown as Vec;
+
+/** Which way a move carries its dots round its family on the screen: 1 = with the growing angle. */
+function windOf(circles: Circle[][], m: Move): 1 | -1 {
+  const o = circles[m.axis][1];
+  const at = (p: Vec, n: Vec): number => {
+    const q = slotOf(circles, p, n);
+    return Math.atan2(q.y - o.y, q.x - o.x);
+  };
+  // a place on a ring of the move and the three it goes through: taken the
+  // right way round, the four hops add up to one turn; the wrong way, to three
+  const side = AXES[(m.axis + 1) % 3];
+  let p: Vec = add(side, mul(AXES[m.axis], m.layers[0]));
+  let n: Vec = side;
+  let sum = 0;
+  for (let i = 0; i < 4; i++) {
+    const [p2, n2] = [turned(p, m), turned(n, m)];
+    sum += mod(at(p2, n2) - at(p, n), TURN);
+    [p, n] = [p2, n2];
+  }
+  return sum < 1.5 * TURN ? 1 : -1;
+}
+
+export interface Dot {
+  x: number;
+  y: number;
+  c: Face;
+  /** carried by the move in flight */
+  moving: boolean;
+}
+
+/**
+ * Every dot where the state and the move in flight put it.
+ *
+ * A move turns its dots about the centre of its family, the way the GIF does:
+ * both the angle and the distance from that centre go evenly from the old
+ * place to the new one. So a dot of the ring keeps its distance and slides
+ * along its circle — the long way round when its next place is on the far side
+ * — and the nine dots of a turning face swing round to each other's places.
+ * (Checked against all 181 in-between frames of the GIF.)
+ */
 export function dotsOf(
   stickers: Sticker[],
-  turn: { move: Move; t: number } | null,
+  turn: Turn | null,
   circles: Circle[][],
-): { x: number; y: number; c: Face }[] {
+): Dot[] {
+  if (!turn)
+    return stickers.map((s) => ({
+      ...slotOf(circles, s.p, s.n),
+      c: s.c,
+      moving: false,
+    }));
+  const m = turn.move;
+  const o = circles[m.axis][1];
+  const wind = windOf(circles, m);
   return stickers.map((s) => {
     const here = slotOf(circles, s.p, s.n);
-    if (!turn || !inLayer(s, turn.move.face)) return { ...here, c: s.c };
-    const axis = NORMAL[turn.move.face];
-    const a = axisOf(axis);
-    const at = (t: number): Pt => {
-      const p = rotate(s.p, axis, angleOf(turn.move, t)).map(
-        Math.round,
-      ) as unknown as Vec;
-      const n = rotate(s.n, axis, angleOf(turn.move, t)).map(
-        Math.round,
-      ) as unknown as Vec;
-      return slotOf(circles, p, n);
-    };
-    const there = at(1);
-    if (s.n[a] === 0) {
-      // on the ring of this layer: slide along its circle
-      const ring = circles[a][s.p[a] + 1];
-      const t0 = Math.atan2(here.y - ring.y, here.x - ring.x);
-      const d = wrap(Math.atan2(there.y - ring.y, there.x - ring.x) - t0);
-      const t1 = t0 + d * turn.t;
-      return {
-        x: ring.x + ring.r * Math.cos(t1),
-        y: ring.y + ring.r * Math.sin(t1),
-        c: s.c,
-      };
+    if (!inLayer(s, m)) return { ...here, c: s.c, moving: false };
+    const there = slotOf(circles, turned(s.p, m), turned(s.n, m));
+    const a0 = Math.atan2(here.y - o.y, here.x - o.x);
+    const r0 = Math.hypot(here.x - o.x, here.y - o.y);
+    const r1 = Math.hypot(there.x - o.x, there.y - o.y);
+    let d = Math.atan2(there.y - o.y, there.x - o.x) - a0;
+    if (s.n[m.axis] < 0) {
+      // the face on the far side of the family does not go round its centre: the short way
+      d = wrap(d);
+    } else {
+      // every other dot goes round the centre with the turn (the middle of the near face stays)
+      d = mod(wind * d, TURN);
+      d = d > TURN - 1e-9 ? 0 : wind * d;
     }
-    // the turning face's own stickers: they cross over to their new place
+    const a = a0 + d * turn.t;
+    const r = r0 + (r1 - r0) * turn.t;
     return {
-      x: here.x + (there.x - here.x) * turn.t,
-      y: here.y + (there.y - here.y) * turn.t,
+      x: o.x + r * Math.cos(a),
+      y: o.y + r * Math.sin(a),
       c: s.c,
+      moving: true,
     };
   });
 }
 
-/** The diagram of circles: the nine rings (the turning one lit) and the 54 dots. */
+/** The diagram of circles on white: the nine rings and the 54 dots. */
 export function ringsOps(
   stickers: Sticker[],
-  turn: { move: Move; t: number } | null,
-  size: { width: number; height: number },
+  turn: Turn | null,
+  size: Size,
 ): CanvasOp[] {
+  const k = size.height / GIF.height;
   const circles = circlesOf(size);
   const ops: CanvasOp[] = [
-    { op: "fillStyle", value: "#16161d" },
+    { op: "fillStyle", value: PAPER },
     { op: "fillRect", x: 0, y: 0, w: size.width, h: size.height },
+    { op: "strokeStyle", value: RING },
+    { op: "lineWidth", value: 0.6 * k },
   ];
-  const lit = turn ? axisOf(NORMAL[turn.move.face]) : -1;
-  const litLayer = turn ? NORMAL[turn.move.face][lit] + 1 : -1;
-  circles.forEach((family, a) =>
-    family.forEach((ring, l) => {
-      const on = a === lit && l === litLayer;
-      ops.push(
-        { op: "strokeStyle", value: on ? "#7c9cff" : "#4b4b5c" },
-        { op: "lineWidth", value: on ? 2.5 : 1.2 },
-        { op: "beginPath" },
-        {
-          op: "arc",
-          x: ring.x,
-          y: ring.y,
-          r: ring.r,
-          start: 0,
-          end: Math.PI * 2,
-        },
-        { op: "stroke" },
-      );
-    }),
-  );
+  for (const ring of circles.flat())
+    ops.push(
+      { op: "beginPath" },
+      { op: "arc", x: ring.x, y: ring.y, r: ring.r, start: 0, end: TURN },
+      { op: "stroke" },
+    );
   ops.push(
-    { op: "lineWidth", value: 1 },
-    { op: "strokeStyle", value: "#0c0c0f" },
+    { op: "lineWidth", value: 0.5 * k },
+    { op: "strokeStyle", value: EDGE },
   );
-  for (const d of dotsOf(stickers, turn, circles)) {
+  const dots = dotsOf(stickers, turn, circles);
+  // the dots on the move go on top of the ones they pass
+  for (const d of [
+    ...dots.filter((d) => !d.moving),
+    ...dots.filter((d) => d.moving),
+  ])
     ops.push(
       { op: "fillStyle", value: COLOR[d.c] },
       { op: "beginPath" },
-      { op: "arc", x: d.x, y: d.y, r: 7, start: 0, end: Math.PI * 2 },
+      { op: "arc", x: d.x, y: d.y, r: GIF.dot * k, start: 0, end: TURN },
       { op: "fill" },
       { op: "stroke" },
     );
-  }
   return ops;
 }

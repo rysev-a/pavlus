@@ -176,7 +176,10 @@ export type CanvasEffect =
       type: "pointer";
       id: string;
       target: CanvasTarget;
-      /** Payload: `{ type, x, y, nx, ny, button, buttons, down }`. */
+      /**
+       * Payload: `{ type, x, y, nx, ny, button, buttons, down, pointer, primary }`.
+       * `pointer` tells the fingers of a touch apart; `primary` is the first of them (and the mouse).
+       */
       onChange: string;
       onError?: string;
     }
@@ -876,6 +879,8 @@ export function createCanvasPlugin(
                 button: e.button ?? 0,
                 buttons: e.buttons ?? 0,
                 down: (e.buttons ?? 0) !== 0,
+                pointer: e.pointerId ?? 0,
+                primary: e.isPrimary ?? true,
               },
             });
           };
@@ -924,5 +929,5 @@ export function createCanvasPlugin(
   };
 }
 
-export { canvasEffector } from "./helpers.ts";
 export type { CanvasEffector } from "./helpers.ts";
+export { canvasEffector } from "./helpers.ts";

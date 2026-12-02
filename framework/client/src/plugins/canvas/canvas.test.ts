@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vitest";
 import type { Message, PluginContext } from "../../core/types.ts";
 import {
+  type CanvasOp,
   canvasEffector as canvas,
   createCanvasPlugin,
   validateOps,
-  type CanvasOp,
 } from "./mod.ts";
 
 /** Records every call and property assignment on the 2d context. */
@@ -645,6 +645,8 @@ describe("canvas pointer", () => {
           button: 0,
           buttons: 0,
           down: false,
+          pointer: 0,
+          primary: true,
         },
       },
       {
@@ -658,8 +660,21 @@ describe("canvas pointer", () => {
           button: 0,
           buttons: 1,
           down: true,
+          pointer: 0,
+          primary: true,
         },
       },
+    ]);
+  });
+  test("tells the fingers of a touch apart", () => {
+    const t = setup();
+    t.run(canvas.pointer("p", "#c", "m"));
+    const at = { clientX: 60, clientY: 45, buttons: 1 };
+    t.cv.emit("pointerdown", { ...at, pointerId: 7, isPrimary: true });
+    t.cv.emit("pointerdown", { ...at, pointerId: 8, isPrimary: false });
+    expect(t.msgs.map((m) => m.payload)).toMatchObject([
+      { pointer: 7, primary: true },
+      { pointer: 8, primary: false },
     ]);
   });
   test("uses logical size under hi-dpi", () => {

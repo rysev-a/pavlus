@@ -11,7 +11,7 @@ before anything is drawn: an unknown or malformed op replies `onError` and draws
 | `size`        | `target`, `width`, `height`, `dpr?`                        | - (CSS size; backing store is `size*dpr`)                            |
 | `frames`      | `id`, `onFrame`, `target?`                                 | `onFrame` `{time, dt, frame, width?, height?}` every animation frame |
 | `stopFrames`  | `id`                                                       | -                                                                    |
-| `pointer`     | `id`, `target`, `onChange`                                 | `onChange` `{type, x, y, nx, ny, button, buttons, down}`             |
+| `pointer`     | `id`, `target`, `onChange`                                 | `onChange` `{type, x, y, nx, ny, button, buttons, down, pointer, primary}` (`pointer` tells fingers apart) |
 | `stopPointer` | `id`                                                       | -                                                                    |
 | `snapshot`    | `target`, `mime?`, `quality?`, `onSuccess`, `onError?`     | `onSuccess` data URL                                                 |
 

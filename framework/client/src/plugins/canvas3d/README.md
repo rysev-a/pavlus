@@ -50,5 +50,5 @@ mouse: (msg, s) => {
 },
 ```
 
-A full application — a Rubik's cube turning in 3D next to its flat net — is in
+A full application — a Rubik's cube turning in 3D next to a diagram of circles — is in
 [`applications/rubik`](../../../../../applications/rubik).
