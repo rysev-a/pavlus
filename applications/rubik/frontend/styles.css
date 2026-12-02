@@ -1,11 +1,14 @@
+/* The page is one screen: a bar above, the two pictures as big as fits, a row of
+   buttons below. */
 :root {
   color-scheme: dark;
   --bg: #0f0f14;
   --panel: #16161d;
   --line: #2a2a36;
   --text: #ecebf2;
-  --dim: #9a98ab;
   --accent: #7c9cff;
+  /* the height of the bar and of the row of buttons */
+  --bar: 52px;
 }
 * {
   box-sizing: border-box;
@@ -17,70 +20,105 @@ body {
   font: 15px/1.5 system-ui, sans-serif;
 }
 .rb {
-  max-width: 1140px;
-  margin: 0 auto;
-  padding: 24px 16px 48px;
+  display: grid;
+  grid-template-rows: var(--bar) minmax(0, 1fr) var(--bar);
+  height: 100vh;
+  height: 100svh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
-.rb-head {
+.rb-head,
+.rb-panel {
   display: flex;
   align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 10px;
 }
 .rb-title {
-  margin: 0;
-  font-size: 28px;
+  margin: 0 auto 0 0;
+  font-size: 20px;
   letter-spacing: 0.02em;
 }
-.rb-status {
-  margin: 0;
-  color: var(--dim);
+.rb-panel {
+  justify-content: center;
 }
-.rb-top {
+.rb-modes {
   display: flex;
   gap: 8px;
-  margin-left: auto;
+  margin-left: 16px;
 }
-.rb-status--solved {
-  color: #5bd68a;
-  font-weight: 600;
-}
-.rb-figure {
-  width: fit-content;
-  margin: 20px 0;
+.rb-button {
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  height: 44px;
+  padding: 0 12px;
+  font: inherit;
+  color: var(--text);
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 12px;
-  max-width: 100%;
-}
-.rb-figure figcaption {
-  margin-top: 8px;
-  color: var(--dim);
-  font-size: 13px;
-  text-align: center;
-}
-/* The film: one white frame with the proportions of the GIF (426 × 214), the
-   canvas of the circles at its left and the canvas of the cube at its right.
-   They are the same size (578 × 535) and overlap a little in the middle; the
-   cube's is transparent. The canvas plugin sizes canvases in px, so the sizes
-   here are forced: the canvases shrink with the frame. */
-.rb-film {
-  position: relative;
-  width: 1065px;
-  max-width: 100%;
-  aspect-ratio: 426 / 214;
-  background: #fff;
   border-radius: 8px;
+  cursor: pointer;
+  /* quick taps are taps, not a zoom */
+  touch-action: manipulation;
+}
+/* only where there is a pointer: on a touch screen a hover sticks after the tap */
+@media (hover: hover) {
+  .rb-button:hover {
+    border-color: var(--accent);
+  }
+}
+.rb-speed {
+  font-weight: 600;
+}
+.rb-button--on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.rb-icon {
+  width: 22px;
+  height: 22px;
+  background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.rb-icon[data-icon="undo"] {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14 4 9l5-5'/%3E%3Cpath d='M4 9h10a6 6 0 0 1 0 12h-3'/%3E%3C/svg%3E");
+}
+.rb-icon[data-icon="drag"] {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3'/%3E%3C/svg%3E");
+}
+.rb-icon[data-icon="beside"] {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='6' width='12' height='12' rx='1.5'/%3E%3Cpath d='M5 12h6M9 10l2 2-2 2'/%3E%3Cpath d='M18 5a9 9 0 0 1 0 14M18 15v4h4'/%3E%3C/svg%3E");
+}
+.rb-icon[data-icon="fingers"] {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6' y='11' width='4' height='11' rx='2'/%3E%3Crect x='14' y='11' width='4' height='11' rx='2'/%3E%3Cpath d='M3 8a10.5 10.5 0 0 1 18 0M21 3v5h-5'/%3E%3C/svg%3E");
+}
+
+/* The pictures. `--k` is the size of a pixel of the GIF on the screen (its frame is
+   426 x 214): all the geometry follows it, so the proportions stay. The canvas
+   plugin sizes canvases in px, so the sizes here are forced. */
+.rb-stage {
+  display: grid;
+  place-items: center;
+  background: #fff;
   overflow: hidden;
+  container-type: size;
+  /* two fingers that miss the cube do not zoom the page */
+  touch-action: none;
+}
+.rb-frame {
+  --k: min(100cqw / 426, 100cqh / 214);
+  position: relative;
+  width: calc(var(--k) * 426);
+  height: calc(var(--k) * 214);
 }
 .rb-rings,
 .rb-cube {
   position: absolute;
   top: 0;
-  /* 578 of the 1065 px of the frame */
-  width: 54.272% !important;
-  height: 100% !important;
+  width: calc(var(--k) * 231.2) !important;
+  height: calc(var(--k) * 214) !important;
 }
 .rb-rings {
   left: 0;
@@ -96,172 +134,44 @@ body {
 .rb-cube:active {
   cursor: grabbing;
 }
-.rb-controls {
-  display: grid;
-  gap: 12px;
-}
-.rb-moves {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 6px;
-}
-.rb-actions,
-.rb-modes,
-.rb-speeds {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.rb-move,
-.rb-button {
-  font: inherit;
-  color: var(--text);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 8px 12px;
-  cursor: pointer;
-  /* quick taps are moves, not a zoom */
-  touch-action: manipulation;
-}
-.rb-move {
-  font-weight: 600;
-  padding: 8px 0;
-}
-/* only where there is a pointer: on a touch screen a hover sticks after the tap */
-@media (hover: hover) {
-  .rb-move:hover,
-  .rb-button:hover:not(:disabled) {
-    border-color: var(--accent);
-  }
-}
-.rb-button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.rb-button--play {
-  min-width: 84px;
-  font-weight: 600;
-}
-/* the speed the film plays at */
-.rb-button--on {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-.rb-log {
-  color: var(--dim);
-  margin: 16px 0 0;
-}
-.rb-history {
-  margin-left: 8px;
-  font-family: ui-monospace, monospace;
-  color: var(--text);
-}
-@media (max-width: 640px) {
-  .rb-moves {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-}
-/* a phone on its side: the whole film fits the height of the screen */
-@media (max-height: 500px) and (orientation: landscape) {
-  .rb {
-    padding-top: 8px;
-  }
-  .rb-figure {
-    margin: 8px auto;
-    padding: 0;
-  }
-  .rb-film {
-    width: calc((100svh - 16px) * 426 / 214);
-  }
-}
-/* a phone upright: the circles above, the cube below, the buttons under the thumb.
-   Both pictures share the height the header and the buttons leave, so all of it
-   is on the screen at once. */
-@media (max-width: 720px) and (orientation: portrait) {
-  .rb {
-    --picture: max(200px, (100svh - 336px) / 1.9);
-    padding: max(10px, env(safe-area-inset-top)) 12px
-      max(12px, env(safe-area-inset-bottom));
-  }
-  .rb-head {
-    flex-wrap: nowrap;
-    gap: 12px;
-  }
-  .rb-title {
-    font-size: 20px;
-  }
-  .rb-status {
-    flex: 1 1 0;
-    min-width: 0;
-    overflow: hidden;
-    font-size: 13px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .rb-figure {
-    width: 100%;
-    margin: 8px 0 10px;
-    padding: 0;
-    border: 0;
-  }
-  .rb-figure figcaption {
-    margin-top: 6px;
-    font-size: 12px;
-    white-space: nowrap;
-  }
-  .rb-film {
-    display: grid;
-    justify-items: center;
-    width: 100%;
-    aspect-ratio: auto;
-    /* two fingers that miss the cube do not zoom the page */
-    touch-action: pan-y;
+/* Upright: the circles above, the cube below. The canvases have empty edges (the
+   circles take 187 x 180 of 231 x 214, the cube at most 166 x 166 from any side),
+   so they overlap each other and the edges of the stage to make the pictures
+   bigger. The canvas of the cube is transparent. */
+@container (max-aspect-ratio: 1 / 1) {
+  .rb-frame {
+    --k: min(100cqw / 194, 100cqh / 358);
+    width: calc(var(--k) * 194);
+    height: calc(var(--k) * 358);
   }
   .rb-rings,
   .rb-cube {
-    position: static;
-    width: min(100%, var(--picture) * 578 / 535) !important;
-    height: auto !important;
-    aspect-ratio: 578 / 535;
+    right: auto;
+    left: calc(var(--k) * -18.6);
   }
-  /* both pictures have an empty edge there */
+  .rb-rings {
+    top: calc(var(--k) * -6);
+  }
   .rb-cube {
-    margin-top: calc(var(--picture) * -0.1);
+    top: calc(var(--k) * 164);
   }
-  .rb-controls {
-    gap: 8px;
+}
+/* a phone on its side: the buttons stand at the sides, the pictures take the height */
+@media (max-height: 500px) and (orientation: landscape) {
+  .rb {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
-  .rb-actions,
-  .rb-modes,
-  .rb-speeds {
-    flex-wrap: nowrap;
+  .rb-head,
+  .rb-panel,
+  .rb-modes {
+    flex-direction: column;
+    justify-content: center;
   }
-  .rb-speeds,
-  .rb-actions > .rb-button,
-  .rb-speeds > .rb-button {
-    flex: 1 1 0;
+  .rb-title {
+    display: none;
   }
-  .rb-speeds {
-    flex-grow: 3;
-  }
-  .rb-move,
-  .rb-button {
-    min-height: 44px;
-    padding: 4px 0;
-  }
-  .rb-top > .rb-button {
-    padding: 4px 14px;
-  }
-  .rb-modes > .rb-button {
-    flex: 1 1 auto;
-    font-size: 13px;
-  }
-  .rb-log {
-    margin-top: 10px;
-    overflow: hidden;
-    font-size: 13px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .rb-modes {
+    margin: 8px 0 0;
   }
 }

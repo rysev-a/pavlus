@@ -1,34 +1,24 @@
-// The page: the film (the circles and the 3D cube on white: side by side, or the
-// circles above the cube on a phone) and the buttons. The canvases are drawn by
-// the canvas plugins (the app answers every change with drawings); the template
-// only holds them and the controls.
+// The page: the cube twice on white (the circles and the 3D cube: side by side,
+// or the circles above the cube on a phone), Random and Reset above, one row of
+// buttons below. The canvases are drawn by the canvas plugins (the app answers
+// every change with drawings); the template only holds them and the controls.
+// The icons are drawn by the stylesheet, by the name in data-icon.
 main.rb
   header.rb-head
     h1.rb-title Rubik
-    p.rb-status(class:rb-status--solved={isSolved}) {status}
-    div.rb-top
-      button.rb-button(type="button" disabled={isBusy} @click=scramble) Random
-      button.rb-button(type="button" @click=reset) Reset
+    button.rb-button(type="button" @click=scramble) Random
+    button.rb-button(type="button" @click=reset) Reset
 
-  figure.rb-figure
-    div.rb-film
+  div.rb-stage
+    div.rb-frame
       canvas#rings.rb-rings(aria-label="The cube as a diagram of circles")
       canvas#cube.rb-cube(aria-label="The cube in 3D")
-    figcaption {hint}
 
-  div.rb-controls
+  div.rb-panel
+    button.rb-button(type="button" aria-label="Undo" title="Undo" @click=undo)
+      span.rb-icon(data-icon="undo")
+    button.rb-button.rb-speed(type="button" title="Turn speed" @click=speed) {speedLabel}
     div.rb-modes(role="group" aria-label="What fingers on the cube do")
       for c in controlModes key c.name
-        button.rb-button(type="button" class:rb-button--on={c.isOn} @click=control(c.name)) {c.label}
-    div.rb-actions
-      button.rb-button.rb-button--play(type="button" @click=play) {playLabel}
-      div.rb-speeds(role="group" aria-label="Speed of the film")
-        for v in speeds key v.name
-          button.rb-button(type="button" class:rb-button--on={v.isOn} @click=speed(v.name)) {v.label}
-      button.rb-button(type="button" @click=undo) Undo
-    div.rb-moves(role="group" aria-label="Moves")
-      for m in moves key m.name
-        button.rb-move(type="button" @click=turn(m.name)) {m.label}
-
-  p.rb-log Moves: {count}
-    span.rb-history {history}
+        button.rb-button(type="button" aria-label={c.label} title={c.label} class:rb-button--on={c.isOn} @click=control(c.name))
+          span.rb-icon(data-icon={c.name})

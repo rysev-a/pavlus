@@ -25,7 +25,7 @@ import {
   slotOf,
   swipeMove,
 } from "../app/scene.ts";
-import { GIF_DOTS } from "./gif.fixture.ts";
+import { GIF_DOTS, GIF_MOVES, GIF_STATES } from "./gif.fixture.ts";
 
 const move = (name: string): Move => parseMove(name) as Move;
 
@@ -107,6 +107,28 @@ describe("cube", () => {
     expect(seen("F")).toEqual(new Set(["L"]));
     expect(seen("R")).toEqual(new Set(["F"]));
     expect(seen("U")).toEqual(new Set(["U"]));
+  });
+
+  it("goes through the 40 states of the GIF with its 39 moves", () => {
+    /** the colours place by place, in the order of `solved()`, as the fixture writes them */
+    const read = (stickers: ReturnType<typeof solved>) => {
+      const at = new Map(stickers.map((s) => [key(s), s.c]));
+      return solved()
+        .map((s) => at.get(key(s)))
+        .join("");
+    };
+    // the first 35 moves solve the cube, the last 4 turn it round
+    let cube = applyAll(
+      solved(),
+      GIF_MOVES.slice(0, 35).reverse().map(inverse),
+    );
+    const seen = [read(cube)];
+    for (const m of GIF_MOVES) {
+      cube = apply(cube, m);
+      seen.push(read(cube));
+    }
+    expect(seen).toEqual(GIF_STATES);
+    expect(isSolved(cube)).toBe(true);
   });
 
   it("scrambles are deterministic and undoable", () => {
