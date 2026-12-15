@@ -1,0 +1,138 @@
+<style>
+#sources { display:grid; grid-template-columns:clamp(230px,23vw,370px) minmax(0,1fr); height:39dvh; flex:none; background:#101e32; color:#d5e1f3; font:13px system-ui }
+body.playback #sources { height:34dvh }
+#sources>div { min-height:0; display:flex; flex-direction:column }
+#sources .bar { flex:none; display:flex; align-items:center; gap:9px; height:37px; padding:0 16px; background:#192b44; color:#d9e8ff; border-bottom:1px solid #2a3e59 }
+#sources .bar span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+#sources .bar .location { margin-left:auto; color:#99c8ff; flex:none; font:12px monospace }
+#sources .explorer { border-right:1px solid #2b3e55; background:#14243a }
+#sources .explorer .bar { font-size:11px; font-weight:700; letter-spacing:1.4px }
+#fileTree,#sourceCode { flex:1; overflow:auto; position:relative; scrollbar-color:#455a73 transparent; scrollbar-width:thin }
+#fileTree { padding:7px 0 }
+#fileTree details { padding-left:12px; min-width:max-content }
+#fileTree summary { cursor:pointer; padding:4px; color:#d4def0; list-style:none }
+#fileTree summary:before { content:"›"; display:inline-block; width:12px; color:#93a9c8 }
+#fileTree details[open]>summary:before { transform:rotate(90deg) translateX(4px) }
+#fileTree summary:after { content:""; float:left; width:0 }
+#fileTree svg { width:14px; vertical-align:middle; margin-right:6px; fill:#e6b866 }
+#fileTree button { font:13px/18px system-ui; display:block; background:none; color:inherit; border:0; text-align:left; width:100%; padding:4px 12px 4px 16px; white-space:nowrap; border-radius:4px 0 0 4px }
+#fileTree button:hover,#fileTree summary:hover { background:#263c57 }
+#fileTree button.selected { background:#29518c; color:white; font-weight:600 }
+#fileTree button.active:after { content:""; display:inline-block; width:6px; height:6px; margin:0 0 2px 9px; background:#6cf0cf; border-radius:50% }
+#sources .kind { font:700 11px Menlo,monospace; color:#78c7ff; margin-right:6px; letter-spacing:-.3px }
+#sourceCode { padding:9px 0; font:14px/22px Menlo,Consolas,monospace; tab-size:2 }
+#sourceCode>div { min-width:max-content }
+#sourceCode .line { display:block; white-space:pre; min-height:22px; padding-right:20px }
+#sourceCode i { display:inline-block; position:sticky; left:0; width:56px; padding-right:14px; text-align:right; color:#718aab; background:#101e32; margin-right:12px }
+#sourceCode .active { background:#1f4071; box-shadow:inset 4px 0 #75b7ff }
+#sourceCode .active i { background:#29518c; color:white }
+#sourceCode .tk-type { color:#7dd3fc }
+#sourceCode .tk-tag { color:#85c1ff }
+#sourceCode .tk-evt,#sourceCode .tk-attr { color:#ffbb83 }
+#sourceCode .tk-expr { color:#b7d2ff }
+#sourceCode .tk-com { color:#97abc7 }
+#sourceCode .tk-fn { color:#8dbbff }
+#sourceCode .tk-str { color:#98e9bd }
+#sourceCode .active .tk-str { background:#315b69; color:#c1ffd9; border-radius:3px }
+@media(max-width:720px) {
+  #sources { grid-template-columns:34% minmax(0,1fr); height:36dvh }
+  body.playback #sources { height:27dvh }
+  #sources .bar { font-size:11px; padding:0 6px; gap:3px }
+  #openedFile { direction:rtl; text-align:left }
+  #fileTree details { padding-left:4px }
+  #fileTree summary,#fileTree button { font-size:11px; padding-left:5px }
+  #sourceCode { font-size:11px; line-height:18px }
+  #sourceCode i { width:32px; padding-right:6px; margin-right:6px }
+  #sourceCode .line { min-height:18px }
+}
+</style>
+<div id="sources">
+  <div class="explorer">
+    <div class="bar">Explorer</div>
+    <div id="fileTree" aria-label="Source folders"></div>
+  </div>
+  <div>
+    <div class="bar"><span id="openedFile"></span><span class="location" id="lineNumber"></span></div>
+    <div id="sourceCode" role="region" aria-label="Source code" tabindex="0"></div>
+  </div>
+</div>
+<script id="sourceBundle" type="application/json">/* sourceFiles */</script>
+<script>
+const editor=(()=>{
+  // The bundler syntax-highlights and escapes a fixed list of source files.
+  // Request data never enters the HTML renderer.
+  const files=JSON.parse(document.getElementById("sourceBundle").textContent)
+  const tree=document.getElementById("fileTree")
+  const code=document.getElementById("sourceCode")
+  const labels=new Map()
+  const directories=new Map()
+  const scrollToRow=(pane,child,center)=>{
+    const y=child.getBoundingClientRect().top-pane.getBoundingClientRect().top
+    if(center||y<0||y+child.offsetHeight>pane.clientHeight)
+      pane.scrollTop+=y-(pane.clientHeight-child.offsetHeight)/2
+  }
+  for(const file of Object.keys(files)){
+    const parts=file.split("/")
+    const name=parts.pop()
+    let parent=tree, key=""
+    for(const part of parts){
+      key+="/"+part
+      if(!directories.has(key)){
+        const folder=document.createElement("details")
+        const summary=document.createElement("summary")
+        summary.innerHTML='<svg viewBox="0 0 18 15" aria-hidden="true"><path d="M1 1h6l2 2h8v11H1z"/></svg>'
+        summary.append(part)
+        folder.append(summary)
+        parent.append(folder)
+        directories.set(key,folder)
+      }
+      parent=directories.get(key)
+    }
+    const label=document.createElement("button")
+    const kind=document.createElement("span")
+    kind.className="kind"
+    kind.textContent=name.endsWith(".pavlus")?"PV":name.split(".").pop().toUpperCase()
+    label.title=file
+    label.append(kind,name)
+    parent.append(label)
+    labels.set(file,label)
+    label.onclick=()=>{pauseScenario();open(file)}
+  }
+  let opened,active,location
+  function open(file,line){
+    const label=labels.get(file)
+    for(let folder=label.parentElement;folder!==tree;folder=folder.parentElement) folder.open=true
+    if(opened!==file){
+      labels.get(opened)?.classList.remove("selected")
+      label.classList.add("selected")
+      document.getElementById("openedFile").textContent=file
+      document.getElementById("openedFile").title=file
+      const lines=document.createElement("div")
+      lines.innerHTML=files[file].split("\n").map((source,i)=>
+        '<span class="line"><i>'+(i+1)+'</i>'+source+'</span>').join("")
+      code.replaceChildren(lines)
+      code.scrollTop=code.scrollLeft=0
+      opened=file
+    }
+    code.querySelector(".active")?.classList.remove("active")
+    const number=line || (active===file && location)
+    document.getElementById("lineNumber").textContent=number?"Ln "+number:""
+    if(number){
+      const row=code.firstChild.children[number-1]
+      row.classList.add("active")
+      code.scrollLeft=0
+      scrollToRow(code,row,true)
+    }
+    scrollToRow(tree,label,false)
+    tree.scrollLeft=Math.max(0,label.offsetLeft+label.offsetWidth-tree.clientWidth)
+  }
+  function follow(file,line){
+    labels.get(active)?.classList.remove("active")
+    active=file
+    location=line
+    labels.get(active).classList.add("active")
+    open(file,line)
+  }
+  return {follow,refresh:()=>active&&open(active,location)}
+})()
+</script>

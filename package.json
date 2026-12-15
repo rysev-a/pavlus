@@ -8,6 +8,7 @@
     "framework/core",
     "framework/ui-kit",
     "applications/diagram-programming",
+    "applications/flow-example",
     "applications/rubik"
   ],
   "scripts": {
@@ -19,6 +20,7 @@
     "debug:sync-firefox": "node framework/debug-panel/sync-firefox.mjs"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.5"
+    "@biomejs/biome": "^2.6.5",
+    "playwright": "^1.65.1"
   }
 }

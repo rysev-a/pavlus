@@ -1,0 +1,19 @@
+name: pavlus-flow-example
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: flow
+      POSTGRES_PASSWORD: local_flow
+      POSTGRES_DB: flow_example
+    ports:
+      - "127.0.0.1:54348:5432"
+    volumes:
+      - projects:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U flow -d flow_example"]
+      interval: 1s
+      timeout: 3s
+      retries: 20
+volumes:
+  projects:

@@ -1,12 +1,11 @@
 /**
- * Builds the pavlus site — three generated pages plus the SVG diagrams.
+ * Builds the pavlus site — four generated pages plus the SVG diagrams.
  *
  * - compiles every example in examples.ts with the REAL compiler
  * - runs the real render/diff for every example step (and for the two demo
  *   apps of part II), so all data shown is genuine framework output
  * - generates the SVG diagrams (docs/diagrams/*.svg) and inlines them into
- *   the three pages it writes next to docs/site: index.html (start),
- *   docs.html (docs) and about.html (about)
+ *   the pages under docs/site: index.html, modules.html, docs.html and about.html
  *
  * Run: npm run docs:build   (or: node docs/site/scripts/build.ts)
  */
@@ -34,6 +33,7 @@ import {
   templatePipelineSvg,
   usersScenarioSvg,
 } from "./diagrams.ts";
+import { renderModuleMap } from "./module-map.ts";
 import { renderAboutPage, renderDocsPage, renderStartPage } from "./page.ts";
 import { compileAll, patchOneLine } from "./run.ts";
 
@@ -170,7 +170,12 @@ const docsHtml = renderDocsPage({
   excerpts,
 });
 
-const startHtml = renderStartPage({ flowSvg: pureFlow, flowSteps: FLOW_STEPS });
+const startHtml = renderStartPage({
+  overview: readFileSync(join(diagramsDir, "data-flow.svg")).toString("base64"),
+  flowSvg: pureFlow,
+  flowSteps: FLOW_STEPS,
+});
+writeFileSync(join(siteDir, "modules.html"), renderModuleMap(root));
 const aboutHtml = renderAboutPage();
 
 const outIndex = join(siteDir, "index.html");

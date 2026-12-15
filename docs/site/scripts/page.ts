@@ -75,6 +75,7 @@ export interface DocsInput {
 }
 
 export interface StartInput {
+  overview: string;
   /** pureConceptFlowSvg() output. */
   flowSvg: string;
   /** FLOW_STEPS. */
@@ -1138,11 +1139,27 @@ export function renderStartPage(input: StartInput): string {
 
   const body = `<div class="wrap">
 
+<style>
+  .overview img { display:block; width:100%; height:auto; max-height:max(360px, calc(100vh - 252px)); object-fit:contain; margin:18px auto 28px }
+  #flow-demo { scroll-margin-top:70px }
+  .hero { padding-top:24px }
+  .hero .cta-row { margin-top:14px }
+</style>
 <section class="hero">
   <span class="part-badge">a TypeScript framework · plugins do the dirty work</span>
   <h1>The framework where your code is a pure function</h1>
+  <div class="cta-row">
+    <a class="cta primary" href="modules.html">Watch a request →</a>
+    <a class="cta" href="modules.html#map">Explore the module map</a>
+    <a class="cta" href="#flow-demo">Step through the demo ↓</a>
+  </div>
+  <a href="modules.html" class="overview" aria-label="Watch GET /projects travel through the runtime">
+    <img width="1600" height="900" alt="Pavlus call flow from a browser click through the client, server and PostgreSQL, then back to the project list" src="data:image/svg+xml;base64,${input.overview}">
+  </a>
+
   <p class="lead">pavlus applications are 100% pure functions: a handler takes a message and the state, and returns effects — plain data. Plugins do every dirty thing (DOM, HTTP, time, storage). Templates compile to two pure functions, <code>render(state)</code> and <code>diff(prev,&nbsp;next)</code> — one click becomes a handful of patches, not a re-render.</p>
 
+  <h2 id="flow-demo">Interactive application demo</h2>
   ${flowvizStage(input.flowSvg)}
 
   <p class="tiny">One picture: your application as one island (app + core), the plugin column — and, drawn right into the diagram, the toy browser with its store devtools and the server underneath. Every plugin touches exactly two neighbours, the core and the browser; only the browser talks to the server — watch its light flash green. The controls under the diagram walk a tiny admin session step by step; the dots inside the browser's devtools mark the steps — green where the store commits — and clicking one jumps straight there.</p>

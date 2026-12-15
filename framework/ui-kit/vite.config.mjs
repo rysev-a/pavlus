@@ -71,7 +71,7 @@ const spaFallback = () => ({
  * docs:build`) is served under /docs/ — index.html at /docs/, docs.html and
  * about.html next to it. /docs/overview, where the docs used to be, redirects.
  */
-const DOCS_PAGES = ["index.html", "docs.html", "about.html"];
+const DOCS_PAGES = ["index.html", "docs.html", "about.html", "modules.html"];
 const docsFile = (name) =>
   readFileSync(
     fileURLToPath(new URL(`../../docs/site/${name}`, import.meta.url)),
@@ -93,8 +93,8 @@ const docsSite = () => ({
       let html;
       if (rel === "docs" || rel === "docs/" || rel === "docs/index.html")
         html = docsFile("index.html");
-      else if (rel === "docs/docs.html") html = docsFile("docs.html");
-      else if (rel === "docs/about.html") html = docsFile("about.html");
+      else if (rel.startsWith("docs/") && DOCS_PAGES.includes(rel.slice(5)))
+        html = docsFile(rel.slice(5));
       else if (rel === "docs/overview" || rel === "docs/overview/")
         html = OVERVIEW;
       if (html === undefined) return next();

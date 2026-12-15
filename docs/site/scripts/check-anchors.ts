@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const site = join(here, "..");
 const repo = join(here, "..", "..", "..");
-const pages = ["index.html", "docs.html", "about.html"];
+const pages = ["index.html", "docs.html", "about.html", "modules.html"];
 
 let failures = 0;
 const fail = (msg: string): void => {

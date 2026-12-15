@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pavlus call flow</title>
+<style>
+  body { margin: 0; background: #e6ecf4; font: 15px system-ui; color: #172e4d }
+  main { position: fixed; inset: 0 0 56px; overflow: hidden; touch-action: none; cursor: grab }
+  main:active { cursor: grabbing }
+  img { position: absolute; transform-origin: 0 0; user-select: none; pointer-events: none }
+  footer { position: fixed; inset: auto 0 0; height: 56px; display: flex; align-items: center; justify-content: center; gap: 12px; background: white }
+  button { background: #eef3fb; color: inherit; border: 0; border-radius: 8px; padding: 6px 14px; cursor: pointer; font: 600 17px system-ui }
+  button:hover { background: #dae6fc }
+  output { min-width: 54px; text-align: center; font-variant-numeric: tabular-nums }
+  @media(max-width: 600px) { span { display: none } }
+</style>
+<main aria-label="Pavlus call flow">
+  <img src="data-flow.svg" width="1600" height="900" alt="Browser click through Pavlus client dispatch, HTTP routing and PostgreSQL, then back through JSON, store and DOM updates.">
+</main>
+<footer>
+  <span>Drag to pan · Scroll to zoom</span>
+  <button id="minus" aria-label="Zoom out">−</button>
+  <output></output>
+  <button id="plus" aria-label="Zoom in">+</button>
+  <button id="fit">Fit screen</button>
+</footer>
+<script>
+  const surface = document.querySelector("main")
+  const diagram = document.querySelector("img")
+  const percent = document.querySelector("output")
+  let x, y, scale, base
+  const pointers = new Map()
+
+  function draw() {
+    diagram.style.transform = `translate(${x}px, ${y}px) scale(${scale})`
+    percent.value = Math.round(scale / base * 100) + "%"
+  }
+  function fit() {
+    base = scale = Math.min(surface.clientWidth / 1600, surface.clientHeight / 900)
+    x = (surface.clientWidth - 1600 * scale) / 2
+    y = (surface.clientHeight - 900 * scale) / 2
+    draw()
+  }
+  function zoom(factor, cx = surface.clientWidth / 2, cy = surface.clientHeight / 2) {
+    const next = Math.max(base / 4, Math.min(base * 20, scale * factor))
+    x = cx + (x - cx) * next / scale
+    y = cy + (y - cy) * next / scale
+    scale = next
+    draw()
+  }
+  surface.onwheel = e => {
+    e.preventDefault()
+    zoom(Math.exp(-e.deltaY * 0.002), e.clientX, e.clientY)
+  }
+  surface.onpointerdown = e => {
+    surface.setPointerCapture(e.pointerId)
+    pointers.set(e.pointerId, e)
+  }
+  surface.onlostpointercapture = e => pointers.delete(e.pointerId)
+  surface.onpointermove = e => {
+    const prev = pointers.get(e.pointerId)
+    if (!prev) return
+    pointers.set(e.pointerId, e)
+    if (pointers.size === 2) {
+      const other = [...pointers.values()].find(p => p !== e)
+      const distance = p => Math.hypot(p.clientX - other.clientX, p.clientY - other.clientY)
+      zoom(distance(e) / (distance(prev) || 1), other.clientX, other.clientY)
+    } else {
+      x += e.clientX - prev.clientX
+      y += e.clientY - prev.clientY
+      draw()
+    }
+  }
+  document.querySelector("#plus").onclick = () => zoom(1.3)
+  document.querySelector("#minus").onclick = () => zoom(1 / 1.3)
+  document.querySelector("#fit").onclick = fit
+  window.onresize = fit
+  fit()
+</script>
+</html>

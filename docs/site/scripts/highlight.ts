@@ -218,7 +218,8 @@ export function tsTokens(code: string): Tok[][] {
         continue;
       }
       if (inBlock === "template") {
-        const m = /^`(?:\\.|[^`\\])*`/.exec(rest);
+        // The opening backtick was consumed on a previous line.
+        const m = /^(?:\\.|[^`\\])*`/.exec(rest);
         if (!m) {
           out.push(tok(rest, "str"));
           return out;

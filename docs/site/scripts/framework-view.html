@@ -1,0 +1,224 @@
+<style>
+#framework { position:relative; height:334px; margin-top:12px; color:#192f4d }
+.frameworkPane { width:622px; height:334px; top:0; position:absolute; border-radius:20px; box-shadow:inset 0 0 0 1.5px #cbd9ed; background:#fff }
+#clientFramework { left:6px }
+#serverFramework { right:6px }
+.frameworkPane h2 { position:absolute; inset:0 10px auto; height:54px; margin:0; font-size:19px; letter-spacing:-.3px }
+.frameworkPane h2 span { color:#536c8a; font:15px Menlo,monospace }
+.frameworkPane h2 svg { width:20px; height:20px; color:#36547e; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linejoin:round }
+.frameworkPane h2 button { display:flex; gap:10px; align-items:center; height:100%; width:100%; background:transparent; padding:0 10px; border:0; font:inherit; letter-spacing:inherit; cursor:zoom-in }
+.frameworkPane h2 button:hover { color:#2958cf }
+.frameworkPane h2 button svg:last-child { margin-left:auto }
+.frameworkPane h2 button[aria-pressed=true] { cursor:zoom-out }
+.frameworkPane h2 button[aria-pressed=true] .vertical { display:none }
+#framework .application,#framework .core,#framework .plugin {
+  background:var(--wash); color:var(--ink); border-radius:12px;
+  position:absolute; display:flex; flex-direction:column; align-items:center; justify-content:space-evenly;
+  border:1.6px solid var(--border)
+}
+#framework .application,#framework .core { left:20px; width:290px }
+#framework .application { top:54px; height:108px; --ink:#5341b6; --wash:#f3f1ff; --border:#9a8ced; border:2px dashed var(--border) }
+#framework .core { top:222px; height:92px; --ink:#354d70; --wash:#f1f5fb; --border:#bacde3 }
+#framework h3 { margin:0; font-weight:690; font-size:17px; line-height:21px; display:flex; align-items:baseline; gap:11px }
+#framework h3 span { color:#434e69; font:15px Menlo,monospace }
+#framework .signature { font:14px Menlo,monospace }
+#framework .plugins { position:absolute; left:378px; top:54px; width:224px }
+#framework .plugins h3 { font-size:14px; letter-spacing:1.4px; text-transform:uppercase; color:#63758d; justify-content:center; line-height:16px }
+#framework .plugin { position:relative; height:74px; margin-top:7px; border-width:1.5px }
+#framework .plugin h4 { font-size:16px; margin:0; line-height:20px }
+#framework .dom { --ink:#a45008; --wash:#fff7eb; --border:#efb16f }
+#framework .http { --ink:#096c9a; --wash:#edf9ff; --border:#79bfe1 }
+#framework .store,#framework .requests { --ink:#05705b; --wash:#edfaf4; --border:#7ac8ae }
+#framework .postgres { --ink:#36598d; --wash:#eef4ff; --border:#8caee0 }
+#framework .functions { display:flex; align-items:center; gap:3px; justify-content:center; font:14px Menlo,monospace }
+#framework button[data-call] { color:inherit; border:1px solid transparent; background:#ffffffb8; font:inherit; padding:5px; border-radius:6px; white-space:nowrap; line-height:18px }
+#framework .application button { padding-inline:3px }
+#framework button[data-call]:hover { background:white; border-color:currentColor }
+#framework button[data-call].inStage { font-weight:650; border-color:var(--accent); color:var(--accent); background:white }
+#framework button[data-call][aria-current] { color:white; background:var(--accent) }
+#framework .requests output { font:12px Menlo,monospace }
+#framework .requests output:before { content:"rid " }
+#serverFramework :is(.core,.application) { right:20px; left:auto }
+#serverFramework .plugins { left:20px }
+#framework .paths { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible }
+#framework .paths text { fill:#465b76; font:600 15px system-ui; text-anchor:middle }
+#framework .paths path { fill:none; stroke:#92a6c1; stroke-width:1.8; marker-end:url(#fwArrow) }
+#framework .paths path.exchange { marker-start:url(#fwArrow) }
+#framework .paths path.inStage { stroke:var(--accent); stroke-width:2.6; marker-start:none; marker-end:url(#fwActive) }
+#framework .paths path.inStage.reverse { marker-start:url(#fwActive); marker-end:none }
+#framework .paths marker path { stroke:none; fill:#92a6c1; marker:none }
+#framework #fwActive path { fill:var(--accent) }
+#framework .moving { fill:var(--accent); stroke:white; stroke-width:1.5 }
+#framework .bridge { position:absolute; top:0; left:608px; width:144px; height:334px; pointer-events:none }
+#framework .bridge text { font:600 14px Menlo,monospace }
+#framework .bridge .down { display:none }
+#sceneWorld.folded #framework { height:740px }
+.folded #serverFramework { top:406px }
+.folded .frameworkPane { left:6px; right:auto }
+.folded #framework .bridge { top:0; left:0; width:634px; height:740px }
+.folded #framework .bridge .across { display:none }
+.folded #framework .bridge .down { display:block }
+</style>
+<div id="framework" role="region" aria-label="Pavlus framework">
+  <div id="clientFramework" class="frameworkPane">
+    <h2><svg aria-hidden="true" viewBox="0 0 20 20"><rect x="1.5" y="3" width="17" height="14" rx="2"/><path d="M2 7h16M5 5h1m1 0h1"/></svg>Frontend framework <span>@pavlus/client</span></h2>
+    <div class="application">
+      <h3>Application <span>Projects</span></h3>
+      <div class="signature">app(message, state) → Effect[]</div>
+      <div class="functions"><button data-call="5">load()</button><button data-call="36">loaded()</button><button data-call="44">paint()</button><button data-call="45">diff()</button></div>
+    </div>
+    <div class="core">
+      <h3>Core <span>createApp()</span></h3>
+      <div class="functions"><button data-call="2">dispatch()</button><button data-call="7">perform()</button></div>
+    </div>
+    <div class="plugins">
+      <h3>Plugins</h3>
+      <div class="plugin dom">
+        <h4>DOM plugin</h4>
+        <div class="functions"><button data-call="1">click</button><button data-call="48">insertBefore()</button></div>
+      </div>
+      <div class="plugin http">
+        <h4>HTTP plugin</h4>
+        <div class="functions"><button data-call="8">fetch()</button><button data-call="33">loaded</button></div>
+      </div>
+      <div class="plugin store">
+        <h4>Store plugin</h4>
+        <div class="functions"><button data-call="39">store.set</button><button data-call="41">paint</button></div>
+      </div>
+    </div>
+  </div>
+  <div id="serverFramework" class="frameworkPane">
+    <h2><svg aria-hidden="true" viewBox="0 0 20 20"><rect x="2" y="2" width="16" height="6" rx="1.5"/><rect x="2" y="12" width="16" height="6" rx="1.5"/><path d="M5 5h2m-2 10h2"/></svg>Backend framework <span>@pavlus/server</span></h2>
+    <div class="application">
+      <h3>Application <span>Projects API</span></h3>
+      <div class="signature">app(message, state) → Effect[]</div>
+      <div class="functions"><button data-call="17">projects.list</button><button data-call="29">projects.listed</button></div>
+    </div>
+    <div class="core">
+      <h3>Core <span>createServerApp()</span></h3>
+      <div class="functions"><button data-call="27">dispatch()</button><button data-call="14">route</button><button data-call="20">perform()</button></div>
+    </div>
+    <div class="plugins">
+      <h3>Plugins</h3>
+      <div class="plugin postgres">
+        <h4>PostgreSQL plugin</h4>
+        <div class="functions"><button data-call="23">runQuery()</button><button data-call="24">SQL</button><button data-call="25">rows</button></div>
+      </div>
+      <div class="plugin http">
+        <h4>HTTP plugin</h4>
+        <div class="functions"><button data-call="9">onRequest()</button><button data-call="32">respond()</button></div>
+      </div>
+      <div class="plugin requests">
+        <h4>Requests plugin</h4>
+        <div class="functions"><button data-call="15">getState()</button><output id="contextId" aria-label="Request ID"></output></div>
+      </div>
+    </div>
+  </div>
+  <svg class="paths bridge" aria-hidden="true">
+    <defs>
+      <marker id="fwArrow" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z"/></marker>
+      <marker id="fwActive" markerWidth="9" markerHeight="9" refX="9" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9Z"/></marker>
+    </defs>
+    <g class="across">
+      <path data-wire="get" d="M0 180H144"/><text x="72" y="170">GET</text>
+      <path data-wire="json" d="M144 210H0"/><text x="72" y="232">JSON</text>
+    </g>
+    <g class="down">
+      <path data-wire="get" d="M608 210H617V355H6V615H26"/><text x="317" y="348">GET</text>
+      <path data-wire="json" d="M26 587H17V385H628V180H608"/><text x="317" y="401">JSON</text>
+    </g>
+  </svg>
+</div>
+<template id="frameworkWires">
+  <svg class="paths" viewBox="0 0 622 334" aria-hidden="true">
+    <path data-wire="message" d="M52 222V162"/>
+    <text x="100" y="197">Message</text>
+    <path data-wire="effects" d="M258 162V222"/>
+    <text x="220" y="197">Effects</text>
+    <path class="exchange" data-wire="top" d="M310 237H328V114H378"/>
+    <path class="exchange" data-wire="http" d="M310 267H345V195H378"/>
+    <path class="exchange" data-wire="state" d="M310 296H361V276H378"/>
+  </svg>
+</template>
+<script>
+function createFrameworkView(stageForCall,showCall,focus) {
+  const panel=document.getElementById("framework")
+  const sides=["client","server"]
+  const wires={}
+  for(const side of sides){
+    const pane=document.getElementById(side+"Framework")
+    const heading=pane.querySelector("h2")
+    const zoom=document.createElement("button")
+    zoom.dataset.label="Zoom to "+(side==="client"?"frontend":"backend")+" framework"
+    zoom.title=zoom.dataset.label
+    zoom.setAttribute("aria-pressed","false")
+    zoom.append(...heading.childNodes)
+    zoom.insertAdjacentHTML("beforeend",'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12 12L19 19M5 8h6"/><path class="vertical" d="M8 5v6"/></svg>')
+    zoom.onclick=()=>focus(pane)
+    heading.append(zoom)
+    const paths=document.getElementById("frameworkWires").content.firstElementChild.cloneNode(true)
+    if(side==="server"){
+      for(const path of paths.querySelectorAll("path"))path.setAttribute("transform","translate(622 0) scale(-1 1)")
+      for(const label of paths.querySelectorAll("text"))label.setAttribute("x",622-Number(label.getAttribute("x")))
+    }
+    pane.append(paths)
+    for(const path of paths.querySelectorAll("path"))wires[side+"."+path.dataset.wire]=path
+  }
+  const blocks=Array.from(panel.querySelectorAll("button[data-call]"),btn=>{
+    const call=Number(btn.dataset.call)-1
+    btn.onclick=()=>showCall(call)
+    return {btn,call,stage:stageForCall(call)}
+  }).sort((a,b)=>a.call-b.call)
+
+  // Plugin links run from the core to the plugin. A minus sign follows a
+  // message in the other direction, back into the dispatch queue.
+  const routes=[
+    ["-client.top","client.message"],
+    ["client.effects","client.http","get"],
+    ["-server.http","server.state","server.message","server.effects","server.top"],
+    ["-server.top"],
+    ["server.message","server.effects","server.http","json"],
+    ["-client.http","client.message","client.effects","client.state"],
+    ["-client.state","client.message","client.effects","client.top"]
+  ]
+  const dot=document.createElementNS("http://www.w3.org/2000/svg","circle")
+  dot.setAttribute("class","moving")
+  dot.setAttribute("r",6)
+  let legs=[],distance=0
+  function select(stage,call) {
+    const group=blocks.filter(block=>block.stage===stage)
+    const active=group.findLast(block=>block.call<=call)??group[0]
+    for(const block of blocks){
+      block.btn.classList.toggle("inStage",block.stage===stage)
+      if(block===active) block.btn.setAttribute("aria-current","step")
+      else block.btn.removeAttribute("aria-current")
+    }
+    for(const path of panel.querySelectorAll("path.inStage"))path.classList.remove("inStage","reverse")
+    const bridge=panel.closest(".folded")?".down":".across"
+    distance=0
+    legs=routes[stage].map(id=>{
+      const reverse=id.startsWith("-")
+      const key=reverse?id.slice(1):id
+      const path=wires[key]||panel.querySelector(bridge+' [data-wire="'+key+'"]')
+      path.classList.add("inStage")
+      path.classList.toggle("reverse",reverse)
+      const length=path.getTotalLength()
+      distance+=length
+      return {path,length,reverse,end:distance}
+    })
+    return active.btn.closest(".frameworkPane")
+  }
+  function draw(progress) {
+    if(!legs.length||progress<=0||progress>=1){dot.remove();return}
+    const at=distance*progress
+    const leg=legs.find(leg=>leg.end>=at)
+    const {path,length,reverse,end}=leg
+    const point=path.getPointAtLength(reverse?end-at:length-(end-at))
+    if(dot.parentNode!==path.parentNode)path.parentNode.append(dot)
+    dot.setAttribute("transform",path.getAttribute("transform")||"")
+    dot.setAttribute("cx",point.x)
+    dot.setAttribute("cy",point.y)
+  }
+  return {select,draw}
+}
+</script>
