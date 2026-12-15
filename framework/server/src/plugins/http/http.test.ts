@@ -761,6 +761,8 @@ describe("graceful close", () => {
       {},
       [delay],
     );
+    // The port getter returns zero once the listener has closed.
+    const port = http.port;
     const inflight = request(http);
     await until(() => delay.live() === 1);
     const down = server.shutdown({ timeoutMs: 3000 });
@@ -768,7 +770,7 @@ describe("graceful close", () => {
     expect(r.text).toBe("finished");
     expect(r.headers.connection).toBe("close");
     await down;
-    await expect(request({ port: http.port })).rejects.toThrow();
+    await expect(request({ port })).rejects.toThrow();
     expect(http.server.listening).toBe(false);
     expect(server.stats()).toMatchObject({ active: 0, timers: 0, forced: 0 });
     expect(http.stats()).toMatchObject({ conns: 0, timers: 0, socketsOpen: 0 });
