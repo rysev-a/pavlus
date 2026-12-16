@@ -1,11 +1,10 @@
 <style>
-body.playback #desk:not(:fullscreen,.expanded) { min-height:min(430px,100dvh) }
-#player { --accent:#2958cf; --tint:#e9efff; display:flex; flex-direction:column; flex:1; min-height:0; min-width:0 }
+#player { --accent:#2958cf; --tint:#e9efff; display:flex; position:relative; flex:1; min-height:0; min-width:0; background:radial-gradient(#d0ddee .95px, transparent 1px) #f1f5fb; background-size:18px 18px }
 #player.returning { --accent:#007765; --tint:#dcf6ef }
 #scene { position:relative; overflow:clip; touch-action:none; cursor:grab; flex:1; min-height:0; min-width:0 }
 #scene:active { cursor:grabbing }
-#sceneWorld { position:absolute; width:1360px; top:0; left:0; transform-origin:0 0; user-select:none }
-#sceneWorld.folded { width:634px }
+#sceneWorld { --column:622px; --gutter:104px; --inset:6px; position:absolute; width:calc(2 * (var(--column) + var(--inset)) + var(--gutter)); top:0; left:0; transform-origin:0 0; user-select:none }
+#sceneWorld.folded { width:calc(var(--column) + 2 * var(--inset)) }
 #machines { display:block; width:100%; height:auto }
 #scene .machine:focus-visible { outline:2px solid #6b95ea }
 #liveProjects { font:600 14px/28px system-ui; overflow:auto; height:100%; color:#12233c }
@@ -18,7 +17,19 @@ body.playback #desk:not(:fullscreen,.expanded) { min-height:min(430px,100dvh) }
 #scene .tag { fill:#56708f; font:500 14px ui-monospace,Menlo,monospace }
 #scene .frame { fill:#ffffffed; stroke:#d4dfed; stroke-width:1.6 }
 #scene .wire { fill:none; stroke-width:2.5; stroke-linecap:round }
-#scene .link { opacity:.62 }
+#scene .link { opacity:.76; cursor:pointer }
+#scene .link:hover,#scene .link:focus-visible { opacity:1 }
+#scene .link .badge { fill:currentColor; stroke:none; paint-order:normal; font-size:14px }
+#scene .link.active .badge { fill:white }
+#scene .link.active .stepBadge { fill:currentColor }
+#scene .link:hover .stepBadge { stroke:currentColor; stroke-width:2 }
+#scene .packet { fill:var(--accent); pointer-events:none; filter:drop-shadow(0 1px 3px #162c5426) }
+#scene .packet .moving { stroke:white; stroke-width:3 }
+#player.animate .link { transition:opacity .25s }
+#player.animate .base { transition:fill .26s,stroke .26s }
+#player.animate .symbol { transition:color .26s }
+#motion[aria-pressed=true] .slash { display:none }
+@media(max-width:900px) { #motion span { display:none } }
 #scene .link.active { opacity:1 }
 #scene .link.active .wire { stroke-width:4 }
 #scene .link text { fill:currentColor; font:700 14px Menlo,monospace; paint-order:stroke; stroke:#faffff; stroke-width:6; stroke-linejoin:round }
@@ -28,7 +39,9 @@ body.playback #desk:not(:fullscreen,.expanded) { min-height:min(430px,100dvh) }
 #scene .machine.active .host { fill:var(--accent) }
 #scene .machine:hover .base,#scene .machine:focus-visible .base { stroke:#6284cb; stroke-width:3 }
 #scene .symbol { fill:none; stroke:currentColor; color:#28476e; stroke-linecap:round; stroke-linejoin:round; stroke-width:4 }
-#scene .machine.active .symbol { color:var(--accent) }
+#scene .machine.active .symbol { color:var(--accent); transform:translateY(-14px) scale(calc(1 + .06 * var(--pulse,0))) }
+#scene .activity { fill:url(#machineGlow); stroke:none; opacity:0 }
+#scene .machine.active .activity { opacity:var(--pulse,0) }
 #scene .symbol text { fill:currentColor; stroke:none; font-weight:750 }
 #scene .screenLabel { font-size:14px }
 #scene .screenButton { fill:#fff; font-weight:650; font-size:15px }
@@ -37,16 +50,59 @@ body.playback #desk:not(:fullscreen,.expanded) { min-height:min(430px,100dvh) }
 @media(max-width:850px) {
   #scene .tag { font-size:17px }
   #scene .host { font-size:20px }
-  #scene .link text { font-size:17px }
+  #scene .link text { font-size:15px }
+  #sceneWorld.folded .link[data-stage="1"] text { font-size:12px }
 }
 </style>
 <div id="player">
-  <div id="scene">
-    <div id="sceneWorld">
+ <div id="hud">
+  <div id="identity"><a href="index.html">← Pavlus</a><span class="divider">/</span><strong>Data flow</strong><span id="requestMode" role="status">Sample · GET /projects</span></div>
+  <nav class="controls" aria-label="Canvas">
+    <button id="sceneOut" aria-label="Zoom out">−</button>
+    <button id="sceneScale" title="Reset zoom and position" aria-label="Reset zoom and position">100%</button>
+    <button id="sceneIn" aria-label="Zoom in">+</button>
+    <button id="sceneFit" title="Fit the whole canvas">Fit</button>
+    <button id="focusImports" title="Zoom to file imports" aria-label="Zoom to file imports" aria-pressed="false">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1" y="7" width="6" height="6" rx="1.3"/><rect x="13" y="1" width="6" height="6" rx="1.3"/><rect x="13" y="13" width="6" height="6" rx="1.3"/><path d="M7 10h3V4h3m-3 6v6h3"/></svg><span>Imports</span>
+    </button>
+    <span class="separator"></span>
+    <button id="motion" aria-pressed="false" aria-label="Animate data flow">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <circle cx="13.5" cy="10" r="5"/><path d="M3 6h3M1 10h4M3 14h3"/>
+        <path class="slash" d="M3 2L18 18"/>
+      </svg><span>Motion</span>
+    </button>
+    <div class="speedControl" title="Animation speed">
+      <input id="speed" type="range" min="0.25" max="4" step="0.25" value="1" aria-label="Animation speed">
+      <output id="speedValue" for="speed">1×</output>
+    </div>
+    <button id="full" aria-pressed="false" aria-label="Fullscreen canvas" title="Fullscreen canvas">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 20 20"><path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13"/></svg>
+    </button>
+  </nav>
+ </div>
+  <main id="scene" aria-label="Interactive request flow">
+  <div id="sceneWorld">
+    <aside id="rail" aria-label="Scenario steps">
+      <button id="run" title="Play the request. Space pauses or resumes." aria-keyshortcuts="Space">
+        <svg viewBox="0 0 16 18" aria-hidden="true"><path class="playIcon" d="M1 2Q1 0 3 1L15 8Q16 9 15 10L3 17Q1 18 1 16Z"/><path class="pauseIcon" d="M1 1h5v16H1zM10 1h5v16h-5z"/></svg>
+        <span>Play</span>
+      </button>
+      <div id="timeline">
+        <div class="timelineTrack" aria-hidden="true"></div>
+        <input id="runtimeSteps" type="range" min="1" value="1" step="1" aria-label="Scenario step">
+      </div>
+      <div id="activeStep" role="status"><span id="counter"></span><span id="stepName"></span></div>
+    </aside>
     <svg id="machines" viewBox="0 0 1360 302" aria-labelledby="runtimeTitle runtimeDesc">
       <title id="runtimeTitle">From a browser click to PostgreSQL and back</title>
       <desc id="runtimeDesc">The page sends a click to client code in V8. The Node.js server receives an HTTP request, queries the primary database and returns JSON. The client updates the page.</desc>
       <defs>
+        <radialGradient id="machineGlow">
+          <stop stop-color="var(--accent)" stop-opacity=".32"/>
+          <stop offset=".66" stop-color="var(--accent)" stop-opacity=".18"/>
+          <stop offset="1" stop-color="var(--accent)" stop-opacity="0"/>
+        </radialGradient>
         <g id="cyl" stroke="currentColor" fill="none" stroke-width="4">
           <ellipse cy="-23" rx="29" ry="10"/>
           <path d="M-29 -23v46a29 10 0 0 0 58 0v-46M-29 0a29 10 0 0 0 58 0"/>
@@ -55,7 +111,7 @@ body.playback #desk:not(:fullscreen,.expanded) { min-height:min(430px,100dvh) }
         <marker id="receiveHead" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L12 6L0 12Z" fill="#007765"/></marker>
       </defs>
       <g id="web" class="machine" role="button" tabindex="0" aria-label="Load projects">
-        <rect class="frame" x="-131" y="-141" width="598" height="282" rx="18"/>
+        <rect class="frame" x="-139" y="-141" width="622" height="282" rx="18"/>
         <text class="host" y="-105">Browser UI</text>
         <rect class="base" x="-114" y="-82" width="228" height="170" rx="15"/>
         <rect x="-106" y="-74" width="212" height="153" rx="10" fill="white" stroke="#b4c6df" stroke-width="2"/>
@@ -81,6 +137,7 @@ body.playback #desk:not(:fullscreen,.expanded) { min-height:min(430px,100dvh) }
         <text class="host" y="-105">Client code</text>
         <rect class="base" x="-87" y="-82" width="174" height="170" rx="18"/>
         <g class="symbol" transform="translate(0 -14)">
+          <circle class="activity" r="68"/>
           <path d="M0 -46L42 -22V23L0 47L-42 23V-22Z"/>
           <text y="11" style="font-size:33px;letter-spacing:-1px">V8</text>
         </g>
@@ -92,6 +149,7 @@ body.playback #desk:not(:fullscreen,.expanded) { min-height:min(430px,100dvh) }
         <text class="host" y="-105">Node.js server</text>
         <rect class="base" x="-98" y="-82" width="196" height="170" rx="15"/>
         <g class="symbol" transform="translate(0 -14)">
+          <circle class="activity" r="68"/>
           <rect x="-45" y="-38" width="90" height="31" rx="7"/>
           <rect x="-45" y="7" width="90" height="31" rx="7"/>
           <path d="M-31 -23h2m12 0h2m-16 46h2m12 0h2M16 -23h14M16 23h14"/>
@@ -104,44 +162,93 @@ body.playback #desk:not(:fullscreen,.expanded) { min-height:min(430px,100dvh) }
         <text class="host" y="-105">PostgreSQL</text>
         <rect class="base" x="-100" y="-82" width="209" height="170" rx="15"/>
         <g class="symbol" transform="translate(0 -14)">
+          <circle class="activity" r="68"/>
           <use href="#cyl" transform="scale(1.25)"/>
         </g>
         <text class="status" y="61">Single instance</text>
         <text class="tag" y="119">flow_example</text>
       </g>
       <g id="links"></g>
-      <g id="packet" pointer-events="none">
-        <circle r="16" opacity=".15"/><circle r="9" stroke="#fff" stroke-width="2.5"/>
-        <path d="M-4 -1H4M-4 2H1" stroke="white" stroke-width="1.6"/>
-      </g>
     </svg>
     <!-- framework -->
+    <!-- imports -->
     </div>
-  </div>
+  </main>
+  <aside id="callPanel" aria-label="Call data">
+    <header>
+      <div class="callTitle">
+        <h2>Call data</h2>
+        <span id="inspectedName"></span>
+      </div>
+      <select id="traceCall" aria-label="Inspect a function call" aria-describedby="action"></select>
+      <p id="action"></p>
+    </header>
+    <div id="dataTabs" role="group" aria-label="Call data to display"></div>
+    <div class="jsonPanels">
+      <section>
+        <h3 id="inputLabel"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M10 3h5v12h-5M2 9h9M7 5l4 4-4 4"/></svg>Input</h3>
+        <code tabindex="0" aria-labelledby="inputLabel"></code>
+      </section>
+      <section>
+        <h3 id="contextLabel"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M7 2Q4 2 4 5V7L2 9l2 2v2q0 3 3 3M11 2q3 0 3 3v2l2 2-2 2v2q0 3-3 3"/></svg>Context</h3>
+        <code tabindex="0" aria-labelledby="contextLabel"></code>
+      </section>
+      <section>
+        <h3 id="outputLabel"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M8 3H3v12h5M7 9h9M12 5l4 4-4 4"/></svg>Output</h3>
+        <code tabindex="0" aria-labelledby="outputLabel"></code>
+      </section>
+    </div>
+  </aside>
 </div>
 <script>
 const player=(()=>{
   const get=id=>document.getElementById(id)
   const root=get("player")
-  const packet=get("packet")
+  const speed=get("speed")
+  function showSpeed(){
+    const label=speed.valueAsNumber+"×"
+    get("speedValue").value=label
+    speed.setAttribute("aria-valuetext",label)
+  }
+  speed.oninput=showSpeed
+  showSpeed()
+  const packet=createPacket(get("machines"),"packet")
   const reduce=matchMedia("(prefers-reduced-motion: reduce)")
+  // Follow the system preference until the viewer chooses a mode here.
+  const motion=get("motion")
+  const motionKey="pavlus.flow.motion"
+  let preference=null
+  try {preference=localStorage.getItem(motionKey)} catch {}
+  function syncMotion(){
+    const enabled=preference===null?!reduce.matches:preference==="on"
+    root.classList.toggle("animate",enabled)
+    motion.setAttribute("aria-pressed",enabled)
+    motion.title=enabled?"Turn off moving circles and icon highlights":"Animate the request on all three layers"
+  }
+  syncMotion()
+  motion.onclick=()=>{
+    preference=root.classList.contains("animate")?"off":"on"
+    try {localStorage.setItem(motionKey,preference)} catch {}
+    syncMotion()
+    draw()
+  }
   const machines=["web","engine","node","db"].map(get)
-  // Representative source statement and final call number in each stage.
+  // Each runtime arrow is a shortcut to a call within a longer phase.
+  // [Phase name, call on the arrow, final call in the phase]
   const stages=[
-    ["Click button",1,4],["Fetch projects",5,8],["Route request",14,23],
-    ["Query PostgreSQL",24,24],["Reply with JSON",29,32],
-    ["Update state",36,43],["Paint list",44,48]
+    ["Click button",1,1],["Fetch projects",5,8],["Route request",23,23],
+    ["Query PostgreSQL",25,25],["Reply with JSON",29,32],
+    ["Update state",45,47],["Paint list",48,48]
   ]
-  let selectedCall=null
-  const callIndex=()=>selectedCall??stages[index][1]-1
+  // Calls are zero-based in the player. The diagram and trace use one-based labels.
+  const startOf=i=>i===0?0:stages[i-1][2]
   const stageForCall=call=>stages.findIndex(stage=>stage[2]>call)
-  const showCall=call=>seek(stageForCall(call),call)
-  const framework=createFrameworkView(stageForCall,showCall,pane=>{
-    if(focused===pane) fitScene()
-    else focusFramework(pane)
-  })
-  const steps=get("runtimeSteps")
-  let index=0, progress=0, running=false, lastTime, animation
+  const isReply=call=>call+1>=stages[3][1]
+  const jump=i=>seek(stages[i][1]-1)
+  const framework=createFrameworkView(stageForCall,seek,focus)
+  const track=get("timeline")
+  const run=get("run")
+  let call=0,index=0,progress=0,running=false,lastTime,animation
   let rowCount=2, patchCount=2, live=false
   const links=[]
   const scene=get("scene")
@@ -151,44 +258,63 @@ const player=(()=>{
     dx=x
     dy=y
     world.style.transform="translate("+x+"px,"+y+"px) scale("+base*magnification+")"
-    scene.style.backgroundPosition=x+"px "+y+"px"
+    root.style.backgroundPosition=x+"px "+y+"px"
     get("sceneScale").textContent=Math.round(magnification*100)+"%"
   }
+  const hud=get("hud")
+  const graph=get("imports")
+  const graphZoom=get("focusImports")
+  let top=0, homeHeight=0, framing="home"
+  const centerY=()=>top+(scene.clientHeight-top)/2
   function setFocus(pane){
     if(focused===pane)return
     for(const element of [focused,pane]){
       if(!element)continue
-      const zoom=element.querySelector("h2 button")
+      const zoom=element===graph?graphZoom:element.querySelector("h2 button")
       zoom.setAttribute("aria-pressed",element===pane)
-      zoom.title=element===pane?"Fit both diagrams":zoom.dataset.label
+      zoom.title=element===pane?"Return to the request":zoom.dataset.label
     }
     focused=pane
   }
-  function fitScene(){
+  function fitScene(mode="fit"){
     setFocus(null)
-    magnification=1
-    moveScene((scene.clientWidth-world.offsetWidth*base)/2,(scene.clientHeight-world.offsetHeight*base)/2)
-  }
-  function focusFramework(pane){
-    setFocus(pane)
-    const scale=Math.min((scene.clientWidth-24)/pane.offsetWidth,(scene.clientHeight-24)/pane.offsetHeight)
+    framing=mode
+    const height=mode==="home"?homeHeight:world.offsetHeight
+    const scale=Math.min((scene.clientWidth-18)/world.offsetWidth,Math.max(1,scene.clientHeight-top-18)/height)
     magnification=scale/base
-    const framework=get("framework")
-    moveScene(scene.clientWidth/2-(framework.offsetLeft+pane.offsetLeft+pane.offsetWidth/2)*scale,
-      scene.clientHeight/2-(framework.offsetTop+pane.offsetTop+pane.offsetHeight/2)*scale)
+    moveScene((scene.clientWidth-world.offsetWidth*scale)/2,centerY()-height*scale/2)
   }
-  function scaleScene(factor,x=scene.clientWidth/2,y=scene.clientHeight/2){
+  function focus(pane){
+    if(focused===pane) return fitScene("home")
+    zoomTo(pane)
+  }
+  function zoomTo(pane){
+    setFocus(pane)
+    const scale=Math.min((scene.clientWidth-24)/pane.offsetWidth,Math.max(1,scene.clientHeight-top-24)/pane.offsetHeight)
+    magnification=scale/base
+    let x=pane.offsetWidth/2,y=pane.offsetHeight/2
+    for(let node=pane;node!==world;node=node.offsetParent){
+      x+=node.offsetLeft
+      y+=node.offsetTop
+    }
+    moveScene(scene.clientWidth/2-x*scale,centerY()-y*scale)
+  }
+  graphZoom.dataset.label=graphZoom.title
+  graphZoom.onclick=()=>focus(graph)
+  function scaleScene(factor,x=scene.clientWidth/2,y=centerY()){
     setFocus(null)
-    const ratio=Math.max(.15,Math.min(15,magnification*factor))/magnification
+    framing="free"
+    const ratio=Math.max(.15,Math.min(18,magnification*factor))/magnification
     magnification*=ratio
     moveScene(x-(x-dx)*ratio,y-(y-dy)*ratio)
   }
   get("sceneOut").onclick=()=>scaleScene(.8)
   get("sceneIn").onclick=()=>scaleScene(1.25)
-  get("sceneFit").onclick=fitScene
-  bindCanvas(scene,(x,y)=>{setFocus(null);moveScene(dx+x,dy+y)},scaleScene)
+  get("sceneFit").onclick=()=>fitScene()
+  get("sceneScale").onclick=()=>fitScene("home")
+  bindCanvas(scene,(x,y)=>{setFocus(null);framing="free";moveScene(dx+x,dy+y)},scaleScene)
 
-  const svg=(tag,attrs)=>{
+  const svg=(tag,attrs={})=>{
     const el=document.createElementNS("http://www.w3.org/2000/svg",tag)
     for (const [k,v] of Object.entries(attrs)) el.setAttribute(k,v)
     return el
@@ -197,109 +323,140 @@ const player=(()=>{
   // database below the browser and connects the two rows vertically.
   const layout=()=>{
     const small=world.classList.contains("folded")
-    get("machines").setAttribute("viewBox",small?"0 0 630 676":"0 0 1360 302")
-    const positions=small?[[145,151],[477,151],[477,525],[153,525]]:[[137,151],[469,151],[828,151],[1204,151]]
+    get("machines").setAttribute("viewBox",small?"0 0 634 678":"0 0 1360 302")
+    // Match the column edges of the framework and file panels. The server
+    // and database occupy the same width as the browser and client together.
+    const positions=small?[[145,151],[477,151],[490,527],[152,527]]:[[145,151],[477,151],[870,151],[1208,151]]
     machines.forEach((g,i)=>g.setAttribute("transform","translate("+positions[i]+")"))
     const lanes=small?[
-      [259,127,390,127],[485,293,485,383],[379,501,262,501],
-      [262,554,379,554],[450,383,450,293],[390,180,259,180]
+      [259,127,390,127],[485,292,485,385],[392,503,261,503],
+      [261,556,392,556],[450,385,450,292],[390,180,259,180]
     ]:[
-      [251,127,382,127],[556,127,730,127],[926,127,1104,127],
-      [1104,180,926,180],[730,180,556,180],[382,180,251,180]
+      [259,127,390,127],[564,127,772,127],[968,127,1108,127],
+      [1108,180,968,180],[772,180,564,180],[390,180,259,180]
     ]
-    const labels=["load","GET /projects","SELECT",rowCount+" rows","200 JSON",patchCount+" patches"]
+    const labels=["load","GET /projects","SELECT",rowCount+(rowCount===1?" row":" rows"),"200 JSON",patchCount+(patchCount===1?" patch":" patches")]
     get("links").replaceChildren()
     links.length=0
-    lanes.forEach(([x,y,u,v],i)=>{
+    stages.forEach((_,i)=>{
       const color=i<3?"#2958cf":"#007765"
-      const link=svg("g",{class:"link",color})
-      const wire=svg("path",{class:"wire",d:"M"+x+" "+y+"L"+u+" "+v,stroke:color,"marker-end":i<3?"url(#sendHead)":"url(#receiveHead)"})
-      const label=svg("text",{x:(x+u)/2,y:(y+v)/2+(i<3?-17:29)})
-      if (x===u) {
-        label.setAttribute("x",i===1?500:435)
-        label.setAttribute("y",343)
-        label.style.textAnchor=i===1?"start":"end"
-        label.style.fontSize="15px"
-      }
-      label.textContent=labels[i]
-      link.append(wire,label)
+      const link=svg("g",{class:"link",color,role:"button",tabindex:0,"data-stage":i,"aria-label":stages[i][0]})
+      const [x,y,u,v]=lanes[i]||[0,0,0,0]
+      if(i<6)link.append(svg("path",{class:"wire",d:"M"+x+" "+y+"L"+u+" "+v,stroke:color,"marker-end":i<3?"url(#sendHead)":"url(#receiveHead)"}))
+      const label=svg("text",{y:5})
+      label.textContent=labels[i]||""
+      const caption=svg("g")
+      caption.append(label)
+      link.append(caption)
       get("links").append(link)
-      links.push({link,x,y,u,v,color})
+      const maxWidth=i===6?0:x===u?128:Math.abs(u-x)-38
+      if(label.getComputedTextLength()>maxWidth){
+        label.setAttribute("textLength",maxWidth)
+        label.setAttribute("lengthAdjust","spacingAndGlyphs")
+      }
+      const width=label.getComputedTextLength()+32
+      let cx=(x+u)/2-width/2,cy=(y+v)/2+(i<3?-23:25)
+      if(x===u){cx=i===1?x+6:x-9-width;cy=(y+v)/2}
+      if(i===6){cx=positions[0][0]-98;cy=40}
+      caption.setAttribute("transform","translate("+cx+" "+cy+")")
+      label.setAttribute("x",width/2+16)
+      const badge=svg("text",{x:12,y:5,class:"badge"})
+      badge.textContent=String(stages[i][1]).padStart(2,"0")
+      caption.append(svg("rect",{x:0,y:-11,width:25,height:22,rx:6,class:"stepBadge",fill:i<3?"#dfebff":"#cff2ea"}),badge)
+      caption.append(svg("rect",{x:-3,y:-14,width:width+6,height:28,fill:"transparent"}))
+      link.onclick=()=>jump(i)
+      link.onkeydown=e=>{
+        if(e.key==="Enter"||e.key===" "){e.preventDefault();jump(i)}
+      }
+      links.push(link)
     })
+    packet.layout(links.map(link=>{
+      const path=link.querySelector(".wire")
+      return path?[{path}]:[]
+    }))
     highlight()
-    draw()
   }
   function highlight(){
     machines.forEach((m,i)=>m.classList.toggle("active",i===Math.min(index,6-index)))
-    links.forEach(({link},i)=>link.classList.toggle("active",i===index))
-    packet.style.display=index===6?"none":""
-    if(links[index]) packet.setAttribute("fill",links[index].color)
+    links.forEach((link,i)=>link.classList.toggle("active",i===index))
   }
-  function showStage(){
-    root.classList.toggle("returning",index>=3)
+  function showStage(template=false){
+    index=stageForCall(call)
+    root.classList.toggle("returning",isReply(call))
     highlight()
-    const pane=framework.select(index,callIndex())
+    const pane=framework.select(index,call)
+    imports.markRequest(index)
     // A heading zoom follows the selected framework. Free panning and wheel
     // zoom release that focus so the user's own framing survives each step.
-    if(focused&&focused!==pane)focusFramework(pane)
-    followRuntime(index,callIndex(),index===0&&selectedCall===null)
-    get("chipLabel").textContent=["JavaScript","load()","waiting","waiting","waiting","diff()","ready"][index]
+    if(focused?.classList.contains("frameworkPane")&&focused!==pane)zoomTo(pane)
+    followRuntime(stages[index][0],call,template)
+    const painted=call===locations.length-1
+    get("chipLabel").textContent=painted?"ready":["JavaScript","load()","waiting","waiting","waiting","loaded()","paint()"][index]
     get("nodeLabel").textContent=["Ready","Ready","Route → SQL","Waiting","Send JSON","Ready","Ready"][index]
-    get("loadState").style.display=index===6?"none":""
-    get("resultState").style.display=index===6&&!live?"":"none"
-    get("liveResult").style.display=index===6&&live?"":"none"
-    get("cursor").style.display=index===0?"":"none"
-    get("uiAction").textContent=index===0?"Load projects":"Loading…"
+    get("loadState").style.display=painted?"none":""
+    get("resultState").style.display=painted&&!live?"":"none"
+    get("liveResult").style.display=painted&&live?"":"none"
+    get("cursor").style.display=call===0?"":"none"
+    get("uiAction").textContent=call===0?"Load projects":"Loading…"
     draw()
   }
   function draw(){
-    const path=links[index]
-    if(path){
-      // A single packet leaves the active component after a short processing delay.
-      const t=reduce.matches ? .5 : Math.min(1,Math.max(0,(progress-.12)/.76))
-      const q=.09+.82*t*t*(3-2*t)
-      packet.setAttribute("transform","translate("+(path.x+(path.u-path.x)*q)+" "+(path.y+(path.v-path.y)*q)+")")
-    }
-    if(index===0) get("cursor").setAttribute("transform",!reduce.matches&&progress>.04&&progress<.16?"translate(-6 -8)":"translate(0 0)")
-    framework.draw(reduce.matches?0:progress)
-    steps.style.setProperty("--progress",progress)
+    const moving=root.classList.contains("animate")&&(running||progress>0)&&progress<1
+    // Each machine processes its calls internally, then hands off on the
+    // last call in its phase. Let the glow subside as the circle emerges.
+    const sending=call+1===stages[index][2]
+    const elapsed=call-startOf(index)+progress
+    const light=smooth(elapsed/.4)*(sending?1-smooth(progress/.4):1)
+    const pulse=light*(.72+.28*Math.cos((elapsed-.4)*Math.PI*.8))
+    get("machines").style.setProperty("--pulse",moving?pulse:0)
+    packet.draw(index,moving&&sending?progress:null)
+    framework.draw(call,moving?progress:null)
+    imports.draw(call,moving?progress:null)
+    if(call===0) get("cursor").setAttribute("transform",moving&&progress>.04&&progress<.45?"translate(-6 -8)":"translate(0 0)")
+    const position=call+(moving?progress:0)
+    track.style.setProperty("--position",Math.min(100,position*100/(locations.length-1))+"%")
+  }
+  function setPlaying(value){
+    running=value
+    run.classList.toggle("playing",value)
+    run.querySelector("span").textContent=value?"Pause":"Play"
+    run.title=value?"Pause playback (Space)":"Play (Space)"
   }
   function pause(){
-    running=false
+    if(!running)return
+    setPlaying(false)
     cancelAnimationFrame(animation)
   }
   function tick(time){
-    progress=Math.min(1,progress+Math.max(0,time-lastTime)*Number(get("speed").value)/3200)
+    progress+=Math.max(0,time-lastTime)*speed.valueAsNumber/1200
     lastTime=time
     if(progress>=1){
-      if(index===6){draw();pause();return}
-      index++
-      selectedCall=null
-      progress=0
+      const advance=Math.min(Math.floor(progress),locations.length-1-call)
+      call+=advance
+      progress=Math.min(1,progress-advance)
       showStage()
+      if(progress===1){pause();return}
     } else draw()
     animation=requestAnimationFrame(tick)
   }
-  function seek(i,call=null){
+  function seek(i,template=false){
     pause()
-    selectedCall=call
-    index=Math.max(0,Math.min(i,stages.length-1))
+    call=Math.max(0,Math.min(i,locations.length-1))
     progress=0
-    showStage()
+    showStage(template)
   }
-  function toggle(){
-    if(running) return pause()
-    if(progress===1) seek(0)
-    running=true
+  function play(start){
+    if(start!==undefined)seek(start)
+    else if(call===0&&progress===0)showStage()
+    setPlaying(true)
     lastTime=performance.now()
     animation=requestAnimationFrame(tick)
   }
-  stages.forEach(([label],i)=>addStep(steps,i,label,i>=3,()=>seek(i)))
   machines.forEach((machine,i)=>{
     machine.onclick=e=>{
       if(get("liveProjects").contains(e.target)) return
       if(i===0) runScenario()
-      else seek(index>=3?6-i:i)
+      else jump(index>=3?6-i:i)
     }
     machine.onkeydown=e=>{
       if(e.key==="Enter"||e.key===" "){e.preventDefault();machine.onclick(e)}
@@ -319,26 +476,51 @@ const player=(()=>{
   let previousWidth=0,previousHeight=0
   function resize(){
     const w=scene.clientWidth,h=scene.clientHeight
-    if(!w||!h||w===previousWidth&&h===previousHeight)return
-    const folded=w<h*1.03
+    const inset=Math.min(h*.6,hud.offsetTop+hud.offsetHeight+6)
+    if(!w||!h||w===previousWidth&&h===previousHeight&&inset===top)return
+    const oldCenter=(previousHeight+top)/2
+    top=inset
+    root.style.setProperty("--panel-top",top+6+"px")
+    const folded=w<570&&w<h
     const reflow=folded!==world.classList.contains("folded")
     const oldBase=base
     if(reflow){
       world.classList.toggle("folded",folded)
       layout()
-      framework.select(index,callIndex())
-      draw()
+      framework.layout()
+      framework.select(index,call)
     }
-    base=Math.min((w-16)/world.offsetWidth,(h-16)/world.offsetHeight)
-    if(focused) focusFramework(focused)
-    else if(!previousWidth||reflow) fitScene()
-    else moveScene(w/2+(dx-previousWidth/2)*base/oldBase,h/2+(dy-previousHeight/2)*base/oldBase)
+    imports.layout()
+    draw()
+    // Give the runtime a legible opening scale. On shorter screens the
+    // import graph continues below the fold. Fit always frames every layer.
+    const available=Math.max(1,h-top-18)
+    // On phones start with the controls and the first row of machines.
+    const rail=get("rail")
+    homeHeight=folded?rail.offsetTop+rail.offsetHeight+306:
+      available/world.offsetHeight<.42?graph.offsetTop+60:world.offsetHeight
+    base=Math.min((w-18)/world.offsetWidth,available/homeHeight)
+    if(focused) zoomTo(focused)
+    else if(!previousWidth||reflow||framing!=="free") fitScene(framing==="fit"?"fit":"home")
+    else moveScene(w/2+(dx-previousWidth/2)*base/oldBase,centerY()+(dy-oldCenter)*base/oldBase)
     previousWidth=w
     previousHeight=h
   }
-  new ResizeObserver(resize).observe(scene)
-  document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()})
-  return {pause,toggle,load,seek,callIndex,showCall,resize,
-    hasSelection:()=>selectedCall!==null||index>0,step:delta=>seek(index+delta),index:()=>index}
+  function init(payloads){
+    load(payloads,false)
+    seek(0,true)
+    resize()
+    // Resizing redraws the timeline and needs the trace and import graph.
+    const observer=new ResizeObserver(resize)
+    observer.observe(scene)
+    observer.observe(hud)
+    reduce.addEventListener("change",()=>{syncMotion();draw()})
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()})
+  }
+  return {
+    init,pause,play,load,seek,resize,focus,step:delta=>seek(call+delta),
+    get playing(){return running},
+    get finished(){return call===locations.length-1}
+  }
 })()
 </script>

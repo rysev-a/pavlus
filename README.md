@@ -33,7 +33,7 @@ that installed the packages. The JSR name of the client package stays
 
 ## Data flow
 
-Open the [module map](docs/site/modules.html) for an offline walkthrough or run the [flow example](applications/flow-example/README.md) with PostgreSQL to capture a real request.
+Open the [data flow canvas](docs/site/modules.html) for an offline walkthrough or run the [flow example](applications/flow-example/README.md) with PostgreSQL to capture a real request.
 
 [Interactive call flow](docs/diagrams/data-flow.html) · Open the HTML file locally to pan and zoom through the framework calls.
 

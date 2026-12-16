@@ -47,10 +47,12 @@ try {
   assert.equal(await page.locator("[role=alert]").count(), 0);
 
   await page.click('a[href="/flow.html"]');
-  await page.selectOption("#speed", "4");
+  await page.getByRole("slider", { name: "Animation speed" }).press("End");
+  assert.equal(await page.textContent("#speedValue"), "4×");
+  const timeline = page.getByRole("slider", { name: "Scenario step" });
   async function capture() {
     const response = page.waitForResponse(base + "/projects");
-    await page.click("#run:enabled");
+    await page.getByRole("button", { name: "Play", exact: true }).click();
     const res = await response;
     const rid = res.headers()["x-request-id"];
     assert.ok(rid);
@@ -64,21 +66,22 @@ try {
     return rid;
   }
   const first = await capture();
-  await page.waitForSelector("#liveResult:visible");
+  await page.waitForSelector("#liveResult:visible", { timeout: 20000 });
   assert.deepEqual(
     await page.locator("#liveProjects li").allTextContents(),
     names,
   );
-  await page.click("#runtimeSteps button:nth-child(3)");
-  await page.click("#inspectCall");
   const data = async () =>
     (await page.locator(".jsonPanels code").allTextContents()).map((s) =>
       JSON.parse(s),
     );
+  assert.equal(await page.locator("#callPanel code:visible").count(), 3);
+  assert.equal(await page.locator("#inspectCall").count(), 0);
+  assert.deepEqual((await data())[2].visibleProjects, names);
+  await timeline.fill("14");
   assert.equal((await data())[1].rid, first);
-  await page.click("#closeDialog");
   await page.click('#framework button[data-call="25"]');
-  assert.equal(await page.textContent("#stepName"), "Reply with JSON");
+  assert.equal(await page.textContent("#stepName"), "Read result");
   assert.equal((await data())[1].rid, first);
   assert.deepEqual((await data())[2].rows, projects);
   assert.match(await page.innerText("#openedFile"), /postgres\/mod\.ts$/);
@@ -88,19 +91,33 @@ try {
     "compiled-templates/projects.pavlus.js",
   );
   assert.equal((await data())[2].length, projects.length);
-  await page.click("#runtimeSteps button:nth-child(4)");
-  await page.click("#browse");
-  assert.equal(await page.textContent("article.current b"), "24");
+  await timeline.fill("24");
+  assert.equal(await page.inputValue("#traceCall"), "23");
   assert.deepEqual((await data())[2].rows, projects);
   assert.match(await page.innerText("#sourceCode .active"), /from projects/);
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await page.waitForFunction(
+    () => document.querySelector("#stepName")?.textContent === "Read result",
+  );
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  assert.equal(await page.textContent("#contextId"), first);
+  await timeline.press("End");
   const second = await capture();
   assert.notEqual(first, second);
-  await page.click("#callSteps button:nth-child(23)");
+  await page.selectOption("#traceCall", "22");
   assert.equal((await data())[1].rid, second);
-  await page.click("#callSteps button:nth-child(45)");
+  await page.selectOption("#traceCall", "44");
   assert.equal((await data())[2].length, projects.length);
-  await page.click("#callSteps button:nth-child(48)");
+  await page.selectOption("#traceCall", "47");
   assert.deepEqual((await data())[2], { visibleProjects: names });
+  await page.click("#focusImports");
+  await page.click("#apiRequest");
+  assert.equal(await page.textContent("#stepName"), "Route table");
+  assert.match(await page.innerText("#sourceCode .active"), /GET \/projects/);
+  assert.equal((await data())[1].rid, second);
+  await page.click('.fileCard[data-file$="/projects.ts"] [data-first]');
+  assert.match(await page.innerText("#sourceCode .active"), /function handle/);
+  assert.equal(await page.textContent("#contextId"), second);
   assert.deepEqual(errors, []);
   console.log(
     "App, retry, live PostgreSQL rows, two request IDs, patches and source selection passed.",

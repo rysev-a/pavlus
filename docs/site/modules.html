@@ -2,195 +2,208 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pavlus · Module map</title>
+<title>Pavlus · Data flow</title>
+<link rel="icon" href="data:,">
 <style>
 * { box-sizing:border-box }
 [hidden] { display:none !important }
-#views { background:#edf2fa; padding:4px; border-radius:11px; gap:0 }
-#views button { border:none; background:none; color:#526680; padding:6px 12px }
-#views [aria-pressed=true] { background:white; color:#254bb5; box-shadow:0 1px 5px #142f591b }
 body { margin:0; font:15px system-ui; color:#152942; display:flex; flex-direction:column; height:100dvh }
-header,nav { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
-header { padding:12px 20px; justify-content:space-between }
-a { color:#315acb; text-decoration:none }
-strong { font-size:19px }
+a { color:#2958cf; text-decoration:none }
 button,select { color:inherit; border:1px solid #d6dfec; border-radius:8px; padding:7px 12px; font:600 14px system-ui; background:white; cursor:pointer }
 button:hover,select:hover { background:#edf3ff }
 button:disabled { opacity:.45 }
-output { min-width:50px; text-align:center }
-main { position:relative; flex:1; overflow:clip; touch-action:none; cursor:grab; background:radial-gradient(#d2dbe9 1px, transparent 1px) #f1f5fb; background-size:20px 20px }
-main:active { cursor:grabbing }
-section { --w:14590px;--h:896px;--card:460px;--height:254px; width:var(--w);height:var(--h); transform-origin:0 0; position:absolute }
-#overview { width:1850px; height:850px; font-size:20px }
-.inbound { --flow:#2455bf; --wash:#edf3ff }
-.outbound { --flow:#006d59; --wash:#e6f7f2 }
-.lane { position:absolute; left:0; color:var(--flow); display:flex; gap:30px; align-items:center; font-size:23px }
-.lane strong { font-size:28px }
-.lane.outbound { bottom:0 }
-.parent { position:absolute; top:54px; width:812px; padding:0 12px 12px; border-radius:24px; background:white; box-shadow:0 5px 20px #19345612; outline:2px solid #c1cfe4 }
-.parent h2 { margin:0; height:64px; display:flex; align-items:center; gap:20px; padding:0 10px; font-size:30px }
-.parent em { font:20px monospace; color:#506580 }
-.backend { left:856px }
-.track { display:flex; gap:22px; color:var(--flow) }
-.track.outbound { flex-direction:row-reverse; margin-top:12px }
-.domain { position:relative; width:248px; height:324px; padding:12px 6px; border-radius:14px; background:var(--wash); flex:none }
-.domain h3 { margin:0 0 10px 6px; font-size:22px; line-height:30px }
-.domain button { width:100%; display:flex; gap:8px; padding:8px 6px; font-size:17px; color:#162c48; background:transparent; border:none; font-weight:500; line-height:21px; text-align:left }
-.domain span { font:600 16px/21px monospace; color:var(--flow) }
-.domain button:hover,.domain button:focus-visible { background:white; box-shadow:0 1px 5px #15294226 }
-.domain:not(:last-child)::after,.frontend .inbound .domain:last-child::after,.backend .outbound .domain:last-child::after {
-  content:"→"; position:absolute; left:100%; top:144px; width:22px; text-align:center; font:bold 24px/36px Arial
-}
-.outbound .domain:not(:last-child)::after,.backend .outbound .domain:last-child::after { content:"←"; left:auto; right:100% }
-.frontend .inbound .domain:last-child::after,.backend .outbound .domain:last-child::after { width:68px; font-size:42px }
-.database { position:absolute; left:1668px; top:124px; width:170px }
-.database button { position:absolute; top:262px; right:-10px; height:126px; width:170px; background:#142c4a; color:white; font-size:18px; border-radius:18px }
-.database button:hover { background:#275088 }
-.database button svg { display:block; margin:0 auto 8px; color:#91e2d0 }
-.runtime,.scope { position:absolute; height:414px; border-radius:22px; background:#e2ebfa; border:2px solid #becfe6; font-weight:700; font-size:22px; padding:10px 24px }
-.runtime span,.scope span { position:absolute; left:clamp(23px,calc(var(--visible-left,0px) - var(--origin)),calc(100% - 210px)) }
-.runtime.outbound { background:#d9f0e9; border-color:#afdbcd }
-.scope { height:340px; background:#ffffffaf; border-color:white; font-size:20px; color:#425570 }
-#overviewButton { color:white; background:#284fb3 }
-article { position:absolute; width:var(--card);height:var(--height); background:white; box-shadow:0 4px 14px #19345618; border-radius:14px; outline:1px solid #d0daea }
-article.current { outline:4px solid var(--accent) }
-article button { display:flex; gap:12px; width:100%; align-items:center; font-size:22px; border:none; padding:13px 15px 6px; border-radius:14px 14px 0 0 }
-b { background:var(--accent); color:white; font:600 16px monospace; padding:6px; border-radius:7px }
-small { display:block; font:13px monospace; padding:0 15px 12px; color:#475e79 }
-pre { margin:0; padding:14px; background:#12233c; color:#e4edf9; border-radius:0 0 14px 14px; position:absolute; inset:76px 0 0; font:14px/20px Menlo,monospace }
-pre div { display:flex }
-code { white-space:pre-wrap; overflow-wrap:anywhere; min-width:0; font:inherit }
-i { flex:none; width:40px; font-style:normal; color:#96abc8; user-select:none }
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible { outline:2px solid #3466de; outline-offset:2px }
 .tk-kw { color:#d5afff }
-.tk-str { color:#97e6bf }
 .tk-num { color:#ffbb83 }
-article svg { width:100%; height:100%; position:absolute; overflow:visible; pointer-events:none; font:600 15px monospace }
-#callDialog { color:inherit; width:min(1250px,96vw); border:none; border-radius:16px; padding:20px }
-#callDialog::backdrop { background:#11213e80 }
-#callDialog header { padding:0 0 20px }
-#callDialog code { display:block; padding:14px; background:#12233c; color:#dfebff; border-radius:10px; max-height:65vh; overflow:auto; font:14px/21px Menlo,monospace }
-#callDialog h2 { font-size:18px; margin:0 }
-.current pre .statement { background:#2b5087; margin-inline:-14px; padding-inline:14px; box-shadow:inset 4px 0 #8db9ff }
-.current pre .statement i { color:white }
-.current.return pre .statement { background:#165554; box-shadow:inset 4px 0 #5ee5bd }
-.current svg path { stroke-width:4 }
-#handoff { width:20px; height:20px; background:var(--trace); position:absolute; border:3px solid white; border-radius:50%; pointer-events:none; box-shadow:0 0 0 7px color-mix(in srgb,var(--trace),transparent 80%) }
-#handoff:after { content:""; position:absolute; left:3px; top:4px; height:3px; width:8px; border-block:1.5px solid white }
 #desk { display:flex; flex:1; min-height:0; flex-direction:column; background:#fff }
 #desk:fullscreen,#desk.expanded { width:100vw; height:100dvh; position:fixed; inset:0; z-index:20 }
-#desk>header { border-bottom:1px solid #dbe3ee; flex:none }
-#workspace { display:flex; flex-direction:column; min-height:0; flex:1; position:relative; background:radial-gradient(#d2ddeb .9px, transparent 1px) #f1f5fb; background-size:18px 18px }
-#map { min-height:0; min-width:0 }
-#rail { display:flex; align-items:center; gap:18px; padding:8px 20px; flex:none; background:#fbfcff; border-bottom:1px solid #d5dfec }
-#run { background:#2958cf; color:white; border:0; flex:none; font-size:13px; padding:0 16px; height:34px }
-#run:hover { background:#2045a9 }
-.stepList { display:flex; align-items:center; gap:6px; position:relative; overflow-x:auto; min-width:0; padding:3px; scrollbar-width:thin; scrollbar-color:#a7bad5 transparent }
-.stepList button { --ink:#2856ca; color:var(--ink); background:#eef3ff; border-color:#cfdbf6; padding:0; width:32px; height:32px; flex:none; position:relative; border-radius:7px; font-size:12px; font-variant-numeric:tabular-nums; overflow:hidden }
-.stepList button.back { --ink:#007662; background:#e9f8f4; border-color:#bce6da }
-.stepList button:hover { border-color:currentColor }
-.stepList button[aria-current] { color:white; border-color:var(--ink); background:var(--ink); box-shadow:0 2px 4px #1c477c22 }
-.stepList button[aria-current]:after { content:""; position:absolute; left:0; bottom:0; height:3px; background:#ffffff9e; width:100%; transform:scaleX(var(--progress,0)); transform-origin:left }
-#callSteps { flex:1; gap:4px }
-#callSteps button { width:27px; height:27px; font-size:11px; border-radius:6px }
-#activeStep { display:flex; align-items:center; gap:10px; white-space:nowrap; border-left:1px solid #d6dfec; padding-left:18px; font-weight:650; font-size:14px; color:#152942; min-width:0 }
-body:not(.playback) #activeStep { flex:0 0 247px }
-#counter { color:#536988; font:12px ui-monospace,Menlo,monospace }
-#stepName { overflow:hidden; text-overflow:ellipsis }
-#requestMode { margin-left:auto; font:600 13px ui-monospace,Menlo,monospace; color:#48708a; text-wrap:balance }
+#hud { position:absolute; inset:13px 15px auto; display:grid; grid-template-columns:1fr auto; align-items:center; gap:9px 12px; z-index:2; pointer-events:none; cursor:default; user-select:none }
+#hud>* { pointer-events:auto; width:max-content }
+#identity { display:flex; align-items:center; gap:8px; padding:4px 9px; background:#fff; border:1px solid #dae3ef; border-radius:10px; font-weight:690; font-size:16px; letter-spacing:-.3px; color:#142e51 }
+#identity a:hover { text-decoration:underline }
+#identity .divider { color:#98a9c2; font-weight:400 }
+#requestMode { margin-left:6px; font:550 12px ui-monospace,Menlo,monospace; color:#526784; letter-spacing:0 }
+#requestMode:before { content:""; display:inline-block; width:7px; height:7px; border-radius:50%; background:currentColor; margin:0 6px 1px 0 }
 #requestMode.live { color:#047766 }
 #requestMode.error { color:#b02731 }
-.controls { gap:5px; flex-wrap:nowrap }
-.controls button,.controls select { font-size:13px; padding:7px 10px }
-#full { display:grid;place-items:center;min-height:32px }
-#full[aria-pressed=true] { color:#fff; background:#224aa8 }
-body.playback .mapOnly,body:not(.playback) .runtimeOnly,body.playback #map,body:not(.playback) #player { display:none }
-#callDialog h3 { font-size:12px; letter-spacing:1.2px; text-transform:uppercase; color:#506580 }
-.jsonPanels { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px }
-#desk .jsonPanels code { min-height:140px }
-@media(max-width:1050px) {
+.controls,#rail { display:flex; align-items:center; padding:6px; background:#fffffffa; border:1px solid #ccd9ed; border-radius:13px; box-shadow:0 2px 6px #1934560b,0 6px 16px #19345608 }
+.controls { grid-column:2; gap:2px; justify-self:end }
+.controls button { display:flex; justify-content:center; align-items:center; gap:6px; font-size:13px; height:32px; min-width:31px; border:0; padding:0 8px; border-radius:7px; background-color:transparent }
+.controls button:hover { background-color:#eef3fd; color:#2454bf }
+.speedControl { display:flex; align-items:center; gap:5px; padding:0 5px 0 8px }
+#speed { width:clamp(72px,10vw,128px); margin:0; height:30px; accent-color:#2958cf; cursor:pointer }
+#speedValue { width:5ch; text-align:center; font:650 12px Menlo,monospace; color:#244fb8 }
+.controls button#sceneScale { min-width:42px; padding-inline:0; text-align:center; font:600 12px ui-monospace,Menlo,monospace; color:#47617e }
+.controls button[aria-pressed=true] { color:#2357c5; background:#e9f0ff }
+.controls button:is(#sceneOut,#sceneIn) { font-size:19px; font-weight:500 }
+.controls .separator { height:20px; width:1px; background:#dce4ef; margin:0 4px }
+#rail { display:grid; grid-template-columns:auto minmax(0,1fr) 284px; margin:10px var(--inset) 4px; gap:24px; padding:14px 20px; border-radius:17px; box-shadow:none }
+#run { display:flex; align-items:center; justify-content:center; gap:10px; background:#2958cf; color:white; border:0; font-size:21px; width:132px; height:54px; border-radius:11px }
+#run:hover { background:#2045a9 }
+#run svg { width:17px; height:20px; fill:currentColor }
+#run .pauseIcon,#run.playing .playIcon { display:none }
+#run.playing .pauseIcon { display:block }
+#timeline { --thumb:32px; position:relative; height:54px; min-width:0 }
+.timelineTrack { position:absolute; inset:0 calc(var(--thumb) / 2); margin-block:auto; height:10px; border-radius:9px; background:linear-gradient(to right,#cddcfc 50%,#b5e5db 50%); pointer-events:none }
+.timelineTrack::before { content:""; position:absolute; inset:0; border-radius:inherit; background:linear-gradient(to right,#2958cf 50%,#007765 50%); clip-path:inset(0 calc(100% - var(--position)) 0 0) }
+.timelineTrack::after { content:""; position:absolute; top:50%; left:var(--position); transform:translate(-50%,-50%); width:var(--thumb); height:var(--thumb); box-sizing:border-box; border:5px solid white; border-radius:50%; background:var(--accent); box-shadow:0 0 0 2px var(--accent),0 3px 7px #173a7329 }
+/* Let the entire track receive clicks, even within one step of the large
+   visual thumb on a narrow canvas. The range keeps native touch and keys. */
+#runtimeSteps { position:absolute; inset:0; height:100%; width:100%; appearance:none; background:transparent; margin:0; border:0; padding:0 calc(var(--thumb) / 2 - 1px); cursor:pointer; touch-action:none }
+#runtimeSteps::-webkit-slider-thumb { appearance:none; width:2px; height:var(--thumb); background:transparent }
+#runtimeSteps::-moz-range-thumb { width:2px; height:var(--thumb); background:transparent; border:0 }
+#runtimeSteps::-moz-range-track { background:transparent }
+#runtimeSteps:active { cursor:grabbing }
+#timeline:has(:hover,:focus-visible) .timelineTrack::after { box-shadow:0 0 0 2px var(--accent),0 0 0 9px var(--tint) }
+#activeStep { display:grid; gap:4px; border-left:1px solid #d6dfec; padding-left:22px; font-weight:650; font-size:21px; color:#152942; line-height:26px; overflow-wrap:anywhere }
+#counter { color:var(--accent); font:650 18px/22px ui-monospace,Menlo,monospace }
+.folded #rail { grid-template-columns:auto 1fr; gap:12px 20px }
+.folded #timeline { grid-column:1/-1; grid-row:2 }
+.folded #activeStep { display:flex; align-items:center; gap:14px }
+#callPanel {
+  display:flex; flex-direction:column; flex:none; width:clamp(258px,28vw,408px);
+  margin:var(--panel-top,72px) 15px 12px 0; min-height:0; overflow:auto;
+  border-radius:14px; background:#101e32; color:#d5e1f3;
+  box-shadow:0 2px 6px #1934560b,0 6px 16px #1934560d; scrollbar-width:thin
+}
+#callPanel header { flex:none; padding:13px 14px; background:#fff; color:#152942; border:1px solid #ccd9ed; border-bottom:0; border-radius:14px 14px 0 0 }
+.callTitle { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:10px }
+#callPanel h2 { font-size:15px; letter-spacing:-.3px; margin:0 }
+#inspectedName { background:var(--tint); color:var(--accent); font:650 11px/20px system-ui; padding:0 7px; border-radius:6px; white-space:nowrap }
+#traceCall { width:100%; min-width:0; font-size:13px; padding:6px 8px; text-overflow:ellipsis }
+#action { margin:8px 0 0; color:#475e7c; font-size:12px; line-height:17px; min-height:2lh }
+.jsonPanels { flex:1; min-height:270px; display:grid; grid-template-rows:1fr .85fr 1.15fr }
+.jsonPanels section { display:flex; flex-direction:column; min-height:0; min-width:0 }
+.jsonPanels section+section { border-top:1px solid #30445e }
+.jsonPanels h3 { margin:0; font-size:12px; font-weight:650; color:#e4edfc; display:flex; align-items:center; gap:7px; padding:10px 13px 6px }
+.jsonPanels svg { width:16px; height:16px; fill:none; stroke:#88baff; stroke-width:1.75; stroke-linejoin:round; stroke-linecap:round }
+#contextLabel svg { stroke:#d4a9ff }
+#outputLabel svg { stroke:#72e3c2 }
+.jsonPanels code {
+  display:block; flex:1; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;
+  scrollbar-color:#455a73 transparent; padding:0 14px 10px; white-space:pre-wrap; overflow-wrap:anywhere;
+  font:clamp(11.5px,1vw,13px)/1.5 Menlo,Consolas,monospace; color:#afc2db; tab-size:2
+}
+.jsonPanels code:focus-visible { outline:2px solid #75b7ff; outline-offset:-2px }
+.jsonPanels .tk-key { color:#8dcaff }
+.jsonPanels .tk-str { color:#98e9bd }
+#dataTabs { display:none }
+@media(min-width:721px) and (max-height:820px) {
+  #callPanel header { padding:8px 12px }
+  .callTitle { margin-bottom:6px }
+  #traceCall { padding-block:4px }
+  #action { margin-top:5px; line-height:15px }
+  .jsonPanels { grid-template-rows:.9fr .9fr 1.2fr }
+  .jsonPanels h3 { padding:5px 12px 3px }
+  .jsonPanels code { font-size:11.5px; line-height:15px; padding:0 12px 5px }
+}
+@media(max-width:1000px) {
+  #hud { inset:10px 10px auto; gap:8px }
+  #callPanel { margin-right:10px }
+  #identity { align-self:center; font-size:14px }
   #requestMode { font-size:11px }
-  #desk>header { padding:7px;gap:6px }
-  #desk strong { font-size:15px }
-  .controls button,.controls select { padding:6px 7px }
 }
 @media(max-width:850px) {
-  #desk>header { justify-content:space-between }
-  .controls { width:100%; justify-content:center }
-  #requestMode { margin:0 }
-  #rail { gap:10px; padding:5px 10px }
-  #run { padding-inline:10px; font-size:12px }
-  #activeStep { font-size:13px; padding-left:12px }
-  body:not(.playback) #activeStep { flex-basis:218px }
-  .jsonPanels { grid-template-columns:1fr }
-  #callDialog code { max-height:22vh }
-  #desk .jsonPanels code { min-height:0 }
+  #callPanel { width:244px }
+  #identity .divider,#identity strong { display:none }
 }
-@media(max-width:620px) {
-  #rail { flex-wrap:wrap; gap:3px 8px; padding:5px 8px }
-  #run { height:30px }
-  #activeStep,body:not(.playback) #activeStep { flex:1; justify-content:flex-end; padding:0; border:0; font-size:12px; gap:6px }
-  #counter { font-size:10px }
-  .stepList,#callSteps { order:1; flex:1 0 100%; gap:5px }
-  #runtimeSteps { justify-content:center }
-  .stepList button,#callSteps button { width:30px; height:30px }
+@media(min-width:721px) and (max-width:780px) {
+  #focusImports span { display:none }
+}
+@media(max-width:720px) {
+  #player { flex-direction:column }
+  #callPanel { width:auto; margin:0 8px 8px; height:clamp(144px,22dvh,215px); border-radius:10px }
+  #callPanel header { display:flex; align-items:center; gap:12px; padding:5px 9px; border-radius:10px 10px 0 0 }
+  .callTitle { flex:none; margin:0; gap:8px }
+  #callPanel h2 { font-size:13px }
+  #action { display:none }
+  #traceCall { font-size:12px; padding:4px 6px; flex:1 }
+  .jsonPanels { min-height:0; grid-template-rows:minmax(0,1fr); grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .jsonPanels section+section { border-top:none; border-left:1px solid #30445e }
+  .jsonPanels h3 { padding:5px 9px; font-size:11px }
+  .jsonPanels code { font-size:11px; padding:0 9px 5px }
+
+  #hud { grid-template-columns:minmax(0,1fr); gap:6px }
+  #identity,.controls { grid-column:1; grid-row:auto; justify-self:center }
+  .controls { padding:4px; border-radius:11px }
+  #hud #identity { width:min(100%,400px); padding:3px 9px }
+  #requestMode { margin-left:auto }
 }
 @media(max-width:540px) {
-  #desk strong { font-size:0 }
-  #desk strong a { font-size:14px }
-  #requestMode { max-width:110px; font-size:10px; text-align:right }
-  #views button { font-size:12px;padding:5px 6px }
-  .controls { gap:3px }
-  .controls button,.controls select { font-size:12px; padding:6px }
-  .controls output { min-width:38px; font-size:12px }
+  #inspectedName,.jsonPanels h3 { display:none }
+  #dataTabs { display:flex; padding:0 6px; gap:8px; background:#192b44 }
+  #dataTabs button { flex:1; padding:5px; font-size:11px; border:0; border-radius:0; color:#b6c8df; background:none }
+  #dataTabs button[aria-pressed=true] { color:white; box-shadow:inset 0 -2px #81b9ff }
+  .jsonPanels { display:flex }
+  .jsonPanels section { display:none; flex:1 }
+  .jsonPanels section.visible { display:flex; border:0 }
+  .jsonPanels code { padding:6px 12px }
+
+  #hud { inset:7px 7px auto }
+  #hud .controls { width:min(100%,400px); justify-content:space-between }
+  .controls button { font-size:12px; padding-inline:5px; min-width:27px }
+  .speedControl { flex:1; min-width:0; gap:3px; padding:0 3px }
+  #speed { flex:1; min-width:0 }
+  #speedValue { flex:none; font-size:11px }
+  .controls button#sceneScale { min-width:32px; font-size:11px }
+  .controls .separator { margin:0 1px }
 }
-@media(max-width:365px) {
-  .controls button,.controls select { padding-inline:4px }
-  #requestMode { max-width:76px; overflow-wrap:anywhere }
+@media(max-width:420px) {
+  #focusImports span { display:none }
+  .controls .separator { display:none }
+  .controls { gap:0 }
+  .controls button { padding-inline:3px }
 }
 </style>
 <div id="desk">
-<header>
-  <strong><a href="index.html">← Pavlus</a> / Data flow</strong>
-  <nav aria-label="View" id="views">
-    <button id="watch">Runtime</button>
-    <button id="browse">Module map</button>
-  </nav>
-  <span id="requestMode" role="status">Sample · GET /projects</span>
-  <nav class="controls" aria-label="Canvas">
-    <button id="overviewButton" class="mapOnly">Overview</button>
-    <button id="sceneOut" class="runtimeOnly" aria-label="Zoom out of runtime">−</button>
-    <output id="sceneScale" class="runtimeOnly">100%</output>
-    <button id="sceneIn" class="runtimeOnly" aria-label="Zoom into runtime">+</button>
-    <button id="sceneFit" class="runtimeOnly">Fit</button>
-    <button id="minus" class="mapOnly" aria-label="Zoom out">−</button><output class="mapOnly" id="mapScale"></output>
-    <button id="plus" class="mapOnly" aria-label="Zoom in">+</button>
-    <button id="fit" class="mapOnly">Fit</button>
-    <select id="speed" aria-label="Scenario speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
-    <button id="inspectCall" title="Inspect input, context and output">Data</button>
-    <button id="full" aria-pressed="false" aria-label="Fullscreen canvas" title="Fullscreen canvas">
-      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 20 20"><path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13"/></svg>
-    </button>
-  </nav>
-</header>
-<div id="workspace">
-  <aside id="rail" aria-label="Scenario steps">
-    <button id="run" title="Start a fresh request. Space pauses or resumes." aria-keyshortcuts="Space">Load projects</button>
-    <div id="runtimeSteps" class="runtimeOnly stepList" aria-label="Runtime steps"></div>
-    <div id="callSteps" class="mapOnly stepList" aria-label="Call steps"></div>
-    <div id="activeStep" role="status"><span id="counter"></span><span id="stepName"></span></div>
-  </aside>
+
 <script>
-function addStep(list,index,label,back,select) {
-  const item=document.createElement("button")
-  item.textContent=String(index+1).padStart(2,"0")
-  item.classList.toggle("back",back)
-  item.dataset.label=label
-  item.setAttribute("aria-label",item.textContent+" "+label)
-  item.onclick=select
-  list.append(item)
+// Use the playback clock for fading as well as travel. This keeps both in
+// sync through pause, seeking and speed changes.
+function smooth(t){
+  t=Math.max(0,Math.min(1,t))
+  return t*t*(3-2*t)
+}
+function createPacket(overlay,id){
+  const marker=document.createElementNS(overlay.namespaceURI,"g")
+  marker.id=id
+  marker.setAttribute("class","packet")
+  marker.setAttribute("aria-hidden","true")
+  marker.style.visibility="hidden"
+  marker.innerHTML='<circle r="20" opacity=".18"/><circle class="moving" r="11"/>'
+  overlay.append(marker)
+  let tracks=[]
+  function layout(routes){
+    const local=overlay.getScreenCTM().inverse()
+    tracks=routes.map(route=>route.map(({path,reverse})=>({
+      path,reverse,length:path.getTotalLength(),transform:local.multiply(path.getScreenCTM())
+    })))
+  }
+  function draw(index,progress){
+    const route=tracks[index]
+    // Only travel on real connectors. Consecutive calls in one block have
+    // no wire, and a relay through the core fades at both of its ports.
+    const phase=progress*(route?.length??0)
+    const leg=route?.[Math.floor(phase)]
+    const t=phase%1
+    if(progress==null||!leg||!t){
+      marker.style.visibility="hidden"
+      marker.style.opacity=0
+      return
+    }
+    const {path,reverse,length,transform}=leg
+    const distance=length*(t*.6+smooth(t)*.4)
+    const point=path.getPointAtLength(reverse?length-distance:distance).matrixTransform(transform)
+    const opacity=smooth(Math.min(t,1-t)/.24)
+    const scale=Math.min(1,length/48)*(.35+.65*opacity)
+    marker.setAttribute("transform",`translate(${point.x} ${point.y}) scale(${scale})`)
+    marker.style.opacity=opacity
+    marker.style.visibility="visible"
+  }
+  return {layout,draw}
 }
 
-// Pan either diagram without a boundary. A drag over a clickable node must
+// Pan the diagram without a boundary. A drag over a clickable node must
 // not also activate it when the pointer is released.
 function bindCanvas(surface,pan,zoom) {
   const pointers=new Map()
@@ -204,6 +217,7 @@ function bindCanvas(surface,pan,zoom) {
     if(dragged && e.detail) e.stopPropagation()
   },true)
   surface.onpointerdown=e=>{
+    if(e.target.matches('input[type="range"]'))return
     dragged=pointers.size>0
     const target=e.target.closest('button,[role="button"]') || surface
     target.setPointerCapture(e.pointerId)
@@ -227,13 +241,12 @@ function bindCanvas(surface,pan,zoom) {
 }
 </script>
 <style>
-body.playback #desk:not(:fullscreen,.expanded) { min-height:min(430px,100dvh) }
-#player { --accent:#2958cf; --tint:#e9efff; display:flex; flex-direction:column; flex:1; min-height:0; min-width:0 }
+#player { --accent:#2958cf; --tint:#e9efff; display:flex; position:relative; flex:1; min-height:0; min-width:0; background:radial-gradient(#d0ddee .95px, transparent 1px) #f1f5fb; background-size:18px 18px }
 #player.returning { --accent:#007765; --tint:#dcf6ef }
 #scene { position:relative; overflow:clip; touch-action:none; cursor:grab; flex:1; min-height:0; min-width:0 }
 #scene:active { cursor:grabbing }
-#sceneWorld { position:absolute; width:1360px; top:0; left:0; transform-origin:0 0; user-select:none }
-#sceneWorld.folded { width:634px }
+#sceneWorld { --column:622px; --gutter:104px; --inset:6px; position:absolute; width:calc(2 * (var(--column) + var(--inset)) + var(--gutter)); top:0; left:0; transform-origin:0 0; user-select:none }
+#sceneWorld.folded { width:calc(var(--column) + 2 * var(--inset)) }
 #machines { display:block; width:100%; height:auto }
 #scene .machine:focus-visible { outline:2px solid #6b95ea }
 #liveProjects { font:600 14px/28px system-ui; overflow:auto; height:100%; color:#12233c }
@@ -246,7 +259,19 @@ body.playback #desk:not(:fullscreen,.expanded) { min-height:min(430px,100dvh) }
 #scene .tag { fill:#56708f; font:500 14px ui-monospace,Menlo,monospace }
 #scene .frame { fill:#ffffffed; stroke:#d4dfed; stroke-width:1.6 }
 #scene .wire { fill:none; stroke-width:2.5; stroke-linecap:round }
-#scene .link { opacity:.62 }
+#scene .link { opacity:.76; cursor:pointer }
+#scene .link:hover,#scene .link:focus-visible { opacity:1 }
+#scene .link .badge { fill:currentColor; stroke:none; paint-order:normal; font-size:14px }
+#scene .link.active .badge { fill:white }
+#scene .link.active .stepBadge { fill:currentColor }
+#scene .link:hover .stepBadge { stroke:currentColor; stroke-width:2 }
+#scene .packet { fill:var(--accent); pointer-events:none; filter:drop-shadow(0 1px 3px #162c5426) }
+#scene .packet .moving { stroke:white; stroke-width:3 }
+#player.animate .link { transition:opacity .25s }
+#player.animate .base { transition:fill .26s,stroke .26s }
+#player.animate .symbol { transition:color .26s }
+#motion[aria-pressed=true] .slash { display:none }
+@media(max-width:900px) { #motion span { display:none } }
 #scene .link.active { opacity:1 }
 #scene .link.active .wire { stroke-width:4 }
 #scene .link text { fill:currentColor; font:700 14px Menlo,monospace; paint-order:stroke; stroke:#faffff; stroke-width:6; stroke-linejoin:round }
@@ -256,7 +281,9 @@ body.playback #desk:not(:fullscreen,.expanded) { min-height:min(430px,100dvh) }
 #scene .machine.active .host { fill:var(--accent) }
 #scene .machine:hover .base,#scene .machine:focus-visible .base { stroke:#6284cb; stroke-width:3 }
 #scene .symbol { fill:none; stroke:currentColor; color:#28476e; stroke-linecap:round; stroke-linejoin:round; stroke-width:4 }
-#scene .machine.active .symbol { color:var(--accent) }
+#scene .machine.active .symbol { color:var(--accent); transform:translateY(-14px) scale(calc(1 + .06 * var(--pulse,0))) }
+#scene .activity { fill:url(#machineGlow); stroke:none; opacity:0 }
+#scene .machine.active .activity { opacity:var(--pulse,0) }
 #scene .symbol text { fill:currentColor; stroke:none; font-weight:750 }
 #scene .screenLabel { font-size:14px }
 #scene .screenButton { fill:#fff; font-weight:650; font-size:15px }
@@ -265,16 +292,59 @@ body.playback #desk:not(:fullscreen,.expanded) { min-height:min(430px,100dvh) }
 @media(max-width:850px) {
   #scene .tag { font-size:17px }
   #scene .host { font-size:20px }
-  #scene .link text { font-size:17px }
+  #scene .link text { font-size:15px }
+  #sceneWorld.folded .link[data-stage="1"] text { font-size:12px }
 }
 </style>
 <div id="player">
-  <div id="scene">
-    <div id="sceneWorld">
+ <div id="hud">
+  <div id="identity"><a href="index.html">← Pavlus</a><span class="divider">/</span><strong>Data flow</strong><span id="requestMode" role="status">Sample · GET /projects</span></div>
+  <nav class="controls" aria-label="Canvas">
+    <button id="sceneOut" aria-label="Zoom out">−</button>
+    <button id="sceneScale" title="Reset zoom and position" aria-label="Reset zoom and position">100%</button>
+    <button id="sceneIn" aria-label="Zoom in">+</button>
+    <button id="sceneFit" title="Fit the whole canvas">Fit</button>
+    <button id="focusImports" title="Zoom to file imports" aria-label="Zoom to file imports" aria-pressed="false">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1" y="7" width="6" height="6" rx="1.3"/><rect x="13" y="1" width="6" height="6" rx="1.3"/><rect x="13" y="13" width="6" height="6" rx="1.3"/><path d="M7 10h3V4h3m-3 6v6h3"/></svg><span>Imports</span>
+    </button>
+    <span class="separator"></span>
+    <button id="motion" aria-pressed="false" aria-label="Animate data flow">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <circle cx="13.5" cy="10" r="5"/><path d="M3 6h3M1 10h4M3 14h3"/>
+        <path class="slash" d="M3 2L18 18"/>
+      </svg><span>Motion</span>
+    </button>
+    <div class="speedControl" title="Animation speed">
+      <input id="speed" type="range" min="0.25" max="4" step="0.25" value="1" aria-label="Animation speed">
+      <output id="speedValue" for="speed">1×</output>
+    </div>
+    <button id="full" aria-pressed="false" aria-label="Fullscreen canvas" title="Fullscreen canvas">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 20 20"><path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13"/></svg>
+    </button>
+  </nav>
+ </div>
+  <main id="scene" aria-label="Interactive request flow">
+  <div id="sceneWorld">
+    <aside id="rail" aria-label="Scenario steps">
+      <button id="run" title="Play the request. Space pauses or resumes." aria-keyshortcuts="Space">
+        <svg viewBox="0 0 16 18" aria-hidden="true"><path class="playIcon" d="M1 2Q1 0 3 1L15 8Q16 9 15 10L3 17Q1 18 1 16Z"/><path class="pauseIcon" d="M1 1h5v16H1zM10 1h5v16h-5z"/></svg>
+        <span>Play</span>
+      </button>
+      <div id="timeline">
+        <div class="timelineTrack" aria-hidden="true"></div>
+        <input id="runtimeSteps" type="range" min="1" value="1" step="1" aria-label="Scenario step">
+      </div>
+      <div id="activeStep" role="status"><span id="counter"></span><span id="stepName"></span></div>
+    </aside>
     <svg id="machines" viewBox="0 0 1360 302" aria-labelledby="runtimeTitle runtimeDesc">
       <title id="runtimeTitle">From a browser click to PostgreSQL and back</title>
       <desc id="runtimeDesc">The page sends a click to client code in V8. The Node.js server receives an HTTP request, queries the primary database and returns JSON. The client updates the page.</desc>
       <defs>
+        <radialGradient id="machineGlow">
+          <stop stop-color="var(--accent)" stop-opacity=".32"/>
+          <stop offset=".66" stop-color="var(--accent)" stop-opacity=".18"/>
+          <stop offset="1" stop-color="var(--accent)" stop-opacity="0"/>
+        </radialGradient>
         <g id="cyl" stroke="currentColor" fill="none" stroke-width="4">
           <ellipse cy="-23" rx="29" ry="10"/>
           <path d="M-29 -23v46a29 10 0 0 0 58 0v-46M-29 0a29 10 0 0 0 58 0"/>
@@ -283,7 +353,7 @@ body.playback #desk:not(:fullscreen,.expanded) { min-height:min(430px,100dvh) }
         <marker id="receiveHead" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L12 6L0 12Z" fill="#007765"/></marker>
       </defs>
       <g id="web" class="machine" role="button" tabindex="0" aria-label="Load projects">
-        <rect class="frame" x="-131" y="-141" width="598" height="282" rx="18"/>
+        <rect class="frame" x="-139" y="-141" width="622" height="282" rx="18"/>
         <text class="host" y="-105">Browser UI</text>
         <rect class="base" x="-114" y="-82" width="228" height="170" rx="15"/>
         <rect x="-106" y="-74" width="212" height="153" rx="10" fill="white" stroke="#b4c6df" stroke-width="2"/>
@@ -309,6 +379,7 @@ body.playback #desk:not(:fullscreen,.expanded) { min-height:min(430px,100dvh) }
         <text class="host" y="-105">Client code</text>
         <rect class="base" x="-87" y="-82" width="174" height="170" rx="18"/>
         <g class="symbol" transform="translate(0 -14)">
+          <circle class="activity" r="68"/>
           <path d="M0 -46L42 -22V23L0 47L-42 23V-22Z"/>
           <text y="11" style="font-size:33px;letter-spacing:-1px">V8</text>
         </g>
@@ -320,6 +391,7 @@ body.playback #desk:not(:fullscreen,.expanded) { min-height:min(430px,100dvh) }
         <text class="host" y="-105">Node.js server</text>
         <rect class="base" x="-98" y="-82" width="196" height="170" rx="15"/>
         <g class="symbol" transform="translate(0 -14)">
+          <circle class="activity" r="68"/>
           <rect x="-45" y="-38" width="90" height="31" rx="7"/>
           <rect x="-45" y="7" width="90" height="31" rx="7"/>
           <path d="M-31 -23h2m12 0h2m-16 46h2m12 0h2M16 -23h14M16 23h14"/>
@@ -332,22 +404,19 @@ body.playback #desk:not(:fullscreen,.expanded) { min-height:min(430px,100dvh) }
         <text class="host" y="-105">PostgreSQL</text>
         <rect class="base" x="-100" y="-82" width="209" height="170" rx="15"/>
         <g class="symbol" transform="translate(0 -14)">
+          <circle class="activity" r="68"/>
           <use href="#cyl" transform="scale(1.25)"/>
         </g>
         <text class="status" y="61">Single instance</text>
         <text class="tag" y="119">flow_example</text>
       </g>
       <g id="links"></g>
-      <g id="packet" pointer-events="none">
-        <circle r="16" opacity=".15"/><circle r="9" stroke="#fff" stroke-width="2.5"/>
-        <path d="M-4 -1H4M-4 2H1" stroke="white" stroke-width="1.6"/>
-      </g>
     </svg>
     <style>
 #framework { position:relative; height:334px; margin-top:12px; color:#192f4d }
-.frameworkPane { width:622px; height:334px; top:0; position:absolute; border-radius:20px; box-shadow:inset 0 0 0 1.5px #cbd9ed; background:#fff }
-#clientFramework { left:6px }
-#serverFramework { right:6px }
+.frameworkPane { width:var(--column); height:334px; top:0; position:absolute; border-radius:20px; box-shadow:inset 0 0 0 1.5px #cbd9ed; background:#fff }
+#clientFramework { left:var(--inset) }
+#serverFramework { right:var(--inset) }
 .frameworkPane h2 { position:absolute; inset:0 10px auto; height:54px; margin:0; font-size:19px; letter-spacing:-.3px }
 .frameworkPane h2 span { color:#536c8a; font:15px Menlo,monospace }
 .frameworkPane h2 svg { width:20px; height:20px; color:#36547e; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linejoin:round }
@@ -375,12 +444,15 @@ body.playback #desk:not(:fullscreen,.expanded) { min-height:min(430px,100dvh) }
 #framework .http { --ink:#096c9a; --wash:#edf9ff; --border:#79bfe1 }
 #framework .store,#framework .requests { --ink:#05705b; --wash:#edfaf4; --border:#7ac8ae }
 #framework .postgres { --ink:#36598d; --wash:#eef4ff; --border:#8caee0 }
-#framework .functions { display:flex; align-items:center; gap:3px; justify-content:center; font:14px Menlo,monospace }
+#framework .functions { display:flex; align-items:center; gap:3px; justify-content:center; font:500 14px Menlo,monospace }
 #framework button[data-call] { color:inherit; border:1px solid transparent; background:#ffffffb8; font:inherit; padding:5px; border-radius:6px; white-space:nowrap; line-height:18px }
 #framework .application button { padding-inline:3px }
 #framework button[data-call]:hover { background:white; border-color:currentColor }
 #framework button[data-call].inStage { font-weight:650; border-color:var(--accent); color:var(--accent); background:white }
-#framework button[data-call][aria-current] { color:white; background:var(--accent) }
+#framework button[data-call][aria-current] { color:white; background:var(--accent); border-color:var(--accent) }
+#framework :is(.core,.application,.plugin):has([aria-current]) { box-shadow:0 0 0 2px var(--accent) }
+.frameworkPane h2 .currentCall { color:var(--accent); background:var(--tint); padding:4px 7px; border-radius:6px; font:650 13px Menlo,monospace }
+#framework .currentCall:empty { display:none }
 #framework .requests output { font:12px Menlo,monospace }
 #framework .requests output:before { content:"rid " }
 #serverFramework :is(.core,.application) { right:20px; left:auto }
@@ -393,13 +465,13 @@ body.playback #desk:not(:fullscreen,.expanded) { min-height:min(430px,100dvh) }
 #framework .paths path.inStage.reverse { marker-start:url(#fwActive); marker-end:none }
 #framework .paths marker path { stroke:none; fill:#92a6c1; marker:none }
 #framework #fwActive path { fill:var(--accent) }
-#framework .moving { fill:var(--accent); stroke:white; stroke-width:1.5 }
+#framework .traveller { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none }
 #framework .bridge { position:absolute; top:0; left:608px; width:144px; height:334px; pointer-events:none }
 #framework .bridge text { font:600 14px Menlo,monospace }
 #framework .bridge .down { display:none }
 #sceneWorld.folded #framework { height:740px }
 .folded #serverFramework { top:406px }
-.folded .frameworkPane { left:6px; right:auto }
+.folded .frameworkPane { left:var(--inset); right:auto }
 .folded #framework .bridge { top:0; left:0; width:634px; height:740px }
 .folded #framework .bridge .across { display:none }
 .folded #framework .bridge .down { display:block }
@@ -410,11 +482,11 @@ body.playback #desk:not(:fullscreen,.expanded) { min-height:min(430px,100dvh) }
     <div class="application">
       <h3>Application <span>Projects</span></h3>
       <div class="signature">app(message, state) → Effect[]</div>
-      <div class="functions"><button data-call="5">load()</button><button data-call="36">loaded()</button><button data-call="44">paint()</button><button data-call="45">diff()</button></div>
+      <div class="functions"><button data-call="5" data-related="4 6">load()</button><button data-call="36" data-related="35 37">loaded()</button><button data-call="44" data-related="43 46">paint()</button><button data-call="45">diff()</button></div>
     </div>
     <div class="core">
       <h3>Core <span>createApp()</span></h3>
-      <div class="functions"><button data-call="2">dispatch()</button><button data-call="7">perform()</button></div>
+      <div class="functions"><button data-call="2" data-related="3 34 42">dispatch()</button><button data-call="7" data-related="38 47">perform()</button></div>
     </div>
     <div class="plugins">
       <h3>Plugins</h3>
@@ -428,7 +500,7 @@ body.playback #desk:not(:fullscreen,.expanded) { min-height:min(430px,100dvh) }
       </div>
       <div class="plugin store">
         <h4>Store plugin</h4>
-        <div class="functions"><button data-call="39">store.set</button><button data-call="41">paint</button></div>
+        <div class="functions"><button data-call="39" data-related="40">store.set</button><button data-call="41">paint</button></div>
       </div>
     </div>
   </div>
@@ -437,17 +509,17 @@ body.playback #desk:not(:fullscreen,.expanded) { min-height:min(430px,100dvh) }
     <div class="application">
       <h3>Application <span>Projects API</span></h3>
       <div class="signature">app(message, state) → Effect[]</div>
-      <div class="functions"><button data-call="17">projects.list</button><button data-call="29">projects.listed</button></div>
+      <div class="functions"><button data-call="17" data-related="16 18 19">projects.list</button><button data-call="29" data-related="30">projects.listed</button></div>
     </div>
     <div class="core">
       <h3>Core <span>createServerApp()</span></h3>
-      <div class="functions"><button data-call="27">dispatch()</button><button data-call="14">route</button><button data-call="20">perform()</button></div>
+      <div class="functions"><button data-call="27" data-related="10 11 26">dispatch()</button><button data-call="14" data-related="12 13">route</button><button data-call="20" data-related="21 31">perform()</button></div>
     </div>
     <div class="plugins">
       <h3>Plugins</h3>
       <div class="plugin postgres">
         <h4>PostgreSQL plugin</h4>
-        <div class="functions"><button data-call="23">runQuery()</button><button data-call="24">SQL</button><button data-call="25">rows</button></div>
+        <div class="functions"><button data-call="23" data-related="22">runQuery()</button><button data-call="24">SQL</button><button data-call="25">rows</button></div>
       </div>
       <div class="plugin http">
         <h4>HTTP plugin</h4>
@@ -455,7 +527,7 @@ body.playback #desk:not(:fullscreen,.expanded) { min-height:min(430px,100dvh) }
       </div>
       <div class="plugin requests">
         <h4>Requests plugin</h4>
-        <div class="functions"><button data-call="15">getState()</button><output id="contextId" aria-label="Request ID"></output></div>
+        <div class="functions"><button data-call="15" data-related="28">getState()</button><output id="contextId" aria-label="Request ID"></output></div>
       </div>
     </div>
   </div>
@@ -480,9 +552,9 @@ body.playback #desk:not(:fullscreen,.expanded) { min-height:min(430px,100dvh) }
     <text x="100" y="197">Message</text>
     <path data-wire="effects" d="M258 162V222"/>
     <text x="220" y="197">Effects</text>
-    <path class="exchange" data-wire="top" d="M310 237H328V114H378"/>
-    <path class="exchange" data-wire="http" d="M310 267H345V195H378"/>
-    <path class="exchange" data-wire="state" d="M310 296H361V276H378"/>
+    <path class="exchange" data-wire="top" d="M310 237H321Q328 237 328 230V121Q328 114 335 114H378"/>
+    <path class="exchange" data-wire="http" d="M310 267H337Q345 267 345 259V203Q345 195 353 195H378"/>
+    <path class="exchange" data-wire="state" d="M310 296H354Q361 296 361 289V283Q361 276 368 276H378"/>
   </svg>
 </template>
 <script>
@@ -498,6 +570,9 @@ function createFrameworkView(stageForCall,showCall,focus) {
     zoom.title=zoom.dataset.label
     zoom.setAttribute("aria-pressed","false")
     zoom.append(...heading.childNodes)
+    const current=document.createElement("span")
+    current.className="currentCall"
+    zoom.append(current)
     zoom.insertAdjacentHTML("beforeend",'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12 12L19 19M5 8h6"/><path class="vertical" d="M8 5v6"/></svg>')
     zoom.onclick=()=>focus(pane)
     heading.append(zoom)
@@ -509,91 +584,447 @@ function createFrameworkView(stageForCall,showCall,focus) {
     pane.append(paths)
     for(const path of paths.querySelectorAll("path"))wires[side+"."+path.dataset.wire]=path
   }
-  const blocks=Array.from(panel.querySelectorAll("button[data-call]"),btn=>{
-    const call=Number(btn.dataset.call)-1
-    btn.onclick=()=>showCall(call)
-    return {btn,call,stage:stageForCall(call)}
-  }).sort((a,b)=>a.call-b.call)
-
-  // Plugin links run from the core to the plugin. A minus sign follows a
-  // message in the other direction, back into the dispatch queue.
-  const routes=[
-    ["-client.top","client.message"],
-    ["client.effects","client.http","get"],
-    ["-server.http","server.state","server.message","server.effects","server.top"],
-    ["-server.top"],
-    ["server.message","server.effects","server.http","json"],
-    ["-client.http","client.message","client.effects","client.state"],
-    ["-client.state","client.message","client.effects","client.top"]
-  ]
-  const dot=document.createElementNS("http://www.w3.org/2000/svg","circle")
-  dot.setAttribute("class","moving")
-  dot.setAttribute("r",6)
-  let legs=[],distance=0
+  // A single action can run repeatedly (dispatch, perform) or build an
+  // effect through a helper. Keep those calls on the action that owns them.
+  const actions=[]
+  const blocks=panel.querySelectorAll("button[data-call]")
+  for(const btn of blocks){
+    btn.onclick=()=>showCall(Number(btn.dataset.call)-1)
+    const pane=btn.closest(".frameworkPane")
+    const node=btn.closest(".plugin,.application,.core")
+    const side=pane.id==="clientFramework"?"client":"server"
+    const port=node.matches(".dom,.postgres")?"top":node.matches(".http")?"http":"state"
+    const calls=[btn.dataset.call,...(btn.dataset.related?.split(" ")??[])]
+    for(const n of calls)actions[Number(n)-1]={btn,pane,node,side,port}
+  }
+  // From one action to the next, traverse the actual plugin and message
+  // wires. Only the HTTP exchange crosses the client/server boundary.
+  function between(from,to){
+    if(!to||from.node===to.node)return []
+    if(from.side!==to.side)return [{path:wires[from.side==="client"?"get":"json"]}]
+    const route=[]
+    if(from.node.matches(".application"))route.push({path:wires[from.side+".effects"]})
+    if(from.node.matches(".plugin"))route.push({path:wires[from.side+"."+from.port],reverse:true})
+    if(to.node.matches(".application"))route.push({path:wires[to.side+".message"]})
+    if(to.node.matches(".plugin"))route.push({path:wires[to.side+"."+to.port]})
+    return route
+  }
+  panel.insertAdjacentHTML("beforeend",'<svg class="traveller" aria-hidden="true"></svg>')
+  const packet=createPacket(panel.querySelector(".traveller"),"frameworkPacket")
+  let tracks
+  function layout(){
+    const bridge=panel.closest(".folded")?".down":".across"
+    for(const path of panel.querySelectorAll(bridge+" [data-wire]"))wires[path.dataset.wire]=path
+    tracks=actions.map((action,i)=>between(action,actions[i+1]))
+    packet.layout(tracks)
+  }
+  layout()
   function select(stage,call) {
-    const group=blocks.filter(block=>block.stage===stage)
-    const active=group.findLast(block=>block.call<=call)??group[0]
-    for(const block of blocks){
-      block.btn.classList.toggle("inStage",block.stage===stage)
-      if(block===active) block.btn.setAttribute("aria-current","step")
-      else block.btn.removeAttribute("aria-current")
+    const active=actions[call]
+    for(const btn of blocks){
+      btn.classList.toggle("inStage",stageForCall(Number(btn.dataset.call)-1)===stage)
+      if(btn===active.btn)btn.setAttribute("aria-current","step")
+      else btn.removeAttribute("aria-current")
+    }
+    for(const label of panel.querySelectorAll(".currentCall")){
+      label.textContent=active.pane.contains(label)?String(call+1).padStart(2,"0")+" "+locations[call].name:""
     }
     for(const path of panel.querySelectorAll("path.inStage"))path.classList.remove("inStage","reverse")
-    const bridge=panel.closest(".folded")?".down":".across"
-    distance=0
-    legs=routes[stage].map(id=>{
-      const reverse=id.startsWith("-")
-      const key=reverse?id.slice(1):id
-      const path=wires[key]||panel.querySelector(bridge+' [data-wire="'+key+'"]')
+    for(const {path,reverse} of tracks[call]){
       path.classList.add("inStage")
-      path.classList.toggle("reverse",reverse)
-      const length=path.getTotalLength()
-      distance+=length
-      return {path,length,reverse,end:distance}
-    })
-    return active.btn.closest(".frameworkPane")
+      path.classList.toggle("reverse",!!reverse)
+    }
+    return active.pane
   }
-  function draw(progress) {
-    if(!legs.length||progress<=0||progress>=1){dot.remove();return}
-    const at=distance*progress
-    const leg=legs.find(leg=>leg.end>=at)
-    const {path,length,reverse,end}=leg
-    const point=path.getPointAtLength(reverse?end-at:length-(end-at))
-    if(dot.parentNode!==path.parentNode)path.parentNode.append(dot)
-    dot.setAttribute("transform",path.getAttribute("transform")||"")
-    dot.setAttribute("cx",point.x)
-    dot.setAttribute("cy",point.y)
-  }
-  return {select,draw}
+  return {select,layout,draw:packet.draw}
 }
 </script>
 
+    <style>
+#imports { position:relative; margin:20px var(--inset) 6px; display:flex; gap:var(--gutter); color:#192f4d }
+.folderPane { flex:none; width:var(--column); position:relative; box-shadow:inset 0 0 0 1.5px #cbd9ed; border-radius:20px; background:white; padding:0 12px 17px }
+.folderPane h2 { margin:0; font-size:19px; letter-spacing:-.3px }
+.folderPane h2 button { width:100%; display:flex; align-items:center; gap:9px; font:inherit; letter-spacing:inherit; height:54px; border:0; padding:0; background:none; cursor:zoom-in }
+.folderPane h2 button:hover,.folderPane h2 button[aria-pressed=true] { color:#2958cf }
+.folderPane h2 button[aria-pressed=true] { cursor:zoom-out }
+.folderPane h2 svg { width:22px; color:#48638e }
+.folderPane h2 span { font:15px Menlo,monospace; color:#5d718f; letter-spacing:0 }
+.folderPane h2 .relation { margin-left:auto; display:flex; align-items:center; gap:7px; color:#52678b; font:600 14px system-ui }
+.folderPane .relation svg { width:32px }
+.columns { display:grid; grid-template-columns:26% 27% 32%; justify-content:space-between; height:432px }
+.fileColumn { display:flex; flex-direction:column; justify-content:space-evenly; gap:10px }
+.fileCard { position:relative; border:1.75px dashed #aa9bdf; background:#f6f4ff; border-radius:12px; padding:0 8px 8px; display:grid; gap:4px; min-width:0 }
+.fileCard.selected { background:var(--tint); border-color:var(--accent); border-style:solid; box-shadow:0 0 0 2px var(--accent) }
+.fileCard button { display:flex; align-items:center; padding:0 4px; min-width:0; height:28px; border-color:#dbdfee; border-radius:6px; font:500 13px Menlo,monospace; color:#283e62; gap:4px; white-space:nowrap }
+.fileCard .fileTitle { font:650 16px system-ui; background:none; border:none; height:34px; padding:0 1px; color:#513f98; letter-spacing:-.2px; gap:7px }
+.fileCard .fileTitle span { font:700 13px Menlo,monospace; color:#2474ad }
+.fileCard .fileTitle .template { color:#8461c2 }
+.fileCard button:hover { color:#244fb8; border-color:#7498e3 }
+.fileCard .fileTitle:hover { text-decoration:underline }
+.fileCard small { margin-left:auto; font:13px Menlo,monospace; color:#536c8a }
+.fileCard button[data-first] { display:grid; height:auto; text-align:left; gap:3px; padding:6px 5px; grid-template-columns:minmax(0,1fr) auto; align-content:start; font-weight:650 }
+.fileCard button code { grid-column:1/-1; font:12.5px/17px Menlo,monospace; white-space:pre-wrap; overflow-wrap:anywhere; color:#465a76 }
+.fileColumn:not(:last-child) button[data-first] { grid-template-columns:minmax(0,1fr) }
+.fileColumn:not(:last-child) button[data-first] small { margin:0 }
+.fileCard code .tk-kw,.fileCard code .tk-evt { color:#7851af }
+.fileCard code .tk-str { color:#037464 }
+.fileCard code .tk-num,.fileCard code .tk-class { color:#a4550c }
+.fileCard code .tk-fn,.fileCard code .tk-tag { color:#2357be }
+.fileCard button[aria-current] :is(code,code *) { color:white }
+.sourcePreview { width:100%; margin-top:12px; padding:0 0 8px; overflow:hidden; background:#101e32; color:#d5e1f3; font:15px/21px Menlo,monospace; text-align:left; border:none; border-radius:11px }
+.sourcePreview:is(:hover,:focus-visible) { background:#14243a; outline:2px solid #6b95ea }
+.sourcePreview.current { box-shadow:0 0 0 3px var(--accent) }
+.sourcePreview strong { display:flex; gap:10px; align-items:center; background:#223653; padding:6px 12px; margin-bottom:6px; height:36px; font-size:14px; color:#e4edff }
+.sourcePreview.current strong { background:var(--accent); color:white }
+.sourcePreview code { display:block; font:inherit; height:63px }
+.sourcePreview .line { display:block; white-space:pre; text-overflow:ellipsis; overflow:hidden; padding-right:10px }
+.sourcePreview .active { background:#214671; box-shadow:inset 4px 0 #75b7ff }
+.sourcePreview .active.compact { font-size:12px; letter-spacing:-.15px }
+.returning .sourcePreview.current .active { background:#18504f; box-shadow:inset 4px 0 #6cf0cf }
+.sourcePreview i { display:inline-block; text-align:right; width:45px; color:#89a5c7; margin-right:12px; font-style:normal }
+.sourcePreview .active i { color:white }
+.fileCard button[aria-current] { background:var(--accent); color:white; border-color:var(--accent) }
+.fileCard button[aria-current] small { color:#fff }
+.importWires { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible }
+.importWires path { stroke:#8b9dbb; stroke-width:2; fill:none }
+.importWires marker path { stroke:none; fill:#8b9dbb }
+.importWires marker.activeHead path { fill:var(--accent) }
+.importWires .connected path { stroke:var(--accent); stroke-width:2.6 }
+.importWires .edge { cursor:pointer; outline:none }
+.importWires .edge .hit { pointer-events:stroke; stroke:transparent; stroke-width:16 }
+.importWires .edge:is(:hover,:focus-visible) .curve { stroke:var(--accent); stroke-width:3.5 }
+.folded #imports { flex-direction:column; gap:64px }
+#apiBridge { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; color:#385fc3 }
+#apiRequest { cursor:pointer; outline:none }
+#apiRequest .curve { fill:none; stroke:currentColor; stroke-width:2.5; stroke-dasharray:6 4; marker-end:url(#apiHead) }
+#apiRequest .hit { fill:none; pointer-events:stroke; stroke:transparent; stroke-width:20 }
+#apiRequest text { fill:currentColor; font:650 15px Menlo,monospace; text-anchor:middle; paint-order:stroke; stroke:#f1f5fb; stroke-width:6; stroke-linejoin:round; pointer-events:auto }
+#apiBridge:is(.active,:hover,:focus-within) { color:#184ace }
+#apiBridge:is(.active,:hover,:focus-within) .curve { stroke-width:4; stroke-dasharray:none }
+#apiBridge:is(.active,:hover,:focus-within) text { font-weight:800 }
+</style>
+<div id="imports" role="region" aria-label="File imports and HTTP request">
+  <svg id="apiBridge">
+    <defs>
+      <marker id="apiHead" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L12 6L0 12Z" fill="currentColor"/></marker>
+    </defs>
+    <g id="apiRequest" role="button" tabindex="0">
+      <title></title>
+      <path class="curve"/>
+      <path class="hit"/>
+      <text class="method"></text>
+      <text class="endpoint"></text>
+    </g>
+  </svg>
+</div>
+<script id="importData" type="application/json">[{"directory":"frontend","columns":[[{"file":"applications/flow-example/frontend/main.ts","symbols":[{"name":"mountProjects()","first":8,"last":12,"excerpt":"document\n.querySelector\n(\u003cspan class=\"tk-str\">&quot;#app&quot;\u003c/span>)!"}],"imports":[{"target":"applications/flow-example/frontend/mount.ts","line":1}]},{"file":"applications/flow-example/frontend/scenario.ts","symbols":[{"name":"capture()","first":7,"last":47,"excerpt":"\u003cspan class=\"tk-fn\">fetch\u003c/span>(\n\u003cspan class=\"tk-str\">&quot;/__trace/&quot;\u003c/span>\n + rid)"}],"imports":[{"target":"applications/flow-example/frontend/mount.ts","line":3}]}],[{"file":"applications/flow-example/frontend/mount.ts","symbols":[{"name":"mountProjects()","first":8,"last":23,"excerpt":"app: \u003cspan class=\"tk-kw\">new\u003c/span> \u003cspan class=\"tk-fn\">Projects\u003c/span>(view)"}],"imports":[{"target":"applications/flow-example/frontend/Projects.ts","line":5},{"target":"applications/flow-example/frontend/projects.pavlus","line":6}]}],[{"file":"applications/flow-example/frontend/Projects.ts","symbols":[{"name":"load()","first":23,"last":32,"excerpt":"url: \u003cspan class=\"tk-str\">&quot;/projects&quot;\u003c/span>"},{"name":"loaded()","first":34,"last":39,"excerpt":"store.\u003cspan class=\"tk-kw\">set\u003c/span>(\n\u003cspan class=\"tk-str\">&quot;projects&quot;\u003c/span>, data.projects"},{"name":"failed()","first":41,"last":47,"excerpt":"store.\u003cspan class=\"tk-kw\">set\u003c/span>(\u003cspan class=\"tk-str\">&quot;error&quot;\u003c/span>"},{"name":"paint()","first":49,"last":52,"excerpt":"\u003cspan class=\"tk-kw\">this\u003c/span>.view.\u003cspan class=\"tk-fn\">diff\u003c/span>(\nprev, next)"}],"imports":[]},{"file":"applications/flow-example/frontend/projects.pavlus","symbols":[{"name":"@click=load","first":2,"last":2,"excerpt":"\u003cspan class=\"tk-tag\">button\u003c/span>.\u003cspan class=\"tk-attr\">load-projects\u003c/span>\n(@click=load)"}],"imports":[]}]]},{"directory":"backend","columns":[[{"file":"applications/flow-example/backend/routes.ts","symbols":[{"name":"routes","first":1,"last":3,"excerpt":"\u003cspan class=\"tk-str\">&quot;GET /projects&quot;\u003c/span>: \u003cspan class=\"tk-str\">&quot;projects.list&quot;\u003c/span>"}],"imports":[]},{"file":"applications/flow-example/backend/server.ts","symbols":[{"name":"startApi()","first":12,"last":35,"excerpt":"\u003cspan class=\"tk-kw\">await\u003c/span> http.\u003cspan class=\"tk-fn\">listening\u003c/span>()"}],"imports":[{"target":"applications/flow-example/backend/app.ts","line":9},{"target":"applications/flow-example/backend/routes.ts","line":10}]}],[{"file":"applications/flow-example/backend/app.ts","symbols":[{"name":"app()","first":4,"last":6,"excerpt":"\u003cspan class=\"tk-kw\">return\u003c/span> \u003cspan class=\"tk-fn\">handle\u003c/span>(msg) ?? [];"}],"imports":[{"target":"applications/flow-example/backend/projects.ts","line":2}]}],[{"file":"applications/flow-example/backend/projects.ts","symbols":[{"name":"handle()","first":4,"last":23,"excerpt":"\u003cspan class=\"tk-kw\">switch\u003c/span> (msg.id)"},{"name":"pg.query()","first":8,"last":8,"excerpt":"pg.\u003cspan class=\"tk-fn\">query\u003c/span>("},{"name":"SQL","first":10,"last":10,"excerpt":"\u003cspan class=\"tk-kw\">from\u003c/span> projects"},{"name":"http.json()","first":18,"last":18,"excerpt":"http.\u003cspan class=\"tk-fn\">json\u003c/span>(\n{ projects: rows }, \u003cspan class=\"tk-num\">200\u003c/span>)"}],"imports":[]}]]}]</script>
+<script>
+const imports=(()=>{
+  const root=document.getElementById("imports")
+  const cards=new Map(),edges=[]
+  const svg=(tag,attrs={})=>{
+    const node=document.createElementNS("http://www.w3.org/2000/svg",tag)
+    for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value)
+    return node
+  }
+  const browse=(file,line)=>{pauseScenario();editor.open(file,line)}
+  const previews={}
+  let clickBinding
+  for(const {directory,columns} of JSON.parse(document.getElementById("importData").textContent)){
+    const pane=document.createElement("div")
+    pane.className="folderPane"
+    pane.innerHTML='<h2><button aria-pressed="false"><svg viewBox="0 0 24 22" fill="#eaf0ff" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2 5Q2 3 4 3H10L13 6H20Q22 6 22 8V17Q22 19 20 19H4Q2 19 2 17ZM2 9H22"/></svg><span>applications/flow-example/</span>'+directory+'<span class="relation"><svg viewBox="0 0 32 12" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M1 6H30M24 1L30 6L24 11"/></svg>imports</span></button></h2><div class="columns"></div>'
+    const zoom=pane.querySelector("h2 button")
+    zoom.title=zoom.dataset.label="Zoom to "+directory+" imports"
+    zoom.onclick=()=>player.focus(pane)
+    const preview=document.createElement("button")
+    preview.className="sourcePreview"
+    preview.innerHTML="<strong></strong><code></code>"
+    previews[directory]=preview
+    pane.append(preview)
+    root.append(pane)
+    const overlay=svg("svg",{class:"importWires"})
+    const defs=svg("defs")
+    for(const kind of ["plain","active"]){
+      const marker=svg("marker",{id:directory+kind,class:kind+"Head",markerWidth:9,markerHeight:10,refX:9,refY:5,orient:"auto",markerUnits:"userSpaceOnUse"})
+      marker.append(svg("path",{d:"M0 0L9 5L0 10Z"}))
+      defs.append(marker)
+    }
+    overlay.append(defs)
+    pane.append(overlay)
+    for(const files of columns){
+      const column=document.createElement("div")
+      column.className="fileColumn"
+      pane.querySelector(".columns").append(column)
+      for(const {file,symbols} of files){
+        const card=document.createElement("div")
+        card.className="fileCard"
+        card.dataset.file=file
+        const title=document.createElement("button")
+        title.className="fileTitle"
+        title.title=file
+        const template=file.endsWith(".pavlus")
+        if(template)clickBinding=[file,symbols[0].first]
+        title.innerHTML=template?'<span class="template">PV</span>':'<span>TS</span>'
+        title.append(file.split("/").pop())
+        title.onclick=()=>browse(file,1)
+        card.append(title)
+        for(const {name,first,last,excerpt} of symbols){
+          const btn=document.createElement("button")
+          const range=document.createElement("small")
+          range.textContent=first===last?first:first+"–"+last
+          btn.dataset.first=first
+          btn.dataset.last=last
+          btn.title=file+" · "+name+" · "+range.textContent
+          const snippet=document.createElement("code")
+          snippet.innerHTML=excerpt
+          btn.append(name,range,snippet)
+          btn.onclick=()=>browse(file,first)
+          card.append(btn)
+        }
+        cards.set(file,card)
+        column.append(card)
+      }
+    }
+    for(const {file,imports} of columns.flat()){
+      for(const {target,line} of imports){
+        const label=file.split("/").pop()+" imports "+target.split("/").pop()+" · line "+line
+        const edge=svg("g",{class:"edge",role:"button",tabindex:0,"aria-label":label,"data-from":file,"data-to":target})
+        const title=svg("title")
+        title.textContent=label
+        const curve=svg("path",{class:"curve"})
+        const hit=svg("path",{class:"hit"})
+        edge.append(title,curve,hit)
+        edge.onclick=()=>browse(file,line)
+        edge.onkeydown=e=>{
+          if(e.key==="Enter"||e.key===" "){e.preventDefault();edge.onclick()}
+        }
+        overlay.append(edge)
+        edges.push({edge,curve,hit,directory,file,target})
+      }
+    }
+  }
+  // HTTP crosses the directory boundary. Resolve both ends from the same
+  // trace as the editor, independently of the local import declarations.
+  const bridge=document.getElementById("apiBridge")
+  const request=document.getElementById("apiRequest")
+  root.append(bridge)
+  const packet=createPacket(bridge,"filePacket")
+  // Prefer a traced statement inside a function over the enclosing range.
+  const symbol=(card,line)=>Array.from(card.querySelectorAll("[data-first]"))
+    .findLast(btn=>btn.dataset.first<=line&&line<=btn.dataset.last)
+  let stops,frames
+  function connect(locations,{method,path}){
+    const named=name=>locations.find(item=>item.name===name)
+    const route=named("Route table")
+    // Record the initiating application symbol for framework calls and keep
+    // the opposite pane at its last handoff, even when seeking backwards.
+    const binding={file:clickBinding[0],line:clickBinding[1]}
+    let client=binding,server=route,owner=binding,backend=false
+    frames=locations.map(location=>{
+      if(location.name==="onRequest"){backend=true;owner=route}
+      if(location.name==="Decode response"){backend=false;owner=named("loaded")}
+      if(cards.has(location.file))owner=location
+      if(backend)server=location
+      else client=location
+      return {client,server,owner,backend,name:location.name}
+    })
+    stops=Object.fromEntries(locations.filter(item=>cards.has(item.file))
+      .map(({name,file,line})=>[name,symbol(cards.get(file),line)]))
+    const label="Projects.load() → "+method+" "+path+" → routes.ts"
+    request.setAttribute("aria-label",label)
+    request.querySelector("title").textContent=label
+    request.querySelector(".method").textContent=method
+    request.querySelector(".endpoint").textContent=path
+    request.onclick=()=>player.seek(locations.indexOf(route))
+    request.onkeydown=e=>{
+      if(e.key==="Enter"||e.key===" "){e.preventDefault();request.onclick()}
+    }
+    layout()
+  }
+  // Anchor the track to a symbol row on the left or right edge of its file.
+  function port(name,side){
+    const row=stops[name],card=row.closest(".fileCard"),pane=card.closest(".folderPane")
+    const x=pane.offsetLeft+card.offsetLeft+(side==="right"?card.offsetWidth:0)
+    const y=pane.offsetTop+card.offsetTop+card.clientTop+row.offsetTop+row.offsetHeight/2
+    return {x,y}
+  }
+  function layoutRequest(){
+    if(!stops)return
+    const left=stops.load.closest(".folderPane"),right=stops["Route table"].closest(".folderPane")
+    const {x,y}=port("load","right")
+    const {x:u,y:v}=port("Route table","left")
+    const folded=left.offsetTop!==right.offsetTop
+    const midX=root.offsetWidth/2
+    const midY=(left.offsetHeight+right.offsetTop)/2
+    const d=folded
+      ? `M${x} ${y} h6 q12 0 12 12 V${midY-14} q0 14 -14 14 H16 q-22 0 -22 20 V${v-12} Q-6 ${v} ${u} ${v}`
+      : `M${x} ${y} C${midX} ${y} ${midX} ${v} ${u} ${v}`
+    for(const path of request.querySelectorAll("path"))path.setAttribute("d",d)
+    for(const text of request.querySelectorAll("text")){
+      text.setAttribute("x",midX)
+      const method=text.classList.contains("method")
+      text.setAttribute("y",method?(folded?midY:Math.min(y,v))-14:(folded?midY:Math.max(y,v))+24)
+    }
+
+    // The request and reply share the same import and HTTP wires. Local
+    // work, such as reading rows in projects.ts, stays inside its card.
+    const wireTo=file=>edges.find(edge=>edge.target===file).curve
+    const inbound=name=>wireTo(stops[name].closest(".fileCard").dataset.file)
+    const template=wireTo(clickBinding[0])
+    const component=inbound("load")
+    const route=inbound("Route table")
+    const app=inbound("Application")
+    const handler=inbound("projects.list")
+    const api=request.querySelector(".curve")
+    const transfers={
+      "Click listener":{path:template,reverse:true},
+      "toHandler":{path:component},
+      "HTTP plugin":{path:api},
+      "Route table":{path:route,reverse:true},
+      "Invoke handler":{path:app},
+      "Application":{path:handler},
+      "projects.listed":{path:handler,reverse:true},
+      "httpEffector.json":{path:app,reverse:true},
+      "Perform response":{path:route},
+      "respond":{path:api,reverse:true},
+      "DomPlugin.update":{path:component,reverse:true},
+      "Perform DOM update":{path:template}
+    }
+    packet.layout(frames.map(({name})=>transfers[name]?[transfers[name]]:[]))
+  }
+  // Work in unscaled coordinates so the paths stay attached at any zoom.
+  function layout(){
+    for(const {file,target,curve,hit} of edges){
+      const from=cards.get(file),to=cards.get(target)
+      let path
+      if(from.parentElement===to.parentElement){
+        const x=from.offsetLeft+from.offsetWidth/2
+        path="M"+x+" "+from.offsetTop+" V"+(to.offsetTop+to.offsetHeight+2)
+      }else{
+        const x=from.offsetLeft+from.offsetWidth,y=from.offsetTop+from.offsetHeight/2
+        const u=to.offsetLeft-2,v=to.offsetTop+to.offsetHeight/2
+        const bend=(u-x)*.55
+        path="M"+x+" "+y+"C"+(x+bend)+" "+y+" "+(u-bend)+" "+v+" "+u+" "+v
+      }
+      curve.setAttribute("d",path)
+      hit.setAttribute("d",path)
+    }
+    layoutRequest()
+  }
+  function preview(directory,file,line,current){
+    const box=previews[directory]
+    box.classList.toggle("current",current)
+    const label=file.replace("applications/flow-example/","")+" · "+line
+    if(box.title===label)return
+    box.title=label
+    box.querySelector("strong").textContent=label
+    box.querySelector("code").innerHTML=editor.excerpt(file,line)
+    const active=box.querySelector(".active")
+    if(active.scrollWidth>active.clientWidth)active.classList.add("compact")
+    box.onclick=()=>browse(file,line)
+  }
+  function follow(call,template){
+    const {client,server,owner,backend}=frames[call]
+    if(template)preview("frontend",...clickBinding,true)
+    else preview("frontend",client.file,client.line,!backend)
+    preview("backend",server.file,server.line,backend)
+    select(owner.file,owner.line)
+  }
+  function select(file,line){
+    for(const [path,card] of cards){
+      card.classList.toggle("selected",path===file)
+      card.querySelector("[aria-current]")?.removeAttribute("aria-current")
+      if(path===file)symbol(card,line)?.setAttribute("aria-current","location")
+    }
+    for(const item of edges){
+      const active=file===item.file||file===item.target
+      item.edge.classList.toggle("connected",active)
+      item.curve.setAttribute("marker-end","url(#"+item.directory+(active?"active":"plain")+")")
+    }
+  }
+  function markRequest(stage){bridge.classList.toggle("active",stage===1||stage===2)}
+  return {layout,select,follow,clickBinding,connect,markRequest,draw:packet.draw}
+})()
+</script>
+
     </div>
-  </div>
+  </main>
+  <aside id="callPanel" aria-label="Call data">
+    <header>
+      <div class="callTitle">
+        <h2>Call data</h2>
+        <span id="inspectedName"></span>
+      </div>
+      <select id="traceCall" aria-label="Inspect a function call" aria-describedby="action"></select>
+      <p id="action"></p>
+    </header>
+    <div id="dataTabs" role="group" aria-label="Call data to display"></div>
+    <div class="jsonPanels">
+      <section>
+        <h3 id="inputLabel"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M10 3h5v12h-5M2 9h9M7 5l4 4-4 4"/></svg>Input</h3>
+        <code tabindex="0" aria-labelledby="inputLabel"></code>
+      </section>
+      <section>
+        <h3 id="contextLabel"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M7 2Q4 2 4 5V7L2 9l2 2v2q0 3 3 3M11 2q3 0 3 3v2l2 2-2 2v2q0 3-3 3"/></svg>Context</h3>
+        <code tabindex="0" aria-labelledby="contextLabel"></code>
+      </section>
+      <section>
+        <h3 id="outputLabel"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M8 3H3v12h5M7 9h9M12 5l4 4-4 4"/></svg>Output</h3>
+        <code tabindex="0" aria-labelledby="outputLabel"></code>
+      </section>
+    </div>
+  </aside>
 </div>
 <script>
 const player=(()=>{
   const get=id=>document.getElementById(id)
   const root=get("player")
-  const packet=get("packet")
+  const speed=get("speed")
+  function showSpeed(){
+    const label=speed.valueAsNumber+"×"
+    get("speedValue").value=label
+    speed.setAttribute("aria-valuetext",label)
+  }
+  speed.oninput=showSpeed
+  showSpeed()
+  const packet=createPacket(get("machines"),"packet")
   const reduce=matchMedia("(prefers-reduced-motion: reduce)")
+  // Follow the system preference until the viewer chooses a mode here.
+  const motion=get("motion")
+  const motionKey="pavlus.flow.motion"
+  let preference=null
+  try {preference=localStorage.getItem(motionKey)} catch {}
+  function syncMotion(){
+    const enabled=preference===null?!reduce.matches:preference==="on"
+    root.classList.toggle("animate",enabled)
+    motion.setAttribute("aria-pressed",enabled)
+    motion.title=enabled?"Turn off moving circles and icon highlights":"Animate the request on all three layers"
+  }
+  syncMotion()
+  motion.onclick=()=>{
+    preference=root.classList.contains("animate")?"off":"on"
+    try {localStorage.setItem(motionKey,preference)} catch {}
+    syncMotion()
+    draw()
+  }
   const machines=["web","engine","node","db"].map(get)
-  // Representative source statement and final call number in each stage.
+  // Each runtime arrow is a shortcut to a call within a longer phase.
+  // [Phase name, call on the arrow, final call in the phase]
   const stages=[
-    ["Click button",1,4],["Fetch projects",5,8],["Route request",14,23],
-    ["Query PostgreSQL",24,24],["Reply with JSON",29,32],
-    ["Update state",36,43],["Paint list",44,48]
+    ["Click button",1,1],["Fetch projects",5,8],["Route request",23,23],
+    ["Query PostgreSQL",25,25],["Reply with JSON",29,32],
+    ["Update state",45,47],["Paint list",48,48]
   ]
-  let selectedCall=null
-  const callIndex=()=>selectedCall??stages[index][1]-1
+  // Calls are zero-based in the player. The diagram and trace use one-based labels.
+  const startOf=i=>i===0?0:stages[i-1][2]
   const stageForCall=call=>stages.findIndex(stage=>stage[2]>call)
-  const showCall=call=>seek(stageForCall(call),call)
-  const framework=createFrameworkView(stageForCall,showCall,pane=>{
-    if(focused===pane) fitScene()
-    else focusFramework(pane)
-  })
-  const steps=get("runtimeSteps")
-  let index=0, progress=0, running=false, lastTime, animation
+  const isReply=call=>call+1>=stages[3][1]
+  const jump=i=>seek(stages[i][1]-1)
+  const framework=createFrameworkView(stageForCall,seek,focus)
+  const track=get("timeline")
+  const run=get("run")
+  let call=0,index=0,progress=0,running=false,lastTime,animation
   let rowCount=2, patchCount=2, live=false
   const links=[]
   const scene=get("scene")
@@ -603,44 +1034,63 @@ const player=(()=>{
     dx=x
     dy=y
     world.style.transform="translate("+x+"px,"+y+"px) scale("+base*magnification+")"
-    scene.style.backgroundPosition=x+"px "+y+"px"
+    root.style.backgroundPosition=x+"px "+y+"px"
     get("sceneScale").textContent=Math.round(magnification*100)+"%"
   }
+  const hud=get("hud")
+  const graph=get("imports")
+  const graphZoom=get("focusImports")
+  let top=0, homeHeight=0, framing="home"
+  const centerY=()=>top+(scene.clientHeight-top)/2
   function setFocus(pane){
     if(focused===pane)return
     for(const element of [focused,pane]){
       if(!element)continue
-      const zoom=element.querySelector("h2 button")
+      const zoom=element===graph?graphZoom:element.querySelector("h2 button")
       zoom.setAttribute("aria-pressed",element===pane)
-      zoom.title=element===pane?"Fit both diagrams":zoom.dataset.label
+      zoom.title=element===pane?"Return to the request":zoom.dataset.label
     }
     focused=pane
   }
-  function fitScene(){
+  function fitScene(mode="fit"){
     setFocus(null)
-    magnification=1
-    moveScene((scene.clientWidth-world.offsetWidth*base)/2,(scene.clientHeight-world.offsetHeight*base)/2)
-  }
-  function focusFramework(pane){
-    setFocus(pane)
-    const scale=Math.min((scene.clientWidth-24)/pane.offsetWidth,(scene.clientHeight-24)/pane.offsetHeight)
+    framing=mode
+    const height=mode==="home"?homeHeight:world.offsetHeight
+    const scale=Math.min((scene.clientWidth-18)/world.offsetWidth,Math.max(1,scene.clientHeight-top-18)/height)
     magnification=scale/base
-    const framework=get("framework")
-    moveScene(scene.clientWidth/2-(framework.offsetLeft+pane.offsetLeft+pane.offsetWidth/2)*scale,
-      scene.clientHeight/2-(framework.offsetTop+pane.offsetTop+pane.offsetHeight/2)*scale)
+    moveScene((scene.clientWidth-world.offsetWidth*scale)/2,centerY()-height*scale/2)
   }
-  function scaleScene(factor,x=scene.clientWidth/2,y=scene.clientHeight/2){
+  function focus(pane){
+    if(focused===pane) return fitScene("home")
+    zoomTo(pane)
+  }
+  function zoomTo(pane){
+    setFocus(pane)
+    const scale=Math.min((scene.clientWidth-24)/pane.offsetWidth,Math.max(1,scene.clientHeight-top-24)/pane.offsetHeight)
+    magnification=scale/base
+    let x=pane.offsetWidth/2,y=pane.offsetHeight/2
+    for(let node=pane;node!==world;node=node.offsetParent){
+      x+=node.offsetLeft
+      y+=node.offsetTop
+    }
+    moveScene(scene.clientWidth/2-x*scale,centerY()-y*scale)
+  }
+  graphZoom.dataset.label=graphZoom.title
+  graphZoom.onclick=()=>focus(graph)
+  function scaleScene(factor,x=scene.clientWidth/2,y=centerY()){
     setFocus(null)
-    const ratio=Math.max(.15,Math.min(15,magnification*factor))/magnification
+    framing="free"
+    const ratio=Math.max(.15,Math.min(18,magnification*factor))/magnification
     magnification*=ratio
     moveScene(x-(x-dx)*ratio,y-(y-dy)*ratio)
   }
   get("sceneOut").onclick=()=>scaleScene(.8)
   get("sceneIn").onclick=()=>scaleScene(1.25)
-  get("sceneFit").onclick=fitScene
-  bindCanvas(scene,(x,y)=>{setFocus(null);moveScene(dx+x,dy+y)},scaleScene)
+  get("sceneFit").onclick=()=>fitScene()
+  get("sceneScale").onclick=()=>fitScene("home")
+  bindCanvas(scene,(x,y)=>{setFocus(null);framing="free";moveScene(dx+x,dy+y)},scaleScene)
 
-  const svg=(tag,attrs)=>{
+  const svg=(tag,attrs={})=>{
     const el=document.createElementNS("http://www.w3.org/2000/svg",tag)
     for (const [k,v] of Object.entries(attrs)) el.setAttribute(k,v)
     return el
@@ -649,109 +1099,140 @@ const player=(()=>{
   // database below the browser and connects the two rows vertically.
   const layout=()=>{
     const small=world.classList.contains("folded")
-    get("machines").setAttribute("viewBox",small?"0 0 630 676":"0 0 1360 302")
-    const positions=small?[[145,151],[477,151],[477,525],[153,525]]:[[137,151],[469,151],[828,151],[1204,151]]
+    get("machines").setAttribute("viewBox",small?"0 0 634 678":"0 0 1360 302")
+    // Match the column edges of the framework and file panels. The server
+    // and database occupy the same width as the browser and client together.
+    const positions=small?[[145,151],[477,151],[490,527],[152,527]]:[[145,151],[477,151],[870,151],[1208,151]]
     machines.forEach((g,i)=>g.setAttribute("transform","translate("+positions[i]+")"))
     const lanes=small?[
-      [259,127,390,127],[485,293,485,383],[379,501,262,501],
-      [262,554,379,554],[450,383,450,293],[390,180,259,180]
+      [259,127,390,127],[485,292,485,385],[392,503,261,503],
+      [261,556,392,556],[450,385,450,292],[390,180,259,180]
     ]:[
-      [251,127,382,127],[556,127,730,127],[926,127,1104,127],
-      [1104,180,926,180],[730,180,556,180],[382,180,251,180]
+      [259,127,390,127],[564,127,772,127],[968,127,1108,127],
+      [1108,180,968,180],[772,180,564,180],[390,180,259,180]
     ]
-    const labels=["load","GET /projects","SELECT",rowCount+" rows","200 JSON",patchCount+" patches"]
+    const labels=["load","GET /projects","SELECT",rowCount+(rowCount===1?" row":" rows"),"200 JSON",patchCount+(patchCount===1?" patch":" patches")]
     get("links").replaceChildren()
     links.length=0
-    lanes.forEach(([x,y,u,v],i)=>{
+    stages.forEach((_,i)=>{
       const color=i<3?"#2958cf":"#007765"
-      const link=svg("g",{class:"link",color})
-      const wire=svg("path",{class:"wire",d:"M"+x+" "+y+"L"+u+" "+v,stroke:color,"marker-end":i<3?"url(#sendHead)":"url(#receiveHead)"})
-      const label=svg("text",{x:(x+u)/2,y:(y+v)/2+(i<3?-17:29)})
-      if (x===u) {
-        label.setAttribute("x",i===1?500:435)
-        label.setAttribute("y",343)
-        label.style.textAnchor=i===1?"start":"end"
-        label.style.fontSize="15px"
-      }
-      label.textContent=labels[i]
-      link.append(wire,label)
+      const link=svg("g",{class:"link",color,role:"button",tabindex:0,"data-stage":i,"aria-label":stages[i][0]})
+      const [x,y,u,v]=lanes[i]||[0,0,0,0]
+      if(i<6)link.append(svg("path",{class:"wire",d:"M"+x+" "+y+"L"+u+" "+v,stroke:color,"marker-end":i<3?"url(#sendHead)":"url(#receiveHead)"}))
+      const label=svg("text",{y:5})
+      label.textContent=labels[i]||""
+      const caption=svg("g")
+      caption.append(label)
+      link.append(caption)
       get("links").append(link)
-      links.push({link,x,y,u,v,color})
+      const maxWidth=i===6?0:x===u?128:Math.abs(u-x)-38
+      if(label.getComputedTextLength()>maxWidth){
+        label.setAttribute("textLength",maxWidth)
+        label.setAttribute("lengthAdjust","spacingAndGlyphs")
+      }
+      const width=label.getComputedTextLength()+32
+      let cx=(x+u)/2-width/2,cy=(y+v)/2+(i<3?-23:25)
+      if(x===u){cx=i===1?x+6:x-9-width;cy=(y+v)/2}
+      if(i===6){cx=positions[0][0]-98;cy=40}
+      caption.setAttribute("transform","translate("+cx+" "+cy+")")
+      label.setAttribute("x",width/2+16)
+      const badge=svg("text",{x:12,y:5,class:"badge"})
+      badge.textContent=String(stages[i][1]).padStart(2,"0")
+      caption.append(svg("rect",{x:0,y:-11,width:25,height:22,rx:6,class:"stepBadge",fill:i<3?"#dfebff":"#cff2ea"}),badge)
+      caption.append(svg("rect",{x:-3,y:-14,width:width+6,height:28,fill:"transparent"}))
+      link.onclick=()=>jump(i)
+      link.onkeydown=e=>{
+        if(e.key==="Enter"||e.key===" "){e.preventDefault();jump(i)}
+      }
+      links.push(link)
     })
+    packet.layout(links.map(link=>{
+      const path=link.querySelector(".wire")
+      return path?[{path}]:[]
+    }))
     highlight()
-    draw()
   }
   function highlight(){
     machines.forEach((m,i)=>m.classList.toggle("active",i===Math.min(index,6-index)))
-    links.forEach(({link},i)=>link.classList.toggle("active",i===index))
-    packet.style.display=index===6?"none":""
-    if(links[index]) packet.setAttribute("fill",links[index].color)
+    links.forEach((link,i)=>link.classList.toggle("active",i===index))
   }
-  function showStage(){
-    root.classList.toggle("returning",index>=3)
+  function showStage(template=false){
+    index=stageForCall(call)
+    root.classList.toggle("returning",isReply(call))
     highlight()
-    const pane=framework.select(index,callIndex())
+    const pane=framework.select(index,call)
+    imports.markRequest(index)
     // A heading zoom follows the selected framework. Free panning and wheel
     // zoom release that focus so the user's own framing survives each step.
-    if(focused&&focused!==pane)focusFramework(pane)
-    followRuntime(index,callIndex(),index===0&&selectedCall===null)
-    get("chipLabel").textContent=["JavaScript","load()","waiting","waiting","waiting","diff()","ready"][index]
+    if(focused?.classList.contains("frameworkPane")&&focused!==pane)zoomTo(pane)
+    followRuntime(stages[index][0],call,template)
+    const painted=call===locations.length-1
+    get("chipLabel").textContent=painted?"ready":["JavaScript","load()","waiting","waiting","waiting","loaded()","paint()"][index]
     get("nodeLabel").textContent=["Ready","Ready","Route → SQL","Waiting","Send JSON","Ready","Ready"][index]
-    get("loadState").style.display=index===6?"none":""
-    get("resultState").style.display=index===6&&!live?"":"none"
-    get("liveResult").style.display=index===6&&live?"":"none"
-    get("cursor").style.display=index===0?"":"none"
-    get("uiAction").textContent=index===0?"Load projects":"Loading…"
+    get("loadState").style.display=painted?"none":""
+    get("resultState").style.display=painted&&!live?"":"none"
+    get("liveResult").style.display=painted&&live?"":"none"
+    get("cursor").style.display=call===0?"":"none"
+    get("uiAction").textContent=call===0?"Load projects":"Loading…"
     draw()
   }
   function draw(){
-    const path=links[index]
-    if(path){
-      // A single packet leaves the active component after a short processing delay.
-      const t=reduce.matches ? .5 : Math.min(1,Math.max(0,(progress-.12)/.76))
-      const q=.09+.82*t*t*(3-2*t)
-      packet.setAttribute("transform","translate("+(path.x+(path.u-path.x)*q)+" "+(path.y+(path.v-path.y)*q)+")")
-    }
-    if(index===0) get("cursor").setAttribute("transform",!reduce.matches&&progress>.04&&progress<.16?"translate(-6 -8)":"translate(0 0)")
-    framework.draw(reduce.matches?0:progress)
-    steps.style.setProperty("--progress",progress)
+    const moving=root.classList.contains("animate")&&(running||progress>0)&&progress<1
+    // Each machine processes its calls internally, then hands off on the
+    // last call in its phase. Let the glow subside as the circle emerges.
+    const sending=call+1===stages[index][2]
+    const elapsed=call-startOf(index)+progress
+    const light=smooth(elapsed/.4)*(sending?1-smooth(progress/.4):1)
+    const pulse=light*(.72+.28*Math.cos((elapsed-.4)*Math.PI*.8))
+    get("machines").style.setProperty("--pulse",moving?pulse:0)
+    packet.draw(index,moving&&sending?progress:null)
+    framework.draw(call,moving?progress:null)
+    imports.draw(call,moving?progress:null)
+    if(call===0) get("cursor").setAttribute("transform",moving&&progress>.04&&progress<.45?"translate(-6 -8)":"translate(0 0)")
+    const position=call+(moving?progress:0)
+    track.style.setProperty("--position",Math.min(100,position*100/(locations.length-1))+"%")
+  }
+  function setPlaying(value){
+    running=value
+    run.classList.toggle("playing",value)
+    run.querySelector("span").textContent=value?"Pause":"Play"
+    run.title=value?"Pause playback (Space)":"Play (Space)"
   }
   function pause(){
-    running=false
+    if(!running)return
+    setPlaying(false)
     cancelAnimationFrame(animation)
   }
   function tick(time){
-    progress=Math.min(1,progress+Math.max(0,time-lastTime)*Number(get("speed").value)/3200)
+    progress+=Math.max(0,time-lastTime)*speed.valueAsNumber/1200
     lastTime=time
     if(progress>=1){
-      if(index===6){draw();pause();return}
-      index++
-      selectedCall=null
-      progress=0
+      const advance=Math.min(Math.floor(progress),locations.length-1-call)
+      call+=advance
+      progress=Math.min(1,progress-advance)
       showStage()
+      if(progress===1){pause();return}
     } else draw()
     animation=requestAnimationFrame(tick)
   }
-  function seek(i,call=null){
+  function seek(i,template=false){
     pause()
-    selectedCall=call
-    index=Math.max(0,Math.min(i,stages.length-1))
+    call=Math.max(0,Math.min(i,locations.length-1))
     progress=0
-    showStage()
+    showStage(template)
   }
-  function toggle(){
-    if(running) return pause()
-    if(progress===1) seek(0)
-    running=true
+  function play(start){
+    if(start!==undefined)seek(start)
+    else if(call===0&&progress===0)showStage()
+    setPlaying(true)
     lastTime=performance.now()
     animation=requestAnimationFrame(tick)
   }
-  stages.forEach(([label],i)=>addStep(steps,i,label,i>=3,()=>seek(i)))
   machines.forEach((machine,i)=>{
     machine.onclick=e=>{
       if(get("liveProjects").contains(e.target)) return
       if(i===0) runScenario()
-      else seek(index>=3?6-i:i)
+      else jump(index>=3?6-i:i)
     }
     machine.onkeydown=e=>{
       if(e.key==="Enter"||e.key===" "){e.preventDefault();machine.onclick(e)}
@@ -771,429 +1252,59 @@ const player=(()=>{
   let previousWidth=0,previousHeight=0
   function resize(){
     const w=scene.clientWidth,h=scene.clientHeight
-    if(!w||!h||w===previousWidth&&h===previousHeight)return
-    const folded=w<h*1.03
+    const inset=Math.min(h*.6,hud.offsetTop+hud.offsetHeight+6)
+    if(!w||!h||w===previousWidth&&h===previousHeight&&inset===top)return
+    const oldCenter=(previousHeight+top)/2
+    top=inset
+    root.style.setProperty("--panel-top",top+6+"px")
+    const folded=w<570&&w<h
     const reflow=folded!==world.classList.contains("folded")
     const oldBase=base
     if(reflow){
       world.classList.toggle("folded",folded)
       layout()
-      framework.select(index,callIndex())
-      draw()
+      framework.layout()
+      framework.select(index,call)
     }
-    base=Math.min((w-16)/world.offsetWidth,(h-16)/world.offsetHeight)
-    if(focused) focusFramework(focused)
-    else if(!previousWidth||reflow) fitScene()
-    else moveScene(w/2+(dx-previousWidth/2)*base/oldBase,h/2+(dy-previousHeight/2)*base/oldBase)
+    imports.layout()
+    draw()
+    // Give the runtime a legible opening scale. On shorter screens the
+    // import graph continues below the fold. Fit always frames every layer.
+    const available=Math.max(1,h-top-18)
+    // On phones start with the controls and the first row of machines.
+    const rail=get("rail")
+    homeHeight=folded?rail.offsetTop+rail.offsetHeight+306:
+      available/world.offsetHeight<.42?graph.offsetTop+60:world.offsetHeight
+    base=Math.min((w-18)/world.offsetWidth,available/homeHeight)
+    if(focused) zoomTo(focused)
+    else if(!previousWidth||reflow||framing!=="free") fitScene(framing==="fit"?"fit":"home")
+    else moveScene(w/2+(dx-previousWidth/2)*base/oldBase,centerY()+(dy-oldCenter)*base/oldBase)
     previousWidth=w
     previousHeight=h
   }
-  new ResizeObserver(resize).observe(scene)
-  document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()})
-  return {pause,toggle,load,seek,callIndex,showCall,resize,
-    hasSelection:()=>selectedCall!==null||index>0,step:delta=>seek(index+delta),index:()=>index}
+  function init(payloads){
+    load(payloads,false)
+    seek(0,true)
+    resize()
+    // Resizing redraws the timeline and needs the trace and import graph.
+    const observer=new ResizeObserver(resize)
+    observer.observe(scene)
+    observer.observe(hud)
+    reduce.addEventListener("change",()=>{syncMotion();draw()})
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()})
+  }
+  return {
+    init,pause,play,load,seek,resize,focus,step:delta=>seek(call+delta),
+    get playing(){return running},
+    get finished(){return call===locations.length-1}
+  }
 })()
 </script>
 
-<main id="map" aria-label="GET /projects call flow">
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <defs>
-      <marker id="arrow0" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#315acb"/></marker>
-      <marker id="arrow1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#007963"/></marker>
-    </defs>
-  </svg>
-  <section id="overview">
-    <div class="lane inbound"><strong>→ Request</strong> Browser click → GET /projects → SQL</div>
-    <div class="parent frontend"><h2>Frontend <em>@pavlus/client</em></h2>
-      <div class="track inbound"><div class="domain"><h3>Browser events</h3><button data-step="0"><span>01</span>Click listener</button><button data-step="1"><span>02</span>dispatch</button><button data-step="2"><span>03</span>toHandler</button></div><div class="domain"><h3>Components</h3><button data-step="3"><span>04</span>Component.dispatch</button><button data-step="4"><span>05</span>load</button></div><div class="domain"><h3>HTTP client</h3><button data-step="5"><span>06</span>httpEffector.request</button><button data-step="6"><span>07</span>perform</button><button data-step="7"><span>08</span>HTTP plugin</button></div></div>
-      <div class="track outbound"><div class="domain"><h3>HTTP client</h3><button data-step="32"><span>33</span>Decode response</button><button data-step="33"><span>34</span>Client dispatch</button><button data-step="34"><span>35</span>Component.dispatch</button><button data-step="35"><span>36</span>loaded</button></div><div class="domain"><h3>Project store</h3><button data-step="36"><span>37</span>storeEffector.set</button><button data-step="37"><span>38</span>Perform store write</button><button data-step="38"><span>39</span>Store plugin</button><button data-step="39"><span>40</span>applyChange</button><button data-step="40"><span>41</span>Queue paint</button></div><div class="domain"><h3>View &amp; DOM</h3><button data-step="41"><span>42</span>Drain queue</button><button data-step="42"><span>43</span>Component.dispatch</button><button data-step="43"><span>44</span>paint</button><button data-step="44"><span>45</span>List diff</button><button data-step="45"><span>46</span>DomPlugin.update</button><button data-step="46"><span>47</span>Perform DOM update</button><button data-step="47"><span>48</span>Apply to browser</button></div></div>
-    </div>
-    <div class="parent backend"><h2>Backend <em>@pavlus/server</em></h2>
-      <div class="track inbound"><div class="domain"><h3>HTTP server</h3><button data-step="8"><span>09</span>onRequest</button><button data-step="9"><span>10</span>safeDispatch</button><button data-step="10"><span>11</span>Server dispatch</button><button data-step="11"><span>12</span>appFn</button></div><div class="domain"><h3>Project routes</h3><button data-step="12"><span>13</span>dispatchRoute</button><button data-step="13"><span>14</span>Route table</button><button data-step="14"><span>15</span>Invoke handler</button><button data-step="15"><span>16</span>Application</button><button data-step="16"><span>17</span>projects.list</button></div><div class="domain"><h3>SQL adapter</h3><button data-step="17"><span>18</span>pgEffector.query</button><button data-step="18"><span>19</span>toQuery</button><button data-step="19"><span>20</span>Perform query</button><button data-step="20"><span>21</span>Wrapped plugin</button><button data-step="21"><span>22</span>Postgres plugin</button><button data-step="22"><span>23</span>runQuery</button></div></div>
-      <div class="track outbound"><div class="domain"><h3>Query result</h3><button data-step="24"><span>25</span>Read result</button><button data-step="25"><span>26</span>ok → deliver</button></div><div class="domain"><h3>Project handler</h3><button data-step="26"><span>27</span>Dispatch reply</button><button data-step="27"><span>28</span>Resume request</button><button data-step="28"><span>29</span>projects.listed</button></div><div class="domain"><h3>HTTP response</h3><button data-step="29"><span>30</span>httpEffector.json</button><button data-step="30"><span>31</span>Perform response</button><button data-step="31"><span>32</span>respond</button></div></div>
-    </div>
-    <div class="database">
-      <svg viewBox="0 0 170 650" aria-hidden="true">
-        <path d="M0 165H65Q95 165 95 195V251" fill="none" stroke="#315acb" stroke-width="5"/>
-        <path d="M84 240L95 260L106 240Z" fill="#315acb"/>
-        <path d="M95 391V460Q95 490 65 490H8" fill="none" stroke="#007963" stroke-width="5"/>
-        <path d="M17 479L0 490L17 501Z" fill="#007963"/>
-      </svg>
-      <button data-step="23">
-        <svg viewBox="0 0 64 58" width="56" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
-          <ellipse cx="32" cy="12" rx="26" ry="9"/>
-          <path d="M6 12v32a26 9 0 0 0 52 0V12M6 28a26 9 0 0 0 52 0"/>
-        </svg>
-        24 · PostgreSQL
-      </button>
-    </div>
-    <div class="lane outbound"><strong>← Response</strong> DOM update ← JSON ← Project rows</div></section>
-  <section id="detail" hidden><div class="runtime inbound" style="--origin:0px;left:var(--origin);top:0px;width:4830px">
-        <span>Frontend →</span></div><div class="runtime inbound" style="--origin:4880px;left:var(--origin);top:0px;width:9100px">
-        <span>Backend →</span></div><div class="runtime inbound" style="--origin:14030px;left:var(--origin);top:0px;width:560px">
-        <span>Database →</span></div><div class="runtime outbound" style="--origin:9760px;left:var(--origin);top:480px;width:4830px">
-        <span>Backend ←</span></div><div class="runtime outbound" style="--origin:0px;left:var(--origin);top:480px;width:9710px">
-        <span>Frontend ←</span></div><div class="scope inbound" style="--origin:25px;left:var(--origin);top:50px;width:1730px">
-        <span>Browser events →</span></div><div class="scope inbound" style="--origin:1855px;left:var(--origin);top:50px;width:1120px">
-        <span>Components →</span></div><div class="scope inbound" style="--origin:3075px;left:var(--origin);top:50px;width:1730px">
-        <span>HTTP client →</span></div><div class="scope inbound" style="--origin:4905px;left:var(--origin);top:50px;width:2340px">
-        <span>HTTP server →</span></div><div class="scope inbound" style="--origin:7345px;left:var(--origin);top:50px;width:2950px">
-        <span>Project routes →</span></div><div class="scope inbound" style="--origin:10395px;left:var(--origin);top:50px;width:3560px">
-        <span>SQL adapter →</span></div><div class="scope inbound" style="--origin:14055px;left:var(--origin);top:50px;width:510px">
-        <span>PostgreSQL →</span></div><div class="scope outbound" style="--origin:13445px;left:var(--origin);top:530px;width:1120px">
-        <span>Query result ←</span></div><div class="scope outbound" style="--origin:11615px;left:var(--origin);top:530px;width:1730px">
-        <span>Project handler ←</span></div><div class="scope outbound" style="--origin:9785px;left:var(--origin);top:530px;width:1730px">
-        <span>HTTP response ←</span></div><div class="scope outbound" style="--origin:7345px;left:var(--origin);top:530px;width:2340px">
-        <span>HTTP client ←</span></div><div class="scope outbound" style="--origin:4295px;left:var(--origin);top:530px;width:2950px">
-        <span>Project store ←</span></div><div class="scope outbound" style="--origin:25px;left:var(--origin);top:530px;width:4170px">
-        <span>View &amp; DOM ←</span></div><article data-path="Request → · Frontend / Browser events" style="left:50px;top:110px;--accent:#315acb">
-      <svg aria-hidden="true">
-      <path d="M460 127 L606 127" stroke="#315acb" stroke-width="3"  marker-end="url(#arrow0)"/>
-      <text x="533" y="106" fill="#315acb" text-anchor="middle">dispatch</text>
-    </svg><button><b>01</b>Click listener</button>
-      <small>framework/client/src/plugins/dom/mod.ts</small><pre><div class="statement"><i>421</i><code><span class="tk-kw">this</span>.ctx?.<span class="tk-fn">dispatch</span>({</code></div><div><i>422</i><code>  id: m.id,</code></div><div><i>423</i><code>  payload: m.payload,</code></div><div><i>424</i><code>  event: <span class="tk-type">DomPlugin</span>.<span class="tk-fn">snapshot</span>(ev),</code></div><div><i>425</i><code>});</code></div></pre>
-    </article>
-<article data-path="Request → · Frontend / Browser events" style="left:660px;top:110px;--accent:#315acb">
-      <svg aria-hidden="true">
-      <path d="M460 127 L606 127" stroke="#315acb" stroke-width="3"  marker-end="url(#arrow0)"/>
-      <text x="533" y="106" fill="#315acb" text-anchor="middle">app</text>
-    </svg><button><b>02</b>dispatch</button>
-      <small>framework/core/src/app.ts</small><pre><div class="statement"><i>94</i><code>queue.<span class="tk-fn">push</span>(message);</code></div><div><i>95</i><code><span class="tk-kw">if</span> (running) <span class="tk-kw">return</span>;</code></div><div><i>107</i><code><span class="tk-kw">const</span> msg = queue.<span class="tk-fn">shift</span>()!;</code></div><div><i>108</i><code><span class="tk-kw">const</span> produced = <span class="tk-fn">app</span>(msg, state);</code></div></pre>
-    </article>
-<article data-path="Request → · Frontend / Browser events" style="left:1270px;top:110px;--accent:#315acb">
-      <svg aria-hidden="true">
-      <path d="M460 127 L606 127" stroke="#315acb" stroke-width="3"  marker-end="url(#arrow0)"/>
-      <text x="533" y="106" fill="#315acb" text-anchor="middle">dispatch</text>
-    </svg><button><b>03</b>toHandler</button>
-      <small>framework/core/src/handler.ts</small><pre><div><i>49</i><code><span class="tk-kw">let</span> h = handlers.<span class="tk-kw">get</span>(c);</code></div><div class="statement"><i>53</i><code>(h = (m: <span class="tk-type">Message</span>, st: <span class="tk-type">S</span>) =&gt; (c <span class="tk-kw">as</span> <span class="tk-type">DispatchLike</span>&lt;<span class="tk-type">S</span>&gt;).<span class="tk-fn">dispatch</span>(m, st)),</code></div></pre>
-    </article>
-<article data-path="Request → · Frontend / Components" style="left:1880px;top:110px;--accent:#315acb">
-      <svg aria-hidden="true">
-      <path d="M460 127 L606 127" stroke="#315acb" stroke-width="3"  marker-end="url(#arrow0)"/>
-      <text x="533" y="106" fill="#315acb" text-anchor="middle">load</text>
-    </svg><button><b>04</b>Component.dispatch</button>
-      <small>framework/client/src/component/mod.ts</small><pre><div><i>562</i><code><span class="tk-kw">const</span> own = <span class="tk-fn">lookup</span>(<span class="tk-kw">this</span>, message.id);</code></div><div class="statement"><i>564</i><code><span class="tk-kw">const</span> out = own.<span class="tk-fn">call</span>(<span class="tk-kw">this</span>, message, state, ctx);</code></div><div><i>570</i><code>effects.<span class="tk-fn">push</span>(...out);</code></div></pre>
-    </article>
-<article data-path="Request → · Frontend / Components" style="left:2490px;top:110px;--accent:#315acb">
-      <svg aria-hidden="true">
-      <path d="M460 127 L606 127" stroke="#315acb" stroke-width="3"  marker-end="url(#arrow0)"/>
-      <text x="533" y="106" fill="#315acb" text-anchor="middle">request</text>
-    </svg><button><b>05</b>load</button>
-      <small>applications/flow-example/frontend/Projects.ts</small><pre><div class="statement"><i>25</i><code>http.<span class="tk-fn">request</span>({</code></div><div><i>26</i><code>  id: <span class="tk-str">&quot;list&quot;</span>,</code></div><div><i>27</i><code>  url: <span class="tk-str">&quot;/projects&quot;</span>,</code></div><div><i>28</i><code>  onSuccess: <span class="tk-str">&quot;loaded&quot;</span>,</code></div><div><i>29</i><code>  onError: <span class="tk-str">&quot;failed&quot;</span>,</code></div><div><i>30</i><code>}),</code></div></pre>
-    </article>
-<article data-path="Request → · Frontend / HTTP client" style="left:3100px;top:110px;--accent:#315acb">
-      <svg aria-hidden="true">
-      <path d="M460 127 L606 127" stroke="#315acb" stroke-width="3"  marker-end="url(#arrow0)"/>
-      <text x="533" y="106" fill="#315acb" text-anchor="middle">↩ effect</text>
-    </svg><button><b>06</b>httpEffector.request</button>
-      <small>framework/client/src/plugins/http/helpers.ts</small><pre><div class="statement"><i>24</i><code>request: (options) =&gt; ({ plugin: <span class="tk-str">&quot;http&quot;</span>, <span class="tk-kw">type</span>: <span class="tk-str">&quot;request&quot;</span>, ...options }),</code></div></pre>
-    </article>
-<article data-path="Request → · Frontend / HTTP client" style="left:3710px;top:110px;--accent:#315acb">
-      <svg aria-hidden="true">
-      <path d="M460 127 L606 127" stroke="#315acb" stroke-width="3"  marker-end="url(#arrow0)"/>
-      <text x="533" y="106" fill="#315acb" text-anchor="middle">handle</text>
-    </svg><button><b>07</b>perform</button>
-      <small>framework/core/src/app.ts</small><pre><div><i>114</i><code><span class="tk-kw">for</span> (<span class="tk-kw">const</span> effect <span class="tk-kw">of</span> effects) <span class="tk-fn">perform</span>(effect);</code></div><div><i>83</i><code><span class="tk-kw">const</span> plugin = byName.<span class="tk-kw">get</span>(effect.plugin);</code></div><div class="statement"><i>89</i><code>plugin.<span class="tk-fn">handle</span>(effect, ctx);</code></div></pre>
-    </article>
-<article data-path="Request → · Frontend / HTTP client" style="left:4320px;top:110px;--accent:#315acb">
-      <svg aria-hidden="true">
-      <path d="M460 127 L606 127" stroke="#315acb" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#arrow0)"/>
-      <text x="533" y="106" fill="#315acb" text-anchor="middle">GET</text>
-    </svg><button><b>08</b>HTTP plugin</button>
-      <small>framework/client/src/plugins/http/mod.ts</small><pre><div><i>46</i><code><span class="tk-fn">handle</span>(effect, ctx) {</code></div><div class="statement"><i>68</i><code><span class="tk-kw">const</span> res = <span class="tk-kw">await</span> <span class="tk-fn">doFetch</span>(effect.url, {</code></div><div><i>69</i><code>  method: effect.method ?? <span class="tk-str">&quot;GET&quot;</span>,</code></div><div><i>70</i><code>  headers,</code></div><div><i>71</i><code>  body,</code></div><div><i>72</i><code>  signal: ac.signal,</code></div></pre>
-    </article>
-<article data-path="Request → · Backend / HTTP server" style="left:4930px;top:110px;--accent:#315acb">
-      <svg aria-hidden="true">
-      <path d="M460 127 L606 127" stroke="#315acb" stroke-width="3"  marker-end="url(#arrow0)"/>
-      <text x="533" y="106" fill="#315acb" text-anchor="middle">send</text>
-    </svg><button><b>09</b>onRequest</button>
-      <small>framework/server/src/plugins/http/mod.ts</small><pre><div><i>320</i><code><span class="tk-kw">function</span> <span class="tk-fn">onRequest</span>(req: <span class="tk-type">IncomingMessage</span>, res: <span class="tk-type">ServerResponse</span>): <span class="tk-kw">void</span> {</code></div><div class="statement"><i>406</i><code><span class="tk-fn">send</span>({ id: <span class="tk-str">&quot;http.request&quot;</span>, payload, ctx });</code></div><div><i>287</i><code><span class="tk-kw">const</span> send = (m: <span class="tk-type">Message</span>): <span class="tk-kw">void</span> =&gt; pc?.<span class="tk-fn">dispatch</span>(m);</code></div></pre>
-    </article>
-<article data-path="Request → · Backend / HTTP server" style="left:5540px;top:110px;--accent:#315acb">
-      <svg aria-hidden="true">
-      <path d="M460 127 L606 127" stroke="#315acb" stroke-width="3"  marker-end="url(#arrow0)"/>
-      <text x="533" y="106" fill="#315acb" text-anchor="middle">dispatch</text>
-    </svg><button><b>10</b>safeDispatch</button>
-      <small>framework/server/src/runtime.ts</small><pre><div><i>514</i><code><span class="tk-kw">const</span> safeDispatch = (ctx: <span class="tk-type">PluginContext</span>&lt;<span class="tk-type">S</span>&gt;) =&gt; (m: <span class="tk-type">Message</span>) =&gt; {</code></div><div class="statement"><i>516</i><code>ctx.<span class="tk-fn">dispatch</span>(m);</code></div></pre>
-    </article>
-<article data-path="Request → · Backend / HTTP server" style="left:6150px;top:110px;--accent:#315acb">
-      <svg aria-hidden="true">
-      <path d="M460 127 L606 127" stroke="#315acb" stroke-width="3"  marker-end="url(#arrow0)"/>
-      <text x="533" y="106" fill="#315acb" text-anchor="middle">appFn</text>
-    </svg><button><b>11</b>Server dispatch</button>
-      <small>framework/core/src/app.ts</small><pre><div><i>94</i><code>queue.<span class="tk-fn">push</span>(message);</code></div><div><i>107</i><code><span class="tk-kw">const</span> msg = queue.<span class="tk-fn">shift</span>()!;</code></div><div class="statement"><i>108</i><code><span class="tk-kw">const</span> produced = <span class="tk-fn">app</span>(msg, state);</code></div></pre>
-    </article>
-<article data-path="Request → · Backend / HTTP server" style="left:6760px;top:110px;--accent:#315acb">
-      <svg aria-hidden="true">
-      <path d="M460 127 L606 127" stroke="#315acb" stroke-width="3"  marker-end="url(#arrow0)"/>
-      <text x="533" y="106" fill="#315acb" text-anchor="middle">route</text>
-    </svg><button><b>12</b>appFn</button>
-      <small>framework/server/src/runtime.ts</small><pre><div><i>404</i><code><span class="tk-kw">if</span> (router &amp;&amp; msg.id === <span class="tk-str">&quot;http.request&quot;</span>) {</code></div><div class="statement"><i>405</i><code><span class="tk-kw">const</span> r = <span class="tk-fn">dispatchRoute</span>(router, msg);</code></div><div><i>408</i><code>msg = r.message;</code></div></pre>
-    </article>
-<article data-path="Request → · Backend / Project routes" style="left:7370px;top:110px;--accent:#315acb">
-      <svg aria-hidden="true">
-      <path d="M460 127 L606 127" stroke="#315acb" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#arrow0)"/>
-      <text x="533" y="106" fill="#315acb" text-anchor="middle">match</text>
-    </svg><button><b>13</b>dispatchRoute</button>
-      <small>framework/server/src/routing.ts</small><pre><div class="statement"><i>234</i><code><span class="tk-kw">const</span> r = router.<span class="tk-fn">match</span>(p.method, p.path);</code></div><div><i>236</i><code><span class="tk-kw">case</span> <span class="tk-str">&quot;match&quot;</span>:</code></div><div><i>240</i><code>id: r.id,</code></div><div><i>241</i><code>payload: { ...p, params: r.params, route: r.pattern },</code></div></pre>
-    </article>
-<article data-path="Request → · Backend / Project routes" style="left:7980px;top:110px;--accent:#315acb">
-      <svg aria-hidden="true">
-      <path d="M460 127 L606 127" stroke="#315acb" stroke-width="3"  marker-end="url(#arrow0)"/>
-      <text x="533" y="106" fill="#315acb" text-anchor="middle">↩ route ID</text>
-    </svg><button><b>14</b>Route table</button>
-      <small>applications/flow-example/backend/routes.ts</small><pre><div class="statement"><i>2</i><code><span class="tk-str">&quot;GET /projects&quot;</span>: <span class="tk-str">&quot;projects.list&quot;</span>,</code></div></pre>
-    </article>
-<article data-path="Request → · Backend / Project routes" style="left:8590px;top:110px;--accent:#315acb">
-      <svg aria-hidden="true">
-      <path d="M460 127 L606 127" stroke="#315acb" stroke-width="3"  marker-end="url(#arrow0)"/>
-      <text x="533" y="106" fill="#315acb" text-anchor="middle">app</text>
-    </svg><button><b>15</b>Invoke handler</button>
-      <small>framework/server/src/runtime.ts</small><pre><div class="statement"><i>413</i><code>effects ??= <span class="tk-fn">handler</span>(msg, requests.<span class="tk-fn">getState</span>() <span class="tk-kw">as</span> <span class="tk-type">S</span>);</code></div></pre>
-    </article>
-<article data-path="Request → · Backend / Project routes" style="left:9200px;top:110px;--accent:#315acb">
-      <svg aria-hidden="true">
-      <path d="M460 127 L606 127" stroke="#315acb" stroke-width="3"  marker-end="url(#arrow0)"/>
-      <text x="533" y="106" fill="#315acb" text-anchor="middle">handle</text>
-    </svg><button><b>16</b>Application</button>
-      <small>applications/flow-example/backend/app.ts</small><pre><div><i>4</i><code><span class="tk-kw">export</span> <span class="tk-kw">function</span> <span class="tk-fn">app</span>(msg: <span class="tk-type">Message</span>) {</code></div><div class="statement"><i>5</i><code>  <span class="tk-kw">return</span> <span class="tk-fn">handle</span>(msg) ?? [];</code></div><div><i>6</i><code>}</code></div></pre>
-    </article>
-<article data-path="Request → · Backend / Project routes" style="left:9810px;top:110px;--accent:#315acb">
-      <svg aria-hidden="true">
-      <path d="M460 127 L606 127" stroke="#315acb" stroke-width="3"  marker-end="url(#arrow0)"/>
-      <text x="533" y="106" fill="#315acb" text-anchor="middle">query</text>
-    </svg><button><b>17</b>projects.list</button>
-      <small>applications/flow-example/backend/projects.ts</small><pre><div><i>6</i><code><span class="tk-kw">case</span> <span class="tk-str">&quot;projects.list&quot;</span>:</code></div><div><i>7</i><code>  <span class="tk-kw">return</span> [</code></div><div class="statement"><i>8</i><code>    pg.<span class="tk-fn">query</span>(</code></div><div><i>12</i><code>{ replyTo: <span class="tk-str">&quot;projects.listed&quot;</span>, onError: <span class="tk-str">&quot;projects.failed&quot;</span> },</code></div></pre>
-    </article>
-<article data-path="Request → · Backend / SQL adapter" style="left:10420px;top:110px;--accent:#315acb">
-      <svg aria-hidden="true">
-      <path d="M460 127 L606 127" stroke="#315acb" stroke-width="3"  marker-end="url(#arrow0)"/>
-      <text x="533" y="106" fill="#315acb" text-anchor="middle">toQuery</text>
-    </svg><button><b>18</b>pgEffector.query</button>
-      <small>framework/server/src/plugins/postgres/helpers.ts</small><pre><div><i>37</i><code>query: (q, o, params) =&gt; {</code></div><div class="statement"><i>38</i><code>  <span class="tk-kw">const</span> { sql, params: p } = <span class="tk-fn">toQuery</span>(q, params);</code></div><div><i>39</i><code>  <span class="tk-kw">return</span> {</code></div><div><i>40</i><code>    plugin: <span class="tk-str">&quot;pg&quot;</span>,</code></div><div><i>41</i><code>    <span class="tk-kw">type</span>: <span class="tk-str">&quot;query&quot;</span>,</code></div><div><i>42</i><code>    sql,</code></div></pre>
-    </article>
-<article data-path="Request → · Backend / SQL adapter" style="left:11030px;top:110px;--accent:#315acb">
-      <svg aria-hidden="true">
-      <path d="M460 127 L606 127" stroke="#315acb" stroke-width="3"  marker-end="url(#arrow0)"/>
-      <text x="533" y="106" fill="#315acb" text-anchor="middle">↩ effect</text>
-    </svg><button><b>19</b>toQuery</button>
-      <small>framework/server/src/plugins/postgres/sql.ts</small><pre><div><i>109</i><code><span class="tk-kw">return</span> <span class="tk-kw">typeof</span> q === <span class="tk-str">&quot;string&quot;</span></code></div><div class="statement"><i>110</i><code>  ? { sql: q, params: params ?? [] }</code></div><div><i>111</i><code>  : { sql: q.sql, params: q.params };</code></div></pre>
-    </article>
-<article data-path="Request → · Backend / SQL adapter" style="left:11640px;top:110px;--accent:#315acb">
-      <svg aria-hidden="true">
-      <path d="M460 127 L606 127" stroke="#315acb" stroke-width="3"  marker-end="url(#arrow0)"/>
-      <text x="533" y="106" fill="#315acb" text-anchor="middle">handle</text>
-    </svg><button><b>20</b>Perform query</button>
-      <small>framework/core/src/app.ts</small><pre><div><i>114</i><code><span class="tk-kw">for</span> (<span class="tk-kw">const</span> effect <span class="tk-kw">of</span> effects) <span class="tk-fn">perform</span>(effect);</code></div><div class="statement"><i>89</i><code>plugin.<span class="tk-fn">handle</span>(effect, ctx);</code></div></pre>
-    </article>
-<article data-path="Request → · Backend / SQL adapter" style="left:12250px;top:110px;--accent:#315acb">
-      <svg aria-hidden="true">
-      <path d="M460 127 L606 127" stroke="#315acb" stroke-width="3"  marker-end="url(#arrow0)"/>
-      <text x="533" y="106" fill="#315acb" text-anchor="middle">handle</text>
-    </svg><button><b>21</b>Wrapped plugin</button>
-      <small>framework/server/src/runtime.ts</small><pre><div><i>522</i><code><span class="tk-kw">function</span> <span class="tk-fn">wrap</span>(p: <span class="tk-type">ServerPlugin</span>): <span class="tk-type">ServerPlugin</span> {</code></div><div><i>536</i><code><span class="tk-fn">handle</span>(effect, ctx) {</code></div><div class="statement"><i>538</i><code>p.<span class="tk-fn">handle</span>(effect, <span class="tk-fn">mk</span>(ctx <span class="tk-kw">as</span> <span class="tk-type">PluginContext</span>&lt;<span class="tk-type">S</span>&gt;));</code></div></pre>
-    </article>
-<article data-path="Request → · Backend / SQL adapter" style="left:12860px;top:110px;--accent:#315acb">
-      <svg aria-hidden="true">
-      <path d="M460 127 L606 127" stroke="#315acb" stroke-width="3"  marker-end="url(#arrow0)"/>
-      <text x="533" y="106" fill="#315acb" text-anchor="middle">runQuery</text>
-    </svg><button><b>22</b>Postgres plugin</button>
-      <small>framework/server/src/plugins/postgres/mod.ts</small><pre><div><i>375</i><code><span class="tk-kw">case</span> <span class="tk-str">&quot;query&quot;</span>:</code></div><div class="statement"><i>376</i><code>  <span class="tk-kw">return</span> <span class="tk-kw">void</span> <span class="tk-fn">runQuery</span>(effect, pc.dispatch);</code></div></pre>
-    </article>
-<article data-path="Request → · Backend / SQL adapter" style="left:13470px;top:110px;--accent:#315acb">
-      <svg aria-hidden="true">
-      <path d="M460 127 L606 127" stroke="#315acb" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#arrow0)"/>
-      <text x="533" y="106" fill="#315acb" text-anchor="middle">SQL</text>
-    </svg><button><b>23</b>runQuery</button>
-      <small>framework/server/src/plugins/postgres/mod.ts</small><pre><div class="statement"><i>238</i><code><span class="tk-kw">const</span> res = <span class="tk-kw">await</span> client.<span class="tk-fn">query</span>({</code></div><div><i>239</i><code>  text: effect.sql,</code></div><div><i>240</i><code>  values: effect.params ?? [],</code></div><div><i>241</i><code>});</code></div></pre>
-    </article>
-<article data-path="Request → · Database / PostgreSQL" style="left:14080px;top:110px;--accent:#315acb">
-      <svg aria-hidden="true">
-      <path d="M230 254 L230 476" stroke="#007963" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#arrow1)"/>
-      <text x="251" y="350" fill="#007963" text-anchor="start">rows</text>
-    </svg><button><b>24</b>PostgreSQL</button>
-      <small>applications/flow-example/backend/projects.ts</small><pre><div><i>9</i><code><span class="tk-str">`select id, name, updated_at</span></code></div><div class="statement"><i>10</i><code><span class="tk-str"> from projects</span></code></div><div><i>11</i><code><span class="tk-str"> order by updated_at desc, id desc`</span>,</code></div></pre>
-    </article>
-<article data-path="← Response · Backend / Query result" style="left:14080px;top:590px;--accent:#007963">
-      <svg aria-hidden="true">
-      <path d="M0 127 L-146 127" stroke="#007963" stroke-width="3"  marker-end="url(#arrow1)"/>
-      <text x="-73" y="106" fill="#007963" text-anchor="middle">ok</text>
-    </svg><button><b>25</b>Read result</button>
-      <small>framework/server/src/plugins/postgres/mod.ts</small><pre><div><i>243</i><code><span class="tk-kw">const</span> payload: <span class="tk-type">PgQueryReply</span> = {</code></div><div class="statement"><i>244</i><code>rows: res.rows,</code></div><div><i>245</i><code>rowCount: res.rowCount,</code></div><div><i>251</i><code><span class="tk-fn">deliver</span>(dispatch, <span class="tk-fn">ok</span>(effect, payload));</code></div></pre>
-    </article>
-<article data-path="← Response · Backend / Query result" style="left:13470px;top:590px;--accent:#007963">
-      <svg aria-hidden="true">
-      <path d="M0 127 L-146 127" stroke="#007963" stroke-width="3"  marker-end="url(#arrow1)"/>
-      <text x="-73" y="106" fill="#007963" text-anchor="middle">dispatch</text>
-    </svg><button><b>26</b>ok → deliver</button>
-      <small>framework/server/src/ctx.ts</small><pre><div><i>86</i><code><span class="tk-kw">return</span> <span class="tk-kw">typeof</span> effect.replyTo === <span class="tk-str">&quot;string&quot;</span></code></div><div><i>87</i><code>  ? <span class="tk-fn">reply</span>(effect, { id: effect.replyTo, payload })</code></div><div><i>88</i><code>  : <span class="tk-kw">undefined</span>;</code></div><div class="statement"><i>142</i><code><span class="tk-kw">if</span> (message) <span class="tk-fn">dispatch</span>(message);</code></div></pre>
-    </article>
-<article data-path="← Response · Backend / Project handler" style="left:12860px;top:590px;--accent:#007963">
-      <svg aria-hidden="true">
-      <path d="M0 127 L-146 127" stroke="#007963" stroke-width="3"  marker-end="url(#arrow1)"/>
-      <text x="-73" y="106" fill="#007963" text-anchor="middle">appFn</text>
-    </svg><button><b>27</b>Dispatch reply</button>
-      <small>framework/core/src/app.ts</small><pre><div><i>107</i><code><span class="tk-kw">const</span> msg = queue.<span class="tk-fn">shift</span>()!;</code></div><div class="statement"><i>108</i><code><span class="tk-kw">const</span> produced = <span class="tk-fn">app</span>(msg, state);</code></div></pre>
-    </article>
-<article data-path="← Response · Backend / Project handler" style="left:12250px;top:590px;--accent:#007963">
-      <svg aria-hidden="true">
-      <path d="M0 127 L-146 127" stroke="#007963" stroke-width="3"  marker-end="url(#arrow1)"/>
-      <text x="-73" y="106" fill="#007963" text-anchor="middle">handler</text>
-    </svg><button><b>28</b>Resume request</button>
-      <small>framework/server/src/runtime.ts</small><pre><div><i>366</i><code><span class="tk-kw">function</span> <span class="tk-fn">appFn</span>(message: <span class="tk-type">Message</span>): <span class="tk-type">Effect</span>[] {</code></div><div class="statement"><i>413</i><code>effects ??= <span class="tk-fn">handler</span>(msg, requests.<span class="tk-fn">getState</span>() <span class="tk-kw">as</span> <span class="tk-type">S</span>);</code></div></pre>
-    </article>
-<article data-path="← Response · Backend / Project handler" style="left:11640px;top:590px;--accent:#007963">
-      <svg aria-hidden="true">
-      <path d="M0 127 L-146 127" stroke="#007963" stroke-width="3"  marker-end="url(#arrow1)"/>
-      <text x="-73" y="106" fill="#007963" text-anchor="middle">json</text>
-    </svg><button><b>29</b>projects.listed</button>
-      <small>applications/flow-example/backend/projects.ts</small><pre><div><i>16</i><code><span class="tk-kw">case</span> <span class="tk-str">&quot;projects.listed&quot;</span>: {</code></div><div><i>17</i><code>  <span class="tk-kw">const</span> { rows } = msg.payload <span class="tk-kw">as</span> { rows: unknown[] };</code></div><div class="statement"><i>18</i><code>  <span class="tk-kw">return</span> [http.<span class="tk-fn">json</span>({ projects: rows }, <span class="tk-num">200</span>)];</code></div></pre>
-    </article>
-<article data-path="← Response · Backend / HTTP response" style="left:11030px;top:590px;--accent:#007963">
-      <svg aria-hidden="true">
-      <path d="M0 127 L-146 127" stroke="#007963" stroke-width="3"  marker-end="url(#arrow1)"/>
-      <text x="-73" y="106" fill="#007963" text-anchor="middle">↩ effect</text>
-    </svg><button><b>30</b>httpEffector.json</button>
-      <small>framework/server/src/plugins/http/helpers.ts</small><pre><div><i>34</i><code>json: (body, status, extra) =&gt; ({</code></div><div><i>35</i><code>  plugin: <span class="tk-str">&quot;http&quot;</span>,</code></div><div class="statement"><i>36</i><code>  <span class="tk-kw">type</span>: <span class="tk-str">&quot;respond&quot;</span>,</code></div><div><i>37</i><code>  ...extra,</code></div><div><i>38</i><code>  ...(status !== <span class="tk-kw">undefined</span> &amp;&amp; { status }),</code></div><div><i>39</i><code>  json: body,</code></div></pre>
-    </article>
-<article data-path="← Response · Backend / HTTP response" style="left:10420px;top:590px;--accent:#007963">
-      <svg aria-hidden="true">
-      <path d="M0 127 L-146 127" stroke="#007963" stroke-width="3"  marker-end="url(#arrow1)"/>
-      <text x="-73" y="106" fill="#007963" text-anchor="middle">handle</text>
-    </svg><button><b>31</b>Perform response</button>
-      <small>framework/core/src/app.ts</small><pre><div><i>114</i><code><span class="tk-kw">for</span> (<span class="tk-kw">const</span> effect <span class="tk-kw">of</span> effects) <span class="tk-fn">perform</span>(effect);</code></div><div class="statement"><i>89</i><code>plugin.<span class="tk-fn">handle</span>(effect, ctx);</code></div></pre>
-    </article>
-<article data-path="← Response · Backend / HTTP response" style="left:9810px;top:590px;--accent:#007963">
-      <svg aria-hidden="true">
-      <path d="M0 127 L-146 127" stroke="#007963" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#arrow1)"/>
-      <text x="-73" y="106" fill="#007963" text-anchor="middle">JSON</text>
-    </svg><button><b>32</b>respond</button>
-      <small>framework/server/src/plugins/http/mod.ts</small><pre><div><i>602</i><code><span class="tk-kw">case</span> <span class="tk-str">&quot;respond&quot;</span>: {</code></div><div><i>613</i><code><span class="tk-kw">return</span> <span class="tk-fn">respond</span>(conn, rest);</code></div><div class="statement"><i>460</i><code><span class="tk-kw">else</span> conn.res.<span class="tk-fn">end</span>(r.body);</code></div></pre>
-    </article>
-<article data-path="← Response · Frontend / HTTP client" style="left:9200px;top:590px;--accent:#007963">
-      <svg aria-hidden="true">
-      <path d="M0 127 L-146 127" stroke="#007963" stroke-width="3"  marker-end="url(#arrow1)"/>
-      <text x="-73" y="106" fill="#007963" text-anchor="middle">dispatch</text>
-    </svg><button><b>33</b>Decode response</button>
-      <small>framework/client/src/plugins/http/mod.ts</small><pre><div><i>77</i><code>: <span class="tk-kw">await</span> res.<span class="tk-fn">json</span>().<span class="tk-kw">catch</span>(() =&gt; <span class="tk-kw">null</span>);</code></div><div><i>80</i><code><span class="tk-kw">if</span> (res.ok)</code></div><div class="statement"><i>81</i><code>  ctx.<span class="tk-fn">dispatch</span>({</code></div><div><i>82</i><code>    id: effect.onSuccess,</code></div><div><i>83</i><code>    payload: { status: res.status, data },</code></div><div><i>84</i><code>  });</code></div></pre>
-    </article>
-<article data-path="← Response · Frontend / HTTP client" style="left:8590px;top:590px;--accent:#007963">
-      <svg aria-hidden="true">
-      <path d="M0 127 L-146 127" stroke="#007963" stroke-width="3"  marker-end="url(#arrow1)"/>
-      <text x="-73" y="106" fill="#007963" text-anchor="middle">app</text>
-    </svg><button><b>34</b>Client dispatch</button>
-      <small>framework/core/src/app.ts</small><pre><div><i>107</i><code><span class="tk-kw">const</span> msg = queue.<span class="tk-fn">shift</span>()!;</code></div><div class="statement"><i>108</i><code><span class="tk-kw">const</span> produced = <span class="tk-fn">app</span>(msg, state);</code></div></pre>
-    </article>
-<article data-path="← Response · Frontend / HTTP client" style="left:7980px;top:590px;--accent:#007963">
-      <svg aria-hidden="true">
-      <path d="M0 127 L-146 127" stroke="#007963" stroke-width="3"  marker-end="url(#arrow1)"/>
-      <text x="-73" y="106" fill="#007963" text-anchor="middle">loaded</text>
-    </svg><button><b>35</b>Component.dispatch</button>
-      <small>framework/client/src/component/mod.ts</small><pre><div><i>562</i><code><span class="tk-kw">const</span> own = <span class="tk-fn">lookup</span>(<span class="tk-kw">this</span>, message.id);</code></div><div class="statement"><i>564</i><code><span class="tk-kw">const</span> out = own.<span class="tk-fn">call</span>(<span class="tk-kw">this</span>, message, state, ctx);</code></div></pre>
-    </article>
-<article data-path="← Response · Frontend / HTTP client" style="left:7370px;top:590px;--accent:#007963">
-      <svg aria-hidden="true">
-      <path d="M0 127 L-146 127" stroke="#007963" stroke-width="3"  marker-end="url(#arrow1)"/>
-      <text x="-73" y="106" fill="#007963" text-anchor="middle">set</text>
-    </svg><button><b>36</b>loaded</button>
-      <small>applications/flow-example/frontend/Projects.ts</small><pre><div><i>34</i><code><span class="tk-fn">loaded</span>({ payload }: <span class="tk-type">Message</span>, state: <span class="tk-type">State</span>) {</code></div><div><i>35</i><code>  <span class="tk-kw">const</span> { data } = payload <span class="tk-kw">as</span> { data: <span class="tk-type">State</span> };</code></div><div class="statement"><i>38</i><code><span class="tk-kw">return</span> [store.<span class="tk-kw">set</span>(<span class="tk-str">&quot;projects&quot;</span>, data.projects, { onSuccess: <span class="tk-str">&quot;paint&quot;</span> })];</code></div></pre>
-    </article>
-<article data-path="← Response · Frontend / Project store" style="left:6760px;top:590px;--accent:#007963">
-      <svg aria-hidden="true">
-      <path d="M0 127 L-146 127" stroke="#007963" stroke-width="3"  marker-end="url(#arrow1)"/>
-      <text x="-73" y="106" fill="#007963" text-anchor="middle">↩ effect</text>
-    </svg><button><b>37</b>storeEffector.set</button>
-      <small>framework/client/src/plugins/store/helpers.ts</small><pre><div><i>71</i><code><span class="tk-kw">set</span>: ((...args: <span class="tk-type">MaybePathed</span>) =&gt; {</code></div><div><i>74</i><code>plugin: <span class="tk-str">&quot;store&quot;</span>,</code></div><div class="statement"><i>75</i><code><span class="tk-kw">type</span>: <span class="tk-str">&quot;set&quot;</span>,</code></div><div><i>76</i><code>path,</code></div><div><i>77</i><code>value,</code></div><div><i>78</i><code>...<span class="tk-fn">success</span>(options),</code></div></pre>
-    </article>
-<article data-path="← Response · Frontend / Project store" style="left:6150px;top:590px;--accent:#007963">
-      <svg aria-hidden="true">
-      <path d="M0 127 L-146 127" stroke="#007963" stroke-width="3"  marker-end="url(#arrow1)"/>
-      <text x="-73" y="106" fill="#007963" text-anchor="middle">handle</text>
-    </svg><button><b>38</b>Perform store write</button>
-      <small>framework/core/src/app.ts</small><pre><div><i>114</i><code><span class="tk-kw">for</span> (<span class="tk-kw">const</span> effect <span class="tk-kw">of</span> effects) <span class="tk-fn">perform</span>(effect);</code></div><div class="statement"><i>89</i><code>plugin.<span class="tk-fn">handle</span>(effect, ctx);</code></div></pre>
-    </article>
-<article data-path="← Response · Frontend / Project store" style="left:5540px;top:590px;--accent:#007963">
-      <svg aria-hidden="true">
-      <path d="M0 127 L-146 127" stroke="#007963" stroke-width="3"  marker-end="url(#arrow1)"/>
-      <text x="-73" y="106" fill="#007963" text-anchor="middle">applyChange</text>
-    </svg><button><b>39</b>Store plugin</button>
-      <small>framework/client/src/plugins/store/mod.ts</small><pre><div><i>161</i><code><span class="tk-kw">if</span> (<span class="tk-fn">change</span>(effect, <span class="tk-kw">true</span>) &amp;&amp; effect.onSuccess !== <span class="tk-kw">undefined</span>)</code></div><div><i>104</i><code><span class="tk-kw">const</span> change = (effect: <span class="tk-type">StoreChange</span>, record: boolean): boolean =&gt; {</code></div><div class="statement"><i>105</i><code><span class="tk-kw">const</span> next = <span class="tk-fn">applyChange</span>(state, effect) <span class="tk-kw">as</span> <span class="tk-type">S</span>;</code></div></pre>
-    </article>
-<article data-path="← Response · Frontend / Project store" style="left:4930px;top:590px;--accent:#007963">
-      <svg aria-hidden="true">
-      <path d="M0 127 L-146 127" stroke="#007963" stroke-width="3"  marker-end="url(#arrow1)"/>
-      <text x="-73" y="106" fill="#007963" text-anchor="middle">↩ state</text>
-    </svg><button><b>40</b>applyChange</button>
-      <small>framework/core/src/store.ts</small><pre><div><i>125</i><code><span class="tk-kw">const</span> segs = <span class="tk-fn">segments</span>(change.path);</code></div><div><i>127</i><code><span class="tk-kw">case</span> <span class="tk-str">&quot;set&quot;</span>:</code></div><div class="statement"><i>128</i><code>  <span class="tk-kw">return</span> <span class="tk-fn">setAt</span>(state, segs, change.value);</code></div></pre>
-    </article>
-<article data-path="← Response · Frontend / Project store" style="left:4320px;top:590px;--accent:#007963">
-      <svg aria-hidden="true">
-      <path d="M0 127 L-146 127" stroke="#007963" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#arrow1)"/>
-      <text x="-73" y="106" fill="#007963" text-anchor="middle">paint</text>
-    </svg><button><b>41</b>Queue paint</button>
-      <small>framework/client/src/plugins/store/mod.ts</small><pre><div><i>115</i><code>state = next;</code></div><div><i>161</i><code><span class="tk-kw">if</span> (<span class="tk-fn">change</span>(effect, <span class="tk-kw">true</span>) &amp;&amp; effect.onSuccess !== <span class="tk-kw">undefined</span>)</code></div><div class="statement"><i>162</i><code>  ctx.<span class="tk-fn">dispatch</span>({</code></div><div><i>163</i><code>    id: effect.onSuccess,</code></div><div><i>164</i><code>    payload: { prev, next: state },</code></div><div><i>165</i><code>  });</code></div></pre>
-    </article>
-<article data-path="← Response · Frontend / View &amp; DOM" style="left:3710px;top:590px;--accent:#007963">
-      <svg aria-hidden="true">
-      <path d="M0 127 L-146 127" stroke="#007963" stroke-width="3"  marker-end="url(#arrow1)"/>
-      <text x="-73" y="106" fill="#007963" text-anchor="middle">app</text>
-    </svg><button><b>42</b>Drain queue</button>
-      <small>framework/core/src/app.ts</small><pre><div><i>94</i><code>queue.<span class="tk-fn">push</span>(message);</code></div><div><i>95</i><code><span class="tk-kw">if</span> (running) <span class="tk-kw">return</span>;</code></div><div class="statement"><i>107</i><code><span class="tk-kw">const</span> msg = queue.<span class="tk-fn">shift</span>()!;</code></div><div><i>108</i><code><span class="tk-kw">const</span> produced = <span class="tk-fn">app</span>(msg, state);</code></div></pre>
-    </article>
-<article data-path="← Response · Frontend / View &amp; DOM" style="left:3100px;top:590px;--accent:#007963">
-      <svg aria-hidden="true">
-      <path d="M0 127 L-146 127" stroke="#007963" stroke-width="3"  marker-end="url(#arrow1)"/>
-      <text x="-73" y="106" fill="#007963" text-anchor="middle">paint</text>
-    </svg><button><b>43</b>Component.dispatch</button>
-      <small>framework/client/src/component/mod.ts</small><pre><div><i>562</i><code><span class="tk-kw">const</span> own = <span class="tk-fn">lookup</span>(<span class="tk-kw">this</span>, message.id);</code></div><div class="statement"><i>564</i><code><span class="tk-kw">const</span> out = own.<span class="tk-fn">call</span>(<span class="tk-kw">this</span>, message, state, ctx);</code></div></pre>
-    </article>
-<article data-path="← Response · Frontend / View &amp; DOM" style="left:2490px;top:590px;--accent:#007963">
-      <svg aria-hidden="true">
-      <path d="M0 127 L-146 127" stroke="#007963" stroke-width="3"  marker-end="url(#arrow1)"/>
-      <text x="-73" y="106" fill="#007963" text-anchor="middle">diff</text>
-    </svg><button><b>44</b>paint</button>
-      <small>applications/flow-example/frontend/Projects.ts</small><pre><div><i>49</i><code><span class="tk-fn">paint</span>({ payload }: <span class="tk-type">Message</span>) {</code></div><div><i>50</i><code>  <span class="tk-kw">const</span> { prev, next } = payload <span class="tk-kw">as</span> { prev: <span class="tk-type">State</span>; next: <span class="tk-type">State</span> };</code></div><div class="statement"><i>51</i><code>  <span class="tk-kw">return</span> [<span class="tk-type">DomPlugin</span>.<span class="tk-fn">update</span>(<span class="tk-kw">this</span>.view.<span class="tk-fn">diff</span>(prev, next))];</code></div></pre>
-    </article>
-<article data-path="← Response · Frontend / View &amp; DOM" style="left:1880px;top:590px;--accent:#007963">
-      <svg aria-hidden="true">
-      <path d="M0 127 L-146 127" stroke="#007963" stroke-width="3"  marker-end="url(#arrow1)"/>
-      <text x="-73" y="106" fill="#007963" text-anchor="middle">↩ patches</text>
-    </svg><button><b>45</b>List diff</button>
-      <small>compiled-templates/projects.pavlus.js</small><pre><div><i>126</i><code><span class="tk-kw">if</span> (prev.projects !== next.projects) {</code></div><div><i>136</i><code><span class="tk-fn">insert</span>(index, beforeId) {</code></div><div class="statement"><i>154</i><code>patches.<span class="tk-fn">push</span>({ op: <span class="tk-str">&quot;insert&quot;</span>, before: beforeId, nodes: projectNodes });</code></div><div><i>172</i><code><span class="tk-kw">return</span> patches;</code></div></pre>
-    </article>
-<article data-path="← Response · Frontend / View &amp; DOM" style="left:1270px;top:590px;--accent:#007963">
-      <svg aria-hidden="true">
-      <path d="M0 127 L-146 127" stroke="#007963" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#arrow1)"/>
-      <text x="-73" y="106" fill="#007963" text-anchor="middle">update</text>
-    </svg><button><b>46</b>DomPlugin.update</button>
-      <small>framework/client/src/plugins/dom/mod.ts</small><pre><div><i>146</i><code><span class="tk-kw">static</span> <span class="tk-fn">update</span>(patches: <span class="tk-type">Patch</span>[], target?: string | <span class="tk-type">Element</span>): <span class="tk-type">DomEffect</span> {</code></div><div class="statement"><i>147</i><code><span class="tk-kw">return</span> { plugin: <span class="tk-str">&quot;dom&quot;</span>, <span class="tk-kw">type</span>: <span class="tk-str">&quot;update&quot;</span>, patches, target };</code></div></pre>
-    </article>
-<article data-path="← Response · Frontend / View &amp; DOM" style="left:660px;top:590px;--accent:#007963">
-      <svg aria-hidden="true">
-      <path d="M0 127 L-146 127" stroke="#007963" stroke-width="3"  marker-end="url(#arrow1)"/>
-      <text x="-73" y="106" fill="#007963" text-anchor="middle">handle</text>
-    </svg><button><b>47</b>Perform DOM update</button>
-      <small>framework/core/src/app.ts</small><pre><div><i>114</i><code><span class="tk-kw">for</span> (<span class="tk-kw">const</span> effect <span class="tk-kw">of</span> effects) <span class="tk-fn">perform</span>(effect);</code></div><div class="statement"><i>89</i><code>plugin.<span class="tk-fn">handle</span>(effect, ctx);</code></div></pre>
-    </article>
-<article data-path="← Response · Frontend / View &amp; DOM" style="left:50px;top:590px;--accent:#007963">
-      <button><b>48</b>Apply to browser</button>
-      <small>framework/client/src/plugins/dom/mod.ts</small><pre><div><i>347</i><code><span class="tk-kw">return</span> <span class="tk-kw">this</span>.<span class="tk-fn">update</span>(effect.target, effect.patches);</code></div><div><i>307</i><code><span class="tk-kw">this</span>.<span class="tk-fn">apply</span>(patches, inst);</code></div><div class="statement"><i>642</i><code>parent.<span class="tk-fn">insertBefore</span>(<span class="tk-kw">this</span>.<span class="tk-fn">build</span>(v, inst, ns ?? <span class="tk-kw">null</span>), ref);</code></div></pre>
-    </article><div id="handoff" hidden></div></section>
-</main>
-</div>
-<dialog id="callDialog" aria-labelledby="inspectedName">
-  <header><h2 id="inspectedName"></h2><button id="closeDialog">Close</button></header>
-  <div class="jsonPanels">
-    <div><h3>Input</h3><code></code></div>
-    <div><h3>Context</h3><code></code></div>
-    <div><h3>Output</h3><code></code></div>
-  </div>
-  <p id="action"></p>
-</dialog>
 </div>
 <style>
-#sources { display:grid; grid-template-columns:clamp(230px,23vw,370px) minmax(0,1fr); height:39dvh; flex:none; background:#101e32; color:#d5e1f3; font:13px system-ui }
-body.playback #sources { height:34dvh }
+#sources { display:grid; grid-template-columns:clamp(230px,23vw,370px) minmax(0,1fr); height:31dvh; flex:none; background:#101e32; color:#d5e1f3; font:13px system-ui }
+
 #sources>div { min-height:0; display:flex; flex-direction:column }
 #sources .bar { flex:none; display:flex; align-items:center; gap:9px; height:37px; padding:0 16px; background:#192b44; color:#d9e8ff; border-bottom:1px solid #2a3e59 }
 #sources .bar span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
@@ -1216,20 +1327,21 @@ body.playback #sources { height:34dvh }
 #sourceCode { padding:9px 0; font:14px/22px Menlo,Consolas,monospace; tab-size:2 }
 #sourceCode>div { min-width:max-content }
 #sourceCode .line { display:block; white-space:pre; min-height:22px; padding-right:20px }
-#sourceCode i { display:inline-block; position:sticky; left:0; width:56px; padding-right:14px; text-align:right; color:#718aab; background:#101e32; margin-right:12px }
+#sourceCode i { font-style:normal; display:inline-block; position:sticky; left:0; width:56px; padding-right:14px; text-align:right; color:#718aab; background:#101e32; margin-right:12px }
 #sourceCode .active { background:#1f4071; box-shadow:inset 4px 0 #75b7ff }
 #sourceCode .active i { background:#29518c; color:white }
-#sourceCode .tk-type { color:#7dd3fc }
-#sourceCode .tk-tag { color:#85c1ff }
-#sourceCode .tk-evt,#sourceCode .tk-attr { color:#ffbb83 }
-#sourceCode .tk-expr { color:#b7d2ff }
-#sourceCode .tk-com { color:#97abc7 }
-#sourceCode .tk-fn { color:#8dbbff }
-#sourceCode .tk-str { color:#98e9bd }
+#sourceCode ::highlight(callsite) { background-color:#355e99; text-decoration:underline #8bdbff 2px }
+:is(#sourceCode,.sourcePreview) .tk-type { color:#7dd3fc }
+:is(#sourceCode,.sourcePreview) .tk-tag { color:#85c1ff }
+:is(#sourceCode,.sourcePreview) .tk-evt,:is(#sourceCode,.sourcePreview) .tk-attr { color:#ffbb83 }
+:is(#sourceCode,.sourcePreview) .tk-expr { color:#b7d2ff }
+:is(#sourceCode,.sourcePreview) .tk-com { color:#97abc7 }
+:is(#sourceCode,.sourcePreview) .tk-fn { color:#8dbbff }
+:is(#sourceCode,.sourcePreview) .tk-str { color:#98e9bd }
 #sourceCode .active .tk-str { background:#315b69; color:#c1ffd9; border-radius:3px }
 @media(max-width:720px) {
-  #sources { grid-template-columns:34% minmax(0,1fr); height:36dvh }
-  body.playback #sources { height:27dvh }
+  #sources { grid-template-columns:34% minmax(0,1fr); height:27dvh }
+
   #sources .bar { font-size:11px; padding:0 6px; gap:3px }
   #openedFile { direction:rtl; text-align:left }
   #fileTree details { padding-left:4px }
@@ -1291,7 +1403,32 @@ const editor=(()=>{
     labels.set(file,label)
     label.onclick=()=>{pauseScenario();open(file)}
   }
-  let opened,active,location
+  // The call can span several syntax tokens. Highlight a range so the
+  // editor keeps its original token colors and selectable source text.
+  function highlightCall(row,text){
+    if(!CSS.highlights||!text)return
+    const walker=document.createTreeWalker(row,NodeFilter.SHOW_TEXT)
+    walker.currentNode=row.querySelector("i")
+    let start=row.textContent.indexOf(text,walker.currentNode.textContent.length)
+    if(start<0)return
+    const range=document.createRange()
+    let end=start+text.length
+    for(let node=walker.nextNode();node;node=walker.nextNode()){
+      if(start>=0&&start<node.length)range.setStart(node,start)
+      if(end<=node.length){
+        range.setEnd(node,end)
+        CSS.highlights.set("callsite",new Highlight(range))
+        const bounds=range.getBoundingClientRect()
+        const viewport=code.getBoundingClientRect()
+        if(bounds.right>viewport.right)
+          code.scrollLeft=Math.max(0,bounds.left-viewport.left-row.firstChild.offsetWidth-18)
+        return
+      }
+      start-=node.length
+      end-=node.length
+    }
+  }
+  let opened,active,location,selectedLine,statement,frame,template
   function open(file,line){
     const label=labels.get(file)
     for(let folder=label.parentElement;folder!==tree;folder=folder.parentElement) folder.open=true
@@ -1307,233 +1444,115 @@ const editor=(()=>{
       code.scrollTop=code.scrollLeft=0
       opened=file
     }
+    CSS.highlights?.delete("callsite")
     code.querySelector(".active")?.classList.remove("active")
     const number=line || (active===file && location)
     document.getElementById("lineNumber").textContent=number?"Ln "+number:""
+    selectedLine=number
+    if(active===file&&location===number)imports.follow(frame,template)
+    else imports.select(file,number)
     if(number){
       const row=code.firstChild.children[number-1]
       row.classList.add("active")
       code.scrollLeft=0
       scrollToRow(code,row,true)
+      if(active===file&&location===number)highlightCall(row,statement)
     }
     scrollToRow(tree,label,false)
     tree.scrollLeft=Math.max(0,label.offsetLeft+label.offsetWidth-tree.clientWidth)
   }
-  function follow(file,line){
+  function follow(file,line,fragment,call,binding=false){
+    frame=call
+    template=binding
     labels.get(active)?.classList.remove("active")
     active=file
     location=line
+    statement=fragment
     labels.get(active).classList.add("active")
     open(file,line)
   }
-  return {follow,refresh:()=>active&&open(active,location)}
+  function excerpt(file,line){
+    const lines=files[file].trimEnd().split("\n")
+    const first=Math.max(0,Math.min(line-2,lines.length-3))
+    const part=lines.slice(first,first+3)
+    const indent=Math.min(...part.filter(s=>s.trim()).map(s=>s.search(/\S/)))
+    return part.map((source,i)=>{
+      const n=first+i+1
+      return '<span class="line'+(n===line?' active':'')+'"><i>'+n+'</i>'+source.slice(indent)+'</span>'
+    }).join("")
+  }
+  return {open,follow,excerpt,refresh:()=>opened&&open(opened,selectedLine)}
 })()
 </script>
 
 <!-- live -->
-<script id="callData" type="application/json">{"payloads":{"click":["Click on Load projects",{"type":"click","target":"Load projects"}],"load":["load · click",{"id":"load","event":{"type":"click"}}],"invoke":["Projects.load()",{"handler":"load","state":{"projects":[]}}],"options":["list · /projects",{"id":"list","url":"/projects","onSuccess":"loaded","onError":"failed"}],"request":["http.request · list",{"plugin":"http","type":"request","id":"list","url":"/projects","onSuccess":"loaded","onError":"failed"}],"http":["GET /projects",{"method":"GET","path":"/projects"}],"incoming":["http.request",{"id":"http.request","payload":{"method":"GET","path":"/projects"},"ctx":{"rid":"demo00000042","conn":"http"}}],"route":["projects.list",{"id":"projects.list","payload":{"method":"GET","path":"/projects","params":{},"route":"/projects"},"ctx":{"rid":"demo00000042","conn":"http"}}],"args":["SQL + reply handler",{"sql":"select id, name, updated_at\n           from projects\n           order by updated_at desc, id desc","params":[],"replyTo":"projects.listed","onError":"projects.failed"}],"sql":["SQL text + parameters",{"sql":"select id, name, updated_at\n           from projects\n           order by updated_at desc, id desc","params":[]}],"query":["pg.query · projects",{"plugin":"pg","type":"query","sql":"select id, name, updated_at\n           from projects\n           order by updated_at desc, id desc","params":[],"replyTo":"projects.listed","onError":"projects.failed","ctx":{"rid":"demo00000042","conn":"http"}}],"select":["SELECT … FROM projects",{"text":"select id, name, updated_at\n           from projects\n           order by updated_at desc, id desc","values":[]}],"result":["2 rows · Flow Studio, Visual Builder",{"rows":[{"id":7,"name":"Flow Studio","updated_at":"2026-09-12T10:00:00Z"},{"id":4,"name":"Visual Builder","updated_at":"2026-09-11T12:00:00Z"}],"rowCount":2}],"reply":["projects.listed",{"id":"projects.listed","payload":{"rows":[{"id":7,"name":"Flow Studio","updated_at":"2026-09-12T10:00:00Z"},{"id":4,"name":"Visual Builder","updated_at":"2026-09-11T12:00:00Z"}],"rowCount":2},"ctx":{"rid":"demo00000042","conn":"http"}}],"body":["projects[2]",{"body":{"projects":[{"id":7,"name":"Flow Studio","updated_at":"2026-09-12T10:00:00Z"},{"id":4,"name":"Visual Builder","updated_at":"2026-09-11T12:00:00Z"}]},"status":200}],"response":["http.respond · 200",{"plugin":"http","type":"respond","status":200,"json":{"projects":[{"id":7,"name":"Flow Studio","updated_at":"2026-09-12T10:00:00Z"},{"id":4,"name":"Visual Builder","updated_at":"2026-09-11T12:00:00Z"}]},"ctx":{"rid":"demo00000042","conn":"http"}}],"json":["200 OK · application/json",{"status":200,"body":{"projects":[{"id":7,"name":"Flow Studio","updated_at":"2026-09-12T10:00:00Z"},{"id":4,"name":"Visual Builder","updated_at":"2026-09-11T12:00:00Z"}]}}],"loaded":["loaded · 2 projects",{"id":"loaded","payload":{"status":200,"data":{"projects":[{"id":7,"name":"Flow Studio","updated_at":"2026-09-12T10:00:00Z"},{"id":4,"name":"Visual Builder","updated_at":"2026-09-11T12:00:00Z"}]}}}],"projects":["projects · Flow Studio, Visual Builder",{"path":"projects","value":[{"id":7,"name":"Flow Studio","updated_at":"2026-09-12T10:00:00Z"},{"id":4,"name":"Visual Builder","updated_at":"2026-09-11T12:00:00Z"}],"onSuccess":"paint"}],"change":["store.set · projects",{"plugin":"store","type":"set","path":"projects","value":[{"id":7,"name":"Flow Studio","updated_at":"2026-09-12T10:00:00Z"},{"id":4,"name":"Visual Builder","updated_at":"2026-09-11T12:00:00Z"}],"onSuccess":"paint"}],"state":["Next state · 2 projects",{"projects":[{"id":7,"name":"Flow Studio","updated_at":"2026-09-12T10:00:00Z"},{"id":4,"name":"Visual Builder","updated_at":"2026-09-11T12:00:00Z"}]}],"paint":["paint · prev + next",{"id":"paint","payload":{"prev":{"projects":[]},"next":{"projects":[{"id":7,"name":"Flow Studio","updated_at":"2026-09-12T10:00:00Z"},{"id":4,"name":"Visual Builder","updated_at":"2026-09-11T12:00:00Z"}]}}}],"states":["Projects · 0 → 2",{"prev":{"projects":[]},"next":{"projects":[{"id":7,"name":"Flow Studio","updated_at":"2026-09-12T10:00:00Z"},{"id":4,"name":"Visual Builder","updated_at":"2026-09-11T12:00:00Z"}]}}],"patches":["2 insert patches",[{"op":"insert","before":"7e","nodes":[{"t":"marker","id":"#47["},{"t":"el","tag":"li","attrs":{},"events":{},"children":[{"t":"text","id":"#49","text":"Visual Builder"}]},{"t":"marker","id":"#47]"}]},{"op":"insert","before":"#47[","nodes":[{"t":"marker","id":"#77["},{"t":"el","tag":"li","attrs":{},"events":{},"children":[{"t":"text","id":"#79","text":"Flow Studio"}]},{"t":"marker","id":"#77]"}]}]],"update":["dom.update · 2 patches",{"plugin":"dom","type":"update","patches":[{"op":"insert","before":"7e","nodes":[{"t":"marker","id":"#47["},{"t":"el","tag":"li","attrs":{},"events":{},"children":[{"t":"text","id":"#49","text":"Visual Builder"}]},{"t":"marker","id":"#47]"}]},{"op":"insert","before":"#47[","nodes":[{"t":"marker","id":"#77["},{"t":"el","tag":"li","attrs":{},"events":{},"children":[{"t":"text","id":"#79","text":"Flow Studio"}]},{"t":"marker","id":"#77]"}]}]}],"ui":["Flow Studio · Visual Builder",{"visibleProjects":["Flow Studio","Visual Builder"]}]},"calls":[["this.ctx?.dispatch","Turn the DOM click into a load message.",{"event":"click","target":"Load projects"},"load"],["queue.push","Queue the message and pass it to the application.",{"runtime":"Browser · V8","component":"Projects","state":{"projects":[]}},"load"],["dispatch(m, st)","Use the cached adapter to call the component.",{"runtime":"Browser · V8","component":"Projects"},"load"],["own.call","Find the handler named by the message ID.",{"runtime":"Browser · V8","component":"Projects","id":"load"},"invoke"],["http.request","Ask the HTTP helper to build a request.",{"runtime":"Browser · V8","component":"Projects"},"options"],["plugin: \"http\"","Describe the fetch as an effect.",{"clientId":"list","onSuccess":"loaded"},"request"],["plugin.handle","Send the effect to the browser HTTP plugin.",{"runtime":"Browser · V8","component":"Projects","plugin":"http"},"request"],["await doFetch","Send the GET request and wait for a response.",{"clientId":"list","onSuccess":"loaded"},"http"],["send({ id: \"http.request\"","Assign a server request ID and dispatch the HTTP message.",{"runtime":"Node.js","rid":"demo00000042","conn":"http"},"incoming"],["ctx.dispatch","Forward the message through the server’s error boundary.",{"runtime":"Node.js","rid":"demo00000042","conn":"http"},"incoming"],["app(msg, state)","Run the server application with the current request state.",{"runtime":"Node.js","rid":"demo00000042","conn":"http"},"incoming"],["dispatchRoute","Route the incoming HTTP message.",{"runtime":"Node.js","rid":"demo00000042","conn":"http"},"incoming"],["router.match","Look up the request method and path in the router.",{"runtime":"Node.js","rid":"demo00000042","conn":"http"},"http"],["\"GET /projects\"","Resolve the route to a projects.list message.",{"runtime":"Node.js","rid":"demo00000042","conn":"http","route":"/projects"},"route"],["handler(msg","Call the application with the routed message.",{"runtime":"Node.js","rid":"demo00000042","conn":"http"},"route"],["handle(msg","Let the projects module handle the message.",{"runtime":"Node.js","rid":"demo00000042","conn":"http","module":"projects"},"route"],["pg.query","Prepare the query and its success and error handlers.",{"runtime":"Node.js","rid":"demo00000042","conn":"http"},"args"],["toQuery","Pass the SQL and parameters to the query normalizer.",{"runtime":"Node.js","rid":"demo00000042","conn":"http","replyTo":"projects.listed"},"sql"],["params ??","Normalize the SQL so the helper can return a query effect.",{"runtime":"Node.js","rid":"demo00000042","conn":"http","replyTo":"projects.listed"},"query"],["plugin.handle","Deliver the query effect to the registered pg plugin.",{"runtime":"Node.js","rid":"demo00000042","conn":"http","replyTo":"projects.listed"},"query"],["p.handle","Call the database plugin with a protected dispatch function.",{"runtime":"Node.js","rid":"demo00000042","conn":"http","replyTo":"projects.listed"},"query"],["runQuery","Select the query handler and start the asynchronous read.",{"runtime":"Node.js","rid":"demo00000042","conn":"http","replyTo":"projects.listed"},"query"],["client.query","Send only the SQL and parameters to PostgreSQL.",{"runtime":"Node.js","rid":"demo00000042","conn":"http","replyTo":"projects.listed"},"select"],["from projects","Read the project rows and sort by most recent update.",{"database":"flow_example","node":"PostgreSQL"},"result"],["rows: res.rows","Collect rows and row count for the plugin reply.",{"runtime":"Node.js","rid":"demo00000042","conn":"http","replyTo":"projects.listed"},"result"],["dispatch(message)","Copy the request context to the projects.listed message.",{"runtime":"Node.js","rid":"demo00000042","conn":"http","replyTo":"projects.listed"},"reply"],["app(msg, state)","Process the reply in a new dispatch.",{"runtime":"Node.js","rid":"demo00000042","conn":"http"},"reply"],["handler(msg","Resume the original request using its request ID.",{"runtime":"Node.js","rid":"demo00000042","conn":"http"},"reply"],["http.json","Wrap the project rows in a response body.",{"runtime":"Node.js","rid":"demo00000042","conn":"http"},"body"],["type: \"respond\"","Build the JSON response effect.",{"runtime":"Node.js","rid":"demo00000042","conn":"http","status":200},"response"],["plugin.handle","Pass the response effect to the HTTP plugin.",{"runtime":"Node.js","rid":"demo00000042","conn":"http"},"response"],["res.end","Write JSON to the matching connection and finish the response.",{"runtime":"Node.js","rid":"demo00000042","conn":"http"},"json"],["ctx.dispatch","Decode the JSON and dispatch the success message.",{"runtime":"Browser · V8","component":"Projects","clientId":"list","onSuccess":"loaded"},"loaded"],["app(msg, state)","Run the client handler with the decoded projects.",{"runtime":"Browser · V8","component":"Projects"},"loaded"],["own.call","Select the loaded handler on the Projects component.",{"runtime":"Browser · V8","component":"Projects"},"loaded"],["store.set","Choose the store path and the message to send after writing.",{"runtime":"Browser · V8","component":"Projects"},"projects"],["type: \"set\"","Create a store effect with paint as its success message.",{"runtime":"Browser · V8","component":"Projects","path":"projects","onSuccess":"paint"},"change"],["plugin.handle","Forward the write to the store plugin.",{"runtime":"Browser · V8","component":"Projects","path":"projects","onSuccess":"paint"},"change"],["applyChange","Apply the change to the current state.",{"runtime":"Browser · V8","component":"Projects","path":"projects","onSuccess":"paint","state":{"projects":[]}},"change"],["return setAt","Replace the projects array while preserving the previous state.",{"path":"projects","prev":{"projects":[]}},"state"],["ctx.dispatch","Commit the new state and queue paint with both snapshots.",{"runtime":"Browser · V8","component":"Projects","path":"projects","onSuccess":"paint"},"paint"],["queue.shift","Take paint from the queue after the store effect completes.",{"runtime":"Browser · V8","component":"Projects","view":"projects.pavlus"},"paint"],["own.call","Deliver the two state snapshots to the paint handler.",{"runtime":"Browser · V8","component":"Projects","view":"projects.pavlus"},"paint"],["this.view.diff","Compare the old and new lists using the compiled view.",{"runtime":"Browser · V8","component":"Projects","view":"projects.pavlus"},"states"],["patches.push","Generate one insertion for each new project.",{"runtime":"Browser · V8","component":"Projects","view":"projects.pavlus","key":"project.id"},"patches"],["type: \"update\"","Wrap the patches in a DOM update effect.",{"runtime":"Browser · V8","component":"Projects","view":"projects.pavlus"},"update"],["plugin.handle","Send the effect to the mounted DOM plugin.",{"runtime":"Browser · V8","component":"Projects","view":"projects.pavlus"},"update"],["parent.insertBefore","Insert the new list items in the browser.",{"runtime":"Browser · V8","component":"Projects","view":"projects.pavlus","target":"ul"},"ui"]]}</script>
+<script id="callData" type="application/json">{"payloads":{"click":["Click on Load projects",{"type":"click","target":"Load projects"}],"load":["load · click",{"id":"load","event":{"type":"click"}}],"invoke":["Projects.load()",{"handler":"load","state":{"projects":[]}}],"options":["list · /projects",{"id":"list","url":"/projects","onSuccess":"loaded","onError":"failed"}],"request":["http.request · list",{"plugin":"http","type":"request","id":"list","url":"/projects","onSuccess":"loaded","onError":"failed"}],"http":["GET /projects",{"method":"GET","path":"/projects"}],"incoming":["http.request",{"id":"http.request","payload":{"method":"GET","path":"/projects"},"ctx":{"rid":"demo00000042","conn":"http"}}],"route":["projects.list",{"id":"projects.list","payload":{"method":"GET","path":"/projects","params":{},"route":"/projects"},"ctx":{"rid":"demo00000042","conn":"http"}}],"args":["SQL + reply handler",{"sql":"select id, name, updated_at\n           from projects\n           order by updated_at desc, id desc","params":[],"replyTo":"projects.listed","onError":"projects.failed"}],"sql":["SQL text + parameters",{"sql":"select id, name, updated_at\n           from projects\n           order by updated_at desc, id desc","params":[]}],"query":["pg.query · projects",{"plugin":"pg","type":"query","sql":"select id, name, updated_at\n           from projects\n           order by updated_at desc, id desc","params":[],"replyTo":"projects.listed","onError":"projects.failed","ctx":{"rid":"demo00000042","conn":"http"}}],"select":["SELECT … FROM projects",{"text":"select id, name, updated_at\n           from projects\n           order by updated_at desc, id desc","values":[]}],"result":["2 rows · Flow Studio, Visual Builder",{"rows":[{"id":7,"name":"Flow Studio","updated_at":"2026-09-12T10:00:00Z"},{"id":4,"name":"Visual Builder","updated_at":"2026-09-11T12:00:00Z"}],"rowCount":2}],"reply":["projects.listed",{"id":"projects.listed","payload":{"rows":[{"id":7,"name":"Flow Studio","updated_at":"2026-09-12T10:00:00Z"},{"id":4,"name":"Visual Builder","updated_at":"2026-09-11T12:00:00Z"}],"rowCount":2},"ctx":{"rid":"demo00000042","conn":"http"}}],"body":["projects[2]",{"body":{"projects":[{"id":7,"name":"Flow Studio","updated_at":"2026-09-12T10:00:00Z"},{"id":4,"name":"Visual Builder","updated_at":"2026-09-11T12:00:00Z"}]},"status":200}],"response":["http.respond · 200",{"plugin":"http","type":"respond","status":200,"json":{"projects":[{"id":7,"name":"Flow Studio","updated_at":"2026-09-12T10:00:00Z"},{"id":4,"name":"Visual Builder","updated_at":"2026-09-11T12:00:00Z"}]},"ctx":{"rid":"demo00000042","conn":"http"}}],"json":["200 OK · application/json",{"status":200,"body":{"projects":[{"id":7,"name":"Flow Studio","updated_at":"2026-09-12T10:00:00Z"},{"id":4,"name":"Visual Builder","updated_at":"2026-09-11T12:00:00Z"}]}}],"loaded":["loaded · 2 projects",{"id":"loaded","payload":{"status":200,"data":{"projects":[{"id":7,"name":"Flow Studio","updated_at":"2026-09-12T10:00:00Z"},{"id":4,"name":"Visual Builder","updated_at":"2026-09-11T12:00:00Z"}]}}}],"projects":["projects · Flow Studio, Visual Builder",{"path":"projects","value":[{"id":7,"name":"Flow Studio","updated_at":"2026-09-12T10:00:00Z"},{"id":4,"name":"Visual Builder","updated_at":"2026-09-11T12:00:00Z"}],"onSuccess":"paint"}],"change":["store.set · projects",{"plugin":"store","type":"set","path":"projects","value":[{"id":7,"name":"Flow Studio","updated_at":"2026-09-12T10:00:00Z"},{"id":4,"name":"Visual Builder","updated_at":"2026-09-11T12:00:00Z"}],"onSuccess":"paint"}],"state":["Next state · 2 projects",{"projects":[{"id":7,"name":"Flow Studio","updated_at":"2026-09-12T10:00:00Z"},{"id":4,"name":"Visual Builder","updated_at":"2026-09-11T12:00:00Z"}]}],"paint":["paint · prev + next",{"id":"paint","payload":{"prev":{"projects":[]},"next":{"projects":[{"id":7,"name":"Flow Studio","updated_at":"2026-09-12T10:00:00Z"},{"id":4,"name":"Visual Builder","updated_at":"2026-09-11T12:00:00Z"}]}}}],"states":["Projects · 0 → 2",{"prev":{"projects":[]},"next":{"projects":[{"id":7,"name":"Flow Studio","updated_at":"2026-09-12T10:00:00Z"},{"id":4,"name":"Visual Builder","updated_at":"2026-09-11T12:00:00Z"}]}}],"patches":["2 insert patches",[{"op":"insert","before":"7e","nodes":[{"t":"marker","id":"#47["},{"t":"el","tag":"li","attrs":{},"events":{},"children":[{"t":"text","id":"#49","text":"Visual Builder"}]},{"t":"marker","id":"#47]"}]},{"op":"insert","before":"#47[","nodes":[{"t":"marker","id":"#77["},{"t":"el","tag":"li","attrs":{},"events":{},"children":[{"t":"text","id":"#79","text":"Flow Studio"}]},{"t":"marker","id":"#77]"}]}]],"update":["dom.update · 2 patches",{"plugin":"dom","type":"update","patches":[{"op":"insert","before":"7e","nodes":[{"t":"marker","id":"#47["},{"t":"el","tag":"li","attrs":{},"events":{},"children":[{"t":"text","id":"#49","text":"Visual Builder"}]},{"t":"marker","id":"#47]"}]},{"op":"insert","before":"#47[","nodes":[{"t":"marker","id":"#77["},{"t":"el","tag":"li","attrs":{},"events":{},"children":[{"t":"text","id":"#79","text":"Flow Studio"}]},{"t":"marker","id":"#77]"}]}]}],"ui":["Flow Studio · Visual Builder",{"visibleProjects":["Flow Studio","Visual Builder"]}]},"calls":[["this.ctx?.dispatch","Turn the DOM click into a load message.",{"event":"click","target":"Load projects"},"load"],["queue.push","Queue the message and pass it to the application.",{"runtime":"Browser · V8","component":"Projects","state":{"projects":[]}},"load"],["dispatch(m, st)","Use the cached adapter to call the component.",{"runtime":"Browser · V8","component":"Projects"},"load"],["own.call","Find the handler named by the message ID.",{"runtime":"Browser · V8","component":"Projects","id":"load"},"invoke"],["http.request","Ask the HTTP helper to build a request.",{"runtime":"Browser · V8","component":"Projects"},"options"],["plugin: \"http\"","Describe the fetch as an effect.",{"clientId":"list","onSuccess":"loaded"},"request"],["plugin.handle","Send the effect to the browser HTTP plugin.",{"runtime":"Browser · V8","component":"Projects","plugin":"http"},"request"],["await doFetch","Send the GET request and wait for a response.",{"clientId":"list","onSuccess":"loaded"},"http"],["send({ id: \"http.request\"","Assign a server request ID and dispatch the HTTP message.",{"runtime":"Node.js","rid":"demo00000042","conn":"http"},"incoming"],["ctx.dispatch","Forward the message through the server’s error boundary.",{"runtime":"Node.js","rid":"demo00000042","conn":"http"},"incoming"],["app(msg, state)","Run the server application with the current request state.",{"runtime":"Node.js","rid":"demo00000042","conn":"http"},"incoming"],["dispatchRoute","Route the incoming HTTP message.",{"runtime":"Node.js","rid":"demo00000042","conn":"http"},"incoming"],["router.match","Look up the request method and path in the router.",{"runtime":"Node.js","rid":"demo00000042","conn":"http"},"http"],["\"GET /projects\"","Resolve the route to a projects.list message.",{"runtime":"Node.js","rid":"demo00000042","conn":"http","route":"/projects"},"route"],["handler(msg","Call the application with the routed message.",{"runtime":"Node.js","rid":"demo00000042","conn":"http"},"route"],["handle(msg","Let the projects module handle the message.",{"runtime":"Node.js","rid":"demo00000042","conn":"http","module":"projects"},"route"],["pg.query","Prepare the query and its success and error handlers.",{"runtime":"Node.js","rid":"demo00000042","conn":"http"},"args"],["toQuery","Pass the SQL and parameters to the query normalizer.",{"runtime":"Node.js","rid":"demo00000042","conn":"http","replyTo":"projects.listed"},"sql"],["params ??","Normalize the SQL so the helper can return a query effect.",{"runtime":"Node.js","rid":"demo00000042","conn":"http","replyTo":"projects.listed"},"query"],["plugin.handle","Deliver the query effect to the registered pg plugin.",{"runtime":"Node.js","rid":"demo00000042","conn":"http","replyTo":"projects.listed"},"query"],["p.handle","Call the database plugin with a protected dispatch function.",{"runtime":"Node.js","rid":"demo00000042","conn":"http","replyTo":"projects.listed"},"query"],["runQuery","Select the query handler and start the asynchronous read.",{"runtime":"Node.js","rid":"demo00000042","conn":"http","replyTo":"projects.listed"},"query"],["client.query","Send only the SQL and parameters to PostgreSQL.",{"runtime":"Node.js","rid":"demo00000042","conn":"http","replyTo":"projects.listed"},"select"],["from projects","Read the project rows and sort by most recent update.",{"database":"flow_example","node":"PostgreSQL"},"result"],["rows: res.rows","Collect rows and row count for the plugin reply.",{"runtime":"Node.js","rid":"demo00000042","conn":"http","replyTo":"projects.listed"},"result"],["dispatch(message)","Copy the request context to the projects.listed message.",{"runtime":"Node.js","rid":"demo00000042","conn":"http","replyTo":"projects.listed"},"reply"],["app(msg, state)","Process the reply in a new dispatch.",{"runtime":"Node.js","rid":"demo00000042","conn":"http"},"reply"],["handler(msg","Resume the original request using its request ID.",{"runtime":"Node.js","rid":"demo00000042","conn":"http"},"reply"],["http.json","Wrap the project rows in a response body.",{"runtime":"Node.js","rid":"demo00000042","conn":"http"},"body"],["type: \"respond\"","Build the JSON response effect.",{"runtime":"Node.js","rid":"demo00000042","conn":"http","status":200},"response"],["plugin.handle","Pass the response effect to the HTTP plugin.",{"runtime":"Node.js","rid":"demo00000042","conn":"http"},"response"],["res.end","Write JSON to the matching connection and finish the response.",{"runtime":"Node.js","rid":"demo00000042","conn":"http"},"json"],["ctx.dispatch","Decode the JSON and dispatch the success message.",{"runtime":"Browser · V8","component":"Projects","clientId":"list","onSuccess":"loaded"},"loaded"],["app(msg, state)","Run the client handler with the decoded projects.",{"runtime":"Browser · V8","component":"Projects"},"loaded"],["own.call","Select the loaded handler on the Projects component.",{"runtime":"Browser · V8","component":"Projects"},"loaded"],["store.set","Choose the store path and the message to send after writing.",{"runtime":"Browser · V8","component":"Projects"},"projects"],["type: \"set\"","Create a store effect with paint as its success message.",{"runtime":"Browser · V8","component":"Projects","path":"projects","onSuccess":"paint"},"change"],["plugin.handle","Forward the write to the store plugin.",{"runtime":"Browser · V8","component":"Projects","path":"projects","onSuccess":"paint"},"change"],["applyChange","Apply the change to the current state.",{"runtime":"Browser · V8","component":"Projects","path":"projects","onSuccess":"paint","state":{"projects":[]}},"change"],["return setAt","Replace the projects array while preserving the previous state.",{"path":"projects","prev":{"projects":[]}},"state"],["ctx.dispatch","Commit the new state and queue paint with both snapshots.",{"runtime":"Browser · V8","component":"Projects","path":"projects","onSuccess":"paint"},"paint"],["queue.shift","Take paint from the queue after the store effect completes.",{"runtime":"Browser · V8","component":"Projects","view":"projects.pavlus"},"paint"],["own.call","Deliver the two state snapshots to the paint handler.",{"runtime":"Browser · V8","component":"Projects","view":"projects.pavlus"},"paint"],["this.view.diff","Compare the old and new lists using the compiled view.",{"runtime":"Browser · V8","component":"Projects","view":"projects.pavlus"},"states"],["patches.push","Generate one insertion for each new project.",{"runtime":"Browser · V8","component":"Projects","view":"projects.pavlus","key":"project.id"},"patches"],["type: \"update\"","Wrap the patches in a DOM update effect.",{"runtime":"Browser · V8","component":"Projects","view":"projects.pavlus"},"update"],["plugin.handle","Send the effect to the mounted DOM plugin.",{"runtime":"Browser · V8","component":"Projects","view":"projects.pavlus"},"update"],["parent.insertBefore","Insert the new list items in the browser.",{"runtime":"Browser · V8","component":"Projects","view":"projects.pavlus","target":"ul"},"ui"]],"locations":[{"file":"framework/client/src/plugins/dom/mod.ts","name":"Click listener","line":421},{"file":"framework/core/src/app.ts","name":"dispatch","line":94},{"file":"framework/core/src/handler.ts","name":"toHandler","line":53},{"file":"framework/client/src/component/mod.ts","name":"Component.dispatch","line":564},{"file":"applications/flow-example/frontend/Projects.ts","name":"load","line":25},{"file":"framework/client/src/plugins/http/helpers.ts","name":"httpEffector.request","line":24},{"file":"framework/core/src/app.ts","name":"perform","line":89},{"file":"framework/client/src/plugins/http/mod.ts","name":"HTTP plugin","line":68},{"file":"framework/server/src/plugins/http/mod.ts","name":"onRequest","line":406},{"file":"framework/server/src/runtime.ts","name":"safeDispatch","line":516},{"file":"framework/core/src/app.ts","name":"Server dispatch","line":108},{"file":"framework/server/src/runtime.ts","name":"appFn","line":405},{"file":"framework/server/src/routing.ts","name":"dispatchRoute","line":234},{"file":"applications/flow-example/backend/routes.ts","name":"Route table","line":2},{"file":"framework/server/src/runtime.ts","name":"Invoke handler","line":413},{"file":"applications/flow-example/backend/app.ts","name":"Application","line":5},{"file":"applications/flow-example/backend/projects.ts","name":"projects.list","line":8},{"file":"framework/server/src/plugins/postgres/helpers.ts","name":"pgEffector.query","line":38},{"file":"framework/server/src/plugins/postgres/sql.ts","name":"toQuery","line":110},{"file":"framework/core/src/app.ts","name":"Perform query","line":89},{"file":"framework/server/src/runtime.ts","name":"Wrapped plugin","line":538},{"file":"framework/server/src/plugins/postgres/mod.ts","name":"Postgres plugin","line":376},{"file":"framework/server/src/plugins/postgres/mod.ts","name":"runQuery","line":238},{"file":"applications/flow-example/backend/projects.ts","name":"PostgreSQL","line":10},{"file":"framework/server/src/plugins/postgres/mod.ts","name":"Read result","line":244},{"file":"framework/server/src/ctx.ts","name":"ok → deliver","line":142},{"file":"framework/core/src/app.ts","name":"Dispatch reply","line":108},{"file":"framework/server/src/runtime.ts","name":"Resume request","line":413},{"file":"applications/flow-example/backend/projects.ts","name":"projects.listed","line":18},{"file":"framework/server/src/plugins/http/helpers.ts","name":"httpEffector.json","line":36},{"file":"framework/core/src/app.ts","name":"Perform response","line":89},{"file":"framework/server/src/plugins/http/mod.ts","name":"respond","line":460},{"file":"framework/client/src/plugins/http/mod.ts","name":"Decode response","line":81},{"file":"framework/core/src/app.ts","name":"Client dispatch","line":108},{"file":"framework/client/src/component/mod.ts","name":"Component.dispatch","line":564},{"file":"applications/flow-example/frontend/Projects.ts","name":"loaded","line":38},{"file":"framework/client/src/plugins/store/helpers.ts","name":"storeEffector.set","line":75},{"file":"framework/core/src/app.ts","name":"Perform store write","line":89},{"file":"framework/client/src/plugins/store/mod.ts","name":"Store plugin","line":105},{"file":"framework/core/src/store.ts","name":"applyChange","line":128},{"file":"framework/client/src/plugins/store/mod.ts","name":"Queue paint","line":162},{"file":"framework/core/src/app.ts","name":"Drain queue","line":107},{"file":"framework/client/src/component/mod.ts","name":"Component.dispatch","line":564},{"file":"applications/flow-example/frontend/Projects.ts","name":"paint","line":51},{"file":"compiled-templates/projects.pavlus.js","name":"List diff","line":154},{"file":"framework/client/src/plugins/dom/mod.ts","name":"DomPlugin.update","line":147},{"file":"framework/core/src/app.ts","name":"Perform DOM update","line":89},{"file":"framework/client/src/plugins/dom/mod.ts","name":"Apply to browser","line":642}]}</script>
 <script>
 const button = id => document.getElementById(id)
-const surface = button("map")
-const overview = button("overview")
-const detail = button("detail")
-const nodes = [...detail.querySelectorAll("article")]
-const callSteps=button("callSteps")
-const handoff = button("handoff")
-const dialog = button("callDialog")
-let {calls,payloads} = JSON.parse(button("callData").textContent)
-const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)")
-let map = overview
-let x=0,y=0,scale=1,current=0,progress=0,animation=null,lastTime
-let geometry
-function show(view) {
-  map=view
-  overview.hidden=view!==overview
-  detail.hidden=view!==detail
+const {locations,...sample}=JSON.parse(button("callData").textContent)
+let {calls,payloads}=sample
+const picker=button("traceCall")
+locations.forEach(({name,file},i)=>{
+  picker.add(new Option(String(i+1).padStart(2,"0")+"  "+name+" · "+file.split("/").pop(),i))
+})
+const timeline=button("runtimeSteps")
+timeline.max=locations.length
+timeline.onpointerdown=pauseScenario
+timeline.oninput=()=>player.seek(timeline.valueAsNumber-1)
+picker.onpointerdown=pauseScenario
+picker.onchange=()=>player.seek(Number(picker.value))
+const panels=Array.from(document.querySelectorAll(".jsonPanels section"))
+const tabs=button("dataTabs")
+for(const [i,panel] of panels.entries()){
+  const tab=document.createElement("button")
+  tab.textContent=panel.querySelector("h3").textContent
+  tab.onclick=()=>panels.forEach((section,j)=>{
+    section.classList.toggle("visible",j===i)
+    tabs.children[j].setAttribute("aria-pressed",j===i)
+  })
+  tabs.append(tab)
 }
-function draw() {
-  if(map===detail) detail.style.setProperty("--visible-left",(22-x/scale)+"px")
-  map.style.transform="translate("+x+"px,"+y+"px) scale("+scale+")"
-  surface.style.backgroundPosition=x+"px "+y+"px"
-  button("mapScale").textContent=Math.round(scale*100)+"%"
-}
-function zoom(by,cx=surface.clientWidth/2,cy=surface.clientHeight/2) {
-  pauseCalls()
-  const ratio=Math.min(6,Math.max(.015,scale*by))/scale
-  x=cx-(cx-x)*ratio
-  y=cy-(cy-y)*ratio
-  scale*=ratio
-  draw()
-}
-bindCanvas(surface,(dx,dy)=>{
-  pauseCalls()
-  x+=dx
-  y+=dy
-  draw()
-},zoom)
+tabs.firstElementChild.click()
 
-function scrollStep(list,index) {
-  const active=list.children[index]
-  list.querySelector("[aria-current]")?.removeAttribute("aria-current")
-  active.setAttribute("aria-current","step")
-  button("stepName").textContent=active.dataset.label
-  if(active.offsetLeft<list.scrollLeft || active.offsetLeft+active.offsetWidth>list.scrollLeft+list.clientWidth)
-    list.scrollLeft=active.offsetLeft-list.clientWidth/2
-  button("counter").textContent=(index+1)+" / "+list.children.length
+// Keep the JSON copyable and render live strings, including project names,
+// strictly as text. Only tokens get a span, punctuation stays untouched.
+function showJson(box,value){
+  const source=JSON.stringify(value,null,2)
+  const content=document.createDocumentFragment()
+  let end=0
+  for(const match of source.matchAll(/"(?:\\.|[^"\\])*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null/g)){
+    const token=match[0]
+    content.append(source.slice(end,match.index))
+    end=match.index+token.length
+    const span=document.createElement("span")
+    const kind=token[0]==='"'?(source[end]===":"?"key":"str"):/^[-\d]/.test(token)?"num":"kw"
+    span.className="tk-"+kind
+    span.textContent=token
+    content.append(span)
+  }
+  content.append(source.slice(end))
+  box.replaceChildren(content)
+  box.scrollTop=box.scrollLeft=0
 }
-function readout(index,template=false){
-  const node=nodes[index]
-  const [,description,context,out]=calls[index]
+function followRuntime(stage,index,template){
+  const {name,file,line}=locations[index]
+  timeline.valueAsNumber=index+1
+  timeline.setAttribute("aria-valuetext",(index+1)+" of "+locations.length+" · "+name)
+  button("stepName").textContent=name
+  button("counter").textContent=(index+1)+" / "+locations.length
+  const [statement,description,context,out]=calls[index]
   const input=payloads[index?calls[index-1][3]:"click"]
   const output=payloads[out]
-  const name=nodes[index].querySelector("button").lastChild.textContent
-  button("inspectedName").textContent=(captured?"":"Sample · ")+String(index+1).padStart(2,"0")+" "+name+" · "+node.dataset.path
+  picker.selectedIndex=index
+  button("inspectedName").textContent=stage
+  picker.title=picker.selectedOptions[0].text+" — "+description
   button("action").textContent=description
-  dialog.querySelectorAll("code").forEach((box,i)=>{
-    box.textContent=JSON.stringify([input[1],context,output[1]][i],null,2)
-    box.scrollTop=0
-  })
-  document.body.style.setProperty("--trace",node.style.getPropertyValue("--accent"))
-  if(template) editor.follow("applications/flow-example/frontend/projects.pavlus",2)
-  else editor.follow(node.querySelector("small").textContent,Number(node.querySelector(".statement i").textContent))
+  const values=[input[1],context,output[1]]
+  panels.forEach((panel,i)=>showJson(panel.querySelector("code"),values[i]))
+  if(template)editor.follow(...imports.clickBinding,"@click=load",index,true)
+  else editor.follow(file,line,statement,index)
 }
-function followRuntime(stage,index,template) {
-  scrollStep(button("runtimeSteps"),stage)
-  readout(index,template)
-}
-// At desktop sizes leave room for the receiving card. On narrow screens
-// centre the active statement. The camera follows the packet across gaps.
-function camera(node) {
-  const w=surface.clientWidth,h=surface.clientHeight
-  const s=Math.min(1.25,Math.max(h/434,.84),(w-32)/node.offsetWidth,(h-32)/node.offsetHeight,
-    w>940 ? (w-72)/1070 : 1.15)
-  const dir=node.classList.contains("return")?-1:1
-  const lead=Math.min(305,Math.max(0,(w/s-node.offsetWidth-96)/2))*dir
-  const cx=node.offsetLeft+node.offsetWidth/2
-  const cy=node.offsetTop+node.offsetHeight/2
-  const left=w/2-(cx+lead)*s
-  const top=h/2-(cy-30)*s
-  return {
-    x:Math.min(16,Math.max(w-detail.offsetWidth*s-16,left)),
-    y:Math.min(h-12-(node.offsetTop+node.offsetHeight)*s,
-               Math.max(12-node.offsetTop*s,top)),
-    scale:s
-  }
-}
-function setupMove(){
-  const node=nodes[current]
-  const next=nodes[current+1]
-  const wire=node.querySelector("svg path")
-  geometry={start:camera(node),end:camera(next || node)}
-  if(wire){
-    handoff.style.setProperty("--trace",wire.getAttribute("stroke"))
-    const length=wire.getTotalLength()
-    const a=wire.getPointAtLength(0)
-    const b=wire.getPointAtLength(length)
-    geometry.edge={x:node.offsetLeft+a.x,y:node.offsetTop+a.y,dx:b.x-a.x,dy:b.y-a.y}
-  }
-}
-function ease(t) {
-  t=Math.min(1,Math.max(0,t))
-  return t*t*(3-2*t)
-}
-function follow(){
-  const {start,end,edge}=geometry
-  const travel=reducedMotion.matches?0:ease((progress-.55)/.45)
-  scale=start.scale
-  x=start.x+(end.x-start.x)*travel
-  y=start.y+(end.y-start.y)*travel
-  handoff.hidden=!edge
-  if(edge){
-    const q=reducedMotion.matches ? .5 : .08+.84*ease((progress-.36)/.5)
-    const px=edge.x+q*edge.dx
-    const py=edge.y+q*edge.dy
-    handoff.style.transform="translate("+(px-10)+"px,"+(py-10)+"px)"
-    // During a handoff, keep even a vertical or mobile connection in view.
-    if(!reducedMotion.matches){
-      const lock=ease((progress-.33)/.18)*(1-ease((progress-.83)/.17))
-      const keep=(v,d)=>Math.min(d-26,Math.max(26,v))-v
-      x+=lock*keep(x+px*scale,surface.clientWidth)
-      y+=lock*keep(y+py*scale,surface.clientHeight)
-    }
-  }
-  draw()
-}
-function selectCall(index) {
-  show(detail)
-  nodes[current].classList.remove("current")
-  current=Math.max(0,Math.min(index,nodes.length-1))
-  progress=0
-  const node=nodes[current]
-  node.classList.add("current")
-  document.body.style.setProperty("--trace",node.style.getPropertyValue("--accent"))
-  callSteps.style.setProperty("--progress",0)
-  scrollStep(callSteps,current)
-  readout(current)
-  setupMove()
-  follow()
-}
-function seekCall(i){
-  pauseCalls()
-  selectCall(i)
-}
-function pauseCalls(){
-  cancelAnimationFrame(animation)
-  animation=null
-}
-function pauseScenario(){
-  pauseCalls()
-  player.pause()
-}
-function tickCalls(now){
-  const elapsed=Math.max(0,now-lastTime)
-  lastTime=now
-  progress=Math.min(1,progress+elapsed*Number(button("speed").value)/2600)
-  callSteps.style.setProperty("--progress",progress)
-  if(progress===1) {
-    if(current===nodes.length-1){pauseCalls();return}
-    selectCall(current+1)
-  } else follow()
-  animation=requestAnimationFrame(tickCalls)
-}
-function toggleCalls(){
-  if(animation!==null) return pauseCalls()
-  if(map===overview||progress===1) selectCall(0)
-  lastTime=performance.now()
-  animation=requestAnimationFrame(tickCalls)
-}
-button("inspectCall").onclick=()=>{pauseScenario();dialog.showModal()}
-button("closeDialog").onclick=()=>dialog.close()
-document.addEventListener("visibilitychange",()=>{if(document.hidden)pauseScenario()})
-nodes.forEach((node,i)=>{
-  const title=node.querySelector("button")
-  node.classList.toggle("return",node.dataset.path.startsWith("←"))
-  title.onclick=()=>seekCall(i)
-  addStep(callSteps,i,title.lastChild.textContent,node.classList.contains("return"),title.onclick)
-  title.onfocus=()=>{if(title.matches(":focus-visible"))seekCall(i)}
-})
-button("minus").onclick=()=>zoom(.8)
-button("plus").onclick=()=>zoom(1.25)
-function fitMap(){
-  pauseCalls()
-  scale=Math.min((surface.clientWidth-24)/map.offsetWidth,(surface.clientHeight-24)/map.offsetHeight)
-  x=(surface.clientWidth-map.offsetWidth*scale)/2
-  y=(surface.clientHeight-map.offsetHeight*scale)/2
-  draw()
-}
-button("fit").onclick=fitMap
-function showOverview() {
-  pauseCalls()
-  show(overview)
-  scrollStep(callSteps,current)
-  readout(current)
-  fitMap()
-}
-overview.querySelectorAll("button").forEach(el=>{
-  el.onclick=()=>seekCall(Number(el.dataset.step))
-})
-button("overviewButton").onclick=showOverview
-const isRuntime=()=>document.body.classList.contains("playback")
+function pauseScenario(){ player.pause() }
 const statusText=button("requestMode")
 const live=!!document.querySelector('script[src="/frontend/scenario.ts"]')
 let captured=false
@@ -1542,7 +1561,7 @@ if(live){
   button("run").disabled=true
   document.addEventListener("flow:ready",()=>{
     statusText.textContent="Ready · GET /projects"
-    statusText.title="Load projects to capture a fresh request"
+    statusText.title="Press Play to capture a fresh request"
     button("run").disabled=false
   })
 } else if(location.protocol==="file:"){
@@ -1552,7 +1571,7 @@ if(live){
   link.title="Start with npm run dev -w flow-example"
   statusText.replaceChildren("Sample · ",link)
 }
-async function runScenario(){
+async function runScenario(start=0){
   const run=button("run")
   if(run.disabled)return
   pauseScenario()
@@ -1569,23 +1588,24 @@ async function runScenario(){
       statusText.title="GET /projects · Captured request"
       statusText.className="live"
     }
-    if(isRuntime()){player.seek(0);player.toggle()}
-    else {selectCall(0);toggleCalls()}
+    player.play(start)
   } catch(error) {
     statusText.className="error"
     statusText.textContent="Request failed"
     statusText.title=error.message
   } finally {run.disabled=false}
 }
-button("run").onclick=runScenario
+function togglePlayback(){
+  if(button("run").disabled)return
+  if(player.playing)player.pause()
+  else if(player.finished)runScenario()
+  else if(live&&!captured)runScenario(timeline.valueAsNumber-1)
+  else player.play()
+}
+button("run").onclick=togglePlayback
 const desk=button("desk")
 function resized(){
-  if(isRuntime()) player.resize()
-  else {
-    scrollStep(callSteps,current)
-    if(map===overview) fitMap()
-    else { setupMove();follow() }
-  }
+  player.resize()
   editor.refresh()
 }
 function syncScreen(){
@@ -1604,48 +1624,21 @@ button("full").onclick=async()=>{
 document.addEventListener("fullscreenchange",syncScreen)
 window.onresize=resized
 window.onkeydown=e=>{
-  if(e.defaultPrevented||dialog.open||e.target.tagName==="SELECT"||button("run").disabled)return
+  if(e.defaultPrevented||e.target.tagName==="SELECT"||button("run").disabled)return
   if(e.key==="Escape"){
     if(desk.classList.contains("expanded")){desk.classList.remove("expanded");syncScreen()}
-    else if(!isRuntime()&&!document.fullscreenElement)showOverview()
   }
-  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+  if(!e.target.matches('input[type="range"]')&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){
     e.preventDefault()
-    const d=e.key==="ArrowLeft"?-1:1
-    if(isRuntime()) player.step(d)
-    else seekCall(current+d)
-    e.target.closest(".stepList")?.querySelector("[aria-current]").focus({preventScroll:true})
+    player.step(e.key==="ArrowLeft"?-1:1)
   }
-  if(e.key===" "&&!e.repeat){
+  if(e.key===" "&&!e.repeat&&!tabs.contains(e.target)){
     e.preventDefault()
-    if(live&&!captured)runScenario()
-    else if(isRuntime())player.toggle()
-    else toggleCalls()
+    togglePlayback()
   }
 }
-function switchView(runtime){
-  const switching=isRuntime()!==runtime
-  pauseScenario()
-  document.body.classList.toggle("playback",runtime)
-  button("watch").setAttribute("aria-pressed",runtime)
-  button("browse").setAttribute("aria-pressed",!runtime)
-  if(runtime) {
-    player.resize()
-    if(switching&&map===detail) player.showCall(current)
-    else player.seek(player.index())
-  }
-  else if(switching&&player.hasSelection()) seekCall(player.callIndex())
-  else {
-    if(switching){
-      nodes[current].classList.remove("current")
-      current=0
-    }
-    showOverview()
-  }
-}
-button("watch").onclick=()=>switchView(true)
-button("browse").onclick=()=>switchView(false)
-player.load(payloads,false)
-switchView(location.hash!=="#map")
+imports.connect(locations,payloads.http[1])
+player.init(payloads)
+if(location.hash==="#imports"||location.hash==="#map")button("focusImports").click()
 </script>
 </html>

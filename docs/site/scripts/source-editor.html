@@ -1,6 +1,6 @@
 <style>
-#sources { display:grid; grid-template-columns:clamp(230px,23vw,370px) minmax(0,1fr); height:39dvh; flex:none; background:#101e32; color:#d5e1f3; font:13px system-ui }
-body.playback #sources { height:34dvh }
+#sources { display:grid; grid-template-columns:clamp(230px,23vw,370px) minmax(0,1fr); height:31dvh; flex:none; background:#101e32; color:#d5e1f3; font:13px system-ui }
+
 #sources>div { min-height:0; display:flex; flex-direction:column }
 #sources .bar { flex:none; display:flex; align-items:center; gap:9px; height:37px; padding:0 16px; background:#192b44; color:#d9e8ff; border-bottom:1px solid #2a3e59 }
 #sources .bar span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
@@ -23,20 +23,21 @@ body.playback #sources { height:34dvh }
 #sourceCode { padding:9px 0; font:14px/22px Menlo,Consolas,monospace; tab-size:2 }
 #sourceCode>div { min-width:max-content }
 #sourceCode .line { display:block; white-space:pre; min-height:22px; padding-right:20px }
-#sourceCode i { display:inline-block; position:sticky; left:0; width:56px; padding-right:14px; text-align:right; color:#718aab; background:#101e32; margin-right:12px }
+#sourceCode i { font-style:normal; display:inline-block; position:sticky; left:0; width:56px; padding-right:14px; text-align:right; color:#718aab; background:#101e32; margin-right:12px }
 #sourceCode .active { background:#1f4071; box-shadow:inset 4px 0 #75b7ff }
 #sourceCode .active i { background:#29518c; color:white }
-#sourceCode .tk-type { color:#7dd3fc }
-#sourceCode .tk-tag { color:#85c1ff }
-#sourceCode .tk-evt,#sourceCode .tk-attr { color:#ffbb83 }
-#sourceCode .tk-expr { color:#b7d2ff }
-#sourceCode .tk-com { color:#97abc7 }
-#sourceCode .tk-fn { color:#8dbbff }
-#sourceCode .tk-str { color:#98e9bd }
+#sourceCode ::highlight(callsite) { background-color:#355e99; text-decoration:underline #8bdbff 2px }
+:is(#sourceCode,.sourcePreview) .tk-type { color:#7dd3fc }
+:is(#sourceCode,.sourcePreview) .tk-tag { color:#85c1ff }
+:is(#sourceCode,.sourcePreview) .tk-evt,:is(#sourceCode,.sourcePreview) .tk-attr { color:#ffbb83 }
+:is(#sourceCode,.sourcePreview) .tk-expr { color:#b7d2ff }
+:is(#sourceCode,.sourcePreview) .tk-com { color:#97abc7 }
+:is(#sourceCode,.sourcePreview) .tk-fn { color:#8dbbff }
+:is(#sourceCode,.sourcePreview) .tk-str { color:#98e9bd }
 #sourceCode .active .tk-str { background:#315b69; color:#c1ffd9; border-radius:3px }
 @media(max-width:720px) {
-  #sources { grid-template-columns:34% minmax(0,1fr); height:36dvh }
-  body.playback #sources { height:27dvh }
+  #sources { grid-template-columns:34% minmax(0,1fr); height:27dvh }
+
   #sources .bar { font-size:11px; padding:0 6px; gap:3px }
   #openedFile { direction:rtl; text-align:left }
   #fileTree details { padding-left:4px }
@@ -98,7 +99,32 @@ const editor=(()=>{
     labels.set(file,label)
     label.onclick=()=>{pauseScenario();open(file)}
   }
-  let opened,active,location
+  // The call can span several syntax tokens. Highlight a range so the
+  // editor keeps its original token colors and selectable source text.
+  function highlightCall(row,text){
+    if(!CSS.highlights||!text)return
+    const walker=document.createTreeWalker(row,NodeFilter.SHOW_TEXT)
+    walker.currentNode=row.querySelector("i")
+    let start=row.textContent.indexOf(text,walker.currentNode.textContent.length)
+    if(start<0)return
+    const range=document.createRange()
+    let end=start+text.length
+    for(let node=walker.nextNode();node;node=walker.nextNode()){
+      if(start>=0&&start<node.length)range.setStart(node,start)
+      if(end<=node.length){
+        range.setEnd(node,end)
+        CSS.highlights.set("callsite",new Highlight(range))
+        const bounds=range.getBoundingClientRect()
+        const viewport=code.getBoundingClientRect()
+        if(bounds.right>viewport.right)
+          code.scrollLeft=Math.max(0,bounds.left-viewport.left-row.firstChild.offsetWidth-18)
+        return
+      }
+      start-=node.length
+      end-=node.length
+    }
+  }
+  let opened,active,location,selectedLine,statement,frame,template
   function open(file,line){
     const label=labels.get(file)
     for(let folder=label.parentElement;folder!==tree;folder=folder.parentElement) folder.open=true
@@ -114,25 +140,43 @@ const editor=(()=>{
       code.scrollTop=code.scrollLeft=0
       opened=file
     }
+    CSS.highlights?.delete("callsite")
     code.querySelector(".active")?.classList.remove("active")
     const number=line || (active===file && location)
     document.getElementById("lineNumber").textContent=number?"Ln "+number:""
+    selectedLine=number
+    if(active===file&&location===number)imports.follow(frame,template)
+    else imports.select(file,number)
     if(number){
       const row=code.firstChild.children[number-1]
       row.classList.add("active")
       code.scrollLeft=0
       scrollToRow(code,row,true)
+      if(active===file&&location===number)highlightCall(row,statement)
     }
     scrollToRow(tree,label,false)
     tree.scrollLeft=Math.max(0,label.offsetLeft+label.offsetWidth-tree.clientWidth)
   }
-  function follow(file,line){
+  function follow(file,line,fragment,call,binding=false){
+    frame=call
+    template=binding
     labels.get(active)?.classList.remove("active")
     active=file
     location=line
+    statement=fragment
     labels.get(active).classList.add("active")
     open(file,line)
   }
-  return {follow,refresh:()=>active&&open(active,location)}
+  function excerpt(file,line){
+    const lines=files[file].trimEnd().split("\n")
+    const first=Math.max(0,Math.min(line-2,lines.length-3))
+    const part=lines.slice(first,first+3)
+    const indent=Math.min(...part.filter(s=>s.trim()).map(s=>s.search(/\S/)))
+    return part.map((source,i)=>{
+      const n=first+i+1
+      return '<span class="line'+(n===line?' active':'')+'"><i>'+n+'</i>'+source.slice(indent)+'</span>'
+    }).join("")
+  }
+  return {open,follow,excerpt,refresh:()=>opened&&open(opened,selectedLine)}
 })()
 </script>

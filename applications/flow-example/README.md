@@ -16,16 +16,33 @@ Open [Projects](http://127.0.0.1:5194/) and click **Load projects**. The app
 fetches [GET /projects](http://127.0.0.1:5194/projects) through Vite. The
 Pavlus API listens on `127.0.0.1:3034`.
 
-Open [the live diagram](http://127.0.0.1:5194/flow.html) and choose **Load projects**
-to run the same component and API with a fresh request ID. Select a numbered
-square to jump to a step. Drag or zoom anywhere on the diagram to explore
-the application, core and plugins within each framework. Click a framework
-heading to zoom in or **Fit** to return to the whole diagram. Click a
-function to open its highlighted statement in the explorer. **Data** shows its
-input, context and output. **Module map** expands the request into 48 calls.
-Space pauses or resumes, and the arrow keys move one step at a time.
-Fullscreen expands the canvas and framework, hiding the source panes until
-you exit.
+Open [the live diagram](http://127.0.0.1:5194/flow.html) and choose **Play**
+to run the same component and API with a fresh request ID. Circles fade in
+and out as data moves between blocks in the runtime, frameworks and files.
+The active runtime icon glows while processing data. **Motion** controls
+both animations independently of system settings.
+
+Drag the timeline above Browser UI to pause at any of the 48 calls.
+**Play** resumes the current request. At the end, **Play** starts a fresh
+request. Click the browser illustration to start over at any time.
+The toolbar slider adjusts playback from 0.25× to 4×. The seven runtime
+labels jump to key points in the round trip. Click a framework heading to
+zoom in and follow individual application, core and plugin calls.
+
+**Call data** shows the input, context and output for each step. Use the
+selector to pause at a call and highlight the matching code.
+On phones, the panel appears below the canvas with a tab for each value.
+
+Choose **Imports** to zoom to the frontend and backend files below the
+frameworks. Each file shows short code excerpts. The previews below the
+folders follow the trace and open the highlighted statement when clicked.
+Select an arrow within a folder to see the import statement
+or a symbol to open its source. Select the blue **GET /projects** arrow
+between folders to follow `Projects.load()` to its route in `backend/routes.ts`.
+Drag to pan and use the wheel or pinch to zoom. **Fit** shows the entire
+canvas. Select the zoom percentage to reset the camera. Space pauses or
+resumes, and the arrow keys change steps. Fullscreen hides the source panes
+until you exit.
 
 ## Database
 
@@ -53,7 +70,7 @@ calls are reconstructed from the framework source and recorded effects.
 The timeline shows execution order and does not measure latency.
 The [standalone diagram](../../docs/site/modules.html) uses sample rows and
 works offline. Run `npm run docs:build` after changing the example or framework
-to refresh the bundled source and excerpts.
+to refresh the bundled source and file graph.
 
 ## Checks
 
@@ -68,6 +85,6 @@ npm run test:e2e -w flow-example
 ```
 
 The last two checks use Playwright Chromium. The end-to-end check requires the
-local dev process and compares both views with a direct read of PostgreSQL.
+local dev process and compares the app and the live trace with a direct read of PostgreSQL.
 The build command bundles the frontend. The API and trace collector run
 through the local dev command.

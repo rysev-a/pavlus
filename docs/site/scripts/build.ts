@@ -33,7 +33,7 @@ import {
   templatePipelineSvg,
   usersScenarioSvg,
 } from "./diagrams.ts";
-import { renderModuleMap } from "./module-map.ts";
+import { renderDataFlow } from "./module-map.ts";
 import { renderAboutPage, renderDocsPage, renderStartPage } from "./page.ts";
 import { compileAll, patchOneLine } from "./run.ts";
 
@@ -175,7 +175,7 @@ const startHtml = renderStartPage({
   flowSvg: pureFlow,
   flowSteps: FLOW_STEPS,
 });
-writeFileSync(join(siteDir, "modules.html"), renderModuleMap(root));
+writeFileSync(join(siteDir, "modules.html"), renderDataFlow(root));
 const aboutHtml = renderAboutPage();
 
 const outIndex = join(siteDir, "index.html");

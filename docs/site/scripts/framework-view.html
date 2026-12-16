@@ -1,8 +1,8 @@
 <style>
 #framework { position:relative; height:334px; margin-top:12px; color:#192f4d }
-.frameworkPane { width:622px; height:334px; top:0; position:absolute; border-radius:20px; box-shadow:inset 0 0 0 1.5px #cbd9ed; background:#fff }
-#clientFramework { left:6px }
-#serverFramework { right:6px }
+.frameworkPane { width:var(--column); height:334px; top:0; position:absolute; border-radius:20px; box-shadow:inset 0 0 0 1.5px #cbd9ed; background:#fff }
+#clientFramework { left:var(--inset) }
+#serverFramework { right:var(--inset) }
 .frameworkPane h2 { position:absolute; inset:0 10px auto; height:54px; margin:0; font-size:19px; letter-spacing:-.3px }
 .frameworkPane h2 span { color:#536c8a; font:15px Menlo,monospace }
 .frameworkPane h2 svg { width:20px; height:20px; color:#36547e; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linejoin:round }
@@ -30,12 +30,15 @@
 #framework .http { --ink:#096c9a; --wash:#edf9ff; --border:#79bfe1 }
 #framework .store,#framework .requests { --ink:#05705b; --wash:#edfaf4; --border:#7ac8ae }
 #framework .postgres { --ink:#36598d; --wash:#eef4ff; --border:#8caee0 }
-#framework .functions { display:flex; align-items:center; gap:3px; justify-content:center; font:14px Menlo,monospace }
+#framework .functions { display:flex; align-items:center; gap:3px; justify-content:center; font:500 14px Menlo,monospace }
 #framework button[data-call] { color:inherit; border:1px solid transparent; background:#ffffffb8; font:inherit; padding:5px; border-radius:6px; white-space:nowrap; line-height:18px }
 #framework .application button { padding-inline:3px }
 #framework button[data-call]:hover { background:white; border-color:currentColor }
 #framework button[data-call].inStage { font-weight:650; border-color:var(--accent); color:var(--accent); background:white }
-#framework button[data-call][aria-current] { color:white; background:var(--accent) }
+#framework button[data-call][aria-current] { color:white; background:var(--accent); border-color:var(--accent) }
+#framework :is(.core,.application,.plugin):has([aria-current]) { box-shadow:0 0 0 2px var(--accent) }
+.frameworkPane h2 .currentCall { color:var(--accent); background:var(--tint); padding:4px 7px; border-radius:6px; font:650 13px Menlo,monospace }
+#framework .currentCall:empty { display:none }
 #framework .requests output { font:12px Menlo,monospace }
 #framework .requests output:before { content:"rid " }
 #serverFramework :is(.core,.application) { right:20px; left:auto }
@@ -48,13 +51,13 @@
 #framework .paths path.inStage.reverse { marker-start:url(#fwActive); marker-end:none }
 #framework .paths marker path { stroke:none; fill:#92a6c1; marker:none }
 #framework #fwActive path { fill:var(--accent) }
-#framework .moving { fill:var(--accent); stroke:white; stroke-width:1.5 }
+#framework .traveller { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none }
 #framework .bridge { position:absolute; top:0; left:608px; width:144px; height:334px; pointer-events:none }
 #framework .bridge text { font:600 14px Menlo,monospace }
 #framework .bridge .down { display:none }
 #sceneWorld.folded #framework { height:740px }
 .folded #serverFramework { top:406px }
-.folded .frameworkPane { left:6px; right:auto }
+.folded .frameworkPane { left:var(--inset); right:auto }
 .folded #framework .bridge { top:0; left:0; width:634px; height:740px }
 .folded #framework .bridge .across { display:none }
 .folded #framework .bridge .down { display:block }
@@ -65,11 +68,11 @@
     <div class="application">
       <h3>Application <span>Projects</span></h3>
       <div class="signature">app(message, state) → Effect[]</div>
-      <div class="functions"><button data-call="5">load()</button><button data-call="36">loaded()</button><button data-call="44">paint()</button><button data-call="45">diff()</button></div>
+      <div class="functions"><button data-call="5" data-related="4 6">load()</button><button data-call="36" data-related="35 37">loaded()</button><button data-call="44" data-related="43 46">paint()</button><button data-call="45">diff()</button></div>
     </div>
     <div class="core">
       <h3>Core <span>createApp()</span></h3>
-      <div class="functions"><button data-call="2">dispatch()</button><button data-call="7">perform()</button></div>
+      <div class="functions"><button data-call="2" data-related="3 34 42">dispatch()</button><button data-call="7" data-related="38 47">perform()</button></div>
     </div>
     <div class="plugins">
       <h3>Plugins</h3>
@@ -83,7 +86,7 @@
       </div>
       <div class="plugin store">
         <h4>Store plugin</h4>
-        <div class="functions"><button data-call="39">store.set</button><button data-call="41">paint</button></div>
+        <div class="functions"><button data-call="39" data-related="40">store.set</button><button data-call="41">paint</button></div>
       </div>
     </div>
   </div>
@@ -92,17 +95,17 @@
     <div class="application">
       <h3>Application <span>Projects API</span></h3>
       <div class="signature">app(message, state) → Effect[]</div>
-      <div class="functions"><button data-call="17">projects.list</button><button data-call="29">projects.listed</button></div>
+      <div class="functions"><button data-call="17" data-related="16 18 19">projects.list</button><button data-call="29" data-related="30">projects.listed</button></div>
     </div>
     <div class="core">
       <h3>Core <span>createServerApp()</span></h3>
-      <div class="functions"><button data-call="27">dispatch()</button><button data-call="14">route</button><button data-call="20">perform()</button></div>
+      <div class="functions"><button data-call="27" data-related="10 11 26">dispatch()</button><button data-call="14" data-related="12 13">route</button><button data-call="20" data-related="21 31">perform()</button></div>
     </div>
     <div class="plugins">
       <h3>Plugins</h3>
       <div class="plugin postgres">
         <h4>PostgreSQL plugin</h4>
-        <div class="functions"><button data-call="23">runQuery()</button><button data-call="24">SQL</button><button data-call="25">rows</button></div>
+        <div class="functions"><button data-call="23" data-related="22">runQuery()</button><button data-call="24">SQL</button><button data-call="25">rows</button></div>
       </div>
       <div class="plugin http">
         <h4>HTTP plugin</h4>
@@ -110,7 +113,7 @@
       </div>
       <div class="plugin requests">
         <h4>Requests plugin</h4>
-        <div class="functions"><button data-call="15">getState()</button><output id="contextId" aria-label="Request ID"></output></div>
+        <div class="functions"><button data-call="15" data-related="28">getState()</button><output id="contextId" aria-label="Request ID"></output></div>
       </div>
     </div>
   </div>
@@ -135,9 +138,9 @@
     <text x="100" y="197">Message</text>
     <path data-wire="effects" d="M258 162V222"/>
     <text x="220" y="197">Effects</text>
-    <path class="exchange" data-wire="top" d="M310 237H328V114H378"/>
-    <path class="exchange" data-wire="http" d="M310 267H345V195H378"/>
-    <path class="exchange" data-wire="state" d="M310 296H361V276H378"/>
+    <path class="exchange" data-wire="top" d="M310 237H321Q328 237 328 230V121Q328 114 335 114H378"/>
+    <path class="exchange" data-wire="http" d="M310 267H337Q345 267 345 259V203Q345 195 353 195H378"/>
+    <path class="exchange" data-wire="state" d="M310 296H354Q361 296 361 289V283Q361 276 368 276H378"/>
   </svg>
 </template>
 <script>
@@ -153,6 +156,9 @@ function createFrameworkView(stageForCall,showCall,focus) {
     zoom.title=zoom.dataset.label
     zoom.setAttribute("aria-pressed","false")
     zoom.append(...heading.childNodes)
+    const current=document.createElement("span")
+    current.className="currentCall"
+    zoom.append(current)
     zoom.insertAdjacentHTML("beforeend",'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12 12L19 19M5 8h6"/><path class="vertical" d="M8 5v6"/></svg>')
     zoom.onclick=()=>focus(pane)
     heading.append(zoom)
@@ -164,61 +170,58 @@ function createFrameworkView(stageForCall,showCall,focus) {
     pane.append(paths)
     for(const path of paths.querySelectorAll("path"))wires[side+"."+path.dataset.wire]=path
   }
-  const blocks=Array.from(panel.querySelectorAll("button[data-call]"),btn=>{
-    const call=Number(btn.dataset.call)-1
-    btn.onclick=()=>showCall(call)
-    return {btn,call,stage:stageForCall(call)}
-  }).sort((a,b)=>a.call-b.call)
-
-  // Plugin links run from the core to the plugin. A minus sign follows a
-  // message in the other direction, back into the dispatch queue.
-  const routes=[
-    ["-client.top","client.message"],
-    ["client.effects","client.http","get"],
-    ["-server.http","server.state","server.message","server.effects","server.top"],
-    ["-server.top"],
-    ["server.message","server.effects","server.http","json"],
-    ["-client.http","client.message","client.effects","client.state"],
-    ["-client.state","client.message","client.effects","client.top"]
-  ]
-  const dot=document.createElementNS("http://www.w3.org/2000/svg","circle")
-  dot.setAttribute("class","moving")
-  dot.setAttribute("r",6)
-  let legs=[],distance=0
+  // A single action can run repeatedly (dispatch, perform) or build an
+  // effect through a helper. Keep those calls on the action that owns them.
+  const actions=[]
+  const blocks=panel.querySelectorAll("button[data-call]")
+  for(const btn of blocks){
+    btn.onclick=()=>showCall(Number(btn.dataset.call)-1)
+    const pane=btn.closest(".frameworkPane")
+    const node=btn.closest(".plugin,.application,.core")
+    const side=pane.id==="clientFramework"?"client":"server"
+    const port=node.matches(".dom,.postgres")?"top":node.matches(".http")?"http":"state"
+    const calls=[btn.dataset.call,...(btn.dataset.related?.split(" ")??[])]
+    for(const n of calls)actions[Number(n)-1]={btn,pane,node,side,port}
+  }
+  // From one action to the next, traverse the actual plugin and message
+  // wires. Only the HTTP exchange crosses the client/server boundary.
+  function between(from,to){
+    if(!to||from.node===to.node)return []
+    if(from.side!==to.side)return [{path:wires[from.side==="client"?"get":"json"]}]
+    const route=[]
+    if(from.node.matches(".application"))route.push({path:wires[from.side+".effects"]})
+    if(from.node.matches(".plugin"))route.push({path:wires[from.side+"."+from.port],reverse:true})
+    if(to.node.matches(".application"))route.push({path:wires[to.side+".message"]})
+    if(to.node.matches(".plugin"))route.push({path:wires[to.side+"."+to.port]})
+    return route
+  }
+  panel.insertAdjacentHTML("beforeend",'<svg class="traveller" aria-hidden="true"></svg>')
+  const packet=createPacket(panel.querySelector(".traveller"),"frameworkPacket")
+  let tracks
+  function layout(){
+    const bridge=panel.closest(".folded")?".down":".across"
+    for(const path of panel.querySelectorAll(bridge+" [data-wire]"))wires[path.dataset.wire]=path
+    tracks=actions.map((action,i)=>between(action,actions[i+1]))
+    packet.layout(tracks)
+  }
+  layout()
   function select(stage,call) {
-    const group=blocks.filter(block=>block.stage===stage)
-    const active=group.findLast(block=>block.call<=call)??group[0]
-    for(const block of blocks){
-      block.btn.classList.toggle("inStage",block.stage===stage)
-      if(block===active) block.btn.setAttribute("aria-current","step")
-      else block.btn.removeAttribute("aria-current")
+    const active=actions[call]
+    for(const btn of blocks){
+      btn.classList.toggle("inStage",stageForCall(Number(btn.dataset.call)-1)===stage)
+      if(btn===active.btn)btn.setAttribute("aria-current","step")
+      else btn.removeAttribute("aria-current")
+    }
+    for(const label of panel.querySelectorAll(".currentCall")){
+      label.textContent=active.pane.contains(label)?String(call+1).padStart(2,"0")+" "+locations[call].name:""
     }
     for(const path of panel.querySelectorAll("path.inStage"))path.classList.remove("inStage","reverse")
-    const bridge=panel.closest(".folded")?".down":".across"
-    distance=0
-    legs=routes[stage].map(id=>{
-      const reverse=id.startsWith("-")
-      const key=reverse?id.slice(1):id
-      const path=wires[key]||panel.querySelector(bridge+' [data-wire="'+key+'"]')
+    for(const {path,reverse} of tracks[call]){
       path.classList.add("inStage")
-      path.classList.toggle("reverse",reverse)
-      const length=path.getTotalLength()
-      distance+=length
-      return {path,length,reverse,end:distance}
-    })
-    return active.btn.closest(".frameworkPane")
+      path.classList.toggle("reverse",!!reverse)
+    }
+    return active.pane
   }
-  function draw(progress) {
-    if(!legs.length||progress<=0||progress>=1){dot.remove();return}
-    const at=distance*progress
-    const leg=legs.find(leg=>leg.end>=at)
-    const {path,length,reverse,end}=leg
-    const point=path.getPointAtLength(reverse?end-at:length-(end-at))
-    if(dot.parentNode!==path.parentNode)path.parentNode.append(dot)
-    dot.setAttribute("transform",path.getAttribute("transform")||"")
-    dot.setAttribute("cx",point.x)
-    dot.setAttribute("cy",point.y)
-  }
-  return {select,draw}
+  return {select,layout,draw:packet.draw}
 }
 </script>

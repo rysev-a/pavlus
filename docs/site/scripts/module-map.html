@@ -2,195 +2,208 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pavlus · Module map</title>
+<title>Pavlus · Data flow</title>
+<link rel="icon" href="data:,">
 <style>
 * { box-sizing:border-box }
 [hidden] { display:none !important }
-#views { background:#edf2fa; padding:4px; border-radius:11px; gap:0 }
-#views button { border:none; background:none; color:#526680; padding:6px 12px }
-#views [aria-pressed=true] { background:white; color:#254bb5; box-shadow:0 1px 5px #142f591b }
 body { margin:0; font:15px system-ui; color:#152942; display:flex; flex-direction:column; height:100dvh }
-header,nav { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
-header { padding:12px 20px; justify-content:space-between }
-a { color:#315acb; text-decoration:none }
-strong { font-size:19px }
+a { color:#2958cf; text-decoration:none }
 button,select { color:inherit; border:1px solid #d6dfec; border-radius:8px; padding:7px 12px; font:600 14px system-ui; background:white; cursor:pointer }
 button:hover,select:hover { background:#edf3ff }
 button:disabled { opacity:.45 }
-output { min-width:50px; text-align:center }
-main { position:relative; flex:1; overflow:clip; touch-action:none; cursor:grab; background:radial-gradient(#d2dbe9 1px, transparent 1px) #f1f5fb; background-size:20px 20px }
-main:active { cursor:grabbing }
-section { --bounds:0; width:var(--w);height:var(--h); transform-origin:0 0; position:absolute }
-#overview { width:1850px; height:850px; font-size:20px }
-.inbound { --flow:#2455bf; --wash:#edf3ff }
-.outbound { --flow:#006d59; --wash:#e6f7f2 }
-.lane { position:absolute; left:0; color:var(--flow); display:flex; gap:30px; align-items:center; font-size:23px }
-.lane strong { font-size:28px }
-.lane.outbound { bottom:0 }
-.parent { position:absolute; top:54px; width:812px; padding:0 12px 12px; border-radius:24px; background:white; box-shadow:0 5px 20px #19345612; outline:2px solid #c1cfe4 }
-.parent h2 { margin:0; height:64px; display:flex; align-items:center; gap:20px; padding:0 10px; font-size:30px }
-.parent em { font:20px monospace; color:#506580 }
-.backend { left:856px }
-.track { display:flex; gap:22px; color:var(--flow) }
-.track.outbound { flex-direction:row-reverse; margin-top:12px }
-.domain { position:relative; width:248px; height:324px; padding:12px 6px; border-radius:14px; background:var(--wash); flex:none }
-.domain h3 { margin:0 0 10px 6px; font-size:22px; line-height:30px }
-.domain button { width:100%; display:flex; gap:8px; padding:8px 6px; font-size:17px; color:#162c48; background:transparent; border:none; font-weight:500; line-height:21px; text-align:left }
-.domain span { font:600 16px/21px monospace; color:var(--flow) }
-.domain button:hover,.domain button:focus-visible { background:white; box-shadow:0 1px 5px #15294226 }
-.domain:not(:last-child)::after,.frontend .inbound .domain:last-child::after,.backend .outbound .domain:last-child::after {
-  content:"→"; position:absolute; left:100%; top:144px; width:22px; text-align:center; font:bold 24px/36px Arial
-}
-.outbound .domain:not(:last-child)::after,.backend .outbound .domain:last-child::after { content:"←"; left:auto; right:100% }
-.frontend .inbound .domain:last-child::after,.backend .outbound .domain:last-child::after { width:68px; font-size:42px }
-.database { position:absolute; left:1668px; top:124px; width:170px }
-.database button { position:absolute; top:262px; right:-10px; height:126px; width:170px; background:#142c4a; color:white; font-size:18px; border-radius:18px }
-.database button:hover { background:#275088 }
-.database button svg { display:block; margin:0 auto 8px; color:#91e2d0 }
-.runtime,.scope { position:absolute; height:414px; border-radius:22px; background:#e2ebfa; border:2px solid #becfe6; font-weight:700; font-size:22px; padding:10px 24px }
-.runtime span,.scope span { position:absolute; left:clamp(23px,calc(var(--visible-left,0px) - var(--origin)),calc(100% - 210px)) }
-.runtime.outbound { background:#d9f0e9; border-color:#afdbcd }
-.scope { height:340px; background:#ffffffaf; border-color:white; font-size:20px; color:#425570 }
-#overviewButton { color:white; background:#284fb3 }
-article { position:absolute; width:var(--card);height:var(--height); background:white; box-shadow:0 4px 14px #19345618; border-radius:14px; outline:1px solid #d0daea }
-article.current { outline:4px solid var(--accent) }
-article button { display:flex; gap:12px; width:100%; align-items:center; font-size:22px; border:none; padding:13px 15px 6px; border-radius:14px 14px 0 0 }
-b { background:var(--accent); color:white; font:600 16px monospace; padding:6px; border-radius:7px }
-small { display:block; font:13px monospace; padding:0 15px 12px; color:#475e79 }
-pre { margin:0; padding:14px; background:#12233c; color:#e4edf9; border-radius:0 0 14px 14px; position:absolute; inset:76px 0 0; font:14px/20px Menlo,monospace }
-pre div { display:flex }
-code { white-space:pre-wrap; overflow-wrap:anywhere; min-width:0; font:inherit }
-i { flex:none; width:40px; font-style:normal; color:#96abc8; user-select:none }
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible { outline:2px solid #3466de; outline-offset:2px }
 .tk-kw { color:#d5afff }
-.tk-str { color:#97e6bf }
 .tk-num { color:#ffbb83 }
-article svg { width:100%; height:100%; position:absolute; overflow:visible; pointer-events:none; font:600 15px monospace }
-#callDialog { color:inherit; width:min(1250px,96vw); border:none; border-radius:16px; padding:20px }
-#callDialog::backdrop { background:#11213e80 }
-#callDialog header { padding:0 0 20px }
-#callDialog code { display:block; padding:14px; background:#12233c; color:#dfebff; border-radius:10px; max-height:65vh; overflow:auto; font:14px/21px Menlo,monospace }
-#callDialog h2 { font-size:18px; margin:0 }
-.current pre .statement { background:#2b5087; margin-inline:-14px; padding-inline:14px; box-shadow:inset 4px 0 #8db9ff }
-.current pre .statement i { color:white }
-.current.return pre .statement { background:#165554; box-shadow:inset 4px 0 #5ee5bd }
-.current svg path { stroke-width:4 }
-#handoff { width:20px; height:20px; background:var(--trace); position:absolute; border:3px solid white; border-radius:50%; pointer-events:none; box-shadow:0 0 0 7px color-mix(in srgb,var(--trace),transparent 80%) }
-#handoff:after { content:""; position:absolute; left:3px; top:4px; height:3px; width:8px; border-block:1.5px solid white }
 #desk { display:flex; flex:1; min-height:0; flex-direction:column; background:#fff }
 #desk:fullscreen,#desk.expanded { width:100vw; height:100dvh; position:fixed; inset:0; z-index:20 }
-#desk>header { border-bottom:1px solid #dbe3ee; flex:none }
-#workspace { display:flex; flex-direction:column; min-height:0; flex:1; position:relative; background:radial-gradient(#d2ddeb .9px, transparent 1px) #f1f5fb; background-size:18px 18px }
-#map { min-height:0; min-width:0 }
-#rail { display:flex; align-items:center; gap:18px; padding:8px 20px; flex:none; background:#fbfcff; border-bottom:1px solid #d5dfec }
-#run { background:#2958cf; color:white; border:0; flex:none; font-size:13px; padding:0 16px; height:34px }
-#run:hover { background:#2045a9 }
-.stepList { display:flex; align-items:center; gap:6px; position:relative; overflow-x:auto; min-width:0; padding:3px; scrollbar-width:thin; scrollbar-color:#a7bad5 transparent }
-.stepList button { --ink:#2856ca; color:var(--ink); background:#eef3ff; border-color:#cfdbf6; padding:0; width:32px; height:32px; flex:none; position:relative; border-radius:7px; font-size:12px; font-variant-numeric:tabular-nums; overflow:hidden }
-.stepList button.back { --ink:#007662; background:#e9f8f4; border-color:#bce6da }
-.stepList button:hover { border-color:currentColor }
-.stepList button[aria-current] { color:white; border-color:var(--ink); background:var(--ink); box-shadow:0 2px 4px #1c477c22 }
-.stepList button[aria-current]:after { content:""; position:absolute; left:0; bottom:0; height:3px; background:#ffffff9e; width:100%; transform:scaleX(var(--progress,0)); transform-origin:left }
-#callSteps { flex:1; gap:4px }
-#callSteps button { width:27px; height:27px; font-size:11px; border-radius:6px }
-#activeStep { display:flex; align-items:center; gap:10px; white-space:nowrap; border-left:1px solid #d6dfec; padding-left:18px; font-weight:650; font-size:14px; color:#152942; min-width:0 }
-body:not(.playback) #activeStep { flex:0 0 247px }
-#counter { color:#536988; font:12px ui-monospace,Menlo,monospace }
-#stepName { overflow:hidden; text-overflow:ellipsis }
-#requestMode { margin-left:auto; font:600 13px ui-monospace,Menlo,monospace; color:#48708a; text-wrap:balance }
+#hud { position:absolute; inset:13px 15px auto; display:grid; grid-template-columns:1fr auto; align-items:center; gap:9px 12px; z-index:2; pointer-events:none; cursor:default; user-select:none }
+#hud>* { pointer-events:auto; width:max-content }
+#identity { display:flex; align-items:center; gap:8px; padding:4px 9px; background:#fff; border:1px solid #dae3ef; border-radius:10px; font-weight:690; font-size:16px; letter-spacing:-.3px; color:#142e51 }
+#identity a:hover { text-decoration:underline }
+#identity .divider { color:#98a9c2; font-weight:400 }
+#requestMode { margin-left:6px; font:550 12px ui-monospace,Menlo,monospace; color:#526784; letter-spacing:0 }
+#requestMode:before { content:""; display:inline-block; width:7px; height:7px; border-radius:50%; background:currentColor; margin:0 6px 1px 0 }
 #requestMode.live { color:#047766 }
 #requestMode.error { color:#b02731 }
-.controls { gap:5px; flex-wrap:nowrap }
-.controls button,.controls select { font-size:13px; padding:7px 10px }
-#full { display:grid;place-items:center;min-height:32px }
-#full[aria-pressed=true] { color:#fff; background:#224aa8 }
-body.playback .mapOnly,body:not(.playback) .runtimeOnly,body.playback #map,body:not(.playback) #player { display:none }
-#callDialog h3 { font-size:12px; letter-spacing:1.2px; text-transform:uppercase; color:#506580 }
-.jsonPanels { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px }
-#desk .jsonPanels code { min-height:140px }
-@media(max-width:1050px) {
+.controls,#rail { display:flex; align-items:center; padding:6px; background:#fffffffa; border:1px solid #ccd9ed; border-radius:13px; box-shadow:0 2px 6px #1934560b,0 6px 16px #19345608 }
+.controls { grid-column:2; gap:2px; justify-self:end }
+.controls button { display:flex; justify-content:center; align-items:center; gap:6px; font-size:13px; height:32px; min-width:31px; border:0; padding:0 8px; border-radius:7px; background-color:transparent }
+.controls button:hover { background-color:#eef3fd; color:#2454bf }
+.speedControl { display:flex; align-items:center; gap:5px; padding:0 5px 0 8px }
+#speed { width:clamp(72px,10vw,128px); margin:0; height:30px; accent-color:#2958cf; cursor:pointer }
+#speedValue { width:5ch; text-align:center; font:650 12px Menlo,monospace; color:#244fb8 }
+.controls button#sceneScale { min-width:42px; padding-inline:0; text-align:center; font:600 12px ui-monospace,Menlo,monospace; color:#47617e }
+.controls button[aria-pressed=true] { color:#2357c5; background:#e9f0ff }
+.controls button:is(#sceneOut,#sceneIn) { font-size:19px; font-weight:500 }
+.controls .separator { height:20px; width:1px; background:#dce4ef; margin:0 4px }
+#rail { display:grid; grid-template-columns:auto minmax(0,1fr) 284px; margin:10px var(--inset) 4px; gap:24px; padding:14px 20px; border-radius:17px; box-shadow:none }
+#run { display:flex; align-items:center; justify-content:center; gap:10px; background:#2958cf; color:white; border:0; font-size:21px; width:132px; height:54px; border-radius:11px }
+#run:hover { background:#2045a9 }
+#run svg { width:17px; height:20px; fill:currentColor }
+#run .pauseIcon,#run.playing .playIcon { display:none }
+#run.playing .pauseIcon { display:block }
+#timeline { --thumb:32px; position:relative; height:54px; min-width:0 }
+.timelineTrack { position:absolute; inset:0 calc(var(--thumb) / 2); margin-block:auto; height:10px; border-radius:9px; background:linear-gradient(to right,#cddcfc 50%,#b5e5db 50%); pointer-events:none }
+.timelineTrack::before { content:""; position:absolute; inset:0; border-radius:inherit; background:linear-gradient(to right,#2958cf 50%,#007765 50%); clip-path:inset(0 calc(100% - var(--position)) 0 0) }
+.timelineTrack::after { content:""; position:absolute; top:50%; left:var(--position); transform:translate(-50%,-50%); width:var(--thumb); height:var(--thumb); box-sizing:border-box; border:5px solid white; border-radius:50%; background:var(--accent); box-shadow:0 0 0 2px var(--accent),0 3px 7px #173a7329 }
+/* Let the entire track receive clicks, even within one step of the large
+   visual thumb on a narrow canvas. The range keeps native touch and keys. */
+#runtimeSteps { position:absolute; inset:0; height:100%; width:100%; appearance:none; background:transparent; margin:0; border:0; padding:0 calc(var(--thumb) / 2 - 1px); cursor:pointer; touch-action:none }
+#runtimeSteps::-webkit-slider-thumb { appearance:none; width:2px; height:var(--thumb); background:transparent }
+#runtimeSteps::-moz-range-thumb { width:2px; height:var(--thumb); background:transparent; border:0 }
+#runtimeSteps::-moz-range-track { background:transparent }
+#runtimeSteps:active { cursor:grabbing }
+#timeline:has(:hover,:focus-visible) .timelineTrack::after { box-shadow:0 0 0 2px var(--accent),0 0 0 9px var(--tint) }
+#activeStep { display:grid; gap:4px; border-left:1px solid #d6dfec; padding-left:22px; font-weight:650; font-size:21px; color:#152942; line-height:26px; overflow-wrap:anywhere }
+#counter { color:var(--accent); font:650 18px/22px ui-monospace,Menlo,monospace }
+.folded #rail { grid-template-columns:auto 1fr; gap:12px 20px }
+.folded #timeline { grid-column:1/-1; grid-row:2 }
+.folded #activeStep { display:flex; align-items:center; gap:14px }
+#callPanel {
+  display:flex; flex-direction:column; flex:none; width:clamp(258px,28vw,408px);
+  margin:var(--panel-top,72px) 15px 12px 0; min-height:0; overflow:auto;
+  border-radius:14px; background:#101e32; color:#d5e1f3;
+  box-shadow:0 2px 6px #1934560b,0 6px 16px #1934560d; scrollbar-width:thin
+}
+#callPanel header { flex:none; padding:13px 14px; background:#fff; color:#152942; border:1px solid #ccd9ed; border-bottom:0; border-radius:14px 14px 0 0 }
+.callTitle { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:10px }
+#callPanel h2 { font-size:15px; letter-spacing:-.3px; margin:0 }
+#inspectedName { background:var(--tint); color:var(--accent); font:650 11px/20px system-ui; padding:0 7px; border-radius:6px; white-space:nowrap }
+#traceCall { width:100%; min-width:0; font-size:13px; padding:6px 8px; text-overflow:ellipsis }
+#action { margin:8px 0 0; color:#475e7c; font-size:12px; line-height:17px; min-height:2lh }
+.jsonPanels { flex:1; min-height:270px; display:grid; grid-template-rows:1fr .85fr 1.15fr }
+.jsonPanels section { display:flex; flex-direction:column; min-height:0; min-width:0 }
+.jsonPanels section+section { border-top:1px solid #30445e }
+.jsonPanels h3 { margin:0; font-size:12px; font-weight:650; color:#e4edfc; display:flex; align-items:center; gap:7px; padding:10px 13px 6px }
+.jsonPanels svg { width:16px; height:16px; fill:none; stroke:#88baff; stroke-width:1.75; stroke-linejoin:round; stroke-linecap:round }
+#contextLabel svg { stroke:#d4a9ff }
+#outputLabel svg { stroke:#72e3c2 }
+.jsonPanels code {
+  display:block; flex:1; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;
+  scrollbar-color:#455a73 transparent; padding:0 14px 10px; white-space:pre-wrap; overflow-wrap:anywhere;
+  font:clamp(11.5px,1vw,13px)/1.5 Menlo,Consolas,monospace; color:#afc2db; tab-size:2
+}
+.jsonPanels code:focus-visible { outline:2px solid #75b7ff; outline-offset:-2px }
+.jsonPanels .tk-key { color:#8dcaff }
+.jsonPanels .tk-str { color:#98e9bd }
+#dataTabs { display:none }
+@media(min-width:721px) and (max-height:820px) {
+  #callPanel header { padding:8px 12px }
+  .callTitle { margin-bottom:6px }
+  #traceCall { padding-block:4px }
+  #action { margin-top:5px; line-height:15px }
+  .jsonPanels { grid-template-rows:.9fr .9fr 1.2fr }
+  .jsonPanels h3 { padding:5px 12px 3px }
+  .jsonPanels code { font-size:11.5px; line-height:15px; padding:0 12px 5px }
+}
+@media(max-width:1000px) {
+  #hud { inset:10px 10px auto; gap:8px }
+  #callPanel { margin-right:10px }
+  #identity { align-self:center; font-size:14px }
   #requestMode { font-size:11px }
-  #desk>header { padding:7px;gap:6px }
-  #desk strong { font-size:15px }
-  .controls button,.controls select { padding:6px 7px }
 }
 @media(max-width:850px) {
-  #desk>header { justify-content:space-between }
-  .controls { width:100%; justify-content:center }
-  #requestMode { margin:0 }
-  #rail { gap:10px; padding:5px 10px }
-  #run { padding-inline:10px; font-size:12px }
-  #activeStep { font-size:13px; padding-left:12px }
-  body:not(.playback) #activeStep { flex-basis:218px }
-  .jsonPanels { grid-template-columns:1fr }
-  #callDialog code { max-height:22vh }
-  #desk .jsonPanels code { min-height:0 }
+  #callPanel { width:244px }
+  #identity .divider,#identity strong { display:none }
 }
-@media(max-width:620px) {
-  #rail { flex-wrap:wrap; gap:3px 8px; padding:5px 8px }
-  #run { height:30px }
-  #activeStep,body:not(.playback) #activeStep { flex:1; justify-content:flex-end; padding:0; border:0; font-size:12px; gap:6px }
-  #counter { font-size:10px }
-  .stepList,#callSteps { order:1; flex:1 0 100%; gap:5px }
-  #runtimeSteps { justify-content:center }
-  .stepList button,#callSteps button { width:30px; height:30px }
+@media(min-width:721px) and (max-width:780px) {
+  #focusImports span { display:none }
+}
+@media(max-width:720px) {
+  #player { flex-direction:column }
+  #callPanel { width:auto; margin:0 8px 8px; height:clamp(144px,22dvh,215px); border-radius:10px }
+  #callPanel header { display:flex; align-items:center; gap:12px; padding:5px 9px; border-radius:10px 10px 0 0 }
+  .callTitle { flex:none; margin:0; gap:8px }
+  #callPanel h2 { font-size:13px }
+  #action { display:none }
+  #traceCall { font-size:12px; padding:4px 6px; flex:1 }
+  .jsonPanels { min-height:0; grid-template-rows:minmax(0,1fr); grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .jsonPanels section+section { border-top:none; border-left:1px solid #30445e }
+  .jsonPanels h3 { padding:5px 9px; font-size:11px }
+  .jsonPanels code { font-size:11px; padding:0 9px 5px }
+
+  #hud { grid-template-columns:minmax(0,1fr); gap:6px }
+  #identity,.controls { grid-column:1; grid-row:auto; justify-self:center }
+  .controls { padding:4px; border-radius:11px }
+  #hud #identity { width:min(100%,400px); padding:3px 9px }
+  #requestMode { margin-left:auto }
 }
 @media(max-width:540px) {
-  #desk strong { font-size:0 }
-  #desk strong a { font-size:14px }
-  #requestMode { max-width:110px; font-size:10px; text-align:right }
-  #views button { font-size:12px;padding:5px 6px }
-  .controls { gap:3px }
-  .controls button,.controls select { font-size:12px; padding:6px }
-  .controls output { min-width:38px; font-size:12px }
+  #inspectedName,.jsonPanels h3 { display:none }
+  #dataTabs { display:flex; padding:0 6px; gap:8px; background:#192b44 }
+  #dataTabs button { flex:1; padding:5px; font-size:11px; border:0; border-radius:0; color:#b6c8df; background:none }
+  #dataTabs button[aria-pressed=true] { color:white; box-shadow:inset 0 -2px #81b9ff }
+  .jsonPanels { display:flex }
+  .jsonPanels section { display:none; flex:1 }
+  .jsonPanels section.visible { display:flex; border:0 }
+  .jsonPanels code { padding:6px 12px }
+
+  #hud { inset:7px 7px auto }
+  #hud .controls { width:min(100%,400px); justify-content:space-between }
+  .controls button { font-size:12px; padding-inline:5px; min-width:27px }
+  .speedControl { flex:1; min-width:0; gap:3px; padding:0 3px }
+  #speed { flex:1; min-width:0 }
+  #speedValue { flex:none; font-size:11px }
+  .controls button#sceneScale { min-width:32px; font-size:11px }
+  .controls .separator { margin:0 1px }
 }
-@media(max-width:365px) {
-  .controls button,.controls select { padding-inline:4px }
-  #requestMode { max-width:76px; overflow-wrap:anywhere }
+@media(max-width:420px) {
+  #focusImports span { display:none }
+  .controls .separator { display:none }
+  .controls { gap:0 }
+  .controls button { padding-inline:3px }
 }
 </style>
 <div id="desk">
-<header>
-  <strong><a href="index.html">← Pavlus</a> / Data flow</strong>
-  <nav aria-label="View" id="views">
-    <button id="watch">Runtime</button>
-    <button id="browse">Module map</button>
-  </nav>
-  <span id="requestMode" role="status">Sample · GET /projects</span>
-  <nav class="controls" aria-label="Canvas">
-    <button id="overviewButton" class="mapOnly">Overview</button>
-    <button id="sceneOut" class="runtimeOnly" aria-label="Zoom out of runtime">−</button>
-    <output id="sceneScale" class="runtimeOnly">100%</output>
-    <button id="sceneIn" class="runtimeOnly" aria-label="Zoom into runtime">+</button>
-    <button id="sceneFit" class="runtimeOnly">Fit</button>
-    <button id="minus" class="mapOnly" aria-label="Zoom out">−</button><output class="mapOnly" id="mapScale"></output>
-    <button id="plus" class="mapOnly" aria-label="Zoom in">+</button>
-    <button id="fit" class="mapOnly">Fit</button>
-    <select id="speed" aria-label="Scenario speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
-    <button id="inspectCall" title="Inspect input, context and output">Data</button>
-    <button id="full" aria-pressed="false" aria-label="Fullscreen canvas" title="Fullscreen canvas">
-      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 20 20"><path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13"/></svg>
-    </button>
-  </nav>
-</header>
-<div id="workspace">
-  <aside id="rail" aria-label="Scenario steps">
-    <button id="run" title="Start a fresh request. Space pauses or resumes." aria-keyshortcuts="Space">Load projects</button>
-    <div id="runtimeSteps" class="runtimeOnly stepList" aria-label="Runtime steps"></div>
-    <div id="callSteps" class="mapOnly stepList" aria-label="Call steps"></div>
-    <div id="activeStep" role="status"><span id="counter"></span><span id="stepName"></span></div>
-  </aside>
+
 <script>
-function addStep(list,index,label,back,select) {
-  const item=document.createElement("button")
-  item.textContent=String(index+1).padStart(2,"0")
-  item.classList.toggle("back",back)
-  item.dataset.label=label
-  item.setAttribute("aria-label",item.textContent+" "+label)
-  item.onclick=select
-  list.append(item)
+// Use the playback clock for fading as well as travel. This keeps both in
+// sync through pause, seeking and speed changes.
+function smooth(t){
+  t=Math.max(0,Math.min(1,t))
+  return t*t*(3-2*t)
+}
+function createPacket(overlay,id){
+  const marker=document.createElementNS(overlay.namespaceURI,"g")
+  marker.id=id
+  marker.setAttribute("class","packet")
+  marker.setAttribute("aria-hidden","true")
+  marker.style.visibility="hidden"
+  marker.innerHTML='<circle r="20" opacity=".18"/><circle class="moving" r="11"/>'
+  overlay.append(marker)
+  let tracks=[]
+  function layout(routes){
+    const local=overlay.getScreenCTM().inverse()
+    tracks=routes.map(route=>route.map(({path,reverse})=>({
+      path,reverse,length:path.getTotalLength(),transform:local.multiply(path.getScreenCTM())
+    })))
+  }
+  function draw(index,progress){
+    const route=tracks[index]
+    // Only travel on real connectors. Consecutive calls in one block have
+    // no wire, and a relay through the core fades at both of its ports.
+    const phase=progress*(route?.length??0)
+    const leg=route?.[Math.floor(phase)]
+    const t=phase%1
+    if(progress==null||!leg||!t){
+      marker.style.visibility="hidden"
+      marker.style.opacity=0
+      return
+    }
+    const {path,reverse,length,transform}=leg
+    const distance=length*(t*.6+smooth(t)*.4)
+    const point=path.getPointAtLength(reverse?length-distance:distance).matrixTransform(transform)
+    const opacity=smooth(Math.min(t,1-t)/.24)
+    const scale=Math.min(1,length/48)*(.35+.65*opacity)
+    marker.setAttribute("transform",`translate(${point.x} ${point.y}) scale(${scale})`)
+    marker.style.opacity=opacity
+    marker.style.visibility="visible"
+  }
+  return {layout,draw}
 }
 
-// Pan either diagram without a boundary. A drag over a clickable node must
+// Pan the diagram without a boundary. A drag over a clickable node must
 // not also activate it when the pointer is released.
 function bindCanvas(surface,pan,zoom) {
   const pointers=new Map()
@@ -204,6 +217,7 @@ function bindCanvas(surface,pan,zoom) {
     if(dragged && e.detail) e.stopPropagation()
   },true)
   surface.onpointerdown=e=>{
+    if(e.target.matches('input[type="range"]'))return
     dragged=pointers.size>0
     const target=e.target.closest('button,[role="button"]') || surface
     target.setPointerCapture(e.pointerId)
@@ -227,232 +241,76 @@ function bindCanvas(surface,pan,zoom) {
 }
 </script>
 <!-- runtime -->
-<main id="map" aria-label="GET /projects call flow">
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <defs>
-      <marker id="arrow0" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#315acb"/></marker>
-      <marker id="arrow1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#007963"/></marker>
-    </defs>
-  </svg>
-  <section id="overview"><!-- overview --></section>
-  <section id="detail" hidden><!-- frames --><div id="handoff" hidden></div></section>
-</main>
-</div>
-<dialog id="callDialog" aria-labelledby="inspectedName">
-  <header><h2 id="inspectedName"></h2><button id="closeDialog">Close</button></header>
-  <div class="jsonPanels">
-    <div><h3>Input</h3><code></code></div>
-    <div><h3>Context</h3><code></code></div>
-    <div><h3>Output</h3><code></code></div>
-  </div>
-  <p id="action"></p>
-</dialog>
 </div>
 <!-- editor -->
 <!-- live -->
 <script id="callData" type="application/json">/* calls */</script>
 <script>
 const button = id => document.getElementById(id)
-const surface = button("map")
-const overview = button("overview")
-const detail = button("detail")
-const nodes = [...detail.querySelectorAll("article")]
-const callSteps=button("callSteps")
-const handoff = button("handoff")
-const dialog = button("callDialog")
-let {calls,payloads} = JSON.parse(button("callData").textContent)
-const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)")
-let map = overview
-let x=0,y=0,scale=1,current=0,progress=0,animation=null,lastTime
-let geometry
-function show(view) {
-  map=view
-  overview.hidden=view!==overview
-  detail.hidden=view!==detail
+const {locations,...sample}=JSON.parse(button("callData").textContent)
+let {calls,payloads}=sample
+const picker=button("traceCall")
+locations.forEach(({name,file},i)=>{
+  picker.add(new Option(String(i+1).padStart(2,"0")+"  "+name+" · "+file.split("/").pop(),i))
+})
+const timeline=button("runtimeSteps")
+timeline.max=locations.length
+timeline.onpointerdown=pauseScenario
+timeline.oninput=()=>player.seek(timeline.valueAsNumber-1)
+picker.onpointerdown=pauseScenario
+picker.onchange=()=>player.seek(Number(picker.value))
+const panels=Array.from(document.querySelectorAll(".jsonPanels section"))
+const tabs=button("dataTabs")
+for(const [i,panel] of panels.entries()){
+  const tab=document.createElement("button")
+  tab.textContent=panel.querySelector("h3").textContent
+  tab.onclick=()=>panels.forEach((section,j)=>{
+    section.classList.toggle("visible",j===i)
+    tabs.children[j].setAttribute("aria-pressed",j===i)
+  })
+  tabs.append(tab)
 }
-function draw() {
-  if(map===detail) detail.style.setProperty("--visible-left",(22-x/scale)+"px")
-  map.style.transform="translate("+x+"px,"+y+"px) scale("+scale+")"
-  surface.style.backgroundPosition=x+"px "+y+"px"
-  button("mapScale").textContent=Math.round(scale*100)+"%"
-}
-function zoom(by,cx=surface.clientWidth/2,cy=surface.clientHeight/2) {
-  pauseCalls()
-  const ratio=Math.min(6,Math.max(.015,scale*by))/scale
-  x=cx-(cx-x)*ratio
-  y=cy-(cy-y)*ratio
-  scale*=ratio
-  draw()
-}
-bindCanvas(surface,(dx,dy)=>{
-  pauseCalls()
-  x+=dx
-  y+=dy
-  draw()
-},zoom)
+tabs.firstElementChild.click()
 
-function scrollStep(list,index) {
-  const active=list.children[index]
-  list.querySelector("[aria-current]")?.removeAttribute("aria-current")
-  active.setAttribute("aria-current","step")
-  button("stepName").textContent=active.dataset.label
-  if(active.offsetLeft<list.scrollLeft || active.offsetLeft+active.offsetWidth>list.scrollLeft+list.clientWidth)
-    list.scrollLeft=active.offsetLeft-list.clientWidth/2
-  button("counter").textContent=(index+1)+" / "+list.children.length
+// Keep the JSON copyable and render live strings, including project names,
+// strictly as text. Only tokens get a span, punctuation stays untouched.
+function showJson(box,value){
+  const source=JSON.stringify(value,null,2)
+  const content=document.createDocumentFragment()
+  let end=0
+  for(const match of source.matchAll(/"(?:\\.|[^"\\])*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null/g)){
+    const token=match[0]
+    content.append(source.slice(end,match.index))
+    end=match.index+token.length
+    const span=document.createElement("span")
+    const kind=token[0]==='"'?(source[end]===":"?"key":"str"):/^[-\d]/.test(token)?"num":"kw"
+    span.className="tk-"+kind
+    span.textContent=token
+    content.append(span)
+  }
+  content.append(source.slice(end))
+  box.replaceChildren(content)
+  box.scrollTop=box.scrollLeft=0
 }
-function readout(index,template=false){
-  const node=nodes[index]
-  const [,description,context,out]=calls[index]
+function followRuntime(stage,index,template){
+  const {name,file,line}=locations[index]
+  timeline.valueAsNumber=index+1
+  timeline.setAttribute("aria-valuetext",(index+1)+" of "+locations.length+" · "+name)
+  button("stepName").textContent=name
+  button("counter").textContent=(index+1)+" / "+locations.length
+  const [statement,description,context,out]=calls[index]
   const input=payloads[index?calls[index-1][3]:"click"]
   const output=payloads[out]
-  const name=nodes[index].querySelector("button").lastChild.textContent
-  button("inspectedName").textContent=(captured?"":"Sample · ")+String(index+1).padStart(2,"0")+" "+name+" · "+node.dataset.path
+  picker.selectedIndex=index
+  button("inspectedName").textContent=stage
+  picker.title=picker.selectedOptions[0].text+" — "+description
   button("action").textContent=description
-  dialog.querySelectorAll("code").forEach((box,i)=>{
-    box.textContent=JSON.stringify([input[1],context,output[1]][i],null,2)
-    box.scrollTop=0
-  })
-  document.body.style.setProperty("--trace",node.style.getPropertyValue("--accent"))
-  if(template) editor.follow("applications/flow-example/frontend/projects.pavlus",/* clickLine */)
-  else editor.follow(node.querySelector("small").textContent,Number(node.querySelector(".statement i").textContent))
+  const values=[input[1],context,output[1]]
+  panels.forEach((panel,i)=>showJson(panel.querySelector("code"),values[i]))
+  if(template)editor.follow(...imports.clickBinding,"@click=load",index,true)
+  else editor.follow(file,line,statement,index)
 }
-function followRuntime(stage,index,template) {
-  scrollStep(button("runtimeSteps"),stage)
-  readout(index,template)
-}
-// At desktop sizes leave room for the receiving card. On narrow screens
-// centre the active statement. The camera follows the packet across gaps.
-function camera(node) {
-  const w=surface.clientWidth,h=surface.clientHeight
-  const s=Math.min(1.25,Math.max(h/434,.84),(w-32)/node.offsetWidth,(h-32)/node.offsetHeight,
-    w>940 ? (w-72)/1070 : 1.15)
-  const dir=node.classList.contains("return")?-1:1
-  const lead=Math.min(305,Math.max(0,(w/s-node.offsetWidth-96)/2))*dir
-  const cx=node.offsetLeft+node.offsetWidth/2
-  const cy=node.offsetTop+node.offsetHeight/2
-  const left=w/2-(cx+lead)*s
-  const top=h/2-(cy-30)*s
-  return {
-    x:Math.min(16,Math.max(w-detail.offsetWidth*s-16,left)),
-    y:Math.min(h-12-(node.offsetTop+node.offsetHeight)*s,
-               Math.max(12-node.offsetTop*s,top)),
-    scale:s
-  }
-}
-function setupMove(){
-  const node=nodes[current]
-  const next=nodes[current+1]
-  const wire=node.querySelector("svg path")
-  geometry={start:camera(node),end:camera(next || node)}
-  if(wire){
-    handoff.style.setProperty("--trace",wire.getAttribute("stroke"))
-    const length=wire.getTotalLength()
-    const a=wire.getPointAtLength(0)
-    const b=wire.getPointAtLength(length)
-    geometry.edge={x:node.offsetLeft+a.x,y:node.offsetTop+a.y,dx:b.x-a.x,dy:b.y-a.y}
-  }
-}
-function ease(t) {
-  t=Math.min(1,Math.max(0,t))
-  return t*t*(3-2*t)
-}
-function follow(){
-  const {start,end,edge}=geometry
-  const travel=reducedMotion.matches?0:ease((progress-.55)/.45)
-  scale=start.scale
-  x=start.x+(end.x-start.x)*travel
-  y=start.y+(end.y-start.y)*travel
-  handoff.hidden=!edge
-  if(edge){
-    const q=reducedMotion.matches ? .5 : .08+.84*ease((progress-.36)/.5)
-    const px=edge.x+q*edge.dx
-    const py=edge.y+q*edge.dy
-    handoff.style.transform="translate("+(px-10)+"px,"+(py-10)+"px)"
-    // During a handoff, keep even a vertical or mobile connection in view.
-    if(!reducedMotion.matches){
-      const lock=ease((progress-.33)/.18)*(1-ease((progress-.83)/.17))
-      const keep=(v,d)=>Math.min(d-26,Math.max(26,v))-v
-      x+=lock*keep(x+px*scale,surface.clientWidth)
-      y+=lock*keep(y+py*scale,surface.clientHeight)
-    }
-  }
-  draw()
-}
-function selectCall(index) {
-  show(detail)
-  nodes[current].classList.remove("current")
-  current=Math.max(0,Math.min(index,nodes.length-1))
-  progress=0
-  const node=nodes[current]
-  node.classList.add("current")
-  document.body.style.setProperty("--trace",node.style.getPropertyValue("--accent"))
-  callSteps.style.setProperty("--progress",0)
-  scrollStep(callSteps,current)
-  readout(current)
-  setupMove()
-  follow()
-}
-function seekCall(i){
-  pauseCalls()
-  selectCall(i)
-}
-function pauseCalls(){
-  cancelAnimationFrame(animation)
-  animation=null
-}
-function pauseScenario(){
-  pauseCalls()
-  player.pause()
-}
-function tickCalls(now){
-  const elapsed=Math.max(0,now-lastTime)
-  lastTime=now
-  progress=Math.min(1,progress+elapsed*Number(button("speed").value)/2600)
-  callSteps.style.setProperty("--progress",progress)
-  if(progress===1) {
-    if(current===nodes.length-1){pauseCalls();return}
-    selectCall(current+1)
-  } else follow()
-  animation=requestAnimationFrame(tickCalls)
-}
-function toggleCalls(){
-  if(animation!==null) return pauseCalls()
-  if(map===overview||progress===1) selectCall(0)
-  lastTime=performance.now()
-  animation=requestAnimationFrame(tickCalls)
-}
-button("inspectCall").onclick=()=>{pauseScenario();dialog.showModal()}
-button("closeDialog").onclick=()=>dialog.close()
-document.addEventListener("visibilitychange",()=>{if(document.hidden)pauseScenario()})
-nodes.forEach((node,i)=>{
-  const title=node.querySelector("button")
-  node.classList.toggle("return",node.dataset.path.startsWith("←"))
-  title.onclick=()=>seekCall(i)
-  addStep(callSteps,i,title.lastChild.textContent,node.classList.contains("return"),title.onclick)
-  title.onfocus=()=>{if(title.matches(":focus-visible"))seekCall(i)}
-})
-button("minus").onclick=()=>zoom(.8)
-button("plus").onclick=()=>zoom(1.25)
-function fitMap(){
-  pauseCalls()
-  scale=Math.min((surface.clientWidth-24)/map.offsetWidth,(surface.clientHeight-24)/map.offsetHeight)
-  x=(surface.clientWidth-map.offsetWidth*scale)/2
-  y=(surface.clientHeight-map.offsetHeight*scale)/2
-  draw()
-}
-button("fit").onclick=fitMap
-function showOverview() {
-  pauseCalls()
-  show(overview)
-  scrollStep(callSteps,current)
-  readout(current)
-  fitMap()
-}
-overview.querySelectorAll("button").forEach(el=>{
-  el.onclick=()=>seekCall(Number(el.dataset.step))
-})
-button("overviewButton").onclick=showOverview
-const isRuntime=()=>document.body.classList.contains("playback")
+function pauseScenario(){ player.pause() }
 const statusText=button("requestMode")
 const live=!!document.querySelector('script[src="/frontend/scenario.ts"]')
 let captured=false
@@ -461,7 +319,7 @@ if(live){
   button("run").disabled=true
   document.addEventListener("flow:ready",()=>{
     statusText.textContent="Ready · GET /projects"
-    statusText.title="Load projects to capture a fresh request"
+    statusText.title="Press Play to capture a fresh request"
     button("run").disabled=false
   })
 } else if(location.protocol==="file:"){
@@ -471,7 +329,7 @@ if(live){
   link.title="Start with npm run dev -w flow-example"
   statusText.replaceChildren("Sample · ",link)
 }
-async function runScenario(){
+async function runScenario(start=0){
   const run=button("run")
   if(run.disabled)return
   pauseScenario()
@@ -488,23 +346,24 @@ async function runScenario(){
       statusText.title="GET /projects · Captured request"
       statusText.className="live"
     }
-    if(isRuntime()){player.seek(0);player.toggle()}
-    else {selectCall(0);toggleCalls()}
+    player.play(start)
   } catch(error) {
     statusText.className="error"
     statusText.textContent="Request failed"
     statusText.title=error.message
   } finally {run.disabled=false}
 }
-button("run").onclick=runScenario
+function togglePlayback(){
+  if(button("run").disabled)return
+  if(player.playing)player.pause()
+  else if(player.finished)runScenario()
+  else if(live&&!captured)runScenario(timeline.valueAsNumber-1)
+  else player.play()
+}
+button("run").onclick=togglePlayback
 const desk=button("desk")
 function resized(){
-  if(isRuntime()) player.resize()
-  else {
-    scrollStep(callSteps,current)
-    if(map===overview) fitMap()
-    else { setupMove();follow() }
-  }
+  player.resize()
   editor.refresh()
 }
 function syncScreen(){
@@ -523,48 +382,21 @@ button("full").onclick=async()=>{
 document.addEventListener("fullscreenchange",syncScreen)
 window.onresize=resized
 window.onkeydown=e=>{
-  if(e.defaultPrevented||dialog.open||e.target.tagName==="SELECT"||button("run").disabled)return
+  if(e.defaultPrevented||e.target.tagName==="SELECT"||button("run").disabled)return
   if(e.key==="Escape"){
     if(desk.classList.contains("expanded")){desk.classList.remove("expanded");syncScreen()}
-    else if(!isRuntime()&&!document.fullscreenElement)showOverview()
   }
-  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+  if(!e.target.matches('input[type="range"]')&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){
     e.preventDefault()
-    const d=e.key==="ArrowLeft"?-1:1
-    if(isRuntime()) player.step(d)
-    else seekCall(current+d)
-    e.target.closest(".stepList")?.querySelector("[aria-current]").focus({preventScroll:true})
+    player.step(e.key==="ArrowLeft"?-1:1)
   }
-  if(e.key===" "&&!e.repeat){
+  if(e.key===" "&&!e.repeat&&!tabs.contains(e.target)){
     e.preventDefault()
-    if(live&&!captured)runScenario()
-    else if(isRuntime())player.toggle()
-    else toggleCalls()
+    togglePlayback()
   }
 }
-function switchView(runtime){
-  const switching=isRuntime()!==runtime
-  pauseScenario()
-  document.body.classList.toggle("playback",runtime)
-  button("watch").setAttribute("aria-pressed",runtime)
-  button("browse").setAttribute("aria-pressed",!runtime)
-  if(runtime) {
-    player.resize()
-    if(switching&&map===detail) player.showCall(current)
-    else player.seek(player.index())
-  }
-  else if(switching&&player.hasSelection()) seekCall(player.callIndex())
-  else {
-    if(switching){
-      nodes[current].classList.remove("current")
-      current=0
-    }
-    showOverview()
-  }
-}
-button("watch").onclick=()=>switchView(true)
-button("browse").onclick=()=>switchView(false)
-player.load(payloads,false)
-switchView(location.hash!=="#map")
+imports.connect(locations,payloads.http[1])
+player.init(payloads)
+if(location.hash==="#imports"||location.hash==="#map")button("focusImports").click()
 </script>
 </html>
