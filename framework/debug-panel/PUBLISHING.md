@@ -1,4 +1,4 @@
-# Pavlus DevTools 2.0.1
+# Pavlus DevTools 2.0.2
 
 ## Build and verify
 

@@ -1,3 +1,9 @@
+# Pavlus 3.0.2
+
+[Try DevTools](https://alexeirysev.dev/pavlus/docs/devtools/panel.html) · [Install for Chrome or Firefox](https://alexeirysev.dev/pavlus/docs/devtools.html#install)
+
+DevTools 2.0.2 includes the compact bottom dock and corrects the component arrows in the vertical tree. The browser test now checks for rendering errors as the panel switches between layouts. If you installed 2.0.1, replace it with the updated developer build.
+
 # Pavlus 3.0.1
 
 [Try DevTools](https://alexeirysev.dev/pavlus/docs/devtools/panel.html) · [Install for Chrome or Firefox](https://alexeirysev.dev/pavlus/docs/devtools.html#install)

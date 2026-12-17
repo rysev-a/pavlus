@@ -1,6 +1,6 @@
 main.wrap.portal
   div.portal-intro
-    span.part-badge Developer tools · 2.0.1
+    span.part-badge Developer tools · 2.0.2
     h1 Pavlus DevTools
     p Inspect each component’s input, local state and output. Follow a reply back to the exact effect that started it, even when two requests finish out of order.
     div.cta-row
@@ -16,11 +16,11 @@ main.wrap.portal
     article
       h3 Chrome
       p Download and extract the ZIP. Open chrome://extensions, enable Developer mode, choose Load unpacked and select the extracted folder.
-      a.cta(href="https://github.com/rysev-a/pavlus/releases/download/release/3.0.1/pavlus-devtools-chrome.zip") Download for Chrome ↓
+      a.cta(href="https://github.com/rysev-a/pavlus/releases/download/release/3.0.2/pavlus-devtools-chrome.zip") Download for Chrome ↓
     article
       h3 Firefox
       p Download and extract the ZIP. Open about:debugging#/runtime/this-firefox, choose Load Temporary Add-on and select manifest.json. The installation lasts until Firefox quits.
-      a.cta(href="https://github.com/rysev-a/pavlus/releases/download/release/3.0.1/pavlus-devtools-firefox.zip") Download for Firefox ↓
+      a.cta(href="https://github.com/rysev-a/pavlus/releases/download/release/3.0.2/pavlus-devtools-firefox.zip") Download for Firefox ↓
   h2#check Check your installation
   p Open the Pavlus tab in browser developer tools on this page. Select Increment to connect a small counter to the extension. Look for counter.increment and its store.set effect. Try undo in the panel and watch the count here.
   div.cta-row

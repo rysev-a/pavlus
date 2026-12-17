@@ -53,6 +53,10 @@ try {
   );
   panel = await ctx.newPage();
   panel.on("pageerror", (error) => errors.push(String(error)));
+  // Invalid SVG paths are reported to the console, not as JS exceptions.
+  panel.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
   const click = (name) =>
     panel.getByRole("button", { name, exact: true }).click();
   const expectText = async (selector, needle) =>

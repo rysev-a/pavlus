@@ -208,7 +208,7 @@ export function graph(
       const mid = (from.y + to.y) / 2;
       const d = horizontal
         ? horizontalWire(from, to)
-        : `M${from.x} ${from.y}C${from.x} ${mid + 14 * (bubble ? -1 : 1)} ${to.x} ${mid - 14 * (bubble ? -1 : 1)} ${to.y} ${to.x} ${to.y}`;
+        : `M${from.x} ${from.y}C${from.x} ${mid + 14 * (bubble ? -1 : 1)} ${to.x} ${mid - 14 * (bubble ? -1 : 1)} ${to.x} ${to.y}`;
       const isEdge =
         f?.phase === "Capture"
           ? current === p

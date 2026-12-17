@@ -1,6 +1,6 @@
 section.hero
   div.pitch
-    a.release(href="https://github.com/rysev-a/pavlus/releases/tag/release/3.0.1") Pavlus 3.0.1 · Release notes ↗
+    a.release(href="https://github.com/rysev-a/pavlus/releases/tag/release/3.0.2") Pavlus 3.0.2 · Release notes ↗
     h1
       | Build apps you can
       span
