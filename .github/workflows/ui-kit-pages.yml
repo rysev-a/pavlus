@@ -56,6 +56,8 @@ jobs:
       - run: npm test --workspace @pavlus/docs
       - run: npm run debug:build
       - run: npm run docs:build
+        env:
+          PAVLUS_CHROME_EXTENSION_ID: ${{ vars.PAVLUS_CHROME_EXTENSION_ID }}
       - run: node docs/site/scripts/check-anchors.ts
       - run: npm run typecheck --workspace @pavlus/ui-kit
       - run: npm test --workspace @pavlus/ui-kit

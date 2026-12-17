@@ -4,8 +4,13 @@ main.wrap.portal
     h1 Pavlus DevTools
     p Inspect each component’s input, local state and output. Follow a reply back to the exact effect that started it, even when two requests finish out of order.
     div.cta-row
-      a.cta.primary(href="devtools/panel.html") Try the interactive example →
-      a.cta(href="#install") Install locally
+      if chromeStoreUrl
+        a.cta.primary(href=chromeStoreUrl target="_blank" rel="noopener noreferrer") Add to Chrome ↗
+        a.cta(href="devtools/panel.html") Try the interactive example →
+      else
+        a.cta.primary(href="devtools/panel.html") Try the interactive example →
+        a.cta#chrome-link(href="#chrome-setup" aria-haspopup="dialog") Set up for Chrome
+      a.cta(href="#install") Firefox setup
       a.cta(href="https://github.com/rysev-a/pavlus/tree/main/framework/debug-panel") View source ↗
   p Dock developer tools at the bottom of your browser. The graph runs left to right in a wide, shallow panel. Drag the dividers to give the trace or the inspector more room.
   a.screen(href="devtools/panel.html")
@@ -13,14 +18,42 @@ main.wrap.portal
   h2#install Install a developer build
   p These downloads are public ZIP files. Only the browser profile where you load a build will run it. The builds below require manual installation.
   div.install-grid
-    article
+    article#chrome-setup
       h3 Chrome
       p Download and extract the ZIP. Open chrome://extensions, enable Developer mode, choose Load unpacked and select the extracted folder.
-      a.cta(href="https://github.com/rysev-a/pavlus/releases/download/release/3.1.0/pavlus-devtools-chrome.zip") Download for Chrome ↓
+      if chromeStoreUrl
+        a#chrome-link(href="#chrome-setup" aria-haspopup="dialog") Set up for Chrome
+      a.cta(href=chromeZip) Download for Chrome ↓
     article
       h3 Firefox
       p Download and extract the ZIP. Open about:debugging#/runtime/this-firefox, choose Load Temporary Add-on and select manifest.json. The installation lasts until Firefox quits.
-      a.cta(href="https://github.com/rysev-a/pavlus/releases/download/release/3.1.0/pavlus-devtools-firefox.zip") Download for Firefox ↓
+      a.cta(href=firefoxZip) Download for Firefox ↓
+  dialog#chrome-guide(aria-labelledby="chrome-title" closedby="any")
+    span.part-badge Pavlus DevTools · Developer build
+    h2#chrome-title Set up for Chrome
+    p Install this build manually in Chrome on your computer.
+    ol
+      li
+        a(href=chromeZip) Download the Chrome ZIP
+        |  and extract it.
+      li
+        | Paste this address into a new tab.
+        div.chrome-address
+          code chrome://extensions
+          button#copy-address(type="button" aria-live="polite") Copy
+      li
+        | Turn on
+        strong
+          |  Developer mode
+        |  and choose
+        strong
+          |  Load unpacked
+        | . Select the folder with
+        code
+          |  manifest.json
+        | .
+    form(method="dialog")
+      button.cta(type="submit") Close
   h2#check Check your installation
   p Open the Pavlus tab in browser developer tools on this page. Select Increment to connect a small counter to the extension. Look for counter.increment and its store.set effect. Try undo in the panel and watch the count here.
   div.cta-row
@@ -39,6 +72,7 @@ main.wrap.portal
   p Each component sees local field names. Changes use the full store path. The agent observes reads in development using proxies on plain objects and arrays. Set trackState to false if your handler depends on object identity outside the store.
   a(href="https://github.com/rysev-a/pavlus/blob/main/framework/debug-panel/README.md") Read the setup and troubleshooting guide ↗
   h2#privacy Privacy and permissions
-  p The extension runs a content script on web pages so an opted-in Pavlus app can communicate with its local panel. The script forwards tagged debug messages. The panel processes application state, messages, effects, timings and store history locally. It sends no analytics or recordings to an external service.
+  p Pavlus apps can run on localhost, private development hosts or public sites. The extension requests access to all sites so its content script can connect to the debug agent wherever you develop. The script relays tagged debug messages between the page and the panel for that tab.
+  p The panel processes application state, messages, effects, timings and store history in memory on your device. The extension sends no traces or analytics to Pavlus or third parties. Close the panel to discard its in-memory recording. Exported files remain on your device until you delete them.
   p Use the agent only in development. Other scripts in the page can read its messages and send store commands. Exporting writes a JSON file to your device. Field masking can miss secrets in URLs, free text and other fields. Review the file before sharing it.
   a(href="https://github.com/rysev-a/pavlus/issues") Report an issue ↗

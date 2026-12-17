@@ -49,3 +49,34 @@ document.querySelector("#increment")!.addEventListener("click", () => {
   app ??= connect(output);
   app.dispatch({ id: "counter.increment" });
 });
+
+// The link also works as a bookmark and falls back to the installation card
+// if the page is opened with scripts disabled.
+const guide = document.querySelector<HTMLDialogElement>("#chrome-guide")!;
+const link = document.querySelector<HTMLAnchorElement>("#chrome-link")!;
+const copy = document.querySelector<HTMLButtonElement>("#copy-address")!;
+function showGuide() {
+  copy.textContent = "Copy";
+  guide.showModal();
+}
+link.addEventListener("click", (event) => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  showGuide();
+});
+function followSetupLink() {
+  if (location.hash === link.hash) showGuide();
+  else if (guide.open) guide.close();
+}
+window.addEventListener("hashchange", followSetupLink);
+followSetupLink();
+copy.addEventListener("click", async () => {
+  const address = guide.querySelector(".chrome-address code")!;
+  try {
+    await navigator.clipboard.writeText(address.textContent!);
+    copy.textContent = "Copied";
+  } catch {
+    window.getSelection()?.selectAllChildren(address);
+    copy.textContent = "Copy manually";
+  }
+});

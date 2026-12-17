@@ -309,7 +309,57 @@ try {
   await page.goto(base);
   await page.locator("#framework").waitFor();
   await header.getByRole("link", { name: "DevTools" }).click();
-  assert.equal(await page.locator("#install ~ .install-grid a").count(), 2);
+  assert.equal(
+    await page.locator("#install ~ .install-grid a[href$='.zip']").count(),
+    2,
+  );
+  const storeLink = page.getByRole("link", { name: "Add to Chrome" });
+  const extensionId = process.env.PAVLUS_CHROME_EXTENSION_ID;
+  assert.equal(await storeLink.count(), extensionId ? 1 : 0);
+  if (extensionId) {
+    assert.equal(
+      await storeLink.getAttribute("href"),
+      `https://chromewebstore.google.com/detail/${extensionId}`,
+    );
+    assert.equal(await storeLink.getAttribute("target"), "_blank");
+  }
+  const chromeLink = page.getByRole("link", { name: "Set up for Chrome" });
+  const guideDialog = page.getByRole("dialog", { name: "Set up for Chrome" });
+  await chromeLink.click();
+  await guideDialog.waitFor();
+  assert.equal(
+    await guideDialog.getByRole("link").getAttribute("href"),
+    await page
+      .getByRole("link", { name: "Download for Chrome", includeHidden: true })
+      .getAttribute("href"),
+  );
+  assert.match(
+    await guideDialog.innerText(),
+    /Turn on Developer mode and choose Load unpacked/,
+  );
+  await page.keyboard.press("Escape");
+  await guideDialog.waitFor({ state: "hidden" });
+  assert.ok(await chromeLink.evaluate((el) => document.activeElement === el));
+  await page.goto(base + "devtools.html#chrome-setup");
+  await guideDialog.waitFor();
+  await page.reload();
+  await guideDialog.waitFor();
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"], {
+    origin: new URL(base).origin,
+  });
+  await guideDialog.getByRole("button", { name: "Copy" }).click();
+  await guideDialog.getByRole("button", { name: "Copied" }).waitFor();
+  assert.equal(
+    await page.evaluate(() => navigator.clipboard.readText()),
+    "chrome://extensions",
+  );
+  await page.setViewportSize({ width: 320, height: 640 });
+  assert.ok(
+    await guideDialog.evaluate((el) => el.scrollWidth <= el.clientWidth),
+  );
+  await guideDialog.getByRole("button", { name: "Close" }).click();
+  await guideDialog.waitFor({ state: "hidden" });
+  await page.setViewportSize({ width: 1200, height: 900 });
   await page.locator("#increment").click();
   assert.equal(await page.locator("#count").innerText(), "1");
   await page.getByRole("link", { name: "Try the interactive example" }).click();

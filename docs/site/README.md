@@ -35,6 +35,12 @@ the [UI kit](http://localhost:5198/ui-kit) at `/ui-kit` and
 [the documentation pages](pages.mjs) under `/docs/`. The GitHub Pages build
 adds the project prefix to these paths.
 
+After verifying that the unlisted Chrome Web Store page is installable, set the
+GitHub Actions repository variable `PAVLUS_CHROME_EXTENSION_ID` to the 32-letter
+extension ID and run the **Pavlus site** workflow on `main`. The same environment
+variable enables **Add to Chrome** in a local build. Leave it unset to offer
+manual installation while the first release is under review.
+
 The build **compiles every example in `examples.ts` with the real compiler**
 (`framework/client/src/compiler`) and **runs the real runtime** (`framework/client/src/runtime`),
 so the page shows exactly what the framework produces:

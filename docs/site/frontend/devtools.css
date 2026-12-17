@@ -1,0 +1,61 @@
+#chrome-guide {
+  width: min(460px, calc(100% - 28px));
+  max-height: 90dvh;
+  padding: clamp(18px, 5vw, 30px);
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 20px 70px #11233e36;
+}
+#chrome-guide::backdrop {
+  background: #11233e80;
+}
+#chrome-guide h2 {
+  margin: 0;
+}
+#chrome-guide ol {
+  padding-left: 1.4em;
+}
+#chrome-guide li {
+  margin: 14px 0;
+  padding-left: 4px;
+}
+#chrome-guide li::marker,
+#chrome-guide a {
+  font-weight: 650;
+  color: var(--accent);
+}
+.chrome-address {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f4f7fc;
+}
+#chrome-guide code {
+  white-space: nowrap;
+}
+#chrome-guide .chrome-address code {
+  border: 0;
+  padding: 0;
+  background: none;
+  user-select: all;
+}
+#copy-address {
+  color: var(--accent);
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 8px;
+  cursor: pointer;
+}
+#chrome-guide form {
+  text-align: right;
+}

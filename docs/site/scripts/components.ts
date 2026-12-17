@@ -14,6 +14,12 @@ export function render(name: string, state: object = {}) {
   return toHtml(view.render(state));
 }
 
+export function chromeWebStoreUrl(id: string | undefined) {
+  if (!id) return "";
+  if (!/^[a-p]{32}$/.test(id)) throw Error("Invalid Chrome extension ID");
+  return `https://chromewebstore.google.com/detail/${id}`;
+}
+
 export function header(path: string) {
   return render("navigation", navigationFor(path));
 }

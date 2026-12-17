@@ -38,7 +38,7 @@ import { frontendGuide } from "./guide.ts";
 import { buildLabs } from "./labs.ts";
 import { learningPages } from "./learn.ts";
 import { renderDataFlow } from "./module-map.ts";
-import { render } from "./components.ts";
+import { asset, chromeWebStoreUrl, render } from "./components.ts";
 import {
   chrome,
   renderAboutPage,
@@ -260,6 +260,10 @@ writeFileSync(
   }),
 );
 const debugPanel = join(root, "framework/debug-panel");
+const { version } = JSON.parse(
+  readFileSync(join(root, "package.json"), "utf8"),
+);
+const releaseUrl = `https://github.com/rysev-a/pavlus/releases/download/release/${version}`;
 const setup = readFileSync(join(debugPanel, "README.md"), "utf8").match(
   /import \{ createApp \} from "@pavlus\/client";\nimport \{ createPavlusDebug \}[\s\S]*?(?=\n```)/,
 )?.[0];
@@ -271,8 +275,14 @@ writeFileSync(
     description:
       "Explore a sample trace, download the browser extensions and connect a Pavlus application.",
     active: "devtools",
+    css: asset("devtools.css"),
     scripts: (await bundle("frontend/extension-check.ts")).scripts,
-    body: render("devtools", { setup }),
+    body: render("devtools", {
+      setup,
+      chromeStoreUrl: chromeWebStoreUrl(process.env.PAVLUS_CHROME_EXTENSION_ID),
+      chromeZip: releaseUrl + "/pavlus-devtools-chrome.zip",
+      firefoxZip: releaseUrl + "/pavlus-devtools-firefox.zip",
+    }),
   }),
 );
 for (const file of ["panel.html", "panel.css", "panel.js"])
