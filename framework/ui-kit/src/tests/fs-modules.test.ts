@@ -1,13 +1,13 @@
 import { describe, expect, test } from "vitest";
 import { simulate, stepsOf } from "../templates/flow-studio/engine.ts";
 import {
-  type Model,
-  type ModuleDef,
   addEdge,
   addNode,
   blankEdge,
   blankNode,
   findDef,
+  type Model,
+  type ModuleDef,
   parseProject,
   projectText,
 } from "../templates/flow-studio/model.ts";
@@ -18,8 +18,8 @@ import {
   canNest,
   crumbs,
   defAt,
-  flatten,
   flatId,
+  flatten,
   modelAt,
   putAt,
   removeModule,

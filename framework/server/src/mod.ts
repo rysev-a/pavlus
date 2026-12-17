@@ -2,6 +2,9 @@
 // convention (ctx.ts), and one `<name>Effector` object of effect builders per
 // plugin. Test helpers live in "@pavlus/server/testing".
 
+// ---- multi-process: runCluster on node:cluster ------------------------------
+export type { ClusterOptions } from "./cluster/mod.ts";
+export { runCluster } from "./cluster/mod.ts";
 export type {
   Cancellable,
   Ctx,
@@ -25,6 +28,8 @@ export {
   toErrorPayload,
   traceOf,
 } from "./ctx.ts";
+// ---- route-helpers: PagesAPI, createFlowFetch -------------------------------
+export * from "./helpers/mod.ts";
 export * from "./plugins/crypto/mod.ts";
 export * from "./plugins/fetch/mod.ts";
 export type {
@@ -48,9 +53,6 @@ export {
 } from "./plugins/http/mod.ts";
 export type { RawHttpServerPlugin, RawHttpStats } from "./plugins/http/raw.ts";
 export { createRawHttpServerPlugin } from "./plugins/http/raw.ts";
-// ---- multi-process: runCluster on node:cluster ------------------------------
-export type { ClusterOptions } from "./cluster/mod.ts";
-export { runCluster } from "./cluster/mod.ts";
 export * from "./plugins/log/mod.ts";
 export * from "./plugins/pages/mod.ts";
 export * from "./plugins/postgres/mod.ts";
@@ -120,5 +122,3 @@ export {
   strParam,
   writeConflict,
 } from "./utils/kit.ts";
-// ---- route-helpers: PagesAPI, createFlowFetch -------------------------------
-export * from "./helpers/mod.ts";

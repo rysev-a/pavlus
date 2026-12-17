@@ -21,6 +21,7 @@ export default defineConfig({
     lib: {
       entry: {
         main: "main.ts",
+        live: "src/live/mod.ts",
         vite: "src/vite/mod.ts",
         compiler: "src/compiler/mod.ts",
         direct: "src/direct/mod.ts",

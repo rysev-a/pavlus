@@ -1,19 +1,19 @@
 import { describe, expect, test, vi } from "vitest";
-import { createApp } from "./mod.ts";
-import type { Effect, Message, Plugin, PluginContext } from "./types.ts";
-import { createStorePlugin } from "../plugins/store/mod.ts";
-import { storeEffector } from "../plugins/store/helpers.ts";
-import { DomPlugin } from "../plugins/dom/mod.ts";
-import { createTimePlugin } from "../plugins/time/mod.ts";
 import {
   Component,
+  type ComponentFn,
   compose,
   mapEffects,
   mapMessage,
   namespace,
   withLogging,
-  type ComponentFn,
 } from "../component/mod.ts";
+import { DomPlugin } from "../plugins/dom/mod.ts";
+import { storeEffector } from "../plugins/store/helpers.ts";
+import { createStorePlugin } from "../plugins/store/mod.ts";
+import { createTimePlugin } from "../plugins/time/mod.ts";
+import { createApp } from "./mod.ts";
+import type { Effect, Message, Plugin, PluginContext } from "./types.ts";
 
 describe("core", () => {
   test("routes effects to plugins; replies come back as messages", () => {

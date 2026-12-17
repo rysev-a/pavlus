@@ -1,19 +1,20 @@
 /**
- * Builds the pavlus site — four generated pages plus the SVG diagrams.
+ * Builds the pavlus site and its SVG diagrams.
  *
  * - compiles every example in examples.ts with the REAL compiler
  * - runs the real render/diff for every example step (and for the two demo
  *   apps of part II), so all data shown is genuine framework output
  * - generates the SVG diagrams (docs/diagrams/*.svg) and inlines them into
- *   the pages under docs/site: index.html, modules.html, docs.html and about.html
+ *   the pages under docs/site. The intro and guide bundle a real client app.
  *
  * Run: npm run docs:build   (or: node docs/site/scripts/build.ts)
  */
 
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compileToView } from "../../../framework/client/src/compiler/mod.ts";
+import { bundle } from "./bundle.ts";
 import {
   afterRemoveState,
   bootState,
@@ -33,9 +34,19 @@ import {
   templatePipelineSvg,
   usersScenarioSvg,
 } from "./diagrams.ts";
+import { frontendGuide } from "./guide.ts";
+import { buildLabs } from "./labs.ts";
+import { learningPages } from "./learn.ts";
 import { renderDataFlow } from "./module-map.ts";
-import { renderAboutPage, renderDocsPage, renderStartPage } from "./page.ts";
+import { render } from "./components.ts";
+import {
+  chrome,
+  renderAboutPage,
+  renderDocsPage,
+  renderStartPage,
+} from "./page.ts";
 import { compileAll, patchOneLine } from "./run.ts";
+import { rustPage } from "./rust.ts";
 
 // this file lives in docs/site/scripts; the generated pages go to docs/site
 const here = dirname(fileURLToPath(import.meta.url));
@@ -102,20 +113,58 @@ const sliceIn =
 const slice = sliceIn(rel);
 const sliceApp = sliceIn(appRel);
 
+// Source ranges follow their declarations as the runtime changes.
+function excerpt(path: string, start: string, until: string) {
+  const lines = readFileSync(rel(path), "utf8").split("\n");
+  const from = lines.findIndex((line) => line.includes(start));
+  const end = lines.findIndex((line, i) => i > from && line.includes(until));
+  if (from < 0 || end < 0)
+    throw new Error(`Missing excerpt in ${path} between ${start} and ${until}`);
+  return { code: lines.slice(from, end).join("\n").trimEnd(), from: from + 1 };
+}
+
 const excerpts = {
-  core: { code: slice("core/mod.ts", 42, 121), from: 42 },
+  core: excerpt(
+    "../../core/src/app.ts",
+    "function processMessage(",
+    "function drain(",
+  ),
   storeApply: { code: slice("plugins/store/mod.ts", 124, 140), from: 124 },
   storeChange: { code: slice("plugins/store/mod.ts", 193, 206), from: 193 },
   storeAnswer: { code: slice("plugins/store/mod.ts", 221, 233), from: 221 },
-  httpType: { code: slice("plugins/http/mod.ts", 6, 23), from: 6 },
-  httpRun: { code: slice("plugins/http/mod.ts", 66, 98), from: 66 },
-  domHandler: { code: slice("plugins/dom/mod.ts", 378, 396), from: 378 },
-  domApply: { code: slice("plugins/dom/mod.ts", 553, 575), from: 553 },
+  httpType: excerpt(
+    "plugins/http/mod.ts",
+    "export type Concurrency",
+    "export interface HttpPluginOptions",
+  ),
+  httpRun: excerpt(
+    "plugins/http/mod.ts",
+    "async function request(",
+    "if (effect.debounce)",
+  ),
+  domHandler: excerpt(
+    "plugins/dom/mod.ts",
+    "private setHandler(",
+    "private register(",
+  ),
+  domApply: excerpt(
+    "plugins/dom/mod.ts",
+    "private apply(patches:",
+    'case "clear"',
+  ),
   loggerType: { code: slice("plugins/logger/mod.ts", 3, 11), from: 3 },
   loggerPlugin: { code: slice("plugins/logger/mod.ts", 18, 31), from: 18 },
-  timeType: { code: slice("plugins/time/mod.ts", 3, 24), from: 3 },
-  wsType: { code: slice("plugins/ws/mod.ts", 3, 16), from: 3 },
-  wsFrames: { code: slice("plugins/ws/mod.ts", 59, 70), from: 59 },
+  timeType: excerpt(
+    "plugins/time/mod.ts",
+    "export type TimeEffect",
+    "export interface TimePluginOptions",
+  ),
+  wsType: excerpt("plugins/ws/mod.ts", "export type WsEffect", "The subset of"),
+  wsFrames: excerpt(
+    "plugins/ws/mod.ts",
+    "socket.onmessage = (ev)",
+    "socket.onclose = (ev)",
+  ),
   outletShell: { code: sliceApp("app.pavlus", 33, 36), from: 33 },
   embedValue: {
     code: slice("compiler/__fixtures__/embed-dynamic.pavlus", 1, 5),
@@ -129,52 +178,116 @@ const excerpts = {
 
 /* ---- write outputs */
 
-const docsHtml = renderDocsPage({
-  pipeline: pipeline.toString(),
-  examples: exampleSvgs,
-  pureConcept,
-  flowSvg: pureFlow,
-  flowSteps: FLOW_STEPS,
-  counter: {
-    svg: counterSvg,
-    patches: {
-      label: "one click",
-      json: JSON.stringify(counterPatches, null, 2),
+const reference = await bundle("frontend/reference.ts");
+const docsHtml = renderDocsPage(
+  {
+    pipeline: pipeline.toString(),
+    examples: exampleSvgs,
+    pureConcept,
+    flowSvg: pureFlow,
+    flowSteps: FLOW_STEPS,
+    counter: {
+      svg: counterSvg,
+      patches: {
+        label: "one click",
+        json: JSON.stringify(counterPatches, null, 2),
+      },
+      template: counterTemplate,
+      app: counterApp,
     },
-    template: counterTemplate,
-    app: counterApp,
+    users: {
+      svg: usersSvg,
+      patches: [
+        {
+          label: "mounted: boot → loading",
+          json: JSON.stringify(
+            usersView.diff(bootState, loadingState),
+            null,
+            2,
+          ),
+        },
+        {
+          label: "loaded: loading → ready",
+          json: JSON.stringify(
+            usersView.diff(loadingState, readyState),
+            null,
+            2,
+          ),
+        },
+        {
+          label: "click: remove Clara",
+          json: JSON.stringify(
+            usersView.diff(readyState, afterRemoveState),
+            null,
+            2,
+          ),
+        },
+      ],
+      template: usersTemplate,
+      app: usersApp,
+    },
+    excerpts,
   },
-  users: {
-    svg: usersSvg,
-    patches: [
-      {
-        label: "mounted: boot → loading",
-        json: JSON.stringify(usersView.diff(bootState, loadingState), null, 2),
-      },
-      {
-        label: "loaded: loading → ready",
-        json: JSON.stringify(usersView.diff(loadingState, readyState), null, 2),
-      },
-      {
-        label: "click: remove Clara",
-        json: JSON.stringify(
-          usersView.diff(readyState, afterRemoveState),
-          null,
-          2,
-        ),
-      },
-    ],
-    template: usersTemplate,
-    app: usersApp,
-  },
-  excerpts,
-});
+  reference.scripts,
+);
 
-const startHtml = renderStartPage({
-  overview: readFileSync(join(diagramsDir, "data-flow.svg")).toString("base64"),
-  flowSvg: pureFlow,
-  flowSteps: FLOW_STEPS,
-});
+const startHtml = renderStartPage(
+  {
+    overview: readFileSync(join(diagramsDir, "data-flow.svg")).toString(
+      "base64",
+    ),
+    flowSvg: pureFlow,
+    flowSteps: FLOW_STEPS,
+  },
+  reference.scripts,
+);
+const backendSource = (file: string) =>
+  readFileSync(
+    join(root, "applications/flow-example/backend", file + ".ts"),
+    "utf8",
+  ).trim();
+writeFileSync(
+  join(siteDir, "server.html"),
+  chrome({
+    title: "Node.js server · Pavlus",
+    description: "Route a request, query PostgreSQL and reply with JSON.",
+    active: "server",
+    body: render("server", {
+      routes: backendSource("routes"),
+      handler: backendSource("projects"),
+      run: "npm ci\nnpm run dev -w flow-example",
+    }),
+  }),
+);
+const debugPanel = join(root, "framework/debug-panel");
+const setup = readFileSync(join(debugPanel, "README.md"), "utf8").match(
+  /import \{ createApp \} from "@pavlus\/client";\nimport \{ createPavlusDebug \}[\s\S]*?(?=\n```)/,
+)?.[0];
+if (!setup) throw Error("Missing DevTools integration example");
+writeFileSync(
+  join(siteDir, "devtools.html"),
+  chrome({
+    title: "Pavlus DevTools · Chrome and Firefox",
+    description:
+      "Explore a sample trace, download the browser extensions and connect a Pavlus application.",
+    active: "devtools",
+    scripts: (await bundle("frontend/extension-check.ts")).scripts,
+    body: render("devtools", { setup }),
+  }),
+);
+for (const file of ["panel.html", "panel.css", "panel.js"])
+  copyFileSync(
+    join(debugPanel, "extension", file),
+    join(siteDir, "devtools", file),
+  );
+
+writeFileSync(join(siteDir, "frontend.html"), frontendGuide());
+await buildLabs(siteDir);
+const learn = await learningPages();
+writeFileSync(join(siteDir, "intro.html"), learn.intro);
+writeFileSync(join(siteDir, "guide.html"), learn.guide);
+writeFileSync(join(siteDir, "routing.html"), learn.routing);
+writeFileSync(join(siteDir, "rust.html"), await rustPage());
 writeFileSync(join(siteDir, "modules.html"), renderDataFlow(root));
 const aboutHtml = renderAboutPage();
 
@@ -192,7 +305,10 @@ console.log(`wrote ${outAbout} (${(aboutHtml.length / 1024).toFixed(0)} KB)`);
 
 const written: [string, string][] = [
   ["pipeline.svg", pipeline.toString()],
-  ...compiled.map((c, i) => [`ex-${c.ex.id}.svg`, exampleSvgs[i].svg]),
+  ...compiled.map((c, i): [string, string] => [
+    `ex-${c.ex.id}.svg`,
+    exampleSvgs[i].svg,
+  ]),
   ["pure-concept.svg", pureConcept],
   ["pure-concept-flow.svg", pureFlow],
   ["tick-counter.svg", counterSvg],

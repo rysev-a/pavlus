@@ -1,4 +1,8 @@
-# chrome extention
+# Pavlus DevTools
+
+See the [setup and tracing guide](framework/debug-panel/README.md) for the Chrome and Firefox extensions, local example and offline replay.
+
+## Original design notes
 
 Need to create chrome extention with debug info for pavlus
 

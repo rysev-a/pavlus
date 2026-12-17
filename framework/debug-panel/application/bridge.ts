@@ -1,0 +1,164 @@
+import type { Plugin, PluginContext } from "@pavlus/client";
+import type { Wire } from "./recording.ts";
+import { exportTrace, importTrace } from "./recording.ts";
+import { sample } from "./sample.ts";
+import type { State } from "./model.ts";
+
+type Port = {
+  postMessage(v: unknown): void;
+  disconnect(): void;
+  onMessage: {
+    addListener(fn: (data: Wire & { __pavlusNav?: boolean }) => void): void;
+  };
+  onDisconnect: { addListener(fn: () => void): void };
+};
+declare const chrome: {
+  runtime?: { connect(opts: { name: string }): Port };
+  devtools?: { inspectedWindow: { tabId: number } };
+};
+const runtime = typeof chrome !== "undefined" ? chrome.runtime : undefined;
+const tabId =
+  (typeof chrome !== "undefined" && chrome.devtools?.inspectedWindow.tabId) ||
+  Number(new URLSearchParams(location.search).get("tab"));
+export function createBridge(): Plugin {
+  let port: Port | undefined,
+    ctx: PluginContext,
+    retry = 0,
+    probe = 0,
+    done = false;
+  function send(cmd: string, appId?: string, steps?: number) {
+    port?.postMessage({ source: "__pavlus_panel__", cmd, appId, steps });
+  }
+  function hello() {
+    clearTimeout(probe);
+    if (!port) return;
+    send("hello");
+    probe = window.setTimeout(hello, 1500);
+  }
+  function connect() {
+    if (done || !runtime || !tabId) return;
+    port = runtime.connect({ name: "pavlus@" + tabId });
+    port.onMessage.addListener((data) => {
+      if (data?.__pavlusNav) {
+        ctx.dispatch({ id: "reset" });
+        hello();
+        return;
+      }
+      if (data?.source !== "__pavlus_agent__") return;
+      if ("apps" in data) clearTimeout(probe);
+      ctx.dispatch({ id: "wire", payload: data });
+    });
+    port.onDisconnect.addListener(() => {
+      port = undefined;
+      if (done) return;
+      ctx.dispatch({ id: "disconnect" });
+      retry = window.setTimeout(connect, 900);
+    });
+    hello();
+  }
+  return {
+    name: "bridge",
+    init(c) {
+      ctx = c;
+    },
+    handle(e) {
+      switch (e.type) {
+        case "connect":
+          if (!runtime || !tabId) ctx.dispatch({ id: "demo" });
+          else connect();
+          return;
+        case "hello":
+          if (port) hello();
+          else if (!runtime || !tabId) ctx.dispatch({ id: "demo" });
+          return;
+        case "undo":
+        case "redo":
+          if ((ctx.getState() as State).mode !== "Live") return;
+          for (let i = 0; i < (e.type === "undo" ? 1 : Number(e.steps)); i++)
+            send(e.type, String(e.appId), Number(e.steps));
+          return;
+      }
+    },
+    dispose() {
+      done = true;
+      clearTimeout(retry);
+      clearTimeout(probe);
+      port?.disconnect();
+    },
+  };
+}
+export function createPanelIO(): Plugin {
+  let example: ReturnType<typeof sample> | undefined;
+  return {
+    name: "panel",
+    handle(effect, c) {
+      const notify = (payload: string) => c.dispatch({ id: "notice", payload });
+      switch (effect.type) {
+        case "demo":
+          c.dispatch({ id: "example", payload: (example ??= sample()) });
+          return;
+        case "reveal": {
+          const row = document.querySelector<HTMLElement>(".rows .chosen");
+          if (row && row.parentElement) {
+            const pane = row.parentElement;
+            const { top, bottom } = row.getBoundingClientRect();
+            const bounds = pane.getBoundingClientRect();
+            if (top < bounds.top || bottom > bounds.bottom)
+              pane.scrollTop += top - bounds.top - pane.clientHeight / 3;
+          }
+          return;
+        }
+        case "copy":
+          navigator.clipboard.writeText(String(effect.data)).then(
+            () => notify("Copied JSON"),
+            () => notify("Clipboard unavailable"),
+          );
+          return;
+        case "open": {
+          const picker = document.createElement("input");
+          picker.type = "file";
+          picker.accept = ".json,application/json";
+          picker.onchange = async () => {
+            try {
+              const file = picker.files?.[0];
+              if (!file) return;
+              if (file.size > 32 * 1024 * 1024)
+                throw Error("Trace exceeds 32 MB");
+              const record = importTrace(await file.text());
+              c.dispatch({ id: "imported", payload: record });
+            } catch (e) {
+              notify((e as Error).message);
+            }
+          };
+          picker.click();
+          return;
+        }
+        case "save": {
+          const { record, keys } = effect.data as {
+            record: ReturnType<typeof sample>;
+            keys: string;
+          };
+          try {
+            const blob = new Blob([exportTrace(record, keys)], {
+              type: "application/json",
+            });
+            if (blob.size > 32 * 1024 * 1024)
+              throw Error(
+                "Recording exceeds 32 MB. Clear the log and capture a shorter session.",
+              );
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.download =
+              record.info.name.replace(/[^a-z0-9_-]+/gi, "-") +
+              ".pavlus-trace.json";
+            a.href = url;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 2000);
+          } catch (e) {
+            notify((e as Error).message);
+          }
+        }
+      }
+    },
+  };
+}

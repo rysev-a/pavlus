@@ -1,7 +1,8 @@
 // One file per module, the ports as types, the pipe as a composition, the stubs of
 // the plugins of the project. The generated TypeScript is parsed with the parser of vite.
-import { describe, expect, test } from "vitest";
+
 import { parseSync } from "vite";
+import { describe, expect, test } from "vitest";
 import {
   generateAll,
   generateServer,
@@ -11,13 +12,13 @@ import {
 } from "../templates/flow-studio/codegen.ts";
 import { modulesDemo } from "../templates/flow-studio/demos.ts";
 import {
-  type Model,
   addEdge,
   addNode,
   blankPort,
   emptyModel,
   fieldsOf,
   findDef,
+  type Model,
 } from "../templates/flow-studio/model.ts";
 import {
   addInstance,

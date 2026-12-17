@@ -9,11 +9,11 @@ import {
   createRedisPlugin,
   createServerApp,
   createWsServerPlugin,
-  newRid,
   type LogPluginOptions,
+  newRid,
 } from "../../src/mod.ts";
 import { app } from "./app.ts";
-import { defaultConfig, type AppState, type Config } from "./kit.ts";
+import { type AppState, type Config, defaultConfig } from "./kit.ts";
 import { routeTable } from "./routes.ts";
 
 export interface ServerOptions {

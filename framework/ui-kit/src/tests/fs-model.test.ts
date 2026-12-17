@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
+import { DEMOS } from "../templates/flow-studio/demos.ts";
 import {
-  EFFECTS,
   addEdge,
   addNode,
   blankNode,
@@ -8,6 +8,7 @@ import {
   condName,
   condNames,
   defaultMsg,
+  EFFECTS,
   effectDef,
   emptyModel,
   fieldsOf,
@@ -30,15 +31,14 @@ import {
   updateNode,
 } from "../templates/flow-studio/model.ts";
 import {
-  History,
   canRedo,
   canUndo,
   commit,
+  History,
   redo,
   start,
   undo,
 } from "../templates/visual-builder/history.ts";
-import { DEMOS } from "../templates/flow-studio/demos.ts";
 import { Kit, ping } from "./fs-kit.ts";
 
 describe("nodes and edges", () => {

@@ -89,19 +89,36 @@ const VOID = new Set([
 const esc = (s: string): string =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
+// Keep dynamic keys inside comments even if a key contains "-->".
+const anchor = (id: string) => encodeURIComponent(id).replaceAll("-", "%2D");
+
 /** Serializes vnodes to HTML. Block markers are dropped unless asked for. */
 export function toHtml(
   nodes: VNode[],
-  opts: { markers?: boolean } = {},
+  opts: { markers?: boolean; live?: boolean } = {},
 ): string {
   let out = "";
   for (const n of nodes) {
-    if (n.t === "text") out += esc(n.text);
-    else if (n.t === "marker") {
-      if (opts.markers) out += `<!--${n.id}-->`;
+    if (n.t === "text") {
+      out +=
+        opts.live && n.id != null
+          ? `<!--p:${anchor(n.id)}-->${esc(n.text)}<!--/-->`
+          : esc(n.text);
+    } else if (n.t === "marker") {
+      if (opts.live) out += `<!--p:${anchor(n.id)}-->`;
+      else if (opts.markers) out += `<!--${n.id}-->`;
     } else {
       out += `<${n.tag}`;
-      for (const [k, v] of Object.entries(n.attrs)) {
+      let attrs = n.attrs;
+      if (opts.live) {
+        attrs = { ...attrs };
+        if (n.tag === "form" && n.events.submit) attrs.method ??= "post";
+        if (n.id != null) attrs["data-pv"] = n.id;
+        for (const [event, msg] of Object.entries(n.events)) {
+          attrs["data-pv-" + event] = JSON.stringify([msg.id, msg.payload]);
+        }
+      }
+      for (const [k, v] of Object.entries(attrs)) {
         out += ` ${k}="${esc(v).replace(/"/g, "&quot;")}"`;
       }
       out += ">";

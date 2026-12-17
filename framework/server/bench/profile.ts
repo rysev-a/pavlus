@@ -1,6 +1,7 @@
 // node --cpu-prof --cpu-prof-dir=/some/dir bench/profile.ts   (the forked load generator writes a profile too; the server is the one with the lower pid)
 import { fork } from "node:child_process";
 import { dropSchema, pavlusPg, seed } from "./servers.ts";
+
 const url = "postgres://admin@127.0.0.1:54329/postgres";
 const schema = "prof_" + Math.random().toString(36).slice(2, 7);
 await seed(url, schema);

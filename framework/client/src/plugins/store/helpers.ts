@@ -8,6 +8,11 @@ interface ChangeOptions {
   onSuccess?: string;
 }
 
+interface UpdateOptions extends ChangeOptions {
+  /** Existing object or array to draft, relative to this component. */
+  path?: Path;
+}
+
 const success = (options?: ChangeOptions): { onSuccess: string } | object =>
   options?.onSuccess === undefined ? {} : { onSuccess: options.onSuccess };
 
@@ -17,26 +22,44 @@ export interface StoreEffector {
    * Sets the value at `path`, creating missing parents. `options.onSuccess`
    * is the message sent once the value changed (never for a no-op).
    */
-  set(path: Path, value: unknown, options?: ChangeOptions): Of<"set">;
+  set<const O extends ChangeOptions = { onSuccess?: never }>(
+    path: Path,
+    value: unknown,
+    options?: O,
+  ): Of<"set"> & Pick<O, "onSuccess">;
   /** Sets `value` at the state root (same as `set("", value)`). */
-  set(value: unknown, options?: ChangeOptions): Of<"set">;
+  set<const O extends ChangeOptions = { onSuccess?: never }>(
+    value: unknown,
+    options?: O,
+  ): Of<"set"> & Pick<O, "onSuccess">;
   /** Shallow-merges `value` into the object at `path`. */
-  merge(
+  merge<const O extends ChangeOptions = { onSuccess?: never }>(
     path: Path,
     value: Record<string, unknown>,
-    options?: ChangeOptions,
-  ): Of<"merge">;
+    options?: O,
+  ): Of<"merge"> & Pick<O, "onSuccess">;
   /** Shallow-merges `value` into the state root (same as `merge("", ...)`). */
-  merge(value: Record<string, unknown>, options?: ChangeOptions): Of<"merge">;
+  merge<const O extends ChangeOptions = { onSuccess?: never }>(
+    value: Record<string, unknown>,
+    options?: O,
+  ): Of<"merge"> & Pick<O, "onSuccess">;
   /** Removes the value at `path` (an array element is spliced out). */
-  remove(path: Path, options?: ChangeOptions): Of<"remove">;
+  remove<const O extends ChangeOptions = { onSuccess?: never }>(
+    path: Path,
+    options?: O,
+  ): Of<"remove"> & Pick<O, "onSuccess">;
   /**
-   * Rebuilds the state from a recipe over a draft (see `produce`): one
-   * effect, one history entry, one answer — however many fields it touches.
+   * Drafts the component's stored slice or an existing relative `path`.
+   * A missing target is skipped. Each change records one history entry
+   * and sends at most one answer, however many fields it touches.
    * Untouched branches keep their references (structural sharing), and a
    * recipe that changes nothing answers nothing.
    */
-  update<S>(recipe: (draft: S) => void, options?: ChangeOptions): UpdateEffect;
+  update<S>(recipe: (draft: S) => void): UpdateEffect & { onSuccess?: never };
+  update<S, const O extends UpdateOptions = UpdateOptions>(
+    recipe: (draft: S) => void,
+    options?: O,
+  ): UpdateEffect & Pick<O, "onSuccess">;
   /** Reverts the last `steps` recorded changes (default 1). */
   undo(steps?: number): Of<"undo">;
   /** Reverts every change recorded after `timestamp`. */
@@ -88,21 +111,22 @@ export const storeEffector: StoreEffector = {
       ...success(options),
     };
   }) as StoreEffector["merge"],
-  remove: (path, options) => ({
+  remove: ((path: Path, options?: ChangeOptions) => ({
     plugin: "store",
     type: "remove",
     path,
     ...success(options),
-  }),
-  update: <S>(
+  })) as StoreEffector["remove"],
+  update: (<S>(
     recipe: (draft: S) => void,
-    options?: ChangeOptions,
+    options?: UpdateOptions,
   ): UpdateEffect => ({
     plugin: "store",
     type: "update",
+    ...(options?.path === undefined ? {} : { path: options.path }),
     recipe: recipe as (draft: never) => void,
     ...success(options),
-  }),
+  })) as StoreEffector["update"],
   undo: (steps) =>
     steps === undefined
       ? { plugin: "store", type: "undo" }

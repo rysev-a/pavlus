@@ -1,0 +1,514 @@
+import { current, timeline, type State } from "./model.ts";
+import {
+  ancestors,
+  clip,
+  line,
+  matchesPath,
+  sliceOf,
+  stringify,
+  type Recording,
+  type Frame,
+  type Step,
+} from "./recording.ts";
+import { display, pluginName } from "./graph.ts";
+
+const time = (n: number) =>
+  Math.abs(n) <= 8.64e15 ? new Date(n).toISOString().slice(11, 23) : "–";
+const icon = (name: string) => "ico " + name;
+const tabs = [
+  ["flow", "Flow"],
+  ["console", "Console"],
+  ["store", "Store"],
+  ["travel", "Time travel"],
+  ["application", "Application"],
+];
+const views = [
+  ["info", "Info"],
+  ["io", "I/O"],
+  ["messages", "Messages"],
+  ["effects", "Effects"],
+  ["timeline", "Timeline"],
+];
+const indent = (n: number) =>
+  "padding-left:" + Math.min(180, n * 14 + 4) + "px";
+type Row = {
+  key: string;
+  title: string;
+  meta: string;
+  icon: string;
+  full: string;
+  active: boolean;
+  badge: string;
+  pending: boolean;
+  fx: boolean;
+};
+const makeRow = (
+  key: string,
+  name: string,
+  meta: string,
+  glyph: string,
+  active: boolean,
+  badge = "",
+  pending = false,
+  fx = false,
+): Row => ({
+  key,
+  title: name,
+  meta,
+  icon: icon(glyph),
+  full: name,
+  active,
+  badge,
+  pending,
+  fx,
+});
+const first = (step: Step) => step.seq + (step.visits?.length ? "/v0" : "/m");
+const ms = (n?: number) =>
+  n === undefined ? "" : Math.round(n * 10) / 10 + " ms";
+
+function box(
+  key: string,
+  title: string,
+  data: unknown,
+  glyph: string,
+  s: State,
+  depth = 2,
+) {
+  type Line = {
+    path: string;
+    indent: string;
+    plain: boolean;
+    name: string;
+    value: string;
+    kind: string;
+    arrow: string;
+  };
+  const lines: Line[] = [];
+  function render(v: any, name: string, d: number, path: string) {
+    if (lines.length >= 800) return;
+    const obj = !!v && typeof v === "object";
+    const entries = obj ? Object.entries(v) : [];
+    const more = entries.length > 0;
+    const open = more && d < depth !== s.expanded.includes(path);
+    const arr = Array.isArray(v);
+    const summary = arr
+      ? "[" + entries.length + "]"
+      : "{" + entries.length + "}";
+    const raw = obj ? summary : stringify(v);
+    const expandable = more || raw.length > 200;
+    lines.push({
+      path,
+      indent: indent(d),
+      plain: !expandable,
+      name: name ? name + ": " : "",
+      arrow: more ? (open ? "▾" : "▸") : "",
+      kind: obj ? "object" : typeof v,
+      value: s.expanded.includes(path) ? raw : clip(raw, 200),
+    });
+    if (open)
+      for (const [k, val] of entries) {
+        if (lines.length >= 800) break;
+        render(val, k, d + 1, path + "/" + JSON.stringify(k));
+      }
+  }
+  render(data, "", 0, key);
+  if (lines.length >= 800)
+    lines.push({
+      ...lines[0],
+      path: key + "/end",
+      value: "Preview capped at 800 lines. Copy JSON for the full value.",
+      name: "",
+      arrow: "",
+    });
+  return { key, title, data, icon: icon(glyph), lines };
+}
+function ioOf(r: Recording, p: string) {
+  const io = {
+    input: new Map<string, number>(),
+    output: new Map<string, number>(),
+  };
+  for (const step of r.steps)
+    for (const v of step.visits ?? []) {
+      if (
+        v.path !== p &&
+        !(
+          r.info.eachGroups?.includes(p) &&
+          matchesPath(v.path, p) &&
+          v.path.split(".").length === p.split(".").length + 1
+        )
+      )
+        continue;
+      if (v.kind === "in")
+        io.input.set(v.message.id, (io.input.get(v.message.id) ?? 0) + 1);
+      else
+        for (const e of v.effects)
+          io.output.set(line(e), (io.output.get(line(e)) ?? 0) + 1);
+    }
+  const cached = r.io?.[p];
+  return {
+    input: io.input.size ? Object.fromEntries(io.input) : (cached?.input ?? []),
+    output: io.output.size
+      ? Object.fromEntries(io.output)
+      : (cached?.output ?? []),
+  };
+}
+
+export function present(s: State) {
+  const r = current(s);
+  const all = timeline(s),
+    f = all[s.cursor],
+    step = f?.step;
+  const fx = f?.index === undefined ? undefined : step?.effects[f.index];
+  const flow = s.tab === "flow",
+    application = s.tab === "application",
+    consolePage = s.tab === "console",
+    storePage = s.tab === "store" || s.tab === "travel";
+  const p = s.component;
+  const keys = r?.info.compKeys ?? {};
+  function nearestKey(path: string): string {
+    while (path) {
+      if (Object.hasOwn(keys, path)) return keys[path];
+      path = path.split(".").slice(0, -1).join(".");
+    }
+    return "";
+  }
+  const stateKey = nearestKey(p);
+  const rows: Row[] = [],
+    links: Row[] = [];
+  const steps = r?.steps ?? [];
+  const history = r?.history ?? [],
+    future = r?.future ?? [];
+  const target = s.change ?? history.length - 1;
+  const historyRows = [...history, ...future];
+  const past = historyRows[target];
+  const selectedLink = past?.seq
+    ? steps.find((st) => st.seq === past.seq)
+    : undefined;
+  const preview = s.mode !== "Live" && s.change !== null;
+  const snapshot = preview ? selectedLink?.after : r?.state;
+  const q = s.query.trim().toLowerCase();
+  const accepts = (...args: unknown[]) =>
+    !q || args.join(" ").toLowerCase().includes(q);
+  const visible = (st: Step) =>
+    !p || st.comps?.some((key) => matchesPath(key, p));
+  if (!storePage) {
+    for (const st of steps) {
+      if (!visible(st)) continue;
+      const matched = accepts(
+        st.message.id,
+        st.from,
+        q ? stringify(st.message.payload) : "",
+      );
+      const isCurrent = step?.seq === st.seq;
+      const sender = st.from || "page";
+      const row = makeRow(
+        first(st),
+        st.message.id,
+        pluginName(sender) + "  ·  " + time(st.time),
+        sender === "http" ? "http" : sender === "store" ? "store" : "message",
+        !!isCurrent && (!consolePage || !fx),
+        String(st.effects.length),
+      );
+      if (matched && (!s.plugin || s.plugin === sender)) rows.push(row);
+      if (application && s.appView === "messages") links.push(row);
+      if (consolePage || (application && s.appView === "effects"))
+        for (const e of st.effects) {
+          if (p && e.scope && !matchesPath(e.scope, p)) continue;
+          if (s.plugin && s.plugin !== e.plugin) continue;
+          if (!matched && !accepts(line(e), e.summary)) continue;
+          const item = makeRow(
+            e.uid,
+            line(e),
+            clip(e.summary, 65),
+            "corner",
+            fx?.uid === e.uid,
+            ms(e.wait ?? e.dur),
+            false,
+            true,
+          );
+          if (consolePage) rows.push(item);
+          else links.push(item);
+        }
+    }
+  }
+  if (storePage || (application && s.appView === "timeline")) {
+    historyRows.forEach((h, i) => {
+      if (
+        h &&
+        stateKey &&
+        !matchesPath(h.path, stateKey) &&
+        !matchesPath(stateKey, h.path)
+      )
+        return;
+      const row = makeRow(
+        "h" + i,
+        h?.path || (h ? "State root" : "Redo"),
+        h ? h.type + " · " + time(h.time) : "Restore change",
+        "dot",
+        i === target,
+        i === history.length - 1 ? "Now" : "",
+        i >= history.length,
+      );
+      if (storePage) rows.push(row);
+      else links.push(row);
+    });
+  }
+  const components = r
+    ? ["", ...r.info.components].map((path) => {
+        const title = path ? display(r, path) : r.info.name;
+        const leaf = !r.info.components.some(
+          (v) => v !== path && matchesPath(v, path),
+        );
+        const open = !s.collapsed.includes(path);
+        return {
+          path,
+          title: title + (r.info.cycles?.[path] !== undefined ? " ↻" : ""),
+          active: path === p,
+          indent: indent(path ? path.split(".").length : 0),
+          leaf,
+          open,
+          closed: !open,
+        };
+      })
+    : [];
+  const tree = components.filter(
+    (n) => !s.collapsed.some((k) => k !== n.path && matchesPath(n.path, k)),
+  );
+  const centerBoxes: ReturnType<typeof box>[] = [],
+    boxes: ReturnType<typeof box>[] = [];
+  const add = (name: string, value: unknown, glyph: string, depth = 2) =>
+    boxes.push(box("r" + boxes.length, name, value, glyph, s, depth));
+  const center = (name: string, value: unknown, depth = 4) =>
+    centerBoxes.push(
+      box("c" + centerBoxes.length, name, value, "store", s, depth),
+    );
+  const path = s.selected ?? f?.path ?? "";
+  const isPlugin = path.startsWith("@");
+  const plugin = isPlugin
+    ? path.slice(1)
+    : s.selected === null
+      ? fx?.plugin
+      : undefined;
+  const selEffect = isPlugin
+    ? step?.effects.find((e) => e.plugin === plugin)
+    : plugin
+      ? fx
+      : undefined;
+  const name = r ? display(r, path) : "";
+  let kind: string = plugin
+    ? "Plugin"
+    : s.selected !== null
+      ? "Component"
+      : (f?.phase ?? "Component");
+  let title = plugin ? pluginName(plugin) : name;
+  let subtitle = plugin
+    ? (selEffect?.type ?? "Available plugin")
+    : path || "Application";
+  const chain = step && r ? ancestors(r, step) : [];
+  const inEvent = step?.visits?.find((v) => v.kind === "in" && v.path === path);
+  const outEvent = step?.visits?.find(
+    (v) => v.kind === "out" && v.path === path,
+  );
+  const input = inEvent?.kind === "in" ? inEvent : undefined;
+  const output = outEvent?.kind === "out" ? outEvent.effects : undefined;
+  const details = s.why && !application && !storePage;
+  let pageTitle = step?.message.id ?? "Message";
+  if (r) {
+    if (storePage) {
+      pageTitle = s.tab === "store" ? "Store snapshot" : "Time travel";
+      title = past?.path || "State root";
+      kind = target >= history.length ? "Redoable" : "Store change";
+      subtitle =
+        past?.msgId || (past ? "Direct store effect" : "No selected change");
+      if (s.tab === "travel" && selectedLink) {
+        const root = selectedLink.visits?.find(
+          (v) => v.path === "" && v.kind === "in",
+        );
+        const key = stateKey || past?.path || "";
+        if (root?.kind === "in")
+          center("Before · " + (key || "root"), sliceOf(root.state, key));
+        center("After · " + (key || "root"), sliceOf(selectedLink.after, key));
+      } else
+        center(
+          stateKey || (preview ? "Recorded state" : "State"),
+          preview && snapshot === undefined
+            ? "This snapshot is outside the recording"
+            : sliceOf(snapshot, stateKey),
+        );
+      add("Selected change", past ?? "Select a change", "store", 3);
+      if (past?.msgId) add("Message", past.msgId, "message");
+    } else if (application) {
+      pageTitle = display(r, p);
+      kind = "Component";
+      title = pageTitle;
+      subtitle = p || "Application";
+      center("State · " + (stateKey || "root"), sliceOf(r.state, stateKey));
+      if (s.appView === "io") {
+        centerBoxes.length = 0;
+        const calls = ioOf(r, p);
+        center("Messages received", calls.input);
+        center("Effects returned", calls.output);
+      }
+      add("Path", p || "root", "module");
+      add("State key", stateKey || "root", "store");
+      add("Plugins", r.info.plugins, "plugin");
+    } else {
+      if (consolePage && step) {
+        pageTitle = fx ? line(fx) : step.message.id;
+        center(fx ? "Effect" : "Message", fx ?? step.message);
+        if (!fx) center("Effects", step.effects);
+      }
+      if (plugin) {
+        const writes = step?.effects.filter((e) => e.plugin === plugin) ?? [];
+        add(
+          "Effect",
+          selEffect?.detail ?? writes.map((e) => e.detail),
+          "plugin",
+          3,
+        );
+        if (selEffect) {
+          add(
+            "Context",
+            {
+              scope: selEffect.scope || "root",
+              duration: ms(selEffect.dur),
+              ...(selEffect.wait !== undefined && { wait: ms(selEffect.wait) }),
+            },
+            "context",
+          );
+          add(
+            "Replies",
+            steps
+              .filter((x) => x.cause === selEffect.uid)
+              .map((x) => x.message),
+            "output",
+            3,
+          );
+        }
+      } else {
+        add(
+          "Input",
+          input?.message ??
+            (!step?.visits?.length ? step?.message : "No message in this step"),
+          "input",
+          3,
+        );
+        add(
+          "Local state",
+          input ? input.state : sliceOf(r.state, nearestKey(path)),
+          "context",
+          2,
+        );
+        add("Output", output ?? (!path ? step?.effects : []), "output", 3);
+      }
+      if (step?.after !== undefined) add("State after", step.after, "store");
+    }
+  }
+  const last = Math.max(0, all.length - 1);
+
+  return {
+    ...s,
+    flow,
+    application,
+    consolePage,
+    storePage,
+    notFlow: !flow,
+    empty: !r,
+    live: s.mode === "Live",
+    pausedLive: s.mode === "Live" && !s.follow && flow,
+    showLeft: s.drawer === "left",
+    showRight: s.drawer === "right",
+    status: s.mode,
+    hideLeft: !s.left,
+    hideRight: !s.right,
+    welcome:
+      s.mode === "Connecting"
+        ? "Waiting for a Pavlus app"
+        : "No recording selected",
+    guide:
+      "const debug = createPavlusDebug({ app: root })\nconst plugins = [store, dom, debug.plugin]\ndebug.watch(plugins)\ncreateApp({ app: root, plugins, onStep: debug.onStep })",
+    tabs: tabs.map(([id, name]) => ({
+      id,
+      name,
+      selected: id === s.tab,
+      icon: icon(id),
+    })),
+    apps: s.records.map((a) => ({
+      id: a.info.id,
+      label: a.info.name === a.info.id ? a.info.name : a.info.id,
+      selected: r === a,
+    })),
+    listTitle: consolePage ? "Console" : "Messages",
+    treeCount: components.length,
+    tree,
+    components: components.map((c) => ({
+      ...c,
+      title: c.path || "All components",
+    })),
+    showFilter: !flow && components.length > 1,
+    plugins: ["", "page", ...(r?.info.plugins ?? [])].map((id) => ({
+      id,
+      name: id ? pluginName(id) : "All plugins",
+      selected: id === s.plugin,
+    })),
+    changes: history.length,
+    count: rows.length,
+    rows: rows.slice(-s.limit),
+    more: rows.length > s.limit,
+    noRows: !rows.length,
+    noMatches: storePage ? "No changes yet" : "No matching messages",
+    dropped: r?.dropped ? `${r.dropped} earlier events omitted` : "",
+    noUndo: s.mode === "Live" ? !history.length : target <= 0,
+    noRedo: s.mode === "Live" ? !future.length : target >= history.length - 1,
+    offline: s.mode !== "Live",
+    phase: f?.phase ?? "Idle",
+    returning: f?.phase === "Bubble" || f?.phase === "Plugin",
+    action: f?.label || "Waiting for messages",
+    counter: all.length ? `${s.cursor + 1} / ${all.length}` : "0 / 0",
+    last,
+    atStart: s.cursor === 0,
+    atEnd: s.cursor === last,
+    noSteps: !all.length,
+    paused: !s.playing,
+    playTitle: s.playing ? "Pause" : "Play",
+    rates: [0.25, 0.5, 1, 1.5, 2, 4].map((rate) => ({
+      name: rate + "×",
+      rate,
+      selected: rate === s.speed,
+    })),
+    progress: "--done:" + (100 * s.cursor) / (last || 1) + "%",
+    zoom: s.zoom + "%",
+    appViews: views.map(([id, label]) => ({
+      id,
+      label,
+      active: s.appView === id,
+    })),
+    pageTitle,
+    links,
+    noLinks: !links.length,
+    showLinks: application && !["info", "io"].includes(s.appView),
+    timing: flow || consolePage ? ms(selEffect?.wait ?? selEffect?.dur) : "",
+    kind,
+    title,
+    subtitle,
+    boxes,
+    centerBoxes,
+    showWhy: !!step && !application && !storePage,
+    why: details,
+    details: !details,
+    chain: chain.map(({ step, effect }) => ({
+      key: effect.uid,
+      title: step.message.id,
+      meta: line(effect) + " · " + (effect.scope || "root"),
+    })),
+    origin: (chain.at(-1)?.step ?? step)?.cause
+      ? "Earlier cause outside recording"
+      : "Start of observed chain",
+    canFollow: !!(
+      application ||
+      (consolePage && step) ||
+      (storePage && selectedLink)
+    ),
+    selectedLink: selectedLink ? first(selectedLink) : undefined,
+  };
+}

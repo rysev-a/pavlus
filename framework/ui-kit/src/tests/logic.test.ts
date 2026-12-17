@@ -7,8 +7,8 @@ import {
   titleOf,
 } from "../lib/calendar.ts";
 import { areaOf, barsOf } from "../pages/chart/chart.ts";
-import { derive } from "../pages/data-table/data-table.ts";
 import { filter } from "../pages/command/command.ts";
+import { derive } from "../pages/data-table/data-table.ts";
 import { itemsOf } from "../pages/pagination/pagination.ts";
 import { stack, type Toast } from "../pages/sonner/sonner.ts";
 import { entries, navOf } from "../registry.ts";

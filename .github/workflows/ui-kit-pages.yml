@@ -1,27 +1,33 @@
-# Builds the ui-kit (every shadcn component as a pavlus template) and publishes
-# it on GitHub Pages at /<repo>/, with the documentation (docs/site) under
-# /<repo>/docs/, and the Rubik's cube demo under /<repo>/rubik/. Pull requests only build and test; the deploy runs on main.
-#
-# One-time setup: Settings -> Pages -> Build and deployment -> Source:
-# "GitHub Actions".
-name: ui-kit pages
+name: Pavlus site
 
 on:
   push:
     branches: [main]
     paths:
-      - "framework/ui-kit/**"
       - "framework/**"
       - "applications/rubik/**"
-      - "docs/site/*.html"
+      - "docs/site/**"
+      - "docs/diagrams/data-flow.svg"
+      - "applications/flow-example/**"
+      - "applications/wasm-suite/server/src/**"
+      - "applications/wasm-suite/browser/**"
+      - "applications/wasm-suite/views/templates/**"
+      - "applications/orbit/server/**"
+      - "applications/diagram-programming/app/**"
       - "package-lock.json"
       - ".github/workflows/ui-kit-pages.yml"
   pull_request:
     paths:
-      - "framework/ui-kit/**"
       - "framework/**"
       - "applications/rubik/**"
-      - "docs/site/*.html"
+      - "docs/site/**"
+      - "docs/diagrams/data-flow.svg"
+      - "applications/flow-example/**"
+      - "applications/wasm-suite/server/src/**"
+      - "applications/wasm-suite/browser/**"
+      - "applications/wasm-suite/views/templates/**"
+      - "applications/orbit/server/**"
+      - "applications/diagram-programming/app/**"
       - "package-lock.json"
       - ".github/workflows/ui-kit-pages.yml"
   workflow_dispatch:
@@ -44,7 +50,13 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - run: rustup target add wasm32-unknown-unknown
       - run: npm ci
+      - run: npm run typecheck --workspace @pavlus/docs
+      - run: npm test --workspace @pavlus/docs
+      - run: npm run debug:build
+      - run: npm run docs:build
+      - run: node docs/site/scripts/check-anchors.ts
       - run: npm run typecheck --workspace @pavlus/ui-kit
       - run: npm test --workspace @pavlus/ui-kit
       - name: Build for the project site (/<repo>/)

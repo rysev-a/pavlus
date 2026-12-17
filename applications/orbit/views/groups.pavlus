@@ -1,0 +1,33 @@
+div.line.heading
+  h1 Communities
+  button.btn(@click=new) Create group
+if create
+  form.card.pad.stack(@submit.prevent=group)
+    label Group name
+      input(name="name" required maxlength="50")
+    label Description
+      input(name="about" required maxlength="240")
+    label Cover photo
+      select(name="photo")
+        for opt in choices
+          option(value=opt.name) {opt.name}
+    div.actions
+      button.btn Create
+      button.muted(type="button" @click=new) Cancel
+div.tabs
+  a(href="/groups" class:active=all) Discover
+  a(href="/groups?tab=mine" class:active=mine) My communities
+if empty
+  section.card.empty Join a community to see it here.
+for g in list key g.id
+  section.card.person.group
+    a(href=g.url)
+      img.avatar(src=g.src alt="")
+    div.grow
+      a.name(href=g.url) {g.name}
+      small {g.total}
+      p {g.about}
+    if g.joined
+      button.muted(@click=leave(g.id)) Leave
+    else
+      button.btn(@click=join(g.id)) Join

@@ -2,8 +2,8 @@ import { describe, expect, test } from "vitest";
 import { compileToView } from "../compiler/mod.ts";
 import type { Effect, Message } from "../core/types.ts";
 import { DomPlugin } from "../plugins/dom/mod.ts";
-import { Component, toHandler } from "./mod.ts";
 import type { Patch } from "../runtime/vnode.ts";
+import { Component, toHandler } from "./mod.ts";
 
 // The grandchild: a mini-application that paints itself — a write answers
 // "paint", the handler diffs its own state and hands over target-less patches.
@@ -78,7 +78,10 @@ describe("boundaries: sinking messages slice the state, bubbling effects get enr
     const h = toHandler(new Root());
     const prev = { c: { title: "t", g: { n: 1 } }, other: true };
     const next = { c: { title: "t", g: { n: 2 } }, other: false };
-    const effects = h({ id: "c.g.paint", payload: { prev, next } }, next);
+    const effects = h(
+      { id: "c.g.paint", origin: "store", payload: { prev, next } },
+      next,
+    );
 
     const update = effects.find(
       (e) => e.plugin === "dom" && e.type === "update",
@@ -174,7 +177,10 @@ table
         { id: "b", on: true },
       ],
     };
-    const effects = h({ id: "row.b.paint", payload: { prev, next } }, next);
+    const effects = h(
+      { id: "row.b.paint", origin: "store", payload: { prev, next } },
+      next,
+    );
 
     const update = effects.find(
       (e) => e.plugin === "dom" && e.type === "update",

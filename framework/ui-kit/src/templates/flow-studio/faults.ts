@@ -1,11 +1,11 @@
 // Fault injection: the faults of a scenario, the toggles of the run bar (chips) and
 // the toggles on a plugin hop. Pure: model in, model out.
 import {
+  errorCodeIn,
   type Fault,
   type FaultKind,
-  type Model,
-  errorCodeIn,
   findNode,
+  type Model,
 } from "./model.ts";
 import { flatten } from "./modules.ts";
 

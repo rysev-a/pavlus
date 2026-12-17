@@ -1,22 +1,23 @@
 // The Checks tab: a linter on the design. Pure: the model in, a list of issues out.
 // Each issue can name a node or an edge, so the tab can focus it on the canvas.
+
+import { checkCode } from "./code.ts";
 import {
-  type FlowEdge,
-  type FlowNode,
-  type Model,
-  type ModuleDef,
-  type PluginManifest,
   condHolds,
   condName,
-  isExprCond,
   effectDefIn,
+  type FlowEdge,
+  type FlowNode,
   findDef,
   findNode,
   inEdges,
+  isExprCond,
   laneOf,
+  type Model,
+  type ModuleDef,
   outEdges,
+  type PluginManifest,
 } from "./model.ts";
-import { checkCode } from "./code.ts";
 import { flatten } from "./modules.ts";
 
 export type Severity = "error" | "warn" | "info";

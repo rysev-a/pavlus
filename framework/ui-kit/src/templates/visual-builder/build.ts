@@ -1,8 +1,9 @@
 // Small helpers that build models by hand: the section library and the demos.
 import {
   type Action,
-  type El,
+  blankField,
   ELEMENTS,
+  type El,
   type ElType,
   type EventName,
   type FormField,
@@ -12,7 +13,6 @@ import {
   type Section,
   type SectionKind,
   type StateKey,
-  blankField,
 } from "./model.ts";
 
 export interface Opts {

@@ -1,8 +1,9 @@
 import { describe, expect, test } from "vitest";
 import {
-  MESSAGE_BUDGET,
+  defaultRequests,
   fill,
   literal,
+  MESSAGE_BUDGET,
   outcomes,
   ridsOf,
   rngOf,
@@ -11,7 +12,6 @@ import {
   tokensAt,
   traceText,
   variantsOf,
-  defaultRequests,
 } from "../templates/flow-studio/engine.ts";
 import {
   type Fault,

@@ -1,0 +1,23 @@
+{
+  "name": "visual-programming",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Visual Programming: pure functions on a fullscreen plot — numbers and lists, sum and multiply, map/filter/sort pipelines — shown as the Lisp program they are",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@pavlus/client": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.5",
+    "vitest": "^5.0.5"
+  }
+}

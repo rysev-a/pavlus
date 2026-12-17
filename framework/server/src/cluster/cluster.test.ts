@@ -1,9 +1,9 @@
 // The real thing, spawned: a fixture boots 2 workers on one port; we check
 // both serve, a killed worker is replaced, and SIGTERM drains and exits 0.
 
-import { spawn, type ChildProcess } from "node:child_process";
-import { createServer, type AddressInfo } from "node:net";
+import { type ChildProcess, spawn } from "node:child_process";
 import { request } from "node:http";
+import { type AddressInfo, createServer } from "node:net";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";

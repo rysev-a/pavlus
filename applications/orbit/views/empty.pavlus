@@ -1,0 +1,4 @@
+div.card.empty
+  h1 Page unavailable
+  p This page may have moved or been deleted.
+  a.btn(href="/") Back to feed

@@ -426,10 +426,7 @@ export const allEntries: Entry[] = [...entries, ...blocks, ...templates];
 export interface MenuItem {
   path: string;
   title: string;
-  /** The section it opens; a link to a page outside the app has none. */
-  section?: Section;
-  /** A page of the site that is not part of the app: a plain link, no routing. */
-  external?: true;
+  section: Section;
 }
 
 export const MENU: MenuItem[] = [
@@ -437,8 +434,6 @@ export const MENU: MenuItem[] = [
   { path: "/blocks", title: "Blocks", section: "blocks" },
   { path: "/templates", title: "Templates", section: "templates" },
   { path: "/theming", title: "Theming", section: "theming" },
-  // the documentation is a site of its own, built from docs/site
-  { path: "/docs/", title: "Docs", external: true },
   { path: "/engine", title: "Template engine", section: "engine" },
 ];
 
@@ -449,8 +444,7 @@ export interface MenuLink {
   href: string;
   /** The item's section is the one shown. */
   active: boolean;
-  /** A page outside the app: a plain link. */
-  external: boolean;
+  current: "page" | null;
 }
 
 /** Pure: the menu's links, with the addresses and the open section worked out. */
@@ -462,9 +456,9 @@ export function menuLinksOf(
   return menu.map((m) => ({
     path: m.path,
     title: m.title,
-    href: `${root}${m.path}`,
+    href: root + m.path,
     active: m.section === section,
-    external: m.external === true,
+    current: m.section === section ? "page" : null,
   }));
 }
 

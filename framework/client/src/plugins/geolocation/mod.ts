@@ -1,3 +1,4 @@
+import { scopedResources } from "../scoped.ts";
 import type { Plugin } from "../../core/types.ts";
 import { distance, type LatLng } from "./geo.ts";
 
@@ -176,17 +177,9 @@ export function createGeolocationPlugin(
       : ((globalThis as any).navigator as GeoNavigatorLike | undefined);
   const geo = (): GeolocationLike | undefined => nav()?.geolocation;
 
-  const watches = new Map<string, () => void>();
-  const fences = new Map<string, () => void>();
-  const observers = new Map<string, () => void>();
-
-  const stop = (m: Map<string, () => void>, id: string): void => {
-    m.get(id)?.();
-    m.delete(id);
-  };
-  const stopAll = (m: Map<string, () => void>): void => {
-    for (const id of [...m.keys()]) stop(m, id);
-  };
+  const watches = scopedResources<() => void>((off) => off());
+  const fences = scopedResources<() => void>((off) => off());
+  const observers = scopedResources<() => void>((off) => off());
 
   const watchPosition = (
     g: GeolocationLike,
@@ -224,11 +217,12 @@ export function createGeolocationPlugin(
           return;
         }
         case "watch": {
-          stop(watches, effect.id);
+          watches.remove(ctx, effect.id);
           const g = geo();
           if (!g) return send(effect.onError, UNSUPPORTED);
           try {
             watches.set(
+              ctx,
               effect.id,
               watchPosition(
                 g,
@@ -243,15 +237,16 @@ export function createGeolocationPlugin(
           return;
         }
         case "clearWatch":
-          return stop(watches, effect.id);
+          return watches.remove(ctx, effect.id);
         case "geofence": {
-          stop(fences, effect.id);
+          fences.remove(ctx, effect.id);
           const g = geo();
           if (!g) return send(effect.onError, UNSUPPORTED);
           const hysteresis = effect.hysteresis ?? effect.radius * 0.1;
           let inside: boolean | null = null;
           try {
             fences.set(
+              ctx,
               effect.id,
               watchPosition(
                 g,
@@ -284,11 +279,11 @@ export function createGeolocationPlugin(
           return;
         }
         case "clearGeofence":
-          return stop(fences, effect.id);
+          return fences.remove(ctx, effect.id);
         case "clearAll":
-          stopAll(watches);
-          stopAll(fences);
-          stopAll(observers);
+          watches.clear(ctx);
+          fences.clear(ctx);
+          observers.clear(ctx);
           return;
         case "permission": {
           const q = nav()?.permissions?.query;
@@ -306,12 +301,12 @@ export function createGeolocationPlugin(
           return;
         }
         case "observePermission": {
-          stop(observers, effect.id);
+          observers.remove(ctx, effect.id);
           const q = nav()?.permissions?.query;
           if (!q) return send(effect.onChange, "unsupported");
           let cancelled = false;
           let detach = (): void => {};
-          observers.set(effect.id, () => {
+          observers.set(ctx, effect.id, () => {
             cancelled = true;
             detach();
           });
@@ -340,16 +335,16 @@ export function createGeolocationPlugin(
           return;
         }
         case "unobservePermission":
-          return stop(observers, effect.id);
+          return observers.remove(ctx, effect.id);
       }
     },
-    watches: () => [...watches.keys()],
-    geofences: () => [...fences.keys()],
-    permissionObservers: () => [...observers.keys()],
+    watches: watches.ids,
+    geofences: fences.ids,
+    permissionObservers: observers.ids,
     dispose() {
-      stopAll(watches);
-      stopAll(fences);
-      stopAll(observers);
+      watches.dispose();
+      fences.dispose();
+      observers.dispose();
     },
   };
 }
@@ -360,6 +355,6 @@ function normalizePermission(s: string): GeoPermission {
     : "unsupported";
 }
 
-export { geolocationEffector } from "./helpers.ts";
-export type { GeolocationEffector } from "./helpers.ts";
 export * as geo from "./geo.ts";
+export type { GeolocationEffector } from "./helpers.ts";
+export { geolocationEffector } from "./helpers.ts";

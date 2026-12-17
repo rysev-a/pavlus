@@ -2,24 +2,24 @@
 // the path of an edge, the auto-layout, the viewport (zoom and pan) and the keyboard
 // navigation between nodes. Pure: the model in, numbers out.
 import {
+  bandOf,
+  defOf,
   type EdgeKind,
+  EXTERNAL_OF,
+  externalIn,
   type FlowEdge,
   type FlowNode,
   type Frame,
-  type Lane,
-  type Model,
-  type ModuleDef,
-  EXTERNAL_OF,
-  type PluginManifest,
-  externalIn,
-  type LaneDef,
-  NODE_H,
-  NODE_W,
-  bandOf,
-  defOf,
   findNode,
+  type Lane,
+  type LaneDef,
   laneOf,
   lanesOf,
+  type Model,
+  type ModuleDef,
+  NODE_H,
+  NODE_W,
+  type PluginManifest,
 } from "./model.ts";
 
 /** the width of the lane labels on the left */

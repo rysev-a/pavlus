@@ -1,0 +1,19 @@
+nav.menu(aria-label="Main")
+  for n in nav
+    a.item(href=n.url aria-label=n.label class:active=n.active)
+      i(data-i=n.icon)
+      span {n.label}
+      if n.count
+        b.count {n.count}
+  a.item(href="/settings")
+    i(data-i="settings")
+    span Settings
+div.mine
+  h3 My communities
+  for g in mine key g.id
+    a.item(href=g.url)
+      img(src=g.src alt="")
+      span {g.name}
+  a.item.link(href="/groups")
+    i(data-i="plus")
+    span Discover more

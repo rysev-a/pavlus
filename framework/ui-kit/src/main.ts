@@ -2,13 +2,16 @@ import "./styles.css";
 import "./design.css";
 import "./kit.css";
 import "./engine/engine.css";
+import "../../../docs/site/frontend/navigation.css";
 
 // the stylesheet of a block or a template sits in its folder: `<slug>.css`
 import.meta.glob("./{blocks,templates}/*/*.css", { eager: true });
 
-import { createApp, paintOnWrite } from "@pavlus/client";
+import { createApp, type Plugin, paintOnWrite } from "@pavlus/client";
 import {
+  createDocumentPlugin,
   createHttpPlugin,
+  createLocalStoragePlugin,
   createRouterPlugin,
   createStorePlugin,
   createSvgPlugin,
@@ -21,7 +24,6 @@ import { createEnginePlugin } from "./engine/engine-plugin.ts";
 import { createExportPlugin } from "./export.ts";
 import { createFilesPlugin } from "./files.ts";
 import { createIdbPlugin } from "./idb.ts";
-import { createLocalPlugin } from "./local.ts";
 import { createRandomPlugin } from "./random.ts";
 import { createSourcePlugin } from "./source.ts";
 import { createThemePlugin, initialLook } from "./theme.ts";
@@ -30,13 +32,37 @@ import { createThemePlugin, initialLook } from "./theme.ts";
 // touches the outside world is a plugin, wired here, and what the page knows
 // about its surroundings (base path, preferred theme, screen width) goes in
 // as data.
-const root = rootOf(import.meta.env.BASE_URL);
+const siteUrl = import.meta.env.BASE_URL;
+const root = rootOf(siteUrl) + "/ui-kit";
+const compact = window.matchMedia("(max-width: 800px)");
+
+// The header stays in place. Route changes scroll only the page below it.
+function createLayoutPlugin(): Plugin {
+  const controller = new AbortController();
+  return {
+    name: "layout",
+    init({ dispatch }) {
+      compact.addEventListener(
+        "change",
+        ({ matches }) => dispatch({ id: "layoutChanged", payload: matches }),
+        { signal: controller.signal },
+      );
+    },
+    handle({ type }) {
+      if (type !== "scrollToTop") return;
+      const pane = document.querySelector(".ui-shell-body");
+      if (pane) pane.scrollTop = 0;
+    },
+    dispose: () => controller.abort(),
+  };
+}
 
 export const store = createStorePlugin<AppState>(
   initialState({
+    siteUrl,
     root,
     look: initialLook(),
-    compact: window.matchMedia("(max-width: 800px)").matches,
+    compact: compact.matches,
   }),
 );
 
@@ -55,11 +81,13 @@ export const app = createApp<AppState>({
     createSourcePlugin(),
     createExportPlugin(),
     createIdbPlugin(),
-    createLocalPlugin(),
+    createLocalStoragePlugin(),
+    createDocumentPlugin(),
     createSvgPlugin(),
     createFilesPlugin(),
     createEnginePlugin(),
     createThemePlugin(),
+    createLayoutPlugin(),
   ],
   mount: "#app",
 });

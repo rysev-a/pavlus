@@ -1,3 +1,4 @@
+import { scopedResources } from "../scoped.ts";
 import type { Plugin } from "../../core/types.ts";
 
 /** Normalized failure shape for every effect of this plugin. */
@@ -289,8 +290,11 @@ export function createServiceWorkerPlugin(
   };
 
   const regs = new Map<string, RegistrationLike>();
-  const observers = new Map<string, Observer>();
-  const onlines = new Map<string, () => void>();
+  const observers = scopedResources<Observer>((o) => {
+    o.detachReg();
+    o.detach();
+  });
+  const onlines = scopedResources<() => void>((off) => off());
   let gen = 0;
 
   const stateOf = (
@@ -326,18 +330,6 @@ export function createServiceWorkerPlugin(
     };
     if (extra.event) s.event = extra.event;
     return s;
-  };
-
-  const stopObserver = (id: string): void => {
-    const o = observers.get(id);
-    if (!o) return;
-    observers.delete(id);
-    o.detachReg();
-    o.detach();
-  };
-  const stopOnline = (id: string): void => {
-    onlines.get(id)?.();
-    onlines.delete(id);
   };
 
   const getReg = async (id?: string): Promise<RegistrationLike | undefined> =>
@@ -466,7 +458,7 @@ export function createServiceWorkerPlugin(
           return;
         }
         case "observe": {
-          stopObserver(effect.id);
+          observers.remove(ctx, effect.id);
           const sw = swc();
           if (!sw) return; // nothing to observe
           const regId = effect.registration ?? DEFAULT;
@@ -532,23 +524,23 @@ export function createServiceWorkerPlugin(
             sw.removeEventListener?.("controllerchange", onController);
             sw.removeEventListener?.("message", onMsg);
           };
-          observers.set(effect.id, o);
+          observers.set(ctx, effect.id, o);
           const known = regs.get(regId);
           if (known) o.attach(known);
           else
             Promise.resolve()
               .then(() => sw.getRegistration())
               .then((reg) => {
-                if (reg && observers.get(effect.id) === o && !o.attached)
+                if (reg && observers.get(ctx, effect.id) === o && !o.attached)
                   o.attach(reg);
               })
               .catch(() => {});
           return;
         }
         case "unobserve":
-          return stopObserver(effect.id);
+          return observers.remove(ctx, effect.id);
         case "online": {
-          stopOnline(effect.id);
+          onlines.remove(ctx, effect.id);
           const now = (): boolean => isOnline() ?? true;
           send(effect.onChange, now());
           const t = evTarget();
@@ -557,14 +549,14 @@ export function createServiceWorkerPlugin(
           const off = (): void => send(effect.onChange, false);
           t.addEventListener("online", on);
           t.addEventListener("offline", off);
-          onlines.set(effect.id, () => {
+          onlines.set(ctx, effect.id, () => {
             t.removeEventListener("online", on);
             t.removeEventListener("offline", off);
           });
           return;
         }
         case "unobserveOnline":
-          return stopOnline(effect.id);
+          return onlines.remove(ctx, effect.id);
         case "cachePut": {
           const cs = needCaches(effect);
           if (!cs) return;
@@ -657,12 +649,12 @@ export function createServiceWorkerPlugin(
       }
     },
     registrations: () => [...regs.keys()],
-    observers: () => [...observers.keys()],
-    onlineObservers: () => [...onlines.keys()],
+    observers: observers.ids,
+    onlineObservers: onlines.ids,
     dispose() {
       gen++;
-      for (const id of [...observers.keys()]) stopObserver(id);
-      for (const id of [...onlines.keys()]) stopOnline(id);
+      observers.dispose();
+      onlines.dispose();
       regs.clear();
     },
   };
@@ -692,7 +684,7 @@ function toResponse(spec: SwResponseSpec, opts: ServiceWorkerPluginOptions) {
   return new R(body ?? null, { status: spec.status ?? 200, headers });
 }
 
-export { serviceWorkerEffector } from "./helpers.ts";
 export type { ServiceWorkerEffector } from "./helpers.ts";
+export { serviceWorkerEffector } from "./helpers.ts";
+export type { CacheStrategy, WorkerSourceOptions } from "./worker-template.ts";
 export { workerSource } from "./worker-template.ts";
-export type { WorkerSourceOptions, CacheStrategy } from "./worker-template.ts";

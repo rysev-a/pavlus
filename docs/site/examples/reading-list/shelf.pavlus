@@ -1,0 +1,8 @@
+import Book from "./book.pavlus"
+section.shelf
+  for row in rows key row.id
+    +Book#book(key=row.id ...row)
+  if loadLabel
+    button.more(@click=load disabled={loading}) {loadLabel}
+  if error
+    p(role="alert") {error}

@@ -8,3 +8,10 @@ export * from "./app.ts";
 export * from "./handler.ts";
 export * from "./store.ts";
 export * from "./types.ts";
+export {
+  markHandled,
+  traceChild,
+  scopeEffect,
+  type Boundary,
+} from "./scope.ts";
+export * from "./typed.ts";

@@ -132,5 +132,5 @@
     <text class="code" x="22" y="203">paint handler   view.diff(prev, next)</text>
     <text class="code back" x="22" y="232">dom/mod.ts      handle() → this.update()</text>
   </g>
-  <text x="800" y="869" text-anchor="middle">Read each stack top to bottom. HTTP and SQL replies start new stacks. The client example uses the diagram-programming API.</text>
+  <text x="800" y="869" text-anchor="middle">Read each stack top to bottom. HTTP and SQL replies start new stacks. Select the diagram to follow each call in the interactive example.</text>
 </svg>

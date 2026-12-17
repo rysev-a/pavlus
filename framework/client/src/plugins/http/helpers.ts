@@ -5,11 +5,13 @@ type Of<T extends HttpEffect["type"]> = Extract<HttpEffect, { type: T }>;
 /** Builders for http effects. */
 export interface HttpEffector {
   /**
-   * Sends a request. `id` is required: a request with the id of a running one
-   * cancels it. Replies as messages `onSuccess` / `onError`.
+   * Requests share a concurrency policy within the same child and ID.
+   * The default is latest. Replies as messages `onSuccess` / `onError`.
    */
-  request(options: Omit<Of<"request">, "plugin" | "type">): Of<"request">;
-  /** Cancels the running request `id`. A cancelled request never replies. */
+  request<const O extends Omit<Of<"request">, "plugin" | "type">>(
+    options: O,
+  ): { plugin: "http"; type: "request" } & O;
+  /** Cancels all running, delayed and queued requests with this local ID. A cancelled request never replies. */
   cancel(id: string): Of<"cancel">;
 }
 

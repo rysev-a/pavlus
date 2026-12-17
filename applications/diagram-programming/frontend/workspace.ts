@@ -1,11 +1,11 @@
 // Where the studios keep their project.
 //
-// Flow Studio and the Visual Builder save the project they edit with the `local`
-// plugin (`local.save(key, text)` / `local.load(key, onSuccess)`: in a template
-// that is localStorage). Here the same two effects are answered by the server:
-// the key says which document of the open project it is (the id of the project is
-// in the address), and the text goes to Postgres through the API. The studios do
-// not know the difference.
+// Flow Studio and the Visual Builder save the project they edit with the
+// localstorage plugin (`storage.save(key, text)` / `storage.load(key, onSuccess)`:
+// in a template that is localStorage). Here the same two effects are answered
+// by the server: the key says which document of the open project it is (the id
+// of the project is in the address), and the text goes to Postgres through the
+// API. The studios do not know the difference.
 //
 // Two more things happen here, because they are about the project and not about
 // one studio:
@@ -17,12 +17,13 @@
 //    for the saves before it.
 //
 // Everything that is not about the project (the clipboard, the keys, the
-// "My library" of plugins) is the ui-kit's own `local` plugin, which this wraps.
+// "My library" of plugins) is the document plugin of @pavlus/client and the
+// dom plugin of @pavlus/client, which the app registers beside this.
 import type { Effect, Plugin } from "@pavlus/client";
 import {
-  createLocalPlugin,
-  type LocalEffect,
-} from "../../../framework/ui-kit/src/local.ts";
+  createLocalStoragePlugin,
+  type LocalStorageEffect,
+} from "@pavlus/client/plugins";
 import { STORAGE_KEY as FLOW_KEY } from "../../../framework/ui-kit/src/templates/flow-studio/flow-studio.ts";
 import { parseProject as parseFlow } from "../../../framework/ui-kit/src/templates/flow-studio/model.ts";
 import { STORAGE_KEY as UI_KEY } from "../../../framework/ui-kit/src/templates/visual-builder/visual-builder.ts";
@@ -102,7 +103,7 @@ export function linked(ui: string | null, flow: string | null): string | null {
 }
 
 export function createWorkspace(opts: WorkspaceOptions = {}): {
-  local: Plugin<LocalEffect, unknown>;
+  storage: Plugin<LocalStorageEffect, unknown>;
   workspace: Plugin<WorkspaceEffect, unknown>;
 } {
   const base = (opts.base ?? "/api").replace(/\/+$/, "");
@@ -118,7 +119,7 @@ export function createWorkspace(opts: WorkspaceOptions = {}): {
       return m ? Number(m[1]) : null;
     });
 
-  const inner = createLocalPlugin();
+  const inner = createLocalStoragePlugin();
   let listener: Dispatch | undefined;
   let onMessage = "";
   const say = (e: SaveEvent): void => listener?.({ id: onMessage, payload: e });
@@ -238,9 +239,8 @@ export function createWorkspace(opts: WorkspaceOptions = {}): {
     e.preventDefault();
   }) as EventListener);
 
-  const local: Plugin<LocalEffect, unknown> = {
-    name: "local",
-    init: (ctx) => inner.init?.(ctx),
+  const storage: Plugin<LocalStorageEffect, unknown> = {
+    name: "localstorage",
     handle(effect, ctx) {
       if (effect.type === "save" && save(effect.key, effect.text)) return;
       if (effect.type === "load" && DOC_OF[effect.key] && idOf() !== null) {
@@ -249,7 +249,6 @@ export function createWorkspace(opts: WorkspaceOptions = {}): {
       }
       return inner.handle(effect, ctx);
     },
-    dispose: (...a) => inner.dispose?.(...a),
   };
 
   const workspace: Plugin<WorkspaceEffect, unknown> = {
@@ -261,5 +260,5 @@ export function createWorkspace(opts: WorkspaceOptions = {}): {
     },
   };
 
-  return { local, workspace };
+  return { storage, workspace };
 }

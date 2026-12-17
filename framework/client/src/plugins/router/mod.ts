@@ -1,3 +1,4 @@
+import { scopedResources } from "../scoped.ts";
 import type { Plugin } from "../../core/types.ts";
 
 export type RouterEffect =
@@ -37,7 +38,7 @@ export function createRouterPlugin(
   opts: RouterOptions = {},
 ): Plugin<RouterEffect, any> {
   const win = opts.window ?? globalThis.window;
-  let stop: (() => void) | undefined;
+  const listeners = scopedResources<() => void>((off) => off());
 
   const where = (): Location => ({
     path: win.location.pathname,
@@ -50,7 +51,7 @@ export function createRouterPlugin(
     handle(effect, ctx) {
       switch (effect.type) {
         case "listen": {
-          stop?.();
+          listeners.remove(ctx, "popstate");
           let last: Location | undefined;
           // A navigation to the very location we are on (the logo while at
           // "/") reports nothing: the route the state holds is already the
@@ -62,7 +63,9 @@ export function createRouterPlugin(
             ctx.dispatch({ id: effect.onChange, payload: at });
           };
           win.addEventListener("popstate", report);
-          stop = () => win.removeEventListener("popstate", report);
+          listeners.set(ctx, "popstate", () =>
+            win.removeEventListener("popstate", report),
+          );
           return report();
         }
         case "navigate":
@@ -77,10 +80,10 @@ export function createRouterPlugin(
       }
     },
     dispose() {
-      stop?.();
+      listeners.dispose();
     },
   };
 }
 
-export { routerEffector } from "./helpers.ts";
 export type { RouterEffector } from "./helpers.ts";
+export { routerEffector } from "./helpers.ts";

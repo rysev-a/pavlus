@@ -4,12 +4,12 @@ import {
   childEnv,
   matchPattern,
   matchRoute,
-  resolveOutlet,
-  routeName,
-  routedState,
   type Route,
   type RouteSpec,
   type Routing,
+  resolveOutlet,
+  routedState,
+  routeName,
 } from "./mod.ts";
 
 const at = (path: string, base = "", params = {}): Route => ({

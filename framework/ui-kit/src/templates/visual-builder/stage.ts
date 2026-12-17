@@ -2,12 +2,14 @@
 // a flat "view" (strings and flags, nothing to compute in the template),
 // worked out from the model, the device, and the state (the initial values on
 // the Design tab, the live ones in Preview). Pure.
+
+import type { UiState } from "./actions.ts";
 import {
-  type Scope,
   evalExpr,
   fill,
   getPath,
   listOf,
+  type Scope,
   scopeOf,
   toText,
   truthy,
@@ -20,10 +22,9 @@ import {
   type El,
   type Model,
   type Page,
-  type Section,
   ROW_PX,
+  type Section,
 } from "./model.ts";
-import type { UiState } from "./actions.ts";
 
 export interface Cell {
   k: string;

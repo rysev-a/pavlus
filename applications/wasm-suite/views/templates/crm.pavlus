@@ -1,0 +1,119 @@
+import Header from "./header.pavlus"
+
++Header#header(...navigation)
+main.workspace
+  div.row.toolrow
+    nav.inline
+      a(href="/crm" class:active=board) Pipeline
+      a(href="/crm/contacts" class:active=contacts) Contacts
+      a(href="/crm/tasks" class:active=tasks) Tasks
+    a.btn.end(href="/crm/new") ＋ New deal
+  if new
+    form.card.stack.narrow(@submit.prevent=create)
+      h1 New deal
+      label Deal name
+        input(name="title" placeholder="Annual plan" required)
+      label Company
+        input(name="company" required)
+      label Contact name
+        input(name="contact" required)
+      label Email
+        input(name="email" type="email" required)
+      label Amount · USD
+        input(name="amount" type="number" min="0" max="9999999999" required)
+      label Sales stage
+        select(name="stage")
+          for stage in stages key stage
+            option(value=stage) {stage}
+      label Owner
+        select(name="assigned")
+          for u in users key u.id
+            option(value=u.id selected=u.self) {u.name}
+      button.btn Create deal
+  else if deal
+    div.split
+      section.card
+        a.back(href="/crm") ← All deals
+        h1 {deal.title}
+        h2 {deal.price}
+        h3 Company
+        b {deal.company}
+        h3 Contact
+        p {deal.contact}
+        a(href="mailto:{deal.email}") {deal.email}
+        h3 Owner
+        div.person
+          img.avatar(src=deal.rep.photo alt="")
+          span {deal.rep.name}
+        h3 Stage
+        form.row(@submit.prevent=move(deal.id))
+          select(name="stage" aria-label="Stage")
+            for c in choices key c.name
+              option(value=c.name selected=c.selected) {c.name}
+          button.btn Update
+      section.card
+        h2 Activity
+        form.stack(@submit.prevent=note(deal.id))
+          textarea(name="body" placeholder="Add a note or follow-up" required)
+          div.row
+            select(name="kind" aria-label="Activity type")
+              option(value="note") Note
+              option(value="task") Task
+            button.btn.end Add
+        for item in history key item.id
+          div.activity
+            div.by
+              b {item.author.name}
+              small {item.kind}
+              small.end {item.time}
+            p.prose(class:done=item.done) {item.body}
+            if item.task
+              button.soft(@click=complete(item.id))
+                if item.done
+                  span Reopen
+                else
+                  span Complete
+  else if contacts
+    section.narrow
+      h1 Contacts
+      for d in deals key d.id
+        div.card
+          a(href=d.href) {d.contact} · {d.company}
+          p {d.email}
+  else if tasks
+    section.narrow
+      h1 Tasks
+      for t in todo key t.id
+        div.card.row
+          div.fill
+            a(href=t.href) {t.company}
+            p(class:done=t.done) {t.body}
+          button.soft(@click=complete(t.id))
+            if t.done
+              span Reopen
+            else
+              span Complete
+  else
+    div.row.summary
+      h1 Sales pipeline
+      span {count} deals
+      span.end Open · {open}
+      b.success Won · {won}
+    div.board
+      for lane in lanes key lane.stage
+        section.lane(data-stage=lane.stage)
+          div.row
+            b {lane.stage}
+            small.end {lane.count}
+          strong {lane.sum}
+          for d in lane.cards key d.id
+            a.card.deal(href=d.href draggable="true" data-deal=d.id)
+              small {d.company}
+              h2 {d.title}
+              b {d.price}
+              div.row
+                img.avatar(src=d.rep.photo alt=d.rep.name)
+                span {d.rep.name}
+                if d.tasks
+                  small.end {d.tasks} tasks
+    p.muted Drag a deal to a stage or open it to update the details.

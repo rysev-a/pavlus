@@ -13,14 +13,14 @@ import {
   stepsOf,
 } from "../templates/flow-studio/engine.ts";
 import {
-  type Model,
-  type ModuleDef,
   addEdge,
   addNode,
   blankDef,
   blankPort,
   emptyModel,
   fieldsOf,
+  type Model,
+  type ModuleDef,
 } from "../templates/flow-studio/model.ts";
 import { flatten } from "../templates/flow-studio/modules.ts";
 

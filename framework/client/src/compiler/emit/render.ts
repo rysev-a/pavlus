@@ -8,7 +8,7 @@ import type {
 } from "../../template/ast.ts";
 import { elementInfo } from "./element-info.ts";
 import { ExprEmitter } from "./expr.ts";
-import { camel, isStr, json, record, type Ctx } from "./shared.ts";
+import { type Ctx, camel, isStr, json, record } from "./shared.ts";
 
 /** Emits the body of `render`: the template's state as virtual nodes. */
 export class RenderEmitter extends ExprEmitter {
@@ -105,6 +105,8 @@ export class RenderEmitter extends ExprEmitter {
     this.note(n);
     this.marker(out, this.id(n.nid, "s", ctx));
     this.w.line(`const ${list} = (${this.expr(n.of, ctx, "next")}) || [];`);
+    const seen = n.key ? this.name(`${n.item}Keys`) : null;
+    if (seen) this.w.line(`const ${seen} = new Map();`);
     this.scoped(() => {
       const index = this.name(n.index ?? `${n.item}Index`);
       const item = this.name(n.item);
@@ -124,6 +126,10 @@ export class RenderEmitter extends ExprEmitter {
           this.w.line(
             `const ${key} = String(${n.key ? this.expr(n.key, inner, "next") : index});`,
           );
+          if (seen)
+            this.w.line(
+              `${this.h("checkListKey")}(${seen}, ${key}, ${index}, ${n.line});`,
+            );
           this.w.line(`const ${suffix} = ${ctx.suffix} + "#" + ${key};`);
           this.marker(out, `${suffix} + ${json(`${n.nid}[`)}`);
           this.renderNodes(n.children, inner, out);

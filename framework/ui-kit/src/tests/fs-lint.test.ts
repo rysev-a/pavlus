@@ -1,18 +1,18 @@
 import { describe, expect, test } from "vitest";
+import { DEMOS } from "../templates/flow-studio/demos.ts";
 import {
-  RULES,
   counts,
   lint,
   lintCached,
+  RULES,
 } from "../templates/flow-studio/lint.ts";
-import { DEMOS } from "../templates/flow-studio/demos.ts";
 import {
   type Model,
   removeEdge,
   removeNode,
   updateNode,
 } from "../templates/flow-studio/model.ts";
-import { Kit, edgeOf, ping } from "./fs-kit.ts";
+import { edgeOf, Kit, ping } from "./fs-kit.ts";
 
 const rules = (m: Model): string[] => lint(m).map((i) => i.rule);
 const has = (m: Model, rule: string, node = "", edge = ""): boolean =>

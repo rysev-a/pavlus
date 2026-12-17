@@ -1,0 +1,48 @@
+div.line.heading
+  h1 Messages
+  a.muted(href="/friends") New message
+if peer
+  section.card.chat
+    div.author
+      a.tool(href="/messages" aria-label="All conversations")
+        i(data-i="left")
+      a(href=peer.url)
+        img.avatar(src=peer.src alt="")
+      div
+        a.name(href=peer.url) {peer.name}
+        if peer.online
+          small Online
+        else
+          small {peer.city}
+    div.messages(data-thread)
+      if blank
+        div.empty Say hello to {peer.first}.
+      for m in messages key m.id
+        div.letter(class:own=m.own)
+          p {m.body}
+          small {m.time}
+    form.write(@submit.prevent=send)
+      textarea(name="body" rows="2" placeholder="Write a message…" aria-label="Write a message" maxlength="1500" data-send required)
+      button.btn(aria-label="Send message")
+        i(data-i="send")
+else
+  section.card.pad
+    h3 Conversations
+    if empty
+      p Start a conversation from a friend’s profile.
+    for t in threads key t.id
+      a.suggestion(href=t.user.chat)
+        img.avatar(src=t.user.src alt="")
+        div.grow
+          strong {t.user.name}
+          small.truncate {t.preview}
+        small {t.time}
+        if t.user.unread
+          b.count {t.user.unread}
+  section.card.pad
+    h3 Start a chat
+    for p in choices key p.id
+      a.suggestion(href=p.chat)
+        img.avatar(src=p.src alt="")
+        strong {p.name}
+        i(data-i="chat")

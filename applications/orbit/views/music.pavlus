@@ -1,0 +1,21 @@
+div.line.heading
+  h1 Music
+  div.tabs
+    a(href="/music" class:active=all) All tracks
+    a(href="/music?tab=mine" class:active=mine) Favorites
+section.card.pad
+  h3 Orbit sessions
+  p Original instrumentals synthesized on the server. Music keeps playing while you browse.
+  if empty
+    p Tap a heart to save a track here.
+  for song in songs key song.id
+    div.suggestion.song
+      img.avatar(src=song.src alt="")
+      div.grow
+        strong {song.title}
+        small {song.artist}
+      small {song.duration}
+      button.tool(class:saved=song.liked aria-label="Favorite {song.title}" @click=favorite(song.id))
+        i(data-i="heart")
+      button.round(aria-label="Play {song.title}" @click=play(song.id))
+        i(data-i="play")

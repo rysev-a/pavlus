@@ -1,9 +1,9 @@
 // A small CRUD design over tables, for the tests (not a test itself).
 import {
-  type Model,
   addEdge,
   addNode,
   emptyModel,
+  type Model,
 } from "../templates/flow-studio/model.ts";
 import type { Db } from "../templates/flow-studio/store.ts";
 

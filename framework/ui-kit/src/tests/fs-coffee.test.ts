@@ -1,19 +1,20 @@
 // The coffee shop CRM demo: its flows are run for real, call after call, against its
 // own tables, the way the Visual Builder will use it.
-import { describe, expect, test } from "vitest";
+
 import { parseSync } from "vite";
-import { generateAll } from "../templates/flow-studio/codegen.ts";
+import { describe, expect, test } from "vitest";
+import { catalogOf } from "../templates/flow-studio/catalog.ts";
 import { runCode } from "../templates/flow-studio/code.ts";
+import { generateAll } from "../templates/flow-studio/codegen.ts";
 import {
   COFFEE_DB,
-  MAILER,
   coffeeDemo,
+  MAILER,
 } from "../templates/flow-studio/demo-coffee.ts";
-import { catalogOf } from "../templates/flow-studio/catalog.ts";
 import { outcomes, runFlow, stepsOf } from "../templates/flow-studio/engine.ts";
 import {
-  type FlowCall,
   callFlow,
+  type FlowCall,
   routesOf,
 } from "../templates/flow-studio/flowlink.ts";
 import { lint } from "../templates/flow-studio/lint.ts";

@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vitest";
+import { storeEffector as store } from "./plugins/store/helpers.ts";
 import {
   applyChange,
   createStorePlugin,
   type StoreChange,
 } from "./plugins/store/mod.ts";
-import { storeEffector as store } from "./plugins/store/helpers.ts";
 
 const ctx = {
   dispatch() {},

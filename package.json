@@ -1,5 +1,6 @@
 {
   "name": "pavlus-workspace",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -9,7 +10,11 @@
     "framework/ui-kit",
     "applications/diagram-programming",
     "applications/flow-example",
-    "applications/rubik"
+    "applications/orbit",
+    "applications/rubik",
+    "applications/stockroom",
+    "applications/visual-programming",
+    "docs/site"
   ],
   "scripts": {
     "test": "npm test --workspaces",
@@ -17,7 +22,13 @@
     "format": "biome format --write .",
     "format:check": "biome format .",
     "docs:build": "node docs/site/scripts/build.ts",
-    "debug:sync-firefox": "node framework/debug-panel/sync-firefox.mjs"
+    "debug:package": "npm run debug:build && node framework/debug-panel/package.mjs",
+    "debug:build": "node framework/debug-panel/build.mjs",
+    "debug:preview": "npm run debug:build && node framework/debug-panel/preview.mjs",
+    "debug:test": "tsc -p framework/debug-panel && node framework/debug-panel/agent/agent.test.ts && node framework/debug-panel/tests/recording.test.ts && npm run debug:build && node framework/debug-panel/tests/browser.mjs",
+    "debug:sync-firefox": "node framework/debug-panel/sync-firefox.mjs",
+    "docs:dev": "npm run dev -w @pavlus/docs",
+    "docs:test": "npm test -w @pavlus/docs && npm run test:browser -w @pavlus/docs"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.5",

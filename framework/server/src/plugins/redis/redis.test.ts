@@ -4,9 +4,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { collector } from "../../testing/collector.ts";
 import { createRedisPlugin, redisEffector as r } from "./mod.ts";
 import {
-  type TestRedis,
   redisServerBinary,
   startTestRedis,
+  type TestRedis,
 } from "./testserver.ts";
 
 const have =

@@ -1,7 +1,15 @@
-import { type ComponentLike, toHandler } from "@pavlus/core";
+import {
+  type Boundary,
+  type ComponentLike,
+  markHandled,
+  scopeEffect,
+  traceChild,
+  toHandler,
+} from "@pavlus/core";
 import type { Effect, Message } from "../core/types.ts";
 import { DomPlugin } from "../plugins/dom/mod.ts";
 import { loggerEffector } from "../plugins/logger/helpers.ts";
+import { replyFields } from "../plugins/replies.ts";
 import { routerEffector } from "../plugins/router/helpers.ts";
 import { storeEffector } from "../plugins/store/helpers.ts";
 import {
@@ -49,6 +57,8 @@ export type Handler<S = any> = (
 ) => Effect[];
 
 export interface ChildSpec<S = any> {
+  /** A conditional child can explicitly describe its lifetime. */
+  active?: (state: S) => boolean;
   /** The child component (a function, or an instance of a class extending `Component`). */
   component?: ComponentLike<any>;
   /**
@@ -126,8 +136,29 @@ function lookup(obj: object, id: string): Handler | undefined {
   // `_helper` methods are private by convention (`#helper` is private in JS itself).
   if (NOT_HANDLERS.has(id) || id.startsWith("_") || id in Object.prototype)
     return undefined;
-  const f = (obj as Record<string, unknown>)[id];
-  return typeof f === "function" ? (f as Handler) : undefined;
+  const members = obj as Record<string, unknown>;
+  const exact = members[id];
+  if (typeof exact === "function") return exact as Handler;
+
+  if (
+    !id ||
+    id.startsWith("#") ||
+    id.startsWith(".") ||
+    id.endsWith(".") ||
+    id.includes("..")
+  )
+    return undefined;
+  // Probe only prefixes of this ID, longest first. No component or effect scan.
+  for (
+    let dot = id.lastIndexOf(".");
+    dot > 0;
+    dot = id.lastIndexOf(".", dot - 1)
+  ) {
+    const handler = members[id.slice(0, dot + 1) + "*"];
+    if (typeof handler === "function") return handler as Handler;
+  }
+  const fallback = members["*"];
+  return typeof fallback === "function" ? (fallback as Handler) : undefined;
 }
 
 export interface ViewOfOptions<S = any, C = any> {
@@ -262,12 +293,17 @@ function childHandler(
   state: unknown,
   scope?: string,
 ): ComponentFn | null {
+  if (spec.active && !spec.active(state)) return null;
   const comp = spec.select ? spec.select(state) : spec.component;
   if (!comp) return null;
   return namespace(name, comp, {
     key: spec.key,
     each: spec.each,
     props: spec.props,
+    active: spec.select
+      ? (s) => (!spec.active || spec.active(s)) && spec.select!(s) === comp
+      : spec.active,
+    signal: attachments.get(spec),
     scope,
   });
 }
@@ -286,7 +322,8 @@ function routedHandler(
   pattern: string,
   spec: RouteSpec,
   state: unknown,
-  outletScope?: string,
+  outletScope: string | undefined,
+  routing: Routing,
 ): ComponentFn | null {
   const comp = routeComponent(spec, state);
   if (!comp) return null;
@@ -308,6 +345,16 @@ function routedHandler(
         spec,
         s,
         r ? (matchPattern(pattern, r)?.route ?? null) : null,
+      );
+    },
+    active: (s) => {
+      const current = asRoute((s as { route?: unknown })?.route);
+      const next = current && matchRoute(routing, current);
+      return (
+        next?.pattern === pattern &&
+        !!childRoute &&
+        next.route.base === childRoute.base &&
+        routeComponent(spec, s) === comp
       );
     },
     scope: outletScope,
@@ -427,6 +474,35 @@ interface Plan {
 }
 
 const plans = new WeakMap<Component, Plan>();
+const attachments = new WeakMap<ChildSpec, AbortSignal>();
+
+/** Register a child on this instance after a module resolves. A handler can
+ * immediately dispatch to it, even if the parent's plan was cached before.
+ * The parent still owns the child's state and where it appears in the view. */
+export function attachChild<S>(
+  parent: Component<S>,
+  name: string,
+  spec: ChildSpec<S>,
+): () => void {
+  const plan = planOf(parent);
+  if (!name || name.includes(".") || name in Object.prototype)
+    throw new Error(`pavlus: invalid child name "${name}"`);
+  if (Object.hasOwn(plan.children, name) || plan.routed.has(name))
+    throw new Error(`pavlus: duplicate child "${name}"`);
+  if (!spec.component && !spec.select)
+    throw new Error("pavlus: missing child handler");
+  const controller = new AbortController();
+  const entry = { ...spec };
+  attachments.set(entry, controller.signal);
+  parent.children = plan.children = { ...plan.children, [name]: entry };
+  let attached = true;
+  return () => {
+    if (!attached) return;
+    attached = false;
+    delete plan.children[name];
+    controller.abort();
+  };
+}
 
 function planOf(component: Component): Plan {
   let plan = plans.get(component);
@@ -451,6 +527,10 @@ function planOf(component: Component): Plan {
  * is the handler of the message with that name, `view` is its template,
  * `children` and `routing` declare what it embeds.
  *
+ * An exact method wins, then the longest matching `prefix.*`, then `*`.
+ * A trailing wildcard matches one or more dotted segments. The method
+ * receives the original local message and child forwarding still runs.
+ *
  * ```ts
  * class Dashboard extends Component<DashboardState> {
  *   view = view;
@@ -474,7 +554,7 @@ function planOf(component: Component): Plan {
  *   this component;
  * - for a component with `routing`: `mounted` becomes
  *   `router.listen("routeChanged")` and `routeChanged` calls `ctx.setRoute`.
- * A handler with the same name replaces the default.
+ * Any matching handler, including `*`, replaces the default.
  */
 export abstract class Component<S = any> {
   /** The component's template. */
@@ -527,7 +607,14 @@ export abstract class Component<S = any> {
         return childHandler(name, children[name], state, embeds[name]);
       const r = routed.get(name);
       return r
-        ? routedHandler(name, r.pattern, r.spec, state, outletScope)
+        ? routedHandler(
+            name,
+            r.pattern,
+            r.spec,
+            state,
+            outletScope,
+            this.routing!,
+          )
         : null;
     };
 
@@ -561,6 +648,7 @@ export abstract class Component<S = any> {
     const effects: Effect[] = [];
     const own = lookup(this, message.id);
     if (own) {
+      markHandled(true);
       const out = own.call(this, message, state, ctx);
       if (!Array.isArray(out)) {
         throw new Error(
@@ -573,7 +661,10 @@ export abstract class Component<S = any> {
     const name = dot > 0 ? message.id.slice(0, dot) : "";
     const child = name && known(name) ? childOf(name) : null;
     if (child) effects.push(...child(message, state));
-    if (!own && !child) effects.push(...this.#defaults(message, ctx));
+    if (!own && !child) {
+      markHandled(!!this.routing && message.id === "routeChanged");
+      effects.push(...this.#defaults(message, ctx));
+    }
     if (root) trace!.emit("", message, effects);
     return effects;
   }
@@ -645,18 +736,10 @@ export function paintOnWrite<S>(inner: ComponentLike<S>): ComponentFn<S> {
   return view === undefined ? h : Object.assign(h, { view });
 }
 
-/** Fields of an effect that name the message id of a reply. */
-const REPLY_FIELDS = [
-  "replyTo",
-  "onSuccess",
-  "onError",
-  "onOpen",
-  "onMessage",
-  "onClose",
-  "onChange",
-];
-
 export interface NamespaceOptions<S, C> {
+  /** End this lifetime when the conditional child is no longer active. */
+  active?: (state: S) => boolean;
+  signal?: AbortSignal;
   /**
    * State key of the child. When set, the child sees `state[key]` and its
    * store effects are rooted at `key`.
@@ -684,6 +767,46 @@ export interface NamespaceOptions<S, C> {
 }
 
 /**
+ * Give the parent a copy with scoped replies, store paths and DOM patches.
+ * The application can use mapEffects to prefix HTTP URLs and request IDs.
+ */
+function bubbleEffect(
+  effect: Effect,
+  prefix: string,
+  storeRoot: string[],
+  scope: string | undefined,
+): Effect {
+  const out = { ...effect };
+  for (const field of replyFields(effect.plugin)) {
+    const reply = effect[field];
+    if (typeof reply === "string") out[field] = prefix + reply;
+  }
+  if (
+    effect.plugin === "store" &&
+    storeRoot.length &&
+    ("path" in effect || effect.type === "update")
+  ) {
+    const path = (effect.path ?? []) as string | readonly (string | number)[];
+    out.path =
+      typeof path === "string"
+        ? (path ? [...storeRoot, path] : storeRoot).join(".")
+        : [...storeRoot, ...path];
+  }
+  if (
+    effect.plugin === "dom" &&
+    effect.type === "update" &&
+    effect.target === undefined &&
+    scope !== undefined
+  ) {
+    out.patches = DomPlugin.scopePatches(effect.patches as Patch[], {
+      ids: scope,
+      ns: prefix,
+    });
+  }
+  return out;
+}
+
+/**
  * Mounts a child under a message prefix. Only messages `"<prefix>.x"` reach
  * the child (as `"x"`), and the reply ids in its effects get the prefix back,
  * so answers find their way to the right child.
@@ -691,8 +814,8 @@ export interface NamespaceOptions<S, C> {
  * The boundary also enriches what passes through, so the child only knows its
  * own environment: store paths get the state key in front, and the patches of
  * a `dom.update` without a target (a child that paints itself) get scoped to
- * the embed (`scope`). A `paint` answer — `{ prev, next }` of the whole state
- * — arrives already sliced to the child's state, ready for its own `diff`.
+ * the embed (`scope`). Store replies carry `origin: "store"` so their
+ * `{ prev, next }` snapshots are sliced for the child's own `diff`.
  */
 export function namespace<S = any, C = any>(
   prefix: string,
@@ -706,110 +829,80 @@ export function namespace<S = any, C = any>(
     throw new Error(
       `pavlus: namespace("${prefix}"): each cannot be combined with key or select`,
     );
-  const slice =
-    opts.select ??
-    (key !== undefined
-      ? (s: S) => (s as any)?.[key]
-      : (s: S) => s as unknown as C);
-  const pick = (s: S): C => {
-    const base = slice(s);
-    if (!opts.props) return base;
-    return mergeProps(opts.props, base, opts.props(s)) as C;
-  };
-  // keyed: the child's state is the one element of `state[each]` its
-  // message key names — the lens every boundary composes level by level
-  const at = (s: S, k: string): C => {
-    const base = (s as any)?.[each as string]?.[k];
-    if (!opts.props) return base;
-    return mergeProps(opts.props, base, opts.props(s)) as C;
-  };
   const head = `${prefix}.`;
   return (m, s) => {
-    if (!m.id.startsWith(head)) return [];
-    let rest = m.id.slice(head.length);
-    let k: string | null = null;
-    let childState: C;
+    // Capture one address segment (two for row.<key>). Inherited properties
+    // and extra props must never make a missing instance look present.
+    if (
+      !m.id.startsWith(head) ||
+      opts.signal?.aborted ||
+      (opts.active && !opts.active(s))
+    )
+      return [];
+    let id = m.id.slice(head.length);
+    let instance = prefix;
+    let storeRoot = key === undefined ? [] : [key];
+    let scope = opts.scope;
+    let select =
+      opts.select ??
+      ((state: S) => (key === undefined ? state : (state as any)?.[key]));
     if (each !== undefined) {
-      const dot = rest.indexOf(".");
-      if (dot <= 0) return []; // "row." (no key) or "row.7" (a bare key)
-      k = rest.slice(0, dot);
-      rest = rest.slice(dot + 1);
-      childState = at(s, k);
-      // no element for that key (removed, or not there yet): its messages
-      // are ignored, exactly like a `select` child that is `null`
-      if (childState === undefined || childState === null) return [];
-    } else childState = pick(s);
-    const khead = k === null ? head : `${head}${k}.`;
-    const path =
-      k === null
-        ? curPath
-          ? `${curPath}.${prefix}`
-          : prefix
-        : curPath
-          ? `${curPath}.${prefix}.${k}`
-          : `${prefix}.${k}`;
-    // A paint answer carries the states of the whole app; the child's diff
-    // wants its own slice, exactly as it renders it. Every boundary slices
-    // (a lens composed level by level), so the answer is right no matter how
-    // deep the component that asked for it sits.
-    const inner: Message = { ...m, id: rest };
-    if (opts.scope !== undefined && isPaintPayload(m.payload)) {
-      const { prev, next } = m.payload as { prev: S; next: S };
-      inner.payload = {
-        prev: k === null ? pick(prev) : at(prev, k),
-        next: k === null ? pick(next) : at(next, k),
+      const dot = id.indexOf(".");
+      if (dot <= 0 || dot === id.length - 1) return [];
+      const k = id.slice(0, dot);
+      id = id.slice(dot + 1);
+      instance += `.${k}`;
+      storeRoot = [each, k];
+      // The compiler reserves "#" for the loop key in the embed's scope.
+      if (scope?.startsWith("#")) scope = `#${k}${scope.slice(1)}`;
+      select = (state) => {
+        const rows = (state as any)?.[each];
+        return rows && Object.hasOwn(rows, k) ? rows[k] : undefined;
       };
     }
+
+    // The paint payload follows the same selection as the current state.
+    const slice = (state: S): C => {
+      const base = select(state);
+      if (!opts.props || (each !== undefined && base == null)) return base;
+      return mergeProps(opts.props, base, opts.props(state)) as C;
+    };
+    const childState = slice(s);
+    if (each !== undefined && childState == null) return [];
+    const inner: Message = { ...m, id };
+    if (m.origin === "store" && isPaintPayload(m.payload)) {
+      const { prev, next } = m.payload as { prev: S; next: S };
+      inner.payload = { prev: slice(prev), next: slice(next) };
+    }
+
+    const requiresSlice =
+      each !== undefined || (key !== undefined && childState != null);
+    const boundary: Boundary = {
+      name: instance,
+      select: slice,
+      signal: opts.signal,
+      active: (s) =>
+        (!opts.active || opts.active(s)) &&
+        (!requiresSlice || select(s) != null),
+    };
     const prev = curPath;
+    const path = prev ? `${prev}.${instance}` : instance;
     curPath = path;
     try {
       trace?.receive(path, inner);
-      const out = h(inner, childState).map((e) => {
-        const out: Effect = { ...e };
-        for (const f of REPLY_FIELDS) {
-          if (typeof out[f] === "string") out[f] = khead + (out[f] as string);
-        }
-        if (
-          out.plugin === "store" &&
-          (key !== undefined || k !== null) &&
-          "path" in out
-        ) {
-          const sp = out.path as string | readonly (string | number)[];
-          if (k === null) {
-            out.path =
-              typeof sp === "string"
-                ? sp
-                  ? `${key}.${sp}`
-                  : key
-                : [key!, ...sp];
-          } else {
-            out.path =
-              typeof sp === "string"
-                ? `${each}.${k}${sp ? `.${sp}` : ""}`
-                : [each!, k, ...sp];
-          }
-        }
-        if (
-          out.plugin === "dom" &&
-          out.type === "update" &&
-          out.target === undefined &&
-          opts.scope !== undefined
-        ) {
-          // An embed inside a `for` renders once per iteration: its recorded
-          // scope starts with "#", the slot of this instance's key (the loop
-          // puts `"#<key>"` in front of everything it renders) — a keyed
-          // child's own patches get it filled in here.
-          const scope =
-            k !== null && opts.scope.startsWith("#")
-              ? `#${k}${opts.scope.slice(1)}`
-              : opts.scope;
-          out.patches = DomPlugin.scopePatches(out.patches as Patch[], {
-            ids: scope,
-            ns: khead,
-          }) as unknown as typeof out.patches;
-        }
-        return out;
-      });
+      const finish = traceChild(instance, inner, childState);
+      let local: Effect[] | undefined;
+      try {
+        local = h(inner, childState);
+      } finally {
+        finish?.(local ?? []);
+      }
+      const out = local.map((effect) =>
+        scopeEffect(
+          bubbleEffect(effect, instance + ".", storeRoot, scope),
+          boundary,
+        ),
+      );
       trace?.emit(path, inner, out);
       return out;
     } finally {

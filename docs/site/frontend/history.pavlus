@@ -1,0 +1,8 @@
+summary
+  | Message trace
+  span#event-count {count}
+div#events
+  for entry in entries key entry.id
+    details
+      summary {entry.label}
+      pre {entry.json}

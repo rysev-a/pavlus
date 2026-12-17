@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { describe, expect, test } from "vitest";
 import { compileToView } from "../../compiler/mod.ts";
-import { mountView } from "../../testing/mod.ts";
 import type { PluginContext } from "../../core/types.ts";
 import { renderToString } from "../../ssr/mod.ts";
+import { mountView } from "../../testing/mod.ts";
 import { DomPlugin } from "./mod.ts";
 
 const DASHBOARD = `

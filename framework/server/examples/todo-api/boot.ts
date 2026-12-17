@@ -1,6 +1,6 @@
 // Process lifecycle messages that are not requests: boot (migrate, make the
 // dummy hash, become ready) and drain (SIGTERM: stop being ready, end streams).
-import { crypto, log, pg, rq, sharedOf, type Handler } from "./kit.ts";
+import { crypto, type Handler, log, pg, rq, sharedOf } from "./kit.ts";
 import { migrations } from "./schema.ts";
 import { endAll } from "./stream.ts";
 

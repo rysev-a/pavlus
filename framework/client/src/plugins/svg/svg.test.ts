@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import type { Message, PluginContext } from "../../core/types.ts";
 import { circle, g, line, path, rect, root, svg, text } from "./h.ts";
-import { createSvgPlugin, serializeSvg, svgEffector as s } from "./mod.ts";
+import { createSvgPlugin, svgEffector as s, serializeSvg } from "./mod.ts";
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -629,6 +629,32 @@ describe("events", () => {
       .dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
     expect(t.msgs).toEqual([
       { id: "k", payload: "p", event: { type: "keydown", key: "Enter" } },
+    ]);
+  });
+
+  test("a secondary button is reported in the event info; the primary stays clean", () => {
+    const t = setup();
+    const { r } = svgWithRect(t, { id: "b" });
+    r.dispatchEvent(new MouseEvent("pointerdown", { clientX: 0, clientY: 0 }));
+    r.dispatchEvent(
+      new MouseEvent("pointerdown", {
+        clientX: 0,
+        clientY: 0,
+        button: 1,
+        buttons: 4,
+      }),
+    );
+    expect(t.msgs).toEqual([
+      {
+        id: "down",
+        payload: { x: -20, y: -40 },
+        event: { type: "pointerdown" },
+      },
+      {
+        id: "down",
+        payload: { x: -20, y: -40 },
+        event: { type: "pointerdown", button: 1, buttons: 4 },
+      },
     ]);
   });
 

@@ -1,6 +1,6 @@
 import type { ForNode, Node, TemplateAst } from "../../template/ast.ts";
 import { FIXED_NAMES, RESERVED_WORDS, RUNTIME_NAMES } from "./names.ts";
-import { describe, json, lineOf, type Ctx, type Local } from "./shared.ts";
+import { type Ctx, describe, json, type Local, lineOf } from "./shared.ts";
 import { Writer } from "./writer.ts";
 
 /**

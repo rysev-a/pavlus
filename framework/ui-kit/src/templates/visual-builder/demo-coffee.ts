@@ -5,7 +5,7 @@
 // its own tables, so a customer added on one page is in the list of the next.
 import { coffeeDemo } from "../flow-studio/demo-coffee.ts";
 import { type Builder, builder, go, http, key, notice, set } from "./build.ts";
-import { type Action, type El, type Model, blankField } from "./model.ts";
+import { type Action, blankField, type El, type Model } from "./model.ts";
 
 const ERR = { errKey: "apiError", loadingKey: "loading" } as const;
 const FAIL: Action[] = [notice("{error}")];

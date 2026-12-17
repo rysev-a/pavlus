@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, test } from "vitest";
 import { compileToView } from "../../compiler/mod.ts";
-import { mountView } from "../../testing/mod.ts";
 import type { View } from "../../runtime/vnode.ts";
+import { mountView } from "../../testing/mod.ts";
 
 // Child used inside a loop (static embed, two levels deep).
 const Row = compileToView<{ id: number; label: string; on: boolean }>(

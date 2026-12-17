@@ -1,0 +1,6 @@
+article.book(class:is-read={read})
+  div.cover(aria-hidden="true")
+  div.info
+    strong {title}
+    span {author}
+  button(@click=toggle) {action}

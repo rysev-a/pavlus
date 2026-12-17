@@ -1,0 +1,5 @@
+article
+  nav(aria-label="Book sections")
+    button(@click=navigate("/")) Overview
+    button(@click=navigate("/notes")) Notes
+  +outlet

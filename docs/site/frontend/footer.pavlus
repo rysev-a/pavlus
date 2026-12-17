@@ -1,0 +1,9 @@
+footer.site
+  div.wrap
+    nav(aria-label="More documentation")
+      a(href="about.html") About Pavlus
+      a(href="guide.html") Reading list guide
+      a(href="frontend.html") How rows update
+      a(href="docs.html") Docs
+      a(href="https://github.com/rysev-a/pavlus") Source on GitHub ↗
+    p Pavlus 3.0 · MIT license

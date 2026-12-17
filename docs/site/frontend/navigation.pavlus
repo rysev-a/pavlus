@@ -1,0 +1,13 @@
+header.site
+  div.site-row
+    a.brand(href=home aria-label="Pavlus home")
+      svg(width="23" height="24" viewBox="0 0 24 24" fill="#2958dd" aria-hidden="true")
+        path(d="M0 5 12 0l12 5-12 5zM0 8l12 5 12-5v4l-12 5-12-5zM0 15l12 5 12-5v4l-12 5-12-5z")
+      | Pavlus
+    nav(aria-label="Pavlus")
+      for link in links key link.href
+        a(href=link.href aria-current=link.current class:on={link.active}) {link.label}
+  if sections
+    nav.section-links(aria-label="Documentation sections")
+      for part in sections key part.href
+        a(href=part.href aria-current=part.current class:on={part.active}) {part.label}

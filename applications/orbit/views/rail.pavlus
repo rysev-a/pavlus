@@ -1,0 +1,41 @@
+section.card.widget
+  div.line
+    h3 Friends
+    a.link(href="/friends") See all
+  div.faces
+    for p in contacts key p.id
+      a.face(href=p.url)
+        span.portrait
+          img.avatar(src=p.src alt="")
+          if p.online
+            span.dot
+        span {p.first}
+  a.mini.link(href="/messages")
+    i(data-i="chat")
+    | Open messages
+if next
+  section.card.widget.upcoming
+    div.line
+      h3 Upcoming event
+      a.link(href="/events" aria-label="View all events")
+        i(data-i="right")
+    a(href="/events")
+      div.event-cover
+        img(src=next.src alt="")
+        div.date
+          small {next.month}
+          strong {next.day}
+      h4 {next.title}
+      p {next.place}
+section.card.widget
+  div.line
+    h3 Discover groups
+    a.link(href="/groups") See all
+  for g in suggested key g.id
+    a.suggestion(href=g.url)
+      img.avatar(src=g.src alt="")
+      span
+        strong {g.name}
+        small {g.total}
+      i(data-i="right")
+div.credits Orbit · Built with Pavlus

@@ -12,6 +12,7 @@ import "../../../framework/ui-kit/src/templates/visual-builder/visual-builder.cs
 import "./styles.css";
 import { createApp, paintOnWrite } from "@pavlus/client";
 import {
+  createDocumentPlugin,
   createHttpPlugin,
   createRouterPlugin,
   createStorePlugin,
@@ -39,8 +40,9 @@ import { createWorkspace } from "./workspace.ts";
 // The application code (the shell and the two editors) is pure. Everything that
 // touches the outside world is a plugin, wired here: the address bar is the
 // router, the data is on the server (HTTP), and the project the editors save is
-// the workspace (their `local` plugin, answered by the server).
-const { local, workspace } = createWorkspace({ base: "/api" });
+// the workspace (their `storage` plugin, answered by the server); the document
+// and the dom plugin do the rest of the small browser things.
+const { storage, workspace } = createWorkspace({ base: "/api" });
 
 /** the colour theme the person chose last time, else the dark one of Flow Studio */
 function savedLook() {
@@ -67,7 +69,8 @@ export const app = createApp<AppState>({
     createRandomPlugin(),
     createExportPlugin(),
     createAppThemePlugin(),
-    local,
+    createDocumentPlugin(),
+    storage,
     workspace,
   ],
   mount: "#app",

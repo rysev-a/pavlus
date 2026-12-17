@@ -3,7 +3,7 @@
 Everything about time: the clock, timeouts and intervals. Application code
 cannot call `Date.now()` or `setTimeout` (that would make it impure), so it asks
 this plugin, and the answer comes back as a message. Every timer has an **id**
-and can be restarted or cancelled by it.
+local to its child. A child can restart or cancel its own timers. Removing the child clears them.
 
 ```ts
 import {
@@ -21,7 +21,7 @@ time.now("clock.read")                           // → message clock.read, payl
 time.setTimeout("search", 300, "searchFire", q)  // fire once after 300 ms
 time.setInterval("poll", 5000, "tick")           // fire every 5 s
 time.cancel("search")                            // stop one timer
-time.cancelAll()                                 // stop every timer
+time.cancelAll()                                 // stop every timer in this scope
 ```
 
 | Effect | Fields | Meaning |
@@ -30,7 +30,7 @@ time.cancelAll()                                 // stop every timer
 | `setTimeout` | `id`, `ms`, `replyTo`, `payload?` | Send `replyTo` once, after `ms`. |
 | `setInterval` | `id`, `ms`, `replyTo`, `payload?` | Send `replyTo` every `ms`. |
 | `cancel` | `id` | Stop timer `id` (a timeout or an interval). |
-| `cancelAll` | | Stop every timer. |
+| `cancelAll` | | Stop every timer in this scope. |
 
 ### Messages sent back
 

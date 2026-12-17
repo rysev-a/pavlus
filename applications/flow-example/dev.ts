@@ -64,7 +64,10 @@ const web = await createServer({
                   "<!-- live -->",
                   '<script type="module" src="/frontend/scenario.ts"></script>',
                 )
-                .replace('href="index.html"', 'href="/"'),
+                .replace(
+                  '<a href="docs.html">← Docs</a>',
+                  '<a href="/">← Pavlus</a>',
+                ),
             );
             return;
           }

@@ -1,18 +1,19 @@
 // Helpers for real-socket tests: an http client against an ephemeral port and
 // a websocket client that writes its own (masked) frames.
+
+import { createHash, randomBytes } from "node:crypto";
 import {
   Agent,
   request as httpRequest,
   type IncomingHttpHeaders,
 } from "node:http";
-import { createHash, randomBytes } from "node:crypto";
-import type { Duplex } from "node:stream";
 import type { AddressInfo } from "node:net";
+import type { Duplex } from "node:stream";
 import {
+  closePayload,
   createFrameParser,
   encodeFrame,
   OP,
-  closePayload,
 } from "../plugins/ws/frame.ts";
 
 export type Target =

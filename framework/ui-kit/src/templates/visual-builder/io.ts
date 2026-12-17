@@ -5,16 +5,16 @@ import { readModel as readFlow } from "../flow-studio/model.ts";
 import { unsafeExpr } from "./bind.ts";
 import {
   type Action,
-  type El,
+  blankField,
   ELEMENTS,
+  type El,
   type ElType,
+  type FormField,
+  type MockRoute,
   type Model,
   type Page,
   type Section,
   type StateKey,
-  type MockRoute,
-  type FormField,
-  blankField,
 } from "./model.ts";
 
 const isObj = (v: unknown): v is Record<string, unknown> =>

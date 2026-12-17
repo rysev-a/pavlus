@@ -1,6 +1,10 @@
 import type { Effect, Message } from "@pavlus/client";
+import {
+  createDocumentPlugin,
+  createLocalStoragePlugin,
+  domEffector as dom,
+} from "@pavlus/client/plugins";
 import { describe, expect, test } from "vitest";
-import { createLocalPlugin, localEffector as local } from "../local.ts";
 import { initialData } from "../templates/visual-builder/bind.ts";
 import {
   DEMOS,
@@ -15,8 +19,8 @@ import {
 } from "../templates/visual-builder/io.ts";
 import { meta } from "../templates/visual-builder/meta.ts";
 import {
-  ELEMENTS,
   allElements,
+  ELEMENTS,
   emptyModel,
   findElement,
 } from "../templates/visual-builder/model.ts";
@@ -86,10 +90,10 @@ describe("the page", () => {
   test("the saved project is opened on enter, a broken one is ignored", () => {
     const s = sim(stateOf(emptyModel()));
     const fx = page.dispatch({ id: "enter" }, s.state);
-    expect(fx.some((e) => e.plugin === "local" && e.type === "load")).toBe(
-      true,
-    );
-    expect(fx.some((e) => e.plugin === "local" && e.type === "keys")).toBe(
+    expect(
+      fx.some((e) => e.plugin === "localstorage" && e.type === "load"),
+    ).toBe(true);
+    expect(fx.some((e) => e.plugin === "document" && e.type === "keys")).toBe(
       true,
     );
     s.send("loaded", { text: projectText(todoDemo()) });
@@ -110,7 +114,7 @@ describe("designing", () => {
     expect(s.state.sel.kind).toBe("element");
     expect(s.state.stage.sections[0].items).toHaveLength(2);
     expect(
-      s.effects.some((e) => e.plugin === "local" && e.type === "save"),
+      s.effects.some((e) => e.plugin === "localstorage" && e.type === "save"),
     ).toBe(true);
   });
 
@@ -121,7 +125,7 @@ describe("designing", () => {
     expect(new Set(styles).size).toBe(5);
   });
 
-  // A drag is a press, then the pointer followed by the window (`local.drag`), which says
+  // A drag is a press, then the pointer followed by the window (`dom.drag`), which says
   // what cell it is over; letting go over a cell drops it there.
   const cell = (secId: string, x: number, y: number) => `${secId}|${x}|${y}`;
   const move = (
@@ -139,7 +143,7 @@ describe("designing", () => {
       { id: "dragPalette", payload: "badge" },
       s.state,
     );
-    expect(press).toContainEqual(local.drag("dragMove"));
+    expect(press).toContainEqual(dom.drag("dragMove"));
     s.send("dragPalette", "badge");
     // the press, then the pointer moves a little: still a click
     move(s, 100, 100);
@@ -539,7 +543,7 @@ describe("project", () => {
     expect(s.state.sheet.open).toBe("code");
     expect(s.state.codeText).toContain("home.pavlus");
     expect(
-      s.effects.some((e) => e.plugin === "local" && e.type === "copy"),
+      s.effects.some((e) => e.plugin === "document" && e.type === "copy"),
     ).toBe(true);
   });
 });
@@ -737,7 +741,7 @@ describe("preview", () => {
     s.send("previewRestart");
     expect(s.state.run.data.draft).toBe("");
     const fx = page.dispatch({ id: "leave" }, s.state);
-    expect(fx.some((e) => e.plugin === "local" && e.type === "unkeys")).toBe(
+    expect(fx.some((e) => e.plugin === "document" && e.type === "unkeys")).toBe(
       true,
     );
     s.send("e.onClick", "nope"); // an unknown element is ignored
@@ -754,8 +758,8 @@ describe("preview", () => {
   });
 });
 
-describe("the local plugin", () => {
-  test("save, load, prefix, keys", () => {
+describe("the storage and the document plugins", () => {
+  test("storage: save and load; document: prefix and keys", () => {
     const mem = new Map<string, string>();
     const listeners: ((e: Event) => void)[] = [];
     const fakeDoc = {
@@ -763,35 +767,39 @@ describe("the local plugin", () => {
       removeEventListener: () => listeners.pop(),
       querySelector: () => ({}),
     } as unknown as Document;
-    const plugin = createLocalPlugin({
+    const storagePlugin = createLocalStoragePlugin({
       storage: {
         getItem: (k) => mem.get(k) ?? null,
         setItem: (k, v) => void mem.set(k, v),
       },
-      document: fakeDoc,
     });
+    const documentPlugin = createDocumentPlugin({ document: fakeDoc });
     const sent: Message[] = [];
     const ctx = {
       dispatch: (m: Message) => sent.push(m),
       getState: () => ({}),
       dispatchEffect: () => {},
     };
-    plugin.init?.(ctx);
-    plugin.handle(
-      { plugin: "local", type: "save", key: STORAGE_KEY, text: "hello" },
+    storagePlugin.handle(
+      { plugin: "localstorage", type: "save", key: STORAGE_KEY, text: "hello" },
       ctx,
     );
-    plugin.handle(
+    storagePlugin.handle(
       {
-        plugin: "local",
+        plugin: "localstorage",
         type: "load",
         key: STORAGE_KEY,
         onSuccess: "a.loaded",
       },
       ctx,
     );
-    plugin.handle(
-      { plugin: "local", type: "load", key: "none", onSuccess: "a.loaded" },
+    storagePlugin.handle(
+      {
+        plugin: "localstorage",
+        type: "load",
+        key: "none",
+        onSuccess: "a.loaded",
+      },
       ctx,
     );
     expect(sent).toEqual([
@@ -799,9 +807,9 @@ describe("the local plugin", () => {
       { id: "a.loaded", payload: { text: null } },
     ]);
     sent.length = 0;
-    plugin.handle(
+    documentPlugin.handle(
       {
-        plugin: "local",
+        plugin: "document",
         type: "prefix",
         name: "gotPrefix",
         onSuccess: "route.vb.gotPrefix",
@@ -810,8 +818,8 @@ describe("the local plugin", () => {
     );
     expect(sent[0].payload).toBe("route.vb.");
     sent.length = 0;
-    plugin.handle(
-      { plugin: "local", type: "keys", onMessage: "route.vb.key" },
+    documentPlugin.handle(
+      { plugin: "document", type: "keys", onMessage: "route.vb.key" },
       ctx,
     );
     const key = (init: Partial<KeyboardEvent>, tag = "DIV") =>
@@ -828,7 +836,7 @@ describe("the local plugin", () => {
       { key: "z", ctrl: true, shift: false },
       { key: "ArrowLeft", ctrl: false, shift: false },
     ]);
-    plugin.handle({ plugin: "local", type: "unkeys" }, ctx);
+    documentPlugin.handle({ plugin: "document", type: "unkeys" }, ctx);
   });
 });
 

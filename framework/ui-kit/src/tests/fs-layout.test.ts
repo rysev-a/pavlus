@@ -1,38 +1,38 @@
 import { describe, expect, test } from "vitest";
+import { DEMOS } from "../templates/flow-studio/demos.ts";
 import {
-  COL_W,
-  GUTTER,
-  HOME,
-  LANE_MIN,
-  MAX_Z,
-  MIN_Z,
-  VIEW_H,
-  VIEW_W,
   autoLayout,
   bandsOf,
+  COL_W,
   centerOn,
   clampView,
   controls,
   depthsOf,
   externalFor,
   fitView,
+  GUTTER,
+  HOME,
+  LANE_MIN,
   layoutOf,
+  MAX_Z,
+  MIN_Z,
   neighbor,
   pathOf,
   pointAt,
   reveal,
+  VIEW_H,
+  VIEW_W,
   viewBoxOf,
   viewSize,
   zoomBy,
 } from "../templates/flow-studio/layout.ts";
 import {
+  findNode,
   LANES,
+  laneOf,
   NODE_H,
   NODE_W,
-  findNode,
-  laneOf,
 } from "../templates/flow-studio/model.ts";
-import { DEMOS } from "../templates/flow-studio/demos.ts";
 import { Kit, ping } from "./fs-kit.ts";
 
 describe("swimlanes", () => {

@@ -1,6 +1,8 @@
 import { expect, test } from "vitest";
 import {
   addLine,
+  type CartItem,
+  cartInitial,
   chooseLine,
   defaultConfig,
   isPromo,
@@ -8,10 +10,8 @@ import {
   recompute,
   removeLine,
   setQuantity,
-  cartInitial,
   summaryOf,
   totals,
-  type CartItem,
 } from "../blocks/shop-cart/shop-cart.ts";
 
 const tee: CartItem = {

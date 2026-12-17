@@ -16,6 +16,8 @@ import {
   routedState,
 } from "../routing/mod.ts";
 
+import { stationaryRows } from "../runtime/list-order.ts";
+
 export { childEnv } from "../routing/mod.ts";
 export { joinClasses, toAttr, toText } from "../runtime/helpers.ts";
 
@@ -280,33 +282,6 @@ export function drop(b: Block): void {
 
 /* ------------------------------------------------------------- the lists */
 
-/** Longest increasing subsequence of `src` (ignoring -1): which positions stay. */
-function stayOf(src: Int32Array): Uint8Array {
-  const n = src.length;
-  const stay = new Uint8Array(n);
-  const prev = new Int32Array(n);
-  const tails: number[] = [];
-  for (let p = 0; p < n; p++) {
-    const v = src[p];
-    if (v < 0) continue;
-    let lo = 0;
-    let hi = tails.length;
-    while (lo < hi) {
-      const mid = (lo + hi) >> 1;
-      if (src[tails[mid]] < v) lo = mid + 1;
-      else hi = mid;
-    }
-    prev[p] = lo > 0 ? tails[lo - 1] : -1;
-    tails[lo] = p;
-  }
-  let p = tails.length ? tails[tails.length - 1] : -1;
-  while (p >= 0) {
-    stay[p] = 1;
-    p = prev[p];
-  }
-  return stay;
-}
-
 /**
  * The items of a `for`: blocks placed before the comment `a`. Keyed lists
  * reconcile in place: common prefix and suffix are only updated, a pure
@@ -447,16 +422,7 @@ class List {
         if (j === undefined) drop(bs[i]);
         else src[j - a] = i;
       }
-      let sorted = true;
-      for (let p = 0, last = -1; p < src.length; p++) {
-        if (src[p] < 0) continue;
-        if (src[p] < last) {
-          sorted = false;
-          break;
-        }
-        last = src[p];
-      }
-      const stay = sorted ? null : stayOf(src);
+      const stay = stationaryRows(src);
       const nb = new Array<Block>(n);
       for (let i = 0; i < a; i++) nb[i] = bs[i];
       for (let i = oe + 1, j = ne + 1; i < m; i++, j++) nb[j] = bs[i];

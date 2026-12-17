@@ -1,0 +1,24 @@
+[package]
+name = "views"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[features]
+default = ["feed", "ask", "thread", "orbit", "forge", "crm"]
+feed = []
+ask = []
+thread = []
+preview = []
+orbit = []
+forge = []
+crm = []
+
+[dependencies]
+pavlus-runtime = { path = "../../../framework/rust/runtime" }
+
+[build-dependencies]
+pavlus-compiler = { path = "../../../framework/rust/compiler" }
+
+[lib]
+crate-type = ["cdylib","rlib"]

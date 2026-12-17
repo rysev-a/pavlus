@@ -4,7 +4,7 @@
  * One-off helper: node docs/site/check-geometry.ts
  */
 import { readFileSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));

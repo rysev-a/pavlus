@@ -1,0 +1,10 @@
+if track
+  div.deck.card
+    img.avatar(src=track.src alt="")
+    div.grow
+      strong {track.title}
+      audio(data-advance controls autoplay src=track.audio aria-label=track.title)
+    button.tool(aria-label="Next track" data-skip @click=play(track.next))
+      i(data-i="next")
+    button.tool(aria-label="Close player" @click=stop)
+      i(data-i="close")

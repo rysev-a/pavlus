@@ -255,7 +255,7 @@ function diff(prev, next, idSuffix = "", messagePrefix = "", env) {
                   if (prevText !== nextText) patches.push({ op: "text", id: itemSuffix + "11", text: nextText });
                 }
               },
-            });
+            }, 10);
           }
         }
       }

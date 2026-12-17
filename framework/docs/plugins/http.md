@@ -1,8 +1,21 @@
 # http
 
-Sends HTTP requests. Every request has an **id**, which is also how it is
-cancelled: starting a request with the id of a running one cancels the old one,
-so "the latest request wins" needs no state in the application.
+A request belongs to the child that returned the effect. Two instances such as
+`card.7` and `card.8` can both use `id: "save"`. Calling `http.cancel("save")`
+from card 7 leaves card 8 alone. When the child goes away, Pavlus aborts its
+requests and drops delayed and queued work. A server may already have accepted
+the write, so choose a suitable concurrency policy for saves.
+
+| `concurrency` | Another request with the same ID in this scope |
+|---|---|
+| `"latest"` (default) | Abort earlier requests and discard pending work. |
+| `"first"` | Ignore the new request while busy. |
+| `"parallel"` | Run both and deliver each result with its own message context. |
+| `"queue"` | Start the next request after the previous reply, including error replies. |
+
+`debounce` delays the start of a request in milliseconds. Use it with
+`"latest"` for search so each keystroke restarts the delay. Keep one policy
+per ID. Enable `onDiagnostic` on the app to catch conflicting policies.
 
 ```ts
 import {
@@ -37,8 +50,8 @@ http.cancel("users")
 
 | Effect | Fields | Meaning |
 |---|---|---|
-| `request` | `id`, `url`, `onSuccess`, `onError`, `method?`, `headers?`, `body?`, `responseType?` | Send a request. |
-| `cancel` | `id` | Cancel the running request `id`. |
+| `request` | `id`, `url`, `onSuccess`, `onError`, `method?`, `headers?`, `body?`, `responseType?`, `concurrency?`, `debounce?` | Send a request. |
+| `cancel` | `id` | Cancel all work under this local ID. |
 
 - `method` defaults to `GET`. `headers` is a plain object.
 - `body`: a string is sent as it is; anything else is `JSON.stringify`-ed and
@@ -61,14 +74,15 @@ finished is forgotten, so its id can be reused.
 
 ```ts
 // debounced search: only the answer to the last query matters
-searchFire: (msg) => [http.request({ id: "search", url: `/api/users?q=${msg.payload}`, onSuccess: "found", onError: "searchFailed" })],
+searchFire: (msg) => [http.request({ id: "search", debounce: 300, url: `/api/users?q=${msg.payload}`, onSuccess: "found", onError: "searchFailed" })],
 ```
 
 ## Plugin API and options
 
 ```ts
 const plugin = createHttpPlugin({ fetch })   // default: globalThis.fetch
-plugin.pending();                            // ids of requests in flight
+plugin.pending();                            // busy local IDs, one per scope and ID
+await plugin.settled();                       // includes delays, queued jobs and follow-up requests
 ```
 
 `dispose()` aborts everything in flight.

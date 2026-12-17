@@ -1,0 +1,75 @@
+import Timeline from "../../shared/timeline.pavlus"
+import Listing from "../../shared/listing.pavlus"
+import Tabs from "../../shared/tabs.pavlus"
+
+main.shell
+  div.title
+    div
+      h1 Calculating DOM positions for keyed rows
+      p Follow a text update through three nested templates.
+    div.controls
+      select#scenario(aria-label="List change" @change=scenario)
+        option(value="move") Move + edit same row
+        option(value="other") Move + edit another
+        option(value="grow") Expand + edit
+        option(value="insert") Insert + edit
+        option(value="remove") Delete + edit
+      select#size(aria-label="List size" @change=size)
+        option(value="4") 4 rows
+        option(value="1000") 1,000 rows
+        option(value="10000") 10,000 rows
+  +Timeline#timeline(...timeline)
+  div.lab
+    figure.panel
+      header.spread
+        h2 Row positions
+        div.legend
+          span.blue Structure
+          span.warm Text
+      div.plot
+        div.headings
+          strong Previous
+          strong Next
+        div#ranges(style=grid class:aligned={aligned} class:written={written})
+          for slot in slots key slot.key
+            div(class="slot {slot.css}" style=slot.grid)
+              if slot.gap
+                | {slot.gap}
+              else
+                div
+                  b Key {slot.id}
+                  span {slot.name}
+                code {slot.span}
+          svg(aria-hidden="true" viewBox=box preserveAspectRatio="none")
+            for curve in curves key curve.id
+              path(class=curve.css d=curve.d)
+        div.guide
+          b Key
+          |  matches rows · [ ] indexes main.childNodes
+      section.paths
+        h2 Text path by component
+        div#levels
+          for level in levels key level.name
+            button.level(data-step=level.step aria-pressed=level.active @click=seek(level.step))
+              b {level.name}
+              code {level.path}
+      figcaption.tip.spread
+        strong Live DOM
+        code#live(class:green={written}) {live}
+    section.panel(aria-label="Compiler output")
+      +Tabs#source(tabs=tabs)
+      div#code(tabindex="0" data-listing="code")
+        +Listing#listing(lines=code)
+      header.spread
+        h2 DOM operations
+        span#verified ✓ Verified
+      div#operations
+        for op in operations key op.step
+          button.operation(data-step=op.step aria-pressed=op.active @click=seek(op.step))
+            b {op.op}
+            code {op.detail}
+      div#proof.tip
+        strong {kept} cards reused
+        |  · Same text node
+        br
+        | 0 DOM IDs · 0 comment markers

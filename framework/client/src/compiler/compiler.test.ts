@@ -1,9 +1,9 @@
 import { describe, expect, test } from "vitest";
-import { parse } from "../template/parser.ts";
-import { TemplateError } from "../template/errors.ts";
-import type { EmbedNode } from "../template/ast.ts";
-import { compileToView } from "./mod.ts";
 import { toHtml } from "../runtime/vnode.ts";
+import type { EmbedNode } from "../template/ast.ts";
+import { TemplateError } from "../template/errors.ts";
+import { parse } from "../template/parser.ts";
+import { compileToView } from "./mod.ts";
 
 const html = (src: string, state: unknown): string =>
   toHtml(compileToView(src).render(state));

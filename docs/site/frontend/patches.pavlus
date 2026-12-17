@@ -1,0 +1,10 @@
+div.steps-bar
+  for choice in choices key choice.index
+    button.step-btn(data-ex=example data-step=choice.index aria-pressed=choice.selected class:on={choice.active} @click=choose(choice.index)) {choice.label}
+  span.steps-note
+    | →
+    code(data-label=example) {label}
+pre.patches(data-patches=example)
+  code
+    for token in tokens key token.index
+      span(class=token.kind) {token.text}

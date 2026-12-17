@@ -1,0 +1,28 @@
+div.cache-summary(aria-live="polite")
+  div
+    small JavaScript
+    strong {js}
+  div
+    small WebAssembly
+    strong {wasm}
+  div
+    small From cache
+    strong {cached}
+div.cache-actions
+  if open
+    button(type="button" @click=hide) Hide files
+  else
+    button(type="button" @click=show) Show files
+  button(type="button" @click=reload) Reload page
+  small {status}
+if open
+  div.cache-files
+    div.cache-head
+      span Module
+      span Resource size
+      span Transferred
+    for file in files key file.name
+      div.cache-row
+        code {file.name}
+        span {file.size}
+        span {file.transfer}

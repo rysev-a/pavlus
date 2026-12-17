@@ -1,57 +1,38 @@
-# ui-kit
+# Pavlus UI kit
 
-Every [shadcn/ui](https://ui.shadcn.com/docs/components) component, written as
-a [pavlus](../framework) template, and what is built from them. The kit is kept
-slim on purpose: the components, a small set of blocks, the two editors, and
-one theming system. The top menu has these sections:
+[Browse the components](https://alexeirysev.dev/pavlus/ui-kit/) or try the [reading list guide](https://alexeirysev.dev/pavlus/docs/guide.html).
 
-- **Components**: the shadcn components, one page each, with live demos.
-- **Blocks**: a curated set of ready-made sections (auth, shop cart, kanban
-  board, data grid, chat thread, docs layout...). Some are the parts the
-  templates are built from.
-- **Templates**: the two editors, Flow Studio and the Visual Builder. The
-  `applications/diagram-programming` app mounts them.
-- **A Source tab on every page**: Preview and Source (the pavlus template, its
-  logic, its stylesheet, highlighted; the page stays mounted underneath).
-- **A theming panel**, fixed on the right and opened from the top bar, with the same
-  choices as the Theming page, on any page, a template included.
-- **Theming**: a configurator for the whole kit: 10 system font stacks, 30
-  palettes (each a light and a dark theme, derived from one hue), three size
-  scales (controls, text, blocks), six styles (default, official, casual, funny,
-  computer science, biology) and the corner radius. Picking a palette also sets
-  the font, sizes and style it comes with (a switch turns that off), and a
-  button picks a random theme. It applies at once, is remembered in the browser
-  and can be exported as CSS.
+Search by name or category. Each preview uses the kit’s own controls and theme. Open a component, interact with the live examples, then switch to **Source** to see its template and handler. The Preview tab keeps its local state.
 
-The stateful pages (tabs, dialog, calendar, data table, music player, carts,
-quizzes...) are pavlus components with pure handlers, the rest are templates
-without logic.
-
-Published on GitHub Pages: **https://rysev-a.github.io/pavlus/**
+- **Components** includes 60 Pavlus examples based on [shadcn/ui](https://ui.shadcn.com/docs/components).
+- **Blocks** combines controls into larger examples such as a cart or a board.
+- **Templates** includes Flow Studio and Visual Builder from the diagram programming example.
+- **Theming** sets the palette, typography, spacing and radius. The theme panel saves settings locally and exports CSS.
+- **Template engine** lets you experiment with compiled Pavlus views.
 
 ## Run it
 
-```sh
-npm install                       # from the workspace root, once
-npm run dev --workspace ui-kit    # http://localhost:5173
-npm test --workspace ui-kit
-npm run typecheck --workspace ui-kit
-UI_KIT_BASE=/pavlus/ npm run build --workspace ui-kit   # what the workflow builds
-```
+Use Node.js 24 and stable Rust from the repository root.
+
+~~~sh
+npm ci
+rustup target add wasm32-unknown-unknown
+npm run docs:dev
+npm test -w @pavlus/ui-kit
+npm run typecheck -w @pavlus/ui-kit
+~~~
+
+Open [the local kit](http://localhost:5198/ui-kit). For a production build, run `npm run docs:build` followed by `UI_KIT_BASE=/pavlus/ npm run build -w @pavlus/ui-kit`.
 
 ## How it is built
 
-- **Style.** The admin-app's stylesheet (`admin-app/frontend/styles.css`: the
-  shadcn "new-york" tokens and the `.ui-*` classes) is imported as it is, so
-  the kit and the app can never drift apart. `frontend/kit.css` adds only what
-  the app has no use for: the site layout, the demo frames, `kbd`, input
-  group, item, typography, chart bars and the icons.
+- **Style.** [styles.css](src/styles.css) defines the tokens and components. [kit.css](src/kit.css) lays out the gallery and demos. The [site navigation](../../docs/site/frontend/navigation.pavlus) is shared with the landing page.
 - **Templates.** A page is `pages/<slug>/<slug>.pavlus`. A demo with state also
   has `pages/<slug>/<slug>.ts`: a `Component` whose handlers are pure
   (`select(msg) → [store.set("active", msg.payload)]`) and that exports its
   `initial` state. `pages.ts` finds both with `import.meta.glob`; the router
   does the rest (`routing` of the shell, one `+outlet`).
-- **Adding a component** is adding that folder and a line in `registry.ts`
+- **Adding a component** is adding that folder and a preview in `src/pages/home/home.pavlus` plus an entry in `src/registry.ts`
   (sidebar, home page, title and description). `tests/pages.test.ts` fails for
   an entry that has no page.
 - **Adding a block or a template** is adding a folder with a `meta.ts` (title,
@@ -70,18 +51,19 @@ UI_KIT_BASE=/pavlus/ npm run build --workspace ui-kit   # what the workflow buil
   router and time plugins from the framework, and a small `theme` plugin
   (`theme.ts`) that sets the `dark` / `light` class on `<html>`. The toasts of
   the Sonner page are dismissed by a timer of the time plugin.
-- **Base path.** GitHub Pages serves the site from `/pavlus/`. The router
+- **Base path.** The landing page lives at `/` and the UI kit at `/ui-kit`.
+  On GitHub Pages the kit lives at `/pavlus/ui-kit/`. The router
   plugin takes a `window` option, so `base-window.ts` shows it a window
-  without the base and puts it back on `pushState`; pages are routed as
-  `/button` and the links are real `href`s (`{root}/button`).
+  with the mount path removed and restores it on `pushState`. The app sees
+  `/button` and links to `{root}/button`.
 - **Source tab.** `source.ts` bundles every file of a page folder as a lazy raw
   chunk (`import.meta.glob(..., { query: "?raw" })`); a `source` plugin loads the
   one asked for and the pure `highlight` turns it into tokens. The pavlus
   highlighter is a few regular expressions, tested by re-joining the tokens of every
   file of the kit.
 - **Direct links.** Pages has no history fallback, so the build also emits
-  `404.html` (a copy of `index.html`): opening `/pavlus/button` directly gets
-  the app, which routes it. See `vite.config.mjs`.
+  `404.html` as a copy of `ui-kit/index.html`. This lets the router handle
+  direct visits to `/pavlus/ui-kit/button`. See `vite.config.mjs`.
 
 ## From a diagram to a running app
 
@@ -100,11 +82,11 @@ it. The demo is a CRM for a coffee shop, in both tools.
 - **Run the server.** In `coffee-shop-app/`: `cp .env.example .env && npm run db:up &&
   npm start`. In the Visual Builder demo switch "Simulated backend" off: its requests go
   to `/crm-api`, which `npm run dev` proxies to the server on port 3020.
-- **Check that they agree.** `frontend/tests/coffee-conformance.test.ts` runs one day
+- **Check that they agree.** `src/tests/coffee-conformance.test.ts` runs one day
   of the shop through the simulation and through the real server and Postgres and
   compares every answer and every table (it is skipped without `COFFEE_API` and
   `DATABASE_URL`; the command is at its top).
-- **Plugins.** `frontend/plugin-library/` is the library: the built-in plugins, made
+- **Plugins.** `src/plugin-library/` is the library: the built-in plugins, made
   from `server/src/plugins` (`npm run gen:plugins`; a test fails when the server gets an
   effect the library does not know), and ready-made ones (mailer, stripe, s3, sms,
   queue) that a project can add. A plugin of a project can be kept in "My library" in

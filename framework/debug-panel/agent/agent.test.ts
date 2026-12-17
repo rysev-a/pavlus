@@ -2,7 +2,7 @@
  * Tests for the in-page debug agent. Runs with plain node (type stripping),
  * no browser needed:
  *
- *     node debug-panel/agent/agent.test.ts
+ *     node framework/debug-panel/agent/agent.test.ts
  */
 import assert from "node:assert/strict";
 import type { Children, Routing } from "@pavlus/client";
@@ -133,6 +133,7 @@ test("messages, effects, durations, http wait and store history are recorded", (
   assert.ok(hist);
   assert.deepEqual(hist.entries, [
     {
+      seq: step.seq,
       time: hist.entries[0].time,
       type: "set",
       path: "n",
@@ -537,13 +538,25 @@ test("the component trace feeds comps and per-component io", () => {
 
   // inputs are keyed by the full message id at every boundary; the child
   // heard the relative id, reported under the same full id
-  assert.equal(hello.io[""].input.find((x) => x.id === "users.load").n, 1);
-  assert.equal(hello.io["users"].input.find((x) => x.id === "users.load").n, 1);
+  assert.equal(
+    hello.io[""].input.find((x: { id: string }) => x.id === "users.load").n,
+    1,
+  );
+  assert.equal(
+    hello.io["users"].input.find((x: { id: string }) => x.id === "users.load")
+      .n,
+    1,
+  );
   // outputs: every boundary reports its subtree's effects, with a summary
-  const out = hello.io["users"].output.find((x) => x.id === "dom:focus");
+  const out = hello.io["users"].output.find(
+    (x: { id: string }) => x.id === "dom:focus",
+  );
   assert.equal(out.n, 1);
   assert.equal(out.summary, '{"selector":"#u"}');
-  assert.equal(hello.io[""].output.find((x) => x.id === "dom:focus").n, 1);
+  assert.equal(
+    hello.io[""].output.find((x: { id: string }) => x.id === "dom:focus").n,
+    1,
+  );
 });
 
 test("a function root reports itself as the root component", () => {
@@ -552,4 +565,131 @@ test("a function root reports itself as the root component", () => {
   assert.deepEqual(stepOf(f, "go").comps, [""]);
 });
 
-console.log("agent tests: ok");
+test("two agents isolate visits and exact causes even for identical out-of-order replies", () => {
+  const f = fakeHost();
+  const run = (name: string) => {
+    const finish: (() => void)[] = [];
+    class Root extends Component {
+      children = {
+        child: {
+          component: (m: { id: string }) =>
+            m.id === "start"
+              ? [
+                  {
+                    plugin: "http",
+                    type: "request",
+                    id: "shared",
+                    onSuccess: "done",
+                  },
+                ]
+              : [],
+        },
+      };
+    }
+    const root = new Root();
+    const debug = createPavlusDebug({ app: root, name }, f.host);
+    const plugins = [
+      debug.plugin,
+      {
+        name: "http",
+        handle(e: any, c: any) {
+          finish.push(() => c.dispatch({ id: e.onSuccess }));
+        },
+      },
+    ];
+    debug.watch(plugins);
+    const app = createApp({ app: root, plugins, onStep: debug.onStep });
+    return { app, finish };
+  };
+  const a = run("a"),
+    b = run("b");
+  a.app.dispatch({ id: "child.start" });
+  b.app.dispatch({ id: "child.start" });
+  a.app.dispatch({ id: "child.start" });
+  a.finish[1]();
+  b.finish[0]();
+  a.finish[0]();
+  const steps = f.events().filter((e) => e.type === "step");
+  assert.deepEqual(
+    steps.map((e) => e.cause),
+    [undefined, undefined, undefined, "a:2:0", "b:1:0", "a:1:0"],
+  );
+  for (const s of steps) assert.deepEqual(s.comps, ["", "child"]);
+  a.app.dispose();
+  b.app.dispose();
+});
+
+test("normal onStep observers keep their existing two arguments and no metadata", () => {
+  let args: unknown[] = [];
+  const app = createApp({
+    app: () => [],
+    plugins: [],
+    onStep: (...values) => {
+      args = values;
+    },
+  });
+  const message = { id: "plain" };
+  app.dispatch(message);
+  assert.deepEqual(args, [message, []]);
+  app.dispose();
+});
+
+test("agent can send a circular plugin effect through a JSON port", () => {
+  const f = fakeHost();
+  const debug = createPavlusDebug({}, f.host);
+  const data: any = { value: 3n };
+  data.self = data;
+  const plugins = [debug.plugin, { name: "custom", handle() {} }];
+  debug.watch(plugins);
+  const app = createApp({
+    app: () => [{ plugin: "custom", type: "write", data }],
+    plugins,
+    onStep: debug.onStep,
+  });
+  app.dispatch({ id: "write" });
+  assert.doesNotThrow(() => JSON.stringify(f.posted));
+  assert.deepEqual(stepOf(f, "write").effects[0].detail.data, {
+    value: "3",
+    self: "(circular)",
+  });
+  app.dispose();
+});
+test("disposing a debug app detaches the agent and restores plugin handlers", () => {
+  const f = fakeHost();
+  const debug = createPavlusDebug({ name: "temporary" }, f.host);
+  const handle = () => {};
+  const dom = { name: "dom", handle };
+  const plugins = [dom, debug.plugin];
+  debug.watch(plugins);
+  const app = createApp({ app: () => [], plugins, onStep: debug.onStep });
+  assert.notEqual(dom.handle, handle);
+  app.dispose();
+  f.say({ source: "__pavlus_panel__", cmd: "hello" });
+  assert.equal(f.hello(), undefined);
+  assert.equal(dom.handle, handle);
+  assert.ok(
+    !(globalThis as any).__pavlusDebug.some(
+      (item: any) => item.id === debug.agent.id,
+    ),
+  );
+});
+
+test("a direct store write never takes the previous message as its cause", () => {
+  const { app, f } = setup();
+  app.dispatch({ id: "go" });
+  app.perform({ plugin: "store", type: "set", path: "n", value: 2 });
+  const change = f
+    .events()
+    .filter((e) => e.type === "history+")
+    .at(-1).entries[0];
+  assert.equal(change.msgId, null);
+  assert.equal(change.seq, undefined);
+  assert.equal(
+    f
+      .events()
+      .filter((e) => e.type === "state")
+      .at(-1).seq,
+    undefined,
+  );
+  app.dispose();
+});

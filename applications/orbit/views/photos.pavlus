@@ -1,0 +1,24 @@
+h1 Photos
+section.card.pad
+  h3 Photo library
+  form.upload(@submit.prevent=attach)
+    input(type="hidden" name="ref")
+    label Upload JPEG or PNG · 4 MB max
+      input(type="file" accept="image/jpeg,image/png" data-upload="/upload" data-limit="4194304")
+    output
+  p Pick a photo to open the viewer. Use your arrow keys to browse.
+  div.photos
+    for item in items
+      button(@click=view(item.name))
+        img(src=item.src alt=item.name loading="lazy")
+
+if light
+  div.lightbox(data-gallery role="dialog" aria-modal="true" aria-label="Photo viewer")
+    button.backdrop(aria-label="Dismiss photo" @click=dismiss)
+    button.x(data-control="close" aria-label="Close photo" @click=dismiss)
+      i(data-i="close")
+    button(data-control="previous" aria-label="Previous photo" @click=view(prevPhoto))
+      i(data-i="left")
+    img(src=light alt="Selected photo" data-zoom)
+    button(data-control="next" aria-label="Next photo" @click=view(nextPhoto))
+      i(data-i="right")

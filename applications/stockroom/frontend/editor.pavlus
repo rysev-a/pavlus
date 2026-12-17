@@ -1,0 +1,48 @@
+if open
+  div.overlay(@keydown=key)
+    button.backdrop(aria-label="Dismiss" @click=close tabindex="-1")
+    section.dialog(role="dialog" aria-modal="true" aria-labelledby="dialogTitle")
+      div.dialogtop
+        h2#dialogTitle {title}
+        button(aria-label="Close dialog" disabled=saving @click=close)
+          i.icon(data-icon="close")
+      form(@submit.prevent=save)
+        if create
+          label Product name
+            input#firstField(required maxlength="80" placeholder="Product name" value=name @input=field("name"))
+          div.pair
+            label Category
+              select(value=category @change=field("category"))
+                for item in categories
+                  option(value=item) {item}
+            label Location
+              input(required value=location maxlength="4" pattern="[a-zA-Z]-[0-9][0-9]" title="For example A-01" @input=field("location"))
+          div.pair
+            label Unit price ($)
+              input(type="number" step="0.01" min="0.01" max="1000000" required value=price @input=field("price"))
+            label Opening stock
+              input(type="number" min="0" max="1000000" required value=quantity @input=field("quantity"))
+        else
+          div.detail
+            i.tile(data-icon=category)
+            div
+              b {name}
+              small {location} · {stock} on hand
+          div.pair
+            label Movement
+              select#firstField(value=direction @change=field("direction"))
+                option(value="in") Receive
+                option(value="out") Dispatch
+            label Quantity
+              input(type="number" min="1" max="1000000" required value=quantity @input=field("quantity"))
+          label Reason
+            input(required maxlength="100" placeholder="Delivery, sale or stock count" value=note @input=field("note"))
+        if error
+          p.warning(role="alert") {error}
+        div.actions
+          button(type="button" disabled=saving @click=close) Cancel
+          button.primary(type="submit" disabled=saving)
+            if saving
+              | Saving…
+            else
+              | {action}

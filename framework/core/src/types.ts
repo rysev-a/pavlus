@@ -4,17 +4,23 @@ export interface DomEventInfo {
   value?: string;
   checked?: boolean;
   key?: string;
+  /** Which pointer button went down (1: the middle one); set only when it is
+      not the primary button, so the common press stays untouched. */
+  button?: number;
+  buttons?: number;
 }
 
 /** Input of the application: plain data. */
 export interface Message {
   id: string;
   payload?: unknown;
+  /** Plugin that produced a structured reply, e.g. "store" for state snapshots. */
+  origin?: string;
   /**
    * Context that rides with the message (a server request id, the connection
    * it belongs to...). The core copies it onto every effect the message
-   * produces, and a plugin copies it onto its reply, so a flow keeps its
-   * context from the first message to the last.
+   * produces and onto replies sent through the context of that effect.
+   * An explicit context on an effect or reply takes precedence.
    */
   ctx?: Record<string, unknown>;
   event?: DomEventInfo;
@@ -30,7 +36,32 @@ export interface Effect {
   [key: string]: unknown;
 }
 
+/** Origin of a reply, excluding potentially large or sensitive request data. */
+export interface ReplySource {
+  plugin: string;
+  type: string;
+  scope: string;
+  messageId?: string;
+  id?: string;
+}
+
+export type Diagnostic =
+  | { type: "unhandled-message"; messageId: string; source?: ReplySource }
+  | {
+      type: "resource-conflict";
+      plugin: string;
+      scope: string;
+      id: string;
+      previous?: string;
+      messageId?: string;
+    };
+
 export interface PluginContext<S = unknown> {
+  /** Local resource lifetime. Shared plugins should partition resources by signal. */
+  readonly signal?: AbortSignal;
+  readonly scope?: string;
+  readonly messageId?: string;
+  readonly diagnose?: (event: Diagnostic) => void;
   /** Feed a message back into the application. Safe to call from anywhere. */
   dispatch(message: Message): void;
   /** Current application state (from the store plugin). */
@@ -70,3 +101,21 @@ export interface StatefulPlugin<S = unknown, E extends EffectLike = Effect>
 
 /** The whole application: pure, deterministic, no side effects. */
 export type AppFn<S = any> = (message: Message, state: S) => Effect[];
+
+/** Debug-only provenance. Neither application messages nor effects carry trace data. */
+export interface EffectOrigin {
+  seq: number;
+  index: number;
+  plugin: string;
+}
+export interface StepTrace {
+  seq: number;
+  cause?: EffectOrigin;
+  scopes: string[];
+  /** Observer hook after the last plugin returned, before the next queued message. */
+  after?: () => void;
+  visits: (
+    | { kind: "in"; path: string; message: Message; state: unknown }
+    | { kind: "out"; path: string; effects: Effect[] }
+  )[];
+}

@@ -1,0 +1,35 @@
+# Pavlus 3.0.0
+
+[Start here](https://alexeirysev.dev/pavlus/) · [Framework map](https://alexeirysev.dev/pavlus/docs/#framework) · [Interactive trace](https://alexeirysev.dev/pavlus/docs/modules.html)
+
+## Upgrading from 2.2
+
+**Child recipes now edit their own state.** A `store.update()` from card 7 edits its stored card. Keep root writes in a root handler and parent writes in a parent handler. Remove parent paths from child recipes.
+
+~~~ts
+// In the card, whose state is { title: string }
+return [store.update<CardState>(draft => {
+  draft.title = "Updated";
+}, { onSuccess: "renamed" })];
+~~~
+
+For a board with keyed cards, the reply from card 7 reaches the board as `card.7.renamed`. Handle it there if the board owns a dirty flag.
+
+~~~ts
+// In the board component
+"card.7.renamed"() {
+  return [store.set("dirty", true)];
+}
+~~~
+
+An unchanged draft produces no success reply. The board may also use a `"card.*"` handler and check the message ID for several cards. [Read the examples and tests](https://github.com/rysev-a/pavlus/blob/release/3.0.0/framework/docs/core-and-frontend.md).
+
+## What changed
+
+- Component lifetimes scope plugin work. Two keyed children can each use `save` and cancel independently. HTTP supports latest, first, parallel, queue and debounce options.
+- The TypeScript client validates keyed rows, preserves scoped replies and supports typed handlers, wildcard message IDs and late children. The dispatch loop clears pending replies on failure.
+- The Rust compiler and runtime support native rendering and browser Wasm. Try static HTTP, hybrid delivery or live WebSocket modules in the [Rust guide](https://alexeirysev.dev/pavlus/docs/rust.html).
+- [Docs](https://alexeirysev.dev/pavlus/docs/) brings the interactive guide, compiler, composition, Node.js, data flow and source map together. The [UI kit](https://alexeirysev.dev/pavlus/ui-kit/) includes searchable previews for 60 components.
+- [Pavlus DevTools 2.0](https://alexeirysev.dev/pavlus/docs/devtools.html) traces component input, state and effects, links replies to their causes and supports offline playback. Use the Chrome or Firefox **developer build** below and follow the [local installation instructions](https://alexeirysev.dev/pavlus/docs/devtools.html#install). The source ZIP contains the panel build inputs. The GitHub source archives contain the full release.
+
+This is a repository release. Install from the checkout with Node.js 24 and `npm ci`. The Rust examples require stable Rust and the `wasm32-unknown-unknown` target.

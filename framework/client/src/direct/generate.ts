@@ -1,3 +1,13 @@
+import { exprIdents, listDeps } from "../compiler/analyze.ts";
+import { elementInfo } from "../compiler/emit/element-info.ts";
+import { RESERVED_WORDS } from "../compiler/emit/names.ts";
+import {
+  camel,
+  describe,
+  isStr,
+  json,
+  lineOf,
+} from "../compiler/emit/shared.ts";
 import type {
   ElementNode,
   EmbedNode,
@@ -10,16 +20,6 @@ import type {
   TemplateAst,
 } from "../template/ast.ts";
 import { TemplateError } from "../template/errors.ts";
-import { exprIdents, listDeps } from "../compiler/analyze.ts";
-import { elementInfo } from "../compiler/emit/element-info.ts";
-import { RESERVED_WORDS } from "../compiler/emit/names.ts";
-import {
-  camel,
-  describe,
-  isStr,
-  json,
-  lineOf,
-} from "../compiler/emit/shared.ts";
 
 /** The runtime helpers generated code may import (and so reserve the names of). */
 export const HELPERS = [

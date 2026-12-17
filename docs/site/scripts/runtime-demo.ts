@@ -62,7 +62,11 @@ export function runtimeExample() {
     prev,
   );
   const next = applyChange(prev, change) as State;
-  const [update] = component.paint({ id: "paint", payload: { prev, next } });
+  const [update] = component.paint({
+    id: "paint",
+    origin: "store",
+    payload: { prev, next },
+  });
   if (update.type !== "update") throw new Error("Missing DOM patches");
   const patches = update.patches;
   return {

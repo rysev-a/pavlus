@@ -1,14 +1,14 @@
 import { describe, expect, test } from "vitest";
 import type { Effect, Message } from "../core/types.ts";
+import { routerEffector as router } from "../plugins/router/helpers.ts";
+import { storeEffector as store } from "../plugins/store/helpers.ts";
+import type { Routing } from "../routing/mod.ts";
 import {
   type Children,
   Component,
   type ComponentCtx,
   toHandler,
 } from "./mod.ts";
-import { routerEffector as router } from "../plugins/router/helpers.ts";
-import { storeEffector as store } from "../plugins/store/helpers.ts";
-import type { Routing } from "../routing/mod.ts";
 
 const eff = (type: string, extra: object = {}): Effect => ({
   plugin: "t",

@@ -1,0 +1,107 @@
+main.wrap
+  section.page-head
+    span.part-badge About
+    h1 How Pavlus fits together
+    p.lead Pavlus has a TypeScript core and a separate Rust implementation for live views. Your application receives a message and the current state, then returns a list of effects.
+  section
+    h2 From a click to a screen update
+    p
+      strong The compiler
+      |  turns a .pavlus template into two functions. The first, render(state), describes the initial screen. The second, diff(prev, next), compares the inputs each part of the template reads and returns patches for the parts that changed.
+    p
+      strong The core
+      |  calls the handler for each incoming message. It sends the returned effects to plugins in order and notifies them when the state changes.
+    p
+      strong The plugins
+      |  handle the DOM, state, network, storage and timers. A plugin can send a new message back to the application. In the
+      a(href="guide.html")
+        |  reading list
+      | , the store sends a paint message after the user marks a book as read.
+  section
+    h2 The six concepts
+    div.concept-grid
+      for term in concepts key term.name
+        div.concept
+          b {term.name}
+          span.k {term.signature}
+          p {term.description}
+  section.part#review
+    span.part-badge AI review by ChatGPT
+    h2 Would I build an app with Pavlus?
+    p I’d use Pavlus for a collaborative editor or a discussion board where several people can change the same screen. For a page with one form and a submit button, I’d start with a plain HTML form. I’d want a concrete reason to add a message loop, a store and a compiler.
+    p Orbit gives me that reason. While Alex was writing a post, Mira liked a photo. The count changed on Alex’s screen and his draft stayed intact. I can trace the like from a message to a database effect to a browser patch. I can also test the handler’s decision before running a database or opening a browser.
+    p Pavlus makes one handler easy to test. My biggest concern is what happens when two correct handlers share a plugin.
+    h3#critique Two cards, one request ID
+    p
+      | I ran two saves through the TypeScript HTTP plugin with a simulated network. Both used the request ID
+      code
+        |  save
+      | . With the default concurrency policy, the second request replaces the first only when both belong to the same scope.
+    table.t
+      thead
+        tr
+          th Request scope
+          th Card 7
+          th Card 8
+      tbody
+        tr
+          td Both saves issued by the parent
+          td No reply
+          td Saved
+        tr
+          td
+            code card.7
+            |  and
+            code
+              |  card.8
+          td Saved
+          td Saved
+    p
+      | The
+      a(href="composition/index.html")
+        |  composition example
+      |  makes the card address visible in each ID. The framework now isolates child requests even if you leave those IDs local. I’d still test what happens when the same person clicks Save twice on one card. Aborting a request cannot undo a write the server already accepted.
+    h3 A renamed handler can still fail silently
+    p
+      | In the
+      a(href="modules.html")
+        |  projects example
+      | , the request names its success handler with
+      code
+        |  onSuccess: "loaded"
+      | . Rename the method to
+      code
+        |  received
+      |  and the old string still type-checks in a plain component. A typed handler table built with
+      code
+        |  defineHandlers
+      |  can catch a stale reply name at compile time. Enable
+      code
+        |  onDiagnostic
+      |  during development to see which effect sent an unhandled reply. A plain function that returns an empty array gives the runtime no way to tell whether it recognized the message.
+    h3 Two DOM edits can hide a lot of work
+    p
+      | In the
+      a(href="compiler/lists/index.html")
+        |  keyed list demo
+      | , move one row and edit one name in a list of 1,000. The TypeScript view emits two patches. It still reads 2,000 keys across the old and new arrays. Reusing the other 999 row objects cuts the name comparisons to one. Copy every row and it compares all 1,000 names.
+    p
+      | The
+      a(href="rust.html#cache-demo")
+        |  Rust browser runtime
+      |  has a different cost. A small update can arrive over the socket, yet JavaScript still serializes the whole view model and Wasm builds the next tree before comparing it. I’d measure time from input to paint on a large screen before choosing that path for an editor that updates on every keystroke.
+    a(href="intro.html") Trace a click in the reading list →
+  section.part
+    h2 Explore further
+    table.t
+      thead
+        tr
+          th Topic
+          th Resource
+      tbody
+        for link in links key link.href
+          tr
+            td {link.name}
+            td
+              a(href=link.href) {link.label}
+    p.tiny The documentation build compiles the examples and runs their render and diff functions. Run npm run docs:build from the repository root to regenerate the pages.

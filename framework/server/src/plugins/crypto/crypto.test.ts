@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { collector } from "../../testing/collector.ts";
-import { createCryptoPlugin, cryptoEffector as c } from "./mod.ts";
+import { cryptoEffector as c, createCryptoPlugin } from "./mod.ts";
 
 const ctx = { rid: "r1", conn: "http" };
 const setup = () => {

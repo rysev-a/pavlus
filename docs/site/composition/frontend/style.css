@@ -1,0 +1,286 @@
+.demo {
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--dim);
+}
+#passes,
+.plugins,
+#plugins,
+#result {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#passes {
+  padding: 10px 15px;
+  min-height: 58px;
+}
+#passes button {
+  font: 600 13px var(--mono);
+  padding: 5px 10px;
+}
+#passes small {
+  opacity: 0.7;
+}
+#passes span {
+  color: #879ab3;
+}
+.plot {
+  padding: 16px 22px 21px;
+}
+.directions,
+.level,
+.links {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 12% minmax(0, 1fr);
+}
+.directions {
+  text-align: center;
+  margin: 0 0 12px;
+}
+.directions h2:last-child,
+.links .up {
+  grid-column: 3;
+}
+.directions h2 {
+  font-size: 15px;
+}
+.block {
+  position: relative;
+  text-align: left;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  min-height: 108px;
+  padding: 10px 15px;
+  border-radius: 11px;
+  font-size: 15px;
+  border-color: #bac9df;
+  transition:
+    box-shadow 0.3s,
+    background 0.3s;
+}
+.block > span {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.block > [aria-hidden="true"] {
+  visibility: hidden;
+}
+.block code,
+.block small {
+  overflow-wrap: anywhere;
+  font: 500 13px / 1.4 var(--mono);
+  color: var(--accent);
+}
+.block small {
+  font-size: 12px;
+  color: var(--dim);
+}
+.block:hover {
+  color: inherit;
+  border-color: var(--accent);
+}
+.in,
+.down {
+  --accent: var(--blue);
+  --pale: #eef4ff;
+}
+.out,
+.up,
+.across,
+#plugins {
+  --accent: var(--green);
+  --pale: #e7f8f2;
+}
+button[aria-current="step"] {
+  background: var(--pale);
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 1px var(--accent),
+    0 0 0 5px color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.wire {
+  position: relative;
+  align-self: center;
+  justify-self: center;
+  display: block;
+  width: 2px;
+  height: 34px;
+  background: var(--accent);
+}
+.wire:before,
+.wire:after {
+  content: "";
+  position: absolute;
+  display: block;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+}
+.wire:before {
+  border: 6px solid transparent;
+  border-top: 8px solid var(--accent);
+  border-bottom: 0;
+}
+.wire:after {
+  width: 9px;
+  height: 9px;
+  background: var(--accent);
+  border: 2px solid white;
+  border-radius: 100%;
+  opacity: 0;
+}
+.up {
+  transform: rotate(180deg);
+}
+.across {
+  width: 100%;
+  height: 2px;
+}
+.across:before {
+  left: auto;
+  right: 0;
+  bottom: 50%;
+  transform: translateY(50%);
+  border: 6px solid transparent;
+  border-left: 8px solid var(--accent);
+  border-right: 0;
+}
+@keyframes vertical {
+  0% {
+    bottom: 80%;
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    bottom: 0;
+    opacity: 0;
+  }
+}
+@keyframes horizontal {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+.level:has(.in[aria-current]) + .links .down:after,
+.links:has(+ .level .out[aria-current]) .up:after {
+  animation: vertical 1.65s ease-in-out infinite;
+}
+.level:has(.in[aria-current]) .across:after {
+  transform: translate(-50%, 50%);
+  animation: horizontal 1.65s ease-in-out infinite;
+}
+.plugins {
+  border-top: 1px solid var(--line);
+  padding: 14px 20px;
+}
+.plugins h2 {
+  font-size: 15px;
+}
+#plugins button {
+  font: 600 13px var(--mono);
+  color: var(--green);
+}
+#result {
+  gap: 14px;
+  font-size: 13px;
+}
+#result b {
+  margin-left: auto;
+}
+#address {
+  color: var(--blue);
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+#code {
+  height: 400px;
+}
+#boundary {
+  line-height: 1.6;
+}
+@media (max-width: 1050px) {
+  #tabs,
+  #passes {
+    gap: 8px;
+  }
+  #tabs {
+    padding-inline: 10px;
+  }
+  #tabs button {
+    font-size: 12px;
+  }
+  .plot {
+    padding-inline: 14px;
+  }
+  .block {
+    padding: 10px;
+  }
+  .block code,
+  .block small {
+    font-size: 12px;
+  }
+  #passes button {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 550px) {
+  #passes {
+    justify-content: space-between;
+    gap: 3px;
+    padding-inline: 9px;
+  }
+  #passes button {
+    font-size: 11px;
+    padding: 6px;
+  }
+  #passes span,
+  #passes small {
+    display: none;
+  }
+  .block {
+    padding: 8px;
+  }
+  .block code,
+  .block small {
+    font-size: 11px;
+  }
+  .plugins {
+    padding-inline: 12px;
+  }
+  #plugins button {
+    font-size: 12px;
+    padding: 6px;
+  }
+  #result {
+    gap: 8px;
+  }
+  #result b {
+    margin-left: 0;
+  }
+  #module {
+    font-size: 16px;
+  }
+  #address {
+    font-size: 12px;
+  }
+  #code {
+    height: 320px;
+  }
+}

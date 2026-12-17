@@ -1,5 +1,7 @@
 # pavlus
 
+For server-rendered pages driven by WebSocket updates, see [live pages](src/live/README.md) and the [Orbit example](../../applications/orbit/README.md).
+
 A framework where **application code is 100% pure functions** and all dirty work
 (DOM, HTTP, time, storage, logging, routing) lives in plugins.
 
@@ -13,15 +15,73 @@ DOM event / HTTP reply / timer / WS frame
   plugins: dom · store · http · ws · time · logger · router · yours
 ```
 
-How it works, with diagrams and a glossary: [docs/architecture.md](./docs/architecture.md).
+How it works, with diagrams and a glossary: [docs/architecture.md](../docs/architecture.md).
 See [ROADMAP.md](./ROADMAP.md) for status and design decisions.
+
+## Child lifetimes and typed replies
+
+A child can use a short local ID such as `save`. Both `Component.children` and
+`namespace` keep sibling requests independent. The parent still controls the
+child's state and can change URLs in an effect postprocessor.
+
+```ts
+import { createApp, defineHandlers, namespace } from "@pavlus/client";
+import { createHttpPlugin, httpEffector as http, type HttpEffect } from "@pavlus/client/plugins/http";
+import { createStorePlugin } from "@pavlus/client/plugins/store";
+
+type Events = { save: void; saved: { status: number; data: unknown }; failed: { error: string } };
+type Card = { id: number };
+
+const card = defineHandlers<Events, Card, HttpEffect>({
+  save(_message, state) {
+    return [http.request({
+      id: "save", method: "POST", url: "/cards/" + state.id,
+      concurrency: "first", onSuccess: "saved", onError: "failed",
+    })];
+  },
+  saved() { return []; },
+  failed() { return []; },
+});
+
+const app = createApp({
+  plugins: [createStorePlugin({ cards: { 7: { id: 7 }, 8: { id: 8 } } }), createHttpPlugin()],
+  app: namespace("card", card, { each: "cards" }),
+  onDiagnostic: event => console.warn(event),
+});
+app.dispatch({ id: "card.7.save" });
+app.dispatch({ id: "card.8.save" });
+```
+
+The two replies arrive at `card.7.saved` and `card.8.saved` in completion order.
+Removing a keyed row, leaving a route, or detaching a child ends its lifetime.
+For conditional children set `active: state => state.visible`. For a custom
+lifecycle call `app.releaseScope("card.7")` to end that instance and its
+descendants. The next invocation gets a fresh lifetime. Preserve existing
+effects with `{ ...effect, url }` when rewriting them in the parent.
+
+The core drops stale replies. Plugins receive `ctx.scope` and `ctx.signal`.
+Use the signal for cleanup and as the key for child-owned resources. See
+[HTTP concurrency](../docs/plugins/http.md), [WebSocket topics](../docs/plugins/ws.md)
+and [timers](../docs/plugins/time.md). The same ownership rules apply to
+geolocation watches, canvas frame loops and pointer listeners, online and
+service worker observers, and loaded audio and video tracks. Keep a resource
+at the application level if multiple children need the parent to control it.
+
+`defineHandlers` checks the local message table, payloads, effect types and reply
+names. Passing the table directly to `createApp` also types `dispatch` and
+`perform`. Network data still needs runtime validation. With `onDiagnostic`
+enabled, a missing method or table entry reports the message ID and the
+originating effect when available. Plain functions may intentionally return
+`[]`, so this check only applies when the runtime can observe handler lookup.
+The HTTP plugin also reports conflicting policies or an implicit replacement
+from a different handler in the same scope.
 
 ## Template language
 
 Indentation based, pug/slim style, compiled by a Vite plugin into two pure
 functions: `render(state)` and `diff(prev, next)`.
 
-```
+```pavlus
 nav.top-menu
   ul
     for item in topMenuItems key item.id          // key is optional, defaults to index
@@ -30,7 +90,7 @@ nav.top-menu
 
 main
   h1.header-1#page-title Pavlus framework
-  if tabs.length > 0
+  if hasTabs
     for tab, i in tabs key tab.id
       a.tab(@click.prevent=switchTab(i)) {tab.title}
   else if loading
@@ -43,20 +103,25 @@ main
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Element         | `tag.class#id(attr=expr attr2="text {expr}" flag)`; tag defaults to `div`                                                                             |
 | Text            | inline after the element, `\| text` lines, `{expr}` interpolation (`\{` escapes). Consecutive text lines are joined with a newline (a space in HTML)  |
-| Attribute value | `name=expr` (no spaces; use `{a + b}` or parens for complex ones), `name="str {expr}"`; `false`/`null` removes the attribute, `true` renders it empty |
+| Attribute value | `name=path` or `name=literal`, `name="str {expr}"`; `false`/`null` removes the attribute, `true` renders it empty |
 | Class toggle    | `class:active=cond`                                                                                                                                   |
 | Event           | `@click=msg`, `@click=msg(arg)`, `@submit.prevent=save`, `.stop` modifier; dotted ids like `users.remove`                                             |
 | Condition       | `if expr` / `else if expr` / `else`                                                                                                                   |
 | Loop            | `for item in list [key expr]`, `for item, index in list`                                                                                              |
 | Child view      | `import Row from "./row.pavlus"` at the top, then `+Row#row(id=item.id ...list)` (static); `+{expr}#name(props)` when the view is a value (dynamic)   |
-| Routed child    | `+outlet`: renders the child the component's `routing` table selects for `state.route` ([docs/routing.md](./docs/routing.md))                         |
+| Routed child    | `+outlet`: renders the child the component's `routing` table selects for `state.route` ([docs/routing.md](../docs/routing.md))                         |
 | Comment         | `// to end of line` (only after whitespace, so `http://` is safe)                                                                                     |
 
-Expressions are a small pure subset of JS: paths (null safe), literals,
-`! - + * / % == != === !== < > <= >= && \|\| ??`, `a ? b : c`, calls, arrays,
-arrow functions with an expression body (`xs.filter(x => x.on)`; the params
-shadow state names and are not counted as reads). Identifiers read the state
-object (`items` is `state.items`) or a loop variable.
+Expressions read null-safe paths or literals. A name refers to a loop
+variable or the input state. Compute conditions and filtered lists in
+[component code](../docs/philosophy.md). For example, pass both snapshots
+through the same function before calling `diff`.
+
+```ts
+function viewModel(state: State) {
+  return { ...state, hasTabs: state.tabs.length > 0 };
+}
+```
 
 **Events are messages, not functions.** `@click=removeUser(user)` renders as
 the data `{ id: "removeUser", payload: user }`. One argument becomes the
@@ -73,6 +138,11 @@ nothing, and `if` flips mount from `next` only or unmount from `prev` only.
 
 > State must be treated as immutable (the store plugin does this). `diff`
 > trusts `===`: mutating an object in place hides the change.
+
+Use unique, stable keys for rows. Both render and diff compare keys as
+strings, so `7` and `"7"` refer to the same row. Duplicate keys report the
+loop line and both positions. Reuse unchanged row objects to skip their
+field comparisons even when they move.
 
 ### Reading the compiled code
 
@@ -119,30 +189,27 @@ createApp({
 });
 ```
 
-A complete application is in [`../admin-app`](../admin-app), arranged the way
-the framework intends: `app/` holds the pure isomorphic code (state, a
-component per folder with its template), a thin `frontend/` mounts it into
-the DOM, and a plain `backend/` serves the API from Postgres and
-server-renders the same `app/` for hydration. Every repaint is explicit: a
-store write answers with `{ prev, next }`, the component diffs its slice
-and hands the patches to the dom plugin — a state change alone paints
-nothing.
+The [Projects example](../../applications/flow-example/README.md) follows
+a click through the HTTP plugin, a Node.js route and PostgreSQL. On the way
+back, the store sends the requested success message with `origin: "store"`
+and a `{ prev, next }` payload. The component diffs its slice and hands the
+patches to the DOM plugin.
 
 ## Plugins
 
 Plugins do everything with side effects; the application only returns effects.
-Each plugin has a doc in [`docs/plugins`](./docs/plugins/main.md):
+Each plugin has a doc in [`docs/plugins`](../docs/plugins/main.md):
 
 | Plugin           | Effects                                                                                                                                                                                                                                                                                                                                                      | Doc                                |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------- |
-| `plugins/dom`    | `mount`, `unmount`, `update`, `focus`, `blur`. `update(patches, target?)` applies what a component's view diff computed — the plugin never diffs or reads the state. A child's patches are scoped to its embed as they bubble up; without a target they belong to the one mount. Owns all listeners; hydrates a server render ([docs/ssr.md](./docs/ssr.md)) | [dom](./docs/plugins/dom.md)       |
-| `plugins/store`  | `set`, `merge`, `remove` (each answers `onSuccess` with `{ prev, next }` when the change landed), `undo`, `restoreTo`. Every change is recorded with a `restoreEffect`                                                                                                                                                                                       | [store](./docs/plugins/store.md)   |
-| `plugins/http`   | `request` (required `id`; same id cancels the previous), `cancel`; `settled()` for server rendering                                                                                                                                                                                                                                                          | [http](./docs/plugins/http.md)     |
-| `plugins/ws`     | `connect`, `send`, `close` (by connection id)                                                                                                                                                                                                                                                                                                                | [ws](./docs/plugins/ws.md)         |
-| `plugins/time`   | `now`, `setTimeout`, `setInterval`, `cancel`, `cancelAll` (by timer id)                                                                                                                                                                                                                                                                                      | [time](./docs/plugins/time.md)     |
-| `plugins/logger` | `log`                                                                                                                                                                                                                                                                                                                                                        | [logger](./docs/plugins/logger.md) |
+| `plugins/dom`    | `mount`, `unmount`, `update`, `focus`, `blur`. `update(patches, target?)` applies what a component's view diff computed — the plugin never diffs or reads the state. A child's patches are scoped to its embed as they bubble up; without a target they belong to the one mount. Owns all listeners; hydrates a server render ([docs/ssr.md](../docs/ssr.md)) | [dom](../docs/plugins/dom.md)       |
+| `plugins/store`  | `set`, `merge`, `remove`, `update` (each answers `onSuccess` with `{ prev, next }` when the change landed), `undo`, `restoreTo`. Every change is recorded with a `restoreEffect`                                                                                                                                                                                       | [store](../docs/plugins/store.md)   |
+| `plugins/http`   | `request` (child-local `id`, concurrency, debounce), `cancel`, `settled()`                                                                                                                                                                                                                                                          | [http](../docs/plugins/http.md)     |
+| `plugins/ws`     | `connect`, `subscribe`, `unsubscribe`, `send`, `close`                                                                                                                                                                                                                                                                                                                | [ws](../docs/plugins/ws.md)         |
+| `plugins/time`   | `now`, `setTimeout`, `setInterval`, `cancel`, `cancelAll` (by timer id)                                                                                                                                                                                                                                                                                      | [time](../docs/plugins/time.md)     |
+| `plugins/logger` | `log`                                                                                                                                                                                                                                                                                                                                                        | [logger](../docs/plugins/logger.md) |
 | `plugins/canvas3d` | `render` a scene of polygons and an orbit camera: perspective, back-face culling and depth sort, drawn through the `canvas` plugin ([README](./src/plugins/canvas3d/README.md)) | [canvas3d](./src/plugins/canvas3d/README.md) |
-| `plugins/router` | `listen`, `navigate`, `back`, `forward`                                                                                                                                                                                                                                                                                                                      | [router](./docs/plugins/router.md) |
+| `plugins/router` | `listen`, `navigate`, `back`, `forward`                                                                                                                                                                                                                                                                                                                      | [router](../docs/plugins/router.md) |
 
 Build effects with each plugin's **effector** instead of writing the objects by
 hand:
@@ -171,7 +238,7 @@ class Users extends Component {
 A plugin is `{ name, init?, handle(effect, ctx), onState?, dispose? }`;
 `ctx.dispatch(message)` feeds results back. Effects needing an answer carry the
 message id to reply with (`onSuccess`, `onError`, `replyTo`...). See
-[docs/plugins/main.md](./docs/plugins/main.md) for the model and for writing your
+[docs/plugins/main.md](../docs/plugins/main.md) for the model and for writing your
 own.
 
 ## Components
@@ -218,6 +285,36 @@ export const usersList = new UsersList();
 - The instance is shared by every message: keep it free of mutable state (purity
   is the author's responsibility).
 
+### Wildcard message handlers
+
+A function can test `message.id.startsWith("store.updated.products.")`.
+A class can express the same prefix as a method name. Here the application
+chooses the store's success message and decides when to mark itself dirty.
+
+```ts
+class Products extends Component {
+  rename({ payload }: Message) {
+    const { id, title } = payload as { id: number; title: string };
+    const path = `products.${id}.title`;
+    return [store.set(path, title, { onSuccess: `store.updated.${path}` })];
+  }
+
+  "store.updated.products.*"() {
+    return [store.set("dirty", true)];
+  }
+}
+```
+
+Changing product 5's title sends `store.updated.products.5.title`. Writing
+the same value sends no reply. The store uses the supplied `onSuccess` ID.
+
+Each component calls at most one local handler. An exact method wins, then
+the longest matching `prefix.*`, then `"*"`. The suffix matches one or more
+segments, so `products.*` matches `products.5.title` and excludes `products`
+and `productsExtra.5`. The handler receives the full local message. Addressed
+children still receive their part of the ID. A catch-all also handles
+messages such as `navigate` that would otherwise use built-in defaults.
+
 **Routing.** A component can also list children by path, and put one
 `+outlet` in its template where the matching page goes. Routing nests; a routed
 child sees only the path below its base, and `router.navigate` from it is
@@ -233,8 +330,8 @@ routing: {
 // pages load data in `enter`, and clean up in `leave`
 ```
 
-See [docs/routing.md](./docs/routing.md). The same components render on the
-server, and the browser hydrates the markup: [docs/ssr.md](./docs/ssr.md).
+See [docs/routing.md](../docs/routing.md). The same components render on the
+server, and the browser hydrates the markup: [docs/ssr.md](../docs/ssr.md).
 
 **Children.** A parent lists its children once. One name ties everything
 together: the `#users` of the embed in the template, the key in `children`,
@@ -261,7 +358,7 @@ class Dashboard extends Component<DashboardState> {
 export const dashboard = new Dashboard();
 ```
 
-```
+```pavlus
 // dashboard.pavlus
 div.dashboard
   input.filter(value=filter @input=filterInput)
@@ -280,34 +377,32 @@ div.dashboard
 and the boundary turns per element (`each`): the child sees only
 `state.byId[7]`, its store paths root at `byId.7.…`, its replies come back as
 `row.7.saved`, and messages of keys with no element are dropped. One name,
-one address per row — details in [docs/child-views.md](./docs/child-views.md),
+one address per row — details in [docs/child-views.md](../docs/child-views.md),
 section 11.
 
 Wrappers (`compose`, `mapMessage`, `mapEffects`, `namespace`, `withLogging`)
 work on functions and components alike (they return functions). Purity of app code is the author's responsibility: the
-framework does not police it. Design notes: [docs/child-views.md](./docs/child-views.md).
+framework does not police it. Design notes: [docs/child-views.md](../docs/child-views.md).
 
 ## Editor support
 
-A tree-sitter grammar and a Zed extension (highlighting, brackets, comments) are in
-[`editors/`](./editors); install with `./editors/zed/dev-extension.sh`.
+The [editor tools](../editors) include a tree-sitter grammar and a Zed
+extension. Run `./framework/editors/zed/dev-extension.sh` from the workspace
+root to install it.
 
 ## Development
 
+From the workspace root, run
+
 ```sh
-npm install           # from the workspace root
-npm run format        # from the workspace root: Prettier on every .ts file (same result as saving in Zed)
-npm test              # Vitest (jsdom for DOM tests)
-npm run typecheck
-npm run build         # Vite library build + .d.ts
-npm run publish:dry   # JSR dry run (includes the slow-types check)
+npm install
+npm test -w @pavlus/client
+npm run typecheck -w @pavlus/client
+npm run build -w @pavlus/client
 ```
 
-**Formatting.** Zed formats TypeScript on save with Prettier, 80 columns, 2
-spaces. The workspace root pins the same Prettier version (3.9.10) and the two
-options Zed would pass (`.prettierrc.json`), so `npm run format` and saving in
-Zed produce the same bytes, and a file written by a tool needs no reformatting
-when you open it.
+The [workspace Biome configuration](../../biome.json) formats TypeScript
+with two spaces and an 80-column line width.
 
 The source is **erasable-syntax only** (`erasableSyntaxOnly` in
 `tsconfig.json`): no enums, namespaces or constructor parameter properties, so

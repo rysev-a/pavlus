@@ -1,24 +1,24 @@
 // The simplest example, run through the action engine with its diagram as the backend:
 // load the users, create one, change the selected one, remove it.
 import { describe, expect, test } from "vitest";
+import { USERS_DB } from "../templates/flow-studio/demo-users.ts";
+import { DEMOS as FLOW_DEMOS } from "../templates/flow-studio/demos.ts";
+import { callFlow, routesOf } from "../templates/flow-studio/flowlink.ts";
+import { lint } from "../templates/flow-studio/lint.ts";
 import {
-  type Run,
-  type Step,
   envOf,
   finish,
   fire,
   formInput,
   formSubmit,
+  type Run,
+  type Step,
   startRun,
 } from "../templates/visual-builder/actions.ts";
 import { usersUi } from "../templates/visual-builder/demo-users.ts";
-import { columnsOf } from "../templates/visual-builder/stage.ts";
 import { DEMOS } from "../templates/visual-builder/demos.ts";
 import type { El, EventName } from "../templates/visual-builder/model.ts";
-import { DEMOS as FLOW_DEMOS } from "../templates/flow-studio/demos.ts";
-import { callFlow, routesOf } from "../templates/flow-studio/flowlink.ts";
-import { lint } from "../templates/flow-studio/lint.ts";
-import { USERS_DB } from "../templates/flow-studio/demo-users.ts";
+import { columnsOf } from "../templates/visual-builder/stage.ts";
 
 const m = usersUi();
 const env = envOf(m);

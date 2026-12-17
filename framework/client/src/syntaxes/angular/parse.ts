@@ -18,10 +18,10 @@ import { parseEvent, parseExpr } from "../../template/expr.ts";
 import { decodeEntities } from "./entities.ts";
 import {
   findInterpEnd,
-  Source,
-  tokenize,
   type RawAttr,
+  Source,
   type Token,
+  tokenize,
 } from "./lexer.ts";
 
 const VOID_TAGS = new Set([

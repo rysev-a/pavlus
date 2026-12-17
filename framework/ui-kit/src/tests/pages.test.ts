@@ -15,7 +15,7 @@ const matches = (): MediaQueryList =>
   }) as unknown as MediaQueryList;
 
 async function visit(path: string): Promise<void> {
-  window.history.pushState(null, "", path);
+  window.history.pushState(null, "", "/ui-kit" + path);
   window.dispatchEvent(new PopStateEvent("popstate"));
   await new Promise((r) => setTimeout(r, 0));
 }
@@ -23,13 +23,23 @@ async function visit(path: string): Promise<void> {
 test("every component has a page that renders", async () => {
   window.matchMedia = matches;
   document.body.innerHTML = `<div id="app"></div>`;
-  window.history.replaceState(null, "", "/");
+  window.history.replaceState(null, "", "/ui-kit");
   await import("../main.ts");
 
   expect(document.querySelector(".ui-page-title")?.textContent).toBe(
     "Components",
   );
   expect(document.querySelectorAll(".home__card")).toHaveLength(entries.length);
+  const paths = Array.from(document.querySelectorAll(".home__card a"), (a) =>
+    a.getAttribute("href"),
+  );
+  expect(paths.sort()).toEqual(
+    entries.map((entry) => "/ui-kit" + entry.path).sort(),
+  );
+  for (const sample of document.querySelectorAll(".catalog__sample")) {
+    expect(sample.children.length).toBeGreaterThan(0);
+    expect(sample.hasAttribute("inert")).toBe(true);
+  }
 
   const broken: string[] = [];
   for (const entry of allEntries) {

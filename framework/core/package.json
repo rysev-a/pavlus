@@ -1,6 +1,6 @@
 {
   "name": "@pavlus/core",
-  "version": "0.1.0",
+  "version": "3.0.0",
   "description": "The isomorphic heart of pavlus: the Message/Effect/Plugin contract, the createApp loop, toHandler, and the pure store-change helpers",
   "license": "MIT",
   "type": "module",

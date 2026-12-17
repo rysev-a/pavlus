@@ -1,8 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "Pavlus Debug Panel",
-  "version": "0.1.0",
-  "description": "Messages, effects and store time travel for pavlus apps.",
+  "name": "Pavlus DevTools",
+  "version": "2.0.0",
+  "description": "Trace messages through components and plugins, inspect state, and replay Pavlus recordings.",
+  "homepage_url": "https://alexeirysev.dev/pavlus/docs/devtools.html",
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
   "devtools_page": "devtools.html",
   "background": { "service_worker": "background.js" },
   "content_scripts": [

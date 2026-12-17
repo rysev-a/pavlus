@@ -1,27 +1,27 @@
 // The Visual Builder project of the coffee shop, run through its own action engine
 // with the Flow Studio diagram as the backend: what the preview does, call by call.
 import { describe, expect, test } from "vitest";
+import { COFFEE_DB } from "../templates/flow-studio/demo-coffee.ts";
+import { callFlow, routesOf } from "../templates/flow-studio/flowlink.ts";
 import {
-  type Run,
-  type Step,
   envOf,
   finish,
   fire,
   formInput,
   formSubmit,
+  type Run,
+  type Step,
   startRun,
 } from "../templates/visual-builder/actions.ts";
 import { getPath } from "../templates/visual-builder/bind.ts";
 import { coffeeUi } from "../templates/visual-builder/demo-coffee.ts";
 import { DEMOS } from "../templates/visual-builder/demos.ts";
 import {
+  allElements,
   type El,
   type EventName,
   type Model,
-  allElements,
 } from "../templates/visual-builder/model.ts";
-import { callFlow, routesOf } from "../templates/flow-studio/flowlink.ts";
-import { COFFEE_DB } from "../templates/flow-studio/demo-coffee.ts";
 
 const m: Model = coffeeUi();
 const env = envOf(m);

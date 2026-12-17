@@ -1,0 +1,63 @@
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  background: #f5f8fc;
+  color: #142645;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+main { width: min(840px, 92%); margin: 0 auto 48px }
+header, .brand, .status, .controls { display: flex; align-items: center }
+header { justify-content: space-between; padding: 26px 0; border-bottom: 1px solid #d5deed }
+.brand { gap: 10px; font-size: 15px; color: #4a6181 }
+.brand b { color: #152747; font-size: 20px; letter-spacing: -.7px }
+.brand span { border-left: 1px solid #c9d6e8; padding-left: 12px }
+.mark {
+  width: 23px; height: 23px; background: #2857df;
+  clip-path: polygon(0 21%,50% 0,100% 21%,50% 42%,0 21%,0 35%,50% 56%,100% 35%,100% 51%,50% 72%,0 51%,0 65%,50% 86%,100% 65%,100% 80%,50% 100%,0 80%);
+}
+.status { font-size: 13px; font-weight: 600; gap: 8px; color: #4a6181 }
+.status::before { content: ""; height: 8px; width: 8px; border-radius: 50%; background: currentColor }
+.status::after { content: "Connecting" }
+[data-live="offline"] .status::after { content: "Reconnecting" }
+[data-live="online"] .status { color: #007463 }
+[data-live="online"] .status::before { box-shadow: 0 0 0 4px #d4f4eb }
+[data-live="online"] .status::after { content: "Live" }
+h1, h2 { letter-spacing: -.04em; line-height: 1.2 }
+h1 { margin: 36px 0 8px; font-size: clamp(30px,5vw,44px) }
+h2 { margin: 8px 0; font-size: 23px }
+p { color: #465e7d; margin: 0 0 18px; font-size: 15px }
+.intro { max-width: 62ch; font-size: 17px; margin-bottom: 26px }
+section { padding: clamp(20px, 3vw, 28px); border: 1px solid #d5dfef; border-radius: 18px; background: white; box-shadow: 0 4px 12px #253c6505 }
+.live { text-align: center; background: radial-gradient(#dde8fc 1px, transparent 1px) center / 18px 18px, white }
+.controls { justify-content: center; gap: clamp(8px, 3vw, 32px); margin: 14px 0 }
+button {
+  background: #2453d7; color: white; cursor: pointer; border: 0; border-radius: 10px;
+  padding: 12px 18px; font: 600 15px system-ui, sans-serif;
+}
+button:hover { background: #153da7 }
+button:focus-visible { outline: 3px solid #799eff; outline-offset: 3px }
+.step { flex: none; width: clamp(44px, 7vw, 60px); aspect-ratio: 1; padding: 0; font-size: 30px }
+.step:first-child { background: #eaf0ff; color: #214abd }
+.step:first-child:hover { background: #d7e3ff }
+output { min-width: 2ch; font: 650 clamp(56px, 9vw, 92px)/1.2 system-ui; font-variant-numeric: tabular-nums; letter-spacing: -.04em }
+.reset { font-size: 14px; color: #365377; background: white; border: 1px solid #d5dfef; padding: 8px 14px }
+.reset:hover { background: #f3f6fc }
+.lower { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 18px }
+.kicker { color: #2453bc; font: 650 12px system-ui; letter-spacing: .06em; text-transform: uppercase }
+pre, #trace { margin: 0; padding: 14px 16px; border-radius: 10px; background: #101f37; color: #f1f5ff }
+code { display: block; font: 14px/1.6 ui-monospace, monospace; overflow-wrap: anywhere }
+code:first-child { color: #81d1ff }
+code + code { color: #90e7c1 }
+pre code:first-child::before { content: "$ "; color: #bbcbe2 }
+#sandbox { font-size: 14px; font-weight: 600 }
+input { width: 100%; margin: 10px 0; accent-color: #2453d7 }
+#notice:not(:empty) { padding: 12px; color: #a5341b }
+@media (max-width: 720px) {
+  .lower { grid-template-columns: 1fr }
+  header { padding: 16px 0 }
+  h1 { margin-top: 24px }
+  .controls { display: grid; grid-template-columns: 1fr 1fr; margin-top: 0 }
+  .step { width: 76px; height: 44px }
+  .step:first-child { justify-self: end }
+  output { grid-area: 1 / 1 / 2 / 3; font-size: min(12vw, 72px) }
+}

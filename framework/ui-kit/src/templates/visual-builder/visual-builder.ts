@@ -6,17 +6,20 @@
 // Everything in this file is a pure function of (message, state). The model and
 // its logic are in the files next to it (grid, history, bind, actions, mock,
 // diagram, codegen, ...); the side effects are plugins: `store`, `http`, `time`,
-// `svg` (diagram and charts), `files` (export / import) and `local` (saved
-// project, clipboard, shortcuts).
+// `svg` (diagram and charts), `files` (export / import), `storage` (saved
+// project), `document` (clipboard, shortcuts) and `dom` (the drags).
 import { Component, type Effect, type Message } from "@pavlus/client";
 import {
+  documentEffector as doc,
+  domEffector as dom,
   httpEffector as http,
+  type KeyPayload,
+  localStorageEffector as storage,
   storeEffector as store,
   svgEffector as svg,
   timeEffector as time,
 } from "@pavlus/client/plugins";
 import { filesEffector, type Picked } from "../../files.ts";
-import { type KeyPayload, localEffector as local } from "../../local.ts";
 import {
   DEMOS as FLOW_DEMOS,
   demoOf as flowDemoOf,
@@ -134,7 +137,7 @@ export interface Sel {
 }
 
 /**
- * What is being dragged. The pointer is followed by the window (`local.drag`): `cx` and `cy`
+ * What is being dragged. The pointer is followed by the window (`dom.drag`): `cx` and `cy`
  * are where it was pressed (px, null until the first sample), the drag is `live` once it
  * has moved a few pixels (a click that does not move is a click), and `over` is the cell of
  * a section it is over, as `section|x|y` ("" = none).
@@ -682,7 +685,7 @@ export class VisualBuilder extends Component<VbState> {
     return [
       store.merge("", { ...patch, ...d }),
       ...(saved
-        ? [local.save(STORAGE_KEY, projectText(next.hist.present))]
+        ? [storage.save(STORAGE_KEY, projectText(next.hist.present))]
         : []),
       ...extra,
       time.setTimeout("vb-sync", 0, "sync"),
@@ -774,15 +777,15 @@ export class VisualBuilder extends Component<VbState> {
 
   enter(_msg: Message, state: VbState): Effect[] {
     return [
-      local.prefix("gotPrefix"),
-      local.keys("key"),
-      local.load(STORAGE_KEY, "loaded"),
+      doc.prefix("gotPrefix"),
+      doc.keys("key"),
+      storage.load(STORAGE_KEY, "loaded"),
       ...(state.ready ? [time.setTimeout("vb-sync", 0, "sync")] : []),
     ];
   }
 
   leave(): Effect[] {
-    return [local.unkeys(), time.cancel("vb-sync"), time.cancel("vb-notice")];
+    return [doc.unkeys(), time.cancel("vb-sync"), time.cancel("vb-notice")];
   }
 
   gotPrefix(msg: Message, state: VbState): Effect[] {
@@ -1118,7 +1121,7 @@ export class VisualBuilder extends Component<VbState> {
 
   // ---- drag and drop ----
   // A press on the library, on an element or on its corner starts a drag that the window
-  // follows (`local.drag`, which tells what cell the pointer is over); moving a few pixels
+  // follows (`dom.drag`, which tells what cell the pointer is over); moving a few pixels
   // makes it live (the cells and the place where it would land are shown), and letting go
   // over a cell drops it there. Not native drag and drop: that does not tell where the
   // pointer is over, and does not start every time.
@@ -1128,7 +1131,7 @@ export class VisualBuilder extends Component<VbState> {
       ...this._commit(state, {
         drag: { ...drag, live: false, cx: null, cy: null, over: "" },
       }),
-      local.drag("dragMove"),
+      dom.drag("dragMove"),
     ];
   }
   dragPalette(msg: Message, state: VbState): Effect[] {
@@ -1612,7 +1615,7 @@ export class VisualBuilder extends Component<VbState> {
     return this._commit(
       state,
       { sheet: { open: "code", text: "", error: "" } },
-      [local.copy(text, "copied", "copyFailed")],
+      [doc.copy(text, "copied", "copyFailed")],
     );
   }
 
@@ -1880,7 +1883,7 @@ export class VisualBuilder extends Component<VbState> {
         );
       } else fx.push(this._httpFx(r, m.apiBase));
     }
-    for (const url of step.opens) fx.push(local.open(url));
+    for (const url of step.opens) fx.push(doc.open(url));
     if (run.notice && run.notice !== state.run.notice)
       fx.push(time.setTimeout("vb-notice", 3500, "noticeClear"));
     return this._commit(state, { ...patch, run }, fx);

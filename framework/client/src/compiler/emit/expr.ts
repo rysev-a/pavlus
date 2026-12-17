@@ -9,7 +9,7 @@ import type {
 } from "../../template/ast.ts";
 import { EmitBase } from "./base.ts";
 import type { ElementInfo } from "./element-info.ts";
-import { isStr, json, type Ctx, type Side } from "./shared.ts";
+import { type Ctx, isStr, json, type Side } from "./shared.ts";
 
 /**
  * Turns template expressions into JS source, once per side (`prev` / `next`),

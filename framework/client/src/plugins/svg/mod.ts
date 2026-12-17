@@ -1,14 +1,14 @@
 import type { Message, Plugin, PluginContext } from "../../core/types.ts";
 import {
-  cleanTree,
-  serializeSvg,
-  SVG_NS,
-  SvgTreeError,
-  XLINK_NS,
-  XML_NS,
   type CleanNode,
+  cleanTree,
+  SVG_NS,
   type SvgHandler,
   type SvgNode,
+  SvgTreeError,
+  serializeSvg,
+  XLINK_NS,
+  XML_NS,
 } from "./tree.ts";
 
 export type SvgTarget = string | Element;
@@ -251,6 +251,11 @@ export function createSvgPlugin(opts: SvgPluginOptions = {}): SvgPlugin {
             event: { type: e.type },
           };
           if ("key" in e) msg.event!.key = (e as KeyboardEvent).key;
+          // a secondary button is news worth telling (the middle one pans)
+          if ((e as MouseEvent).button) {
+            msg.event!.button = (e as MouseEvent).button;
+            msg.event!.buttons = (e as MouseEvent).buttons;
+          }
           ctx.dispatch(msg);
         },
       };
@@ -488,8 +493,8 @@ export function createSvgPlugin(opts: SvgPluginOptions = {}): SvgPlugin {
   };
 }
 
-export { svgEffector } from "./helpers.ts";
+export { circle, g, line, path, rect, root, svg, text } from "./h.ts";
 export type { SvgEffector } from "./helpers.ts";
-export { svg, root, g, rect, circle, line, path, text } from "./h.ts";
-export { cleanTree, serializeSvg, SvgTreeError } from "./tree.ts";
-export type { SvgNode, SvgHandler, SvgAttrValue } from "./tree.ts";
+export { svgEffector } from "./helpers.ts";
+export type { SvgAttrValue, SvgHandler, SvgNode } from "./tree.ts";
+export { cleanTree, SvgTreeError, serializeSvg } from "./tree.ts";

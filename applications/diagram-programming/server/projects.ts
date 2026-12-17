@@ -3,12 +3,12 @@
 // undefined for the others. Every effect names its replyTo and onError; the
 // runtime stamps the request id on them.
 
+import type { Effect, Message } from "@pavlus/client";
 import {
   httpEffector as http,
   pgEffector as pg,
   type ServerState,
 } from "@pavlus/server";
-import type { Effect, Message } from "@pavlus/client";
 
 /**
  * the documents of a project: the diagram, the interface, and the theme of the app

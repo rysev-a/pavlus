@@ -31,7 +31,7 @@ ws.close("chat", 1000, "bye")            // code and reason are optional
 
 | Effect | Fields | Meaning |
 |---|---|---|
-| `connect` | `id`, `url`, `onMessage`, `onOpen?`, `onClose?`, `onError?` | Open connection `id`. |
+| `connect` | `id`, `url`, `onMessage?`, `onOpen?`, `onClose?`, `onError?` | Open connection `id`. |
 | `send` | `id`, `data` | Send on connection `id`. |
 | `close` | `id`, `code?`, `reason?` | Close connection `id`. |
 
@@ -47,8 +47,35 @@ Connecting with the id of an **open connection closes the old one first**
 | the connection closes | `{ id: onClose, payload: { code, reason } }`; the id is forgotten |
 | an error | `{ id: onError }` |
 
-`onOpen`, `onClose` and `onError` are optional: leave them out to ignore those
-events.
+All connection callbacks are optional.
+
+## Subscribing from a child
+
+Open a shared socket once in the parent application, then return an effect from
+each child that wants to listen.
+
+```ts
+// Application
+ws.connect({ id: "live", url: "wss://example.com/live" })
+
+// Each child
+ws.subscribe({ topic: "messages", onMessage: "received" })
+ws.unsubscribe("messages")  // optional early stop
+```
+
+The default connection ID is `live`. Supply `id` to `subscribe` and a second
+argument to `unsubscribe` for another connection. A child can open its own
+connection. Otherwise subscriptions use the application socket.
+
+The server must understand this protocol.
+
+- The first listener sends `{"type":"subscribe","topic":"messages"}` once the socket opens.
+- A server frame such as `{"topic":"messages","payload":"hi"}` sends `"hi"` to each
+  active child as a local `received` message. A connection-level `onMessage` also
+  receives the full frame if configured.
+- Subscribing again from the same scope replaces its handler. Removing the last
+  listener sends `{"type":"unsubscribe","topic":"messages"}`. Child cleanup is automatic.
+- Opening a replacement socket with the same ID restores its active topics.
 
 ## Errors
 

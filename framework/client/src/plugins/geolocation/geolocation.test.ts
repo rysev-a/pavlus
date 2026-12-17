@@ -1,11 +1,11 @@
 import { describe, expect, test } from "vitest";
 import type { Message } from "../../core/types.ts";
+import * as geo from "./geo.ts";
 import {
   createGeolocationPlugin,
-  geolocationEffector as g,
   type GeoNavigatorLike,
+  geolocationEffector as g,
 } from "./mod.ts";
-import * as geo from "./geo.ts";
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
 

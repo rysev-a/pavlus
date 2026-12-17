@@ -1,0 +1,17 @@
+div.bar
+  a.brand(href="/" aria-label="Orbit home")
+    img(src="/mark.svg" alt="" width="39" height="39")
+    | Orbit
+  form.search(@submit.prevent=search)
+    i(data-i="search")
+    input(name="q" type="search" maxlength="80" required placeholder="Search Orbit" aria-label="Search Orbit" value=q)
+  div.tools
+    a.tool(href="/activity" aria-label="Notifications")
+      i(data-i="bell")
+      if fresh
+        span.badge {fresh}
+    a.account(href=self.url aria-label="My profile")
+      img.avatar(src=self.src alt="")
+      span {self.first}
+    a.tool(href="/settings" aria-label="Account settings")
+      i(data-i="down")

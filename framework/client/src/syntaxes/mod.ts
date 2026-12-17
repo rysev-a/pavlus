@@ -6,7 +6,8 @@
  *
  *   pavlus({ syntaxes: { ".pug": parsePug, ".ng.html": parseAngular } })
  */
-export { parsePug } from "./pug/parse.ts";
+
 export { parseAngular } from "./angular/parse.ts";
-export { parseJsx } from "./jsx/parse.ts";
 export { parseBlocks } from "./blocks/parse.ts";
+export { parseJsx } from "./jsx/parse.ts";
+export { parsePug } from "./pug/parse.ts";

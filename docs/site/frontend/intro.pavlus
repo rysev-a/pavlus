@@ -1,0 +1,32 @@
+section.preview
+  div.bar
+    span.live Live example
+    button.restart#restart(type="button" @click=restart)
+      svg(width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true")
+        path(d="M3 4v6h6M3 10a9 9 0 1 1 1 7")
+      | Reset
+  div.canvas
+    div.shelf-label My reading list
+    div#app
+    div.reading-state
+      | State
+      code#state(aria-live="polite")  {stateLabel}
+  p#prompt {prompt}
+section.inspect
+  h2 Follow a click
+  div.flow(aria-label="Inspect a step")
+    for item in phases key item.index
+      button(data-phase=item.index aria-pressed=item.pressed @click=inspect(item.index))
+        svg(viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true")
+          path(d=item.icon)
+        | {item.name}
+  div.phase-copy
+    for item in phases key item.index
+      div(data-copy=item.index aria-hidden=item.hidden)
+        h3 {item.title}
+        p {item.description}
+        pre
+          code
+            for token in item.tokens key token.index
+              span(class=token.kind) {token.text}
+  output#result {result}

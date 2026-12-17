@@ -35,19 +35,42 @@ store.restoreTo(timestamp); // revert everything after a time
 | `set`       | `path`, `value`, `onSuccess?` | Set the value at `path`. A root `path` (`""` or `[]`) replaces the whole state.                                                     |
 | `merge`     | `path`, `value`, `onSuccess?` | Shallow-merge `value` into the object at `path` (an absent or non-object target becomes `{}` first).                                |
 | `remove`    | `path`, `onSuccess?`          | Remove the value. For an array element the array shrinks (later items shift). Removing something that is not there changes nothing. |
+| `update`    | `recipe`, `path?`, `onSuccess?` | Edit a draft of the stored object or array. A changed recipe records one undo entry. |
 | `undo`      | `steps?`                      | Revert the last `steps` (default 1) recorded changes, newest first.                                                                 |
 | `restoreTo` | `timestamp`                   | Revert recorded changes while the newest one is later than `timestamp`.                                                             |
 
 A **path** is a dotted string (`"user.name"`, `"todos.0.done"`) or an array
 (`["todos", 0, "done"]`). Numeric segments index arrays.
 
+### Draft a child’s state
+
+`store.update` defaults to the current component's stored state. A parent
+using `key` or `each` prefixes the recipe's path. For example, a card in
+`board.items["7"]` can use either of these recipes.
+
+```ts
+store.update<Card>(draft => {
+  draft.title = "Saved";
+}, { onSuccess: "paint" });
+
+store.update<Stats>(stats => {
+  stats.saves++;
+}, { path: "stats" });
+```
+
+The second recipe edits `board.items["7"].stats`. Each target is resolved
+when the effect runs. Missing targets are skipped, including rows removed
+by an earlier effect. Props supplied by the parent stay outside the draft.
+Root recipes continue to edit the root. Recipes contain functions, so keep
+them in memory when recording effects.
+
 ### The store answers its writes
 
 With `onSuccess`, the change answers with a message once it **landed** — and
 only when it changed anything (a no-op never answers). The payload is
-`{ prev, next }`: the state before and after the write. This is how the
-application learns about its own writes — and paints: the pair is exactly
-what a view diff takes, so an answer can be turned into patches directly.
+`{ prev, next }`, the state before and after the write. The message carries
+`origin: "store"` so each child boundary can select the right snapshots
+for its view diff. This works for any `onSuccess` name.
 
 ```ts
 const paint = { onSuccess: "paint" } as const;

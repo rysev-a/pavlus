@@ -7,14 +7,14 @@
 import {
   answer,
   at,
+  type Handler,
   internal,
   invalid,
   pg,
   problem,
+  type RouteFn,
   rq,
   sql,
-  type Handler,
-  type RouteFn,
 } from "./kit.ts";
 
 const slow: RouteFn = (call) => {

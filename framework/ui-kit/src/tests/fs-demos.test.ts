@@ -7,7 +7,7 @@ import {
 } from "../templates/flow-studio/engine.ts";
 import { toggleChip } from "../templates/flow-studio/faults.ts";
 import { lint } from "../templates/flow-studio/lint.ts";
-import { LANES, findNode, laneOf } from "../templates/flow-studio/model.ts";
+import { findNode, LANES, laneOf } from "../templates/flow-studio/model.ts";
 
 const play = (id: string, chips: string[] = []) => {
   let m = demoOf(id).make();

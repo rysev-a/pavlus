@@ -1,0 +1,3 @@
+[workspace]
+members = ["compiler","runtime","fixtures","live"]
+resolver = "3"

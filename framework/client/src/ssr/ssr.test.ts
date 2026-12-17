@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, test, vi } from "vitest";
-import type { Message, PluginContext } from "../core/types.ts";
-import { Component, viewOf } from "../component/mod.ts";
 import { compileToView } from "../compiler/mod.ts";
+import { Component, viewOf } from "../component/mod.ts";
+import type { Message, PluginContext } from "../core/types.ts";
 import { DomPlugin } from "../plugins/dom/mod.ts";
 import type { ElementVNode, View, VNode } from "../runtime/vnode.ts";
 import { renderToString, reviveState, serializeState } from "./mod.ts";

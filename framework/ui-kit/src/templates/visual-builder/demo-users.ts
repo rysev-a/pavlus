@@ -6,7 +6,7 @@
 // is its backend, and the preview runs that diagram against its own table.
 import { usersDemo } from "../flow-studio/demo-users.ts";
 import { builder, http, key, notice, set } from "./build.ts";
-import { type Action, type Model, blankField } from "./model.ts";
+import { type Action, blankField, type Model } from "./model.ts";
 
 const ERR = { errKey: "apiError", loadingKey: "loading" } as const;
 const FAIL: Action[] = [notice("{error}")];

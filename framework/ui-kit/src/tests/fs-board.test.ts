@@ -5,8 +5,14 @@
 // the plot and attach to a frame when they are dropped on it.
 
 import type { Effect, Message } from "@pavlus/client";
+import {
+  createDocumentPlugin,
+  DomPlugin,
+  documentEffector as doc,
+  domEffector as dom,
+  localStorageEffector as storage,
+} from "@pavlus/client/plugins";
 import { describe, expect, test } from "vitest";
-import { createLocalPlugin, localEffector as local } from "../local.ts";
 import { loginDemo } from "../templates/flow-studio/demos.ts";
 import {
   BOARD_KEY,
@@ -371,14 +377,14 @@ describe("the board in the studio", () => {
   test("the wheel and the box are asked for when the board is drawn", () => {
     const s = ready();
     s.send("sync");
-    expect(s.last).toContainEqual(local.watch("#fs-flow", "boardSize"));
-    expect(s.last).toContainEqual(local.wheel("#fs-flow", "boardWheel"));
+    expect(s.last).toContainEqual(dom.watch("#fs-flow", "boardSize"));
+    expect(s.last).toContainEqual(dom.wheel("#fs-flow", "boardWheel"));
   });
 
   test("the full screen is asked of the studio, and the answer is shown", () => {
     const s = ready();
     expect(s.send("toggleFull").last).toEqual([
-      local.fullscreen(".fs", "fullChanged"),
+      doc.fullscreen(".fs", "fullChanged"),
     ]);
     s.send("fullChanged", { on: true });
     expect(s.state.full).toBe(true);
@@ -388,7 +394,7 @@ describe("the board in the studio", () => {
 
   test("the height: the handle starts a drag that follows the pointer anywhere", () => {
     const s = ready().send("boardSize", { w: 1500, h: 520 });
-    expect(s.send("heightDown").last).toContainEqual(local.drag("dragMove"));
+    expect(s.send("heightDown").last).toContainEqual(dom.drag("dragMove"));
     s.send("dragMove", { x: 0, y: 300, done: false });
     s.send("dragMove", { x: 0, y: 400, done: false });
     expect(s.state.boardH).toBe(620);
@@ -424,7 +430,7 @@ describe("the board in the studio", () => {
     const s = ready().send("boardSize", { w: 1400, h: 520 });
     s.send("home");
     expect(s.send("cvDown", { x: 10, y: 10 }).last).toContainEqual(
-      local.drag("dragMove"),
+      dom.drag("dragMove"),
     );
     // pointer of the window: it does not matter where the board is on the page
     s.send("dragMove", { x: 700, y: 400, done: false });
@@ -453,14 +459,14 @@ describe("the board in the studio", () => {
     s.send("dragMove", { x: 0, y: 260, done: false });
     expect(s.last.some((e) => e.type === "save")).toBe(false);
     s.send("dragMove", { x: 0, y: 260, done: true });
-    expect(s.last).toContainEqual(local.save(BOARD_KEY, "680"));
+    expect(s.last).toContainEqual(storage.save(BOARD_KEY, "680"));
     s.send("heightKey", undefined, { key: "ArrowDown" });
-    expect(s.last).toContainEqual(local.save(BOARD_KEY, "720"));
+    expect(s.last).toContainEqual(storage.save(BOARD_KEY, "720"));
     // a fresh page asks for it, and takes it
     const fresh = ready().send("boardSize", { w: 1500, h: 520 });
     expect(
       page.dispatch({ id: "enter" } as Message, fresh.state),
-    ).toContainEqual(local.load(BOARD_KEY, "boardLoaded"));
+    ).toContainEqual(storage.load(BOARD_KEY, "boardLoaded"));
     fresh.send("boardLoaded", { text: "680" });
     expect(fresh.state.boardH).toBe(680);
     expect(fresh.state.vp.h).toBe(680);
@@ -525,7 +531,7 @@ describe("the board in the studio", () => {
     const x = box.x + box.w * 0.9;
     const y = box.y + box.h * 0.2;
     expect(s.send("mmDown", { x, y }).last).toContainEqual(
-      local.drag("dragMove"),
+      dom.drag("dragMove"),
     );
     // the view is centered on the point
     expect(s.state.vp.x + 1500 / s.state.vp.z / 2).toBeCloseTo(x, 0);
@@ -553,8 +559,8 @@ describe("the board in the studio", () => {
   test("the minimap is measured when the board is drawn, next to the board", () => {
     const s = ready();
     s.send("sync");
-    expect(s.last).toContainEqual(local.watch("#fs-flow", "boardSize"));
-    expect(s.last).toContainEqual(local.watch("#fs-minimap", "miniSize"));
+    expect(s.last).toContainEqual(dom.watch("#fs-flow", "boardSize"));
+    expect(s.last).toContainEqual(dom.watch("#fs-minimap", "miniSize"));
   });
 
   test("a frame is added in the middle of what the board shows, and it is one step of the history", () => {
@@ -634,7 +640,7 @@ describe("the board in the studio", () => {
     expect(inside.length).toBeGreaterThan(0);
     const z = s.state.vp.z;
     expect(s.send("frameDown", { id: "app" }).last).toContainEqual(
-      local.drag("dragMove"),
+      dom.drag("dragMove"),
     );
     s.send("dragMove", { x: 300, y: 200, done: false });
     s.send("dragMove", { x: 300 + 120 * z, y: 200 + 60 * z, done: false });
@@ -859,7 +865,7 @@ describe("the board in the studio", () => {
   });
 });
 
-describe("the helpers of the page (the local plugin)", () => {
+describe("the helpers of the page (the dom and document plugins)", () => {
   const frame = (): {
     doc: Document;
     ctx: { sent: Message[] };
@@ -878,7 +884,8 @@ describe("the helpers of the page (the local plugin)", () => {
         x: 10,
         y: 20,
       }) as DOMRect;
-    const plugin = createLocalPlugin({ document });
+    const sensors = new DomPlugin({ document });
+    const docPlugin = createDocumentPlugin({ document });
     const sent: Message[] = [];
     const ctx = {
       dispatch: (m: Message) => void sent.push(m),
@@ -888,13 +895,16 @@ describe("the helpers of the page (the local plugin)", () => {
     return {
       doc: document,
       ctx: { sent },
-      run: (e) => (plugin.handle as (e: Effect, c: typeof ctx) => void)(e, ctx),
+      run: (e) => {
+        const p = e.plugin === "document" ? docPlugin : sensors;
+        return (p.handle as (e: Effect, c: typeof ctx) => void)(e, ctx);
+      },
     };
   };
 
   test("watch tells the size of the element now", () => {
     const f = frame();
-    f.run(local.watch("#fs-flow", "size"));
+    f.run(dom.watch("#fs-flow", "size"));
     expect(f.ctx.sent).toEqual([{ id: "size", payload: { w: 300, h: 200 } }]);
   });
 
@@ -908,17 +918,17 @@ describe("the helpers of the page (the local plugin)", () => {
       document.querySelector("#fs-minimap") as HTMLElement
     ).getBoundingClientRect = () =>
       ({ width: 210, height: 90, left: 0, top: 0 }) as DOMRect;
-    f.run(local.watch("#fs-flow", "size"));
-    f.run(local.watch("#fs-minimap", "mini"));
+    f.run(dom.watch("#fs-flow", "size"));
+    f.run(dom.watch("#fs-minimap", "mini"));
     expect(f.ctx.sent.map((m) => m.id)).toEqual(["size", "mini"]);
     // asking again for one replaces that one, and not the other
     window.dispatchEvent(new Event("resize"));
     expect(f.ctx.sent.map((m) => m.id)).toEqual(["size", "mini"]);
   });
 
-  test("wheel with Shift is zoom: the page does not scroll, and the pointer is from the corner of the element", () => {
+  test("the wheel over the element is its own: Shift is a zoom, a plain wheel is not (the page does not scroll for either)", () => {
     const f = frame();
-    f.run(local.wheel("#fs-flow", "wheel"));
+    f.run(dom.wheel("#fs-flow", "wheel"));
     const el = document.querySelector("#fs-flow")!;
     const shift = new WheelEvent("wheel", {
       deltaY: -100,
@@ -931,17 +941,43 @@ describe("the helpers of the page (the local plugin)", () => {
     el.dispatchEvent(shift);
     expect(shift.defaultPrevented).toBe(true);
     expect(f.ctx.sent).toEqual([
-      { id: "wheel", payload: { dy: -100, x: 100, y: 50, w: 300, h: 200 } },
+      {
+        id: "wheel",
+        payload: {
+          dx: 0,
+          dy: -100,
+          x: 100,
+          y: 50,
+          w: 300,
+          h: 200,
+          zoom: true,
+        },
+      },
     ]);
-    // a plain wheel is the page's
+    // a plain wheel is the element's too (a pan, for the board that wants one),
+    // and still not the page's
     const plain = new WheelEvent("wheel", {
+      deltaX: 30,
       deltaY: -100,
+      clientX: 110,
+      clientY: 70,
       bubbles: true,
       cancelable: true,
     });
     el.dispatchEvent(plain);
-    expect(plain.defaultPrevented).toBe(false);
-    expect(f.ctx.sent).toHaveLength(1);
+    expect(plain.defaultPrevented).toBe(true);
+    expect(f.ctx.sent[1]).toEqual({
+      id: "wheel",
+      payload: {
+        dx: 30,
+        dy: -100,
+        x: 100,
+        y: 50,
+        w: 300,
+        h: 200,
+        zoom: false,
+      },
+    });
     // and a wheel over something else is none of this
     document.body.dispatchEvent(
       new WheelEvent("wheel", {
@@ -951,12 +987,12 @@ describe("the helpers of the page (the local plugin)", () => {
         cancelable: true,
       }),
     );
-    expect(f.ctx.sent).toHaveLength(1);
+    expect(f.ctx.sent).toHaveLength(2);
   });
 
   test("two fingers on the element are a pinch: a wheel that zooms by the ratio of the distances", () => {
     const f = frame();
-    f.run(local.wheel("#fs-flow", "wheel"));
+    f.run(dom.wheel("#fs-flow", "wheel"));
     const el = document.querySelector("#fs-flow")!;
     const touch = (type: string, pts: [number, number][]) => {
       const e = new Event(type, { bubbles: true, cancelable: true });
@@ -997,7 +1033,7 @@ describe("the helpers of the page (the local plugin)", () => {
 
   test("a pinch zooms about where the fingers were and carries the board with them", () => {
     const f = frame();
-    f.run(local.wheel("#fs-flow", "wheel"));
+    f.run(dom.wheel("#fs-flow", "wheel"));
     const el = document.querySelector("#fs-flow")!;
     const touch = (type: string, pts: [number, number][]) => {
       const e = new Event(type, { bubbles: true, cancelable: true });
@@ -1033,8 +1069,8 @@ describe("the helpers of the page (the local plugin)", () => {
 
   test("a second finger ends the drag of the first one, where it was, as cancelled", () => {
     const f = frame();
-    f.run(local.wheel("#fs-flow", "wheel"));
-    f.run(local.drag("moved"));
+    f.run(dom.wheel("#fs-flow", "wheel"));
+    f.run(dom.drag("moved"));
     const el = document.querySelector("#fs-flow")!;
     const move = new Event("pointermove");
     Object.assign(move, { clientX: 10, clientY: 20, isPrimary: true });
@@ -1061,7 +1097,7 @@ describe("the helpers of the page (the local plugin)", () => {
 
   test("a drag asked for after a second finger went down does not start", () => {
     document.body.innerHTML = "<div></div>";
-    const plugin = createLocalPlugin({ document });
+    const plugin = new DomPlugin({ document });
     const sent: Message[] = [];
     const ctx = {
       dispatch: (m: Message) => void sent.push(m),
@@ -1081,12 +1117,12 @@ describe("the helpers of the page (the local plugin)", () => {
         new MouseEvent("pointermove", { clientX: 9, clientY: 9 }),
       );
     down(false);
-    run(local.drag("moved"));
+    run(dom.drag("moved"));
     move();
     expect(sent).toHaveLength(0);
     // the next press of a first finger is followed again
     down(true);
-    run(local.drag("moved"));
+    run(dom.drag("moved"));
     move();
     expect(sent.length).toBeGreaterThan(0);
     plugin.dispose?.();
@@ -1094,7 +1130,7 @@ describe("the helpers of the page (the local plugin)", () => {
 
   test("a second finger is not the pointer a drag follows", () => {
     const f = frame();
-    f.run(local.drag("moved"));
+    f.run(dom.drag("moved"));
     const move = (isPrimary: boolean, x: number) => {
       const e = new Event("pointermove");
       Object.assign(e, { clientX: x, clientY: 0, isPrimary });
@@ -1108,7 +1144,7 @@ describe("the helpers of the page (the local plugin)", () => {
 
   test("drag follows the pointer off the element and ends with done", () => {
     const f = frame();
-    f.run(local.drag("moved"));
+    f.run(dom.drag("moved"));
     window.dispatchEvent(
       new MouseEvent("pointermove", { clientX: 5, clientY: 6 }),
     );
@@ -1127,7 +1163,7 @@ describe("the helpers of the page (the local plugin)", () => {
   test("a drag starts where the pointer went down, even when the first move is at the far end", () => {
     const f = frame();
     // the page's plugin listens for the press
-    const plugin = createLocalPlugin({ document });
+    const plugin = new DomPlugin({ document });
     const sent: Message[] = [];
     const ctx = {
       dispatch: (m: Message) => void sent.push(m),
@@ -1143,7 +1179,7 @@ describe("the helpers of the page (the local plugin)", () => {
       }),
     );
     (plugin.handle as (e: Effect, c: typeof ctx) => void)(
-      local.drag("moved"),
+      dom.drag("moved"),
       ctx,
     );
     // a quick drag: one move, at the end, then the release
@@ -1172,7 +1208,7 @@ describe("the helpers of the page (the local plugin)", () => {
     (
       document as unknown as { elementFromPoint: () => Element | null }
     ).elementFromPoint = () => inner;
-    f.run(local.drag("moved"));
+    f.run(dom.drag("moved"));
     window.dispatchEvent(
       new MouseEvent("pointermove", { clientX: 1, clientY: 2 }),
     );
@@ -1195,10 +1231,10 @@ describe("the helpers of the page (the local plugin)", () => {
       requestFullscreen?: () => Promise<void>;
     };
     el.requestFullscreen = () => Promise.reject(new Error("no"));
-    f.run(local.fullscreen(".fs", "full"));
+    f.run(doc.fullscreen(".fs", "full"));
     return Promise.resolve().then(() => {
       expect(f.ctx.sent.at(-1)).toEqual({ id: "full", payload: { on: true } });
-      f.run(local.fullscreen(".fs", "full"));
+      f.run(doc.fullscreen(".fs", "full"));
       expect(f.ctx.sent.at(-1)).toEqual({ id: "full", payload: { on: false } });
     });
   });
@@ -1226,7 +1262,7 @@ describe("the dock: drag a component from the top of the board onto the plot", (
     const s = board();
     const n = model(s).nodes.length;
     expect(s.send("dockDown", ["handler", "orders.list"]).last).toContainEqual(
-      local.drag("dragMove", "#fs-flow"),
+      dom.drag("dragMove", "#fs-flow"),
     );
     expect(s.state.drag).toMatchObject({ kind: "add", live: false });
     expect(model(s).nodes.length).toBe(n);

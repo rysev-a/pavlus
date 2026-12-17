@@ -1,12 +1,12 @@
 // Operations on pages and sections of the model. Pure.
 import {
+  addPage,
   type El,
+  findSection,
   type Model,
+  newId,
   type Page,
   type Section,
-  addPage,
-  findSection,
-  newId,
 } from "./model.ts";
 
 export function mapPage(m: Model, id: string, fn: (p: Page) => Page): Model {

@@ -25,6 +25,7 @@ export type {
   ViewOfOptions,
 } from "./src/component/mod.ts";
 export {
+  attachChild,
   Component,
   compose,
   mapEffects,
@@ -37,9 +38,20 @@ export {
   withLogging,
 } from "./src/component/mod.ts";
 export type { App, CreateAppOptions } from "./src/core/mod.ts";
-export { createApp } from "./src/core/mod.ts";
+export { createApp, defineHandlers } from "./src/core/mod.ts";
+export type {
+  MessageOf,
+  EffectOf,
+  Handlers,
+  TypedHandler,
+  TypedApp,
+} from "./src/core/mod.ts";
 export type {
   AppFn,
+  Diagnostic,
+  ReplySource,
+  StepTrace,
+  EffectOrigin,
   DomEventInfo,
   Effect,
   Message,

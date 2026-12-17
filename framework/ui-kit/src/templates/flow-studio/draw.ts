@@ -2,20 +2,20 @@
 // nodes, modules by their bodies. Pure.
 import { autoLayout } from "./layout.ts";
 import {
-  type EdgeKind,
-  type FlowEdge,
-  type FlowNode,
-  type Model,
-  type ModulePort,
-  type NodeKind,
-  type RequestSpec,
   addEdge,
   addNode,
   blankDef,
   blankPort,
+  type EdgeKind,
   emptyModel,
+  type FlowEdge,
+  type FlowNode,
   fieldsOf,
+  type Model,
+  type ModulePort,
+  type NodeKind,
   newId,
+  type RequestSpec,
   updateEdge,
 } from "./model.ts";
 import { addStage } from "./modules.ts";

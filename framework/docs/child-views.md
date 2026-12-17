@@ -1,5 +1,8 @@
 # Child views and component composition (design)
 
+Start with [a message going down and effects coming back](frontend-guide.md#a-message-goes-down-and-effects-come-back)
+to trace a real click through a board and two keyed cards.
+
 Status: **implemented** (decisions in section 8). Working example:
 [`applications/diagram-programming/app`](../../applications/diagram-programming/app)
 (the shell routes the projects page and the two editors as keyed children).
@@ -421,6 +424,12 @@ props are the row's own state, spread (`+Row#row(key=id ...byId[id])`), so
 the row's template is a pure function of one element — and its writes
 (`byId.<id>.…`) answer `paint`, whose sliced `{ prev, next }` diff back
 through the same template.
+
+`store.update` also drafts just the stored row. A child can edit several
+fields in one recipe while its siblings keep their identity. A store reply
+carries `origin: "store"`, which tells each boundary to slice both snapshots
+for any success message name. Ordinary messages with `prev` and `next` fields
+pass through unchanged. See [the recipe examples](./plugins/store.md).
 
 ```ts
 // user-list-row/user-list-row.ts — one row, one star, no siblings in sight

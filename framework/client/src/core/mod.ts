@@ -1,3 +1,4 @@
+import type { TypedHandler, TypedApp, Effect } from "@pavlus/core";
 // createApp itself lives in @pavlus/core; the frontend adds `mount` on top of
 // it (mounting is a dom-plugin effect, so it does not belong in the core).
 import {
@@ -32,6 +33,13 @@ export interface CreateAppOptions<S> extends CoreCreateAppOptions<S> {
  * `onState`. The core never touches the DOM: painting is an effect like any
  * other, computed by the components.
  */
+export function createApp<M, S, E extends Effect>(
+  opts: Omit<CreateAppOptions<S>, "app" | "init"> & {
+    app: TypedHandler<M, S, E>;
+    init?: Parameters<TypedApp<M, E>["dispatch"]>[0];
+  },
+): TypedApp<M, E>;
+export function createApp<S = unknown>(opts: CreateAppOptions<S>): App;
 export function createApp<S = unknown>(opts: CreateAppOptions<S>): App {
   // the core initialises the plugins; `init` waits until the view is mounted
   // (the original order: init plugins, mount, then dispatch `init`)

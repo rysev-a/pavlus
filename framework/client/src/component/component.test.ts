@@ -514,7 +514,10 @@ describe("keyed children (each)", () => {
       ...list,
       byId: { ...list.byId, "7": { ...list.byId[7], name: "anna" } },
     };
-    r({ id: "row.7.paint", payload: { prev: list, next } }, list);
+    r(
+      { id: "row.7.paint", origin: "store", payload: { prev: list, next } },
+      list,
+    );
     expect(seen).toEqual([{ prev: list.byId[7], next: next.byId[7] }]);
   });
 

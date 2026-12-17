@@ -1,3 +1,4 @@
+import { scopedResources } from "../scoped.ts";
 import type { Plugin } from "../../core/types.ts";
 
 export type TimeEffect =
@@ -44,12 +45,7 @@ export function createTimePlugin(opts: TimePluginOptions = {}): TimePlugin {
   const si = opts.setInterval ?? ((f, ms) => globalThis.setInterval(f, ms));
   const ci =
     opts.clearInterval ?? ((h) => globalThis.clearInterval(h as number));
-  const timers = new Map<string, () => void>();
-
-  const cancel = (id: string): void => {
-    timers.get(id)?.();
-    timers.delete(id);
-  };
+  const timers = scopedResources<() => void>((cancel) => cancel());
 
   return {
     name: "time",
@@ -58,35 +54,35 @@ export function createTimePlugin(opts: TimePluginOptions = {}): TimePlugin {
         case "now":
           return ctx.dispatch({ id: effect.replyTo, payload: now() });
         case "setTimeout": {
-          cancel(effect.id);
+          timers.remove(ctx, effect.id);
           const h = st(() => {
-            timers.delete(effect.id);
+            if (timers.get(ctx, effect.id) !== stop) return;
+            timers.remove(ctx, effect.id);
             ctx.dispatch({ id: effect.replyTo, payload: effect.payload });
           }, effect.ms);
-          timers.set(effect.id, () => ct(h));
+          const stop = () => ct(h);
+          timers.set(ctx, effect.id, stop);
           return;
         }
         case "setInterval": {
-          cancel(effect.id);
+          timers.remove(ctx, effect.id);
           const h = si(
             () => ctx.dispatch({ id: effect.replyTo, payload: effect.payload }),
             effect.ms,
           );
-          timers.set(effect.id, () => ci(h));
+          timers.set(ctx, effect.id, () => ci(h));
           return;
         }
         case "cancel":
-          return cancel(effect.id);
+          return timers.remove(ctx, effect.id);
         case "cancelAll":
-          for (const id of [...timers.keys()]) cancel(id);
+          timers.clear(ctx);
       }
     },
-    active: () => [...timers.keys()],
-    dispose() {
-      for (const id of [...timers.keys()]) cancel(id);
-    },
+    active: timers.ids,
+    dispose: timers.dispose,
   };
 }
 
-export { timeEffector } from "./helpers.ts";
 export type { TimeEffector } from "./helpers.ts";
+export { timeEffector } from "./helpers.ts";

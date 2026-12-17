@@ -6,7 +6,6 @@
 import { HELPERS, parseInitial, splitTemplate } from "./bind.ts";
 import { walk } from "./chain.ts";
 import { layoutOf } from "./grid.ts";
-import { columnsOf } from "./stage.ts";
 import {
   type Action,
   allElements,
@@ -17,6 +16,7 @@ import {
   type Page,
   type Section,
 } from "./model.ts";
+import { columnsOf } from "./stage.ts";
 
 export interface GenFile {
   name: string;

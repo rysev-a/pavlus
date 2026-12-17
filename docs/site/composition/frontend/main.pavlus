@@ -1,0 +1,87 @@
+import Timeline from "../../shared/timeline.pavlus"
+import Tabs from "../../shared/tabs.pavlus"
+import Listing from "../../shared/listing.pavlus"
+
+main.shell
+  div.title
+    div
+      h1 Capture and bubbling
+      p Follow a message into a child and its effects back to the plugins.
+    div.controls
+      span.demo Simulated HTTP
+      select#scenario(aria-label="Scenario" @change=scenario)
+        option(value="save") Save card
+        option(value="rename") Rename locally
+        option(value="fail") Failed save
+        option(value="removed") Late reply after removal
+      select#key(aria-label="Child instance" @change=child)
+        option(value="7") Card 7 · Sketch
+        option(value="8") Card 8 · Layout
+  +Timeline#timeline(...timeline)
+  div.lab
+    figure.panel
+      header#passes(aria-label="Messages in dispatch order")
+        for pass in passes key pass.index
+          if pass.index
+            span(aria-hidden="true") →
+          button(data-pass=pass.index aria-pressed=pass.active @click=seek(pass.target))
+            small {pass.number}
+            |  {pass.label}
+      div.plot
+        div.directions
+          h2.blue ↓ Capture
+          h2.green ↑ Bubble
+        div#route
+          for level in levels key level.index
+            div.level
+              button.block.in(data-step=level.capture aria-current=level.incoming @click=seek(level.capture))
+                for variant in level.variants key variant.i
+                  span(aria-hidden=variant.hidden)
+                    b {level.name}
+                    code {variant.id}
+                    small {level.detail}
+              span(class:across={level.last} class:wire={level.last})
+              button.block.out(data-step=level.bubble aria-current=level.outgoing @click=seek(level.bubble))
+                for reply in level.variants key reply.i
+                  span(aria-hidden=reply.hidden)
+                    b {level.name}
+                    for effect in reply.effects key effect.k
+                      code {effect.value}
+                    small {reply.hint}
+            if level.hasChild
+              div.links
+                span.wire.down
+                span.wire.up
+      div.spread.plugins
+        h2 Plugins
+        div#plugins
+          if empty
+            small No calls
+          for plugin in plugins key plugin.target
+            button(data-step=plugin.target aria-current=plugin.active @click=seek(plugin.target)) {plugin.label}
+      figcaption#result.tip
+        strong Final DOM
+        for card in cards key card.index
+          span {card.title} · {card.status}
+        if pending
+          b Running…
+        else
+          b.green {status}
+    section.panel(aria-label="Inspect a call")
+      header.spread
+        h2#module {module}
+        code#address {address}
+      +Tabs#source(tabs=tabs)
+      div#code(tabindex="0" data-listing="code")
+        +Listing#listing(lines=code)
+      div#boundary.tip
+        if capture
+          strong Capture
+          |  · Each parent consumes its part of the address. A keyed child reads one entry in the parent’s map. The paint message carries both snapshots of that entry.
+        else
+          if executing
+            strong Execution
+            |  · The core gives effects to plugins in array order. A plugin reply joins the message queue and starts a fresh pass.
+          else
+            strong Bubbling
+            |  · namespace prefixes reply IDs, store paths and local DOM patches. This example uses mapEffects for HTTP URLs and cancellation IDs.

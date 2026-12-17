@@ -1,3 +1,4 @@
+import { scopedResources } from "../scoped.ts";
 import type {
   Effect,
   Message,
@@ -47,7 +48,57 @@ export type DomEffect =
       target?: string | Element;
     }
   | { plugin: "dom"; type: "focus"; target: string | Element }
-  | { plugin: "dom"; type: "blur"; target: string | Element };
+  | { plugin: "dom"; type: "blur"; target: string | Element }
+  | { plugin: "dom"; type: "watch"; selector: string; onSuccess: string }
+  | { plugin: "dom"; type: "wheel"; selector: string; onSuccess: string }
+  | { plugin: "dom"; type: "drag"; onSuccess: string; rel?: string };
+
+/**
+ * The sensors of the plugin, as an effector: effects a template asks for while
+ * it runs (the size of a box, a wheel turned over it, a drag that follows the
+ * pointer). The rendering effects are built with the {@link DomPlugin} statics.
+ */
+export const domEffector = {
+  /**
+   * Replies `{ w, h }` (the size of the element that matches `selector`, in px) now
+   * and each time it changes: a drawing that fills its box needs to know the box.
+   */
+  watch: (selector: string, onSuccess: string): DomEffect => ({
+    plugin: "dom",
+    type: "watch",
+    selector,
+    onSuccess,
+  }),
+  /**
+   * Replies `{ dx, dy, x, y, w, h, zoom }` for the wheel turned over the element:
+   * `dx` and `dy` are the raw deltas, `x`, `y` are the pointer in px from the
+   * element's corner, and `zoom` says Shift, Cmd or Ctrl (a pinch on a trackpad)
+   * was held. The page does not scroll for a wheel over the element — it belongs
+   * to the element, whatever the modifiers; a wheel over anything else is the
+   * page's. A pinch of two fingers on the element is the same message (a wheel
+   * of the right size), with `mx`, `my`: how far the fingers moved together.
+   */
+  wheel: (selector: string, onSuccess: string): DomEffect => ({
+    plugin: "dom",
+    type: "wheel",
+    selector,
+    onSuccess,
+  }),
+  /**
+   * A drag that follows the pointer wherever it goes, off the element too: replies
+   * `{ x, y, done, over }` (px of the window) for each move, and once more with `done`.
+   * `over` is the `data-drop` of the element under the pointer (or of its closest ancestor
+   * that has one), else null: what the thing being dragged is over. With `rel` (a selector)
+   * it also says where the pointer is on that element: `{ rx, ry, inside }`, px from its
+   * corner, and whether it is within it.
+   */
+  drag: (onSuccess: string, rel?: string): DomEffect => ({
+    plugin: "dom",
+    type: "drag",
+    onSuccess,
+    ...(rel ? { rel } : {}),
+  }),
+};
 
 export interface DomPluginOptions {
   /** Defaults to the global `document`. */
@@ -70,6 +121,7 @@ interface Listening {
 
 interface Instance {
   container: Element;
+  unbind?: () => void;
   start: Comment;
   end: Comment;
   view: View;
@@ -114,6 +166,16 @@ export class DomPlugin implements Plugin<DomEffect, any> {
   private readonly ids = new WeakMap<Node, string>();
   private listenerCount = 0;
   private ctx: PluginContext<any> | undefined;
+  /* --- sensors (watch / wheel / drag): one of each, the latest wins --- */
+  private readonly resources = scopedResources<() => void>((off) => off());
+  private offPointer: (() => void) | undefined;
+  /** a second finger came down: the drag of the first one is over (cancelled where it was) */
+  private cancelPointer: (() => void) | undefined;
+  /** where the pointer last went down (px of the window): where a drag started */
+  private pressed: { x: number; y: number } | undefined;
+  private primaryDown = true;
+  private offDragStart: (() => void) | undefined;
+  private offDown: (() => void) | undefined;
 
   constructor(opts: DomPluginOptions = {}) {
     this.doc = opts.document ?? globalThis.document;
@@ -211,6 +273,26 @@ export class DomPlugin implements Plugin<DomEffect, any> {
     return { plugin: "dom", type: "blur", target };
   }
 
+  /** Builds a `watch` effect; see {@link domEffector.watch}. */
+  static watch(selector: string, onSuccess: string): DomEffect {
+    return { plugin: "dom", type: "watch", selector, onSuccess };
+  }
+
+  /** Builds a `wheel` effect; see {@link domEffector.wheel}. */
+  static wheel(selector: string, onSuccess: string): DomEffect {
+    return { plugin: "dom", type: "wheel", selector, onSuccess };
+  }
+
+  /** Builds a `drag` effect; see {@link domEffector.drag}. */
+  static drag(onSuccess: string, rel?: string): DomEffect {
+    return {
+      plugin: "dom",
+      type: "drag",
+      onSuccess,
+      ...(rel ? { rel } : {}),
+    };
+  }
+
   /* ------------------------------------------------------- executor methods */
 
   /**
@@ -244,6 +326,14 @@ export class DomPlugin implements Plugin<DomEffect, any> {
       state,
       follow: options.followState === true,
     };
+    if (ctx?.signal) {
+      const { signal } = ctx;
+      const remove = () => {
+        if (this.instances.get(container) === inst) this.unmount(container);
+      };
+      signal.addEventListener("abort", remove, { once: true });
+      inst.unbind = () => signal.removeEventListener("abort", remove);
+    }
     // A server render in the container (`renderToString`) is hydrated: the
     // markup stays, the listeners and ids are attached to it.
     if (server) {
@@ -278,6 +368,7 @@ export class DomPlugin implements Plugin<DomEffect, any> {
     const container = this.resolve(target);
     const inst = this.instances.get(container);
     if (!inst) return;
+    inst.unbind?.();
     this.removeRange(inst.start, inst.end, true, inst);
     this.instances.delete(container);
   }
@@ -331,6 +422,32 @@ export class DomPlugin implements Plugin<DomEffect, any> {
 
   init(ctx: PluginContext<any>) {
     this.ctx = ctx;
+    // Firefox starts a drag only when it has data: give every drag some
+    if (!this.doc) return;
+    const dragstart = (e: Event): void => {
+      const t = e.target as Element | null;
+      const dt = (e as DragEvent).dataTransfer;
+      if (dt && t?.closest?.("[data-vb-drag]")) {
+        dt.setData("text/plain", "vb");
+        dt.effectAllowed = "copyMove";
+      }
+    };
+    this.doc.addEventListener("dragstart", dragstart);
+    this.offDragStart = () =>
+      this.doc.removeEventListener("dragstart", dragstart);
+    // a drag starts where the pointer went down, not where it first moved: a quick
+    // drag may have only a move at the far end
+    const down = (e: Event): void => {
+      const p = e as PointerEvent;
+      // a second finger is a pinch, not a press: no drag follows it
+      this.primaryDown = p.isPrimary !== false;
+      if (!this.primaryDown) return;
+      if (typeof p.clientX === "number")
+        this.pressed = { x: p.clientX, y: p.clientY };
+    };
+    this.doc.addEventListener("pointerdown", down, true);
+    this.offDown = () =>
+      this.doc.removeEventListener("pointerdown", down, true);
   }
 
   handle(effect: DomEffect, ctx: PluginContext<any>) {
@@ -349,11 +466,22 @@ export class DomPlugin implements Plugin<DomEffect, any> {
         return this.focus(effect.target);
       case "blur":
         return this.blur(effect.target);
+      case "watch":
+        return this.watchEffect(effect, ctx);
+      case "wheel":
+        return this.wheelEffect(effect, ctx);
+      case "drag":
+        return this.dragEffect(effect, ctx);
     }
   }
 
   dispose() {
     for (const c of [...this.instances.keys()]) this.unmount(c);
+    this.offDragStart?.();
+    this.offDown?.();
+    this.resources.dispose();
+    this.offPointer?.();
+    this.cancelPointer = undefined;
     this.ctx = undefined;
   }
 
@@ -371,6 +499,225 @@ export class DomPlugin implements Plugin<DomEffect, any> {
       this.apply(inst.view.diff(inst.state, next), inst);
       inst.state = next;
     }
+  }
+
+  /* --------------------------------------------------------------- sensors */
+
+  /** Replies the size of an element now and each time it changes. */
+  private watchEffect(
+    effect: Extract<DomEffect, { type: "watch" }>,
+    ctx: PluginContext<any>,
+  ): void {
+    // one watcher per selector: asking again replaces it
+    this.resources.remove(ctx, "watch:" + effect.selector);
+    const el = this.doc.querySelector(effect.selector);
+    const win = this.doc.defaultView;
+    if (!el || !win) return;
+    let last = "";
+    const tell = (): void => {
+      const r = el.getBoundingClientRect();
+      const size = { w: Math.round(r.width), h: Math.round(r.height) };
+      const key = `${size.w}x${size.h}`;
+      if (key === last || size.w === 0 || size.h === 0) return;
+      last = key;
+      ctx.dispatch({ id: effect.onSuccess, payload: size });
+    };
+    tell();
+    // the box changes when the element does, and when the window does
+    win.addEventListener("resize", tell);
+    const RO = (win as unknown as { ResizeObserver?: typeof ResizeObserver })
+      .ResizeObserver;
+    const ro = RO ? new RO(tell) : undefined;
+    ro?.observe(el);
+    this.resources.set(ctx, "watch:" + effect.selector, () => {
+      win.removeEventListener("resize", tell);
+      ro?.disconnect();
+    });
+  }
+
+  /** The wheel (and a two-finger pinch) over an element, as messages. */
+  private wheelEffect(
+    effect: Extract<DomEffect, { type: "wheel" }>,
+    ctx: PluginContext<any>,
+  ): void {
+    this.resources.remove(ctx, "wheel");
+    const doc = this.doc;
+    if (!doc) return;
+    const fn = (e: Event): void => {
+      const w = e as WheelEvent;
+      const el = (w.target as Element | null)?.closest?.(effect.selector);
+      if (!el) return;
+      // the page does not scroll (or zoom) for a wheel over the element
+      w.preventDefault();
+      const r = el.getBoundingClientRect();
+      ctx.dispatch({
+        id: effect.onSuccess,
+        payload: {
+          dx: w.deltaX,
+          dy: w.deltaY,
+          x: w.clientX - r.left,
+          y: w.clientY - r.top,
+          w: r.width,
+          h: r.height,
+          zoom: w.shiftKey || w.ctrlKey || w.metaKey,
+        },
+      });
+    };
+    doc.addEventListener("wheel", fn, { passive: false, capture: true });
+    // two fingers on the element are a pinch: the same message, as a wheel that
+    // zooms in by the ratio of the distances (`dy` of a wheel is -ln(ratio) / 0.0018)
+    let gap = 0;
+    let mid: { x: number; y: number } | undefined;
+    const middle = (t: TouchList): { x: number; y: number } => ({
+      x: (t[0].clientX + t[1].clientX) / 2,
+      y: (t[0].clientY + t[1].clientY) / 2,
+    });
+    const spread = (t: TouchList): number =>
+      Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    const onStart = (e: Event): void => {
+      const t = (e as TouchEvent).touches;
+      gap = t.length === 2 ? spread(t) : 0;
+      mid = t.length === 2 ? middle(t) : undefined;
+      // the first finger was dragging something (the board): it is the pinch now
+      if (t.length === 2) this.cancelPointer?.();
+    };
+    const onTouch = (e: Event): void => {
+      const t = (e as TouchEvent).touches;
+      if (t.length !== 2) {
+        gap = 0;
+        mid = undefined;
+        return;
+      }
+      const el = (t[0].target as Element | null)?.closest?.(effect.selector);
+      if (!el) return;
+      e.preventDefault();
+      const now = spread(t);
+      const at = middle(t);
+      if (gap > 0 && now > 0) {
+        const r = el.getBoundingClientRect();
+        // zoom about where the fingers were; the fingers moving together carry the
+        // board with them (`mx`, `my`: how far the middle of them went)
+        ctx.dispatch({
+          id: effect.onSuccess,
+          payload: {
+            dy: -Math.log(now / gap) / 0.0018,
+            x: (mid ?? at).x - r.left,
+            y: (mid ?? at).y - r.top,
+            mx: at.x - (mid ?? at).x,
+            my: at.y - (mid ?? at).y,
+            w: r.width,
+            h: r.height,
+            zoom: true,
+          },
+        });
+      }
+      gap = now;
+      mid = at;
+    };
+    const onEnd = (e: Event): void => {
+      const t = (e as TouchEvent).touches;
+      gap = t.length === 2 ? spread(t) : 0;
+      mid = t.length === 2 ? middle(t) : undefined;
+    };
+    doc.addEventListener("touchstart", onStart, { passive: true });
+    doc.addEventListener("touchmove", onTouch, { passive: false });
+    doc.addEventListener("touchend", onEnd, { passive: true });
+    doc.addEventListener("touchcancel", onEnd, { passive: true });
+    this.resources.set(ctx, "wheel", () => {
+      doc.removeEventListener("wheel", fn, { capture: true });
+      doc.removeEventListener("touchstart", onStart);
+      doc.removeEventListener("touchmove", onTouch);
+      doc.removeEventListener("touchend", onEnd);
+      doc.removeEventListener("touchcancel", onEnd);
+    });
+  }
+
+  /** A drag that follows the pointer wherever it goes, off the element too. */
+  private dragEffect(
+    effect: Extract<DomEffect, { type: "drag" }>,
+    ctx: PluginContext<any>,
+  ): void {
+    // the press was a second finger's: the first one's drag goes on (or is cancelled)
+    if (!this.primaryDown) return;
+    this.offPointer?.();
+    const doc = this.doc;
+    const win = doc?.defaultView;
+    if (!doc || !win) return;
+    const send = (
+      at: { clientX: number; clientY: number },
+      done: boolean,
+      cancel = false,
+    ): void => {
+      const under = doc.elementFromPoint?.(at.clientX, at.clientY);
+      const over = under?.closest?.("[data-drop]")?.getAttribute("data-drop");
+      const box = effect.rel
+        ? doc.querySelector(effect.rel)?.getBoundingClientRect()
+        : undefined;
+      ctx.dispatch({
+        id: effect.onSuccess,
+        payload: {
+          x: at.clientX,
+          y: at.clientY,
+          done,
+          ...(cancel ? { cancel: true } : {}),
+          over: over ?? null,
+          ...(box
+            ? {
+                rx: at.clientX - box.left,
+                ry: at.clientY - box.top,
+                inside:
+                  at.clientX >= box.left &&
+                  at.clientX <= box.right &&
+                  at.clientY >= box.top &&
+                  at.clientY <= box.bottom,
+              }
+            : {}),
+        },
+      });
+    };
+    // a second finger (a pinch) is not the pointer that is followed
+    let last: { clientX: number; clientY: number } | undefined;
+    const move = (e: Event): void => {
+      if ((e as PointerEvent).isPrimary === false) return;
+      last = e as PointerEvent;
+      send(e as PointerEvent, false);
+    };
+    // the first sample is where the pointer went down, shaped like a
+    // move: a click without a move still says where it was
+    if (this.pressed) {
+      send({ clientX: this.pressed.x, clientY: this.pressed.y }, false);
+      last = { clientX: this.pressed.x, clientY: this.pressed.y };
+      this.pressed = undefined;
+    }
+    const stop = (e: Event): void => {
+      if ((e as PointerEvent).isPrimary === false) return;
+      // the browser took the gesture (a scroll): it did not end where the pointer is
+      send(e as PointerEvent, true, e.type === "pointercancel");
+      this.offPointer?.();
+      this.offPointer = undefined;
+      this.cancelPointer = undefined;
+    };
+    this.cancelPointer = () => {
+      if (last) send(last, true, true);
+      this.offPointer?.();
+      this.offPointer = undefined;
+      this.cancelPointer = undefined;
+    };
+    win.addEventListener("pointermove", move);
+    win.addEventListener("pointerup", stop);
+    win.addEventListener("pointercancel", stop);
+    const clear = () => {
+      ctx.signal?.removeEventListener("abort", clear);
+      if (this.offPointer === clear) {
+        this.offPointer = undefined;
+        this.cancelPointer = undefined;
+      }
+      win.removeEventListener("pointermove", move);
+      win.removeEventListener("pointerup", stop);
+      win.removeEventListener("pointercancel", stop);
+    };
+    this.offPointer = clear;
+    ctx.signal?.addEventListener("abort", clear, { once: true });
   }
 
   /* -------------------------------------------------------- DOM internals */

@@ -18,11 +18,11 @@
  * @module
  */
 import { compileToView } from "../compiler/mod.ts";
-import { compileDirectToView } from "./mod.ts";
-import { DomPlugin } from "../plugins/dom/mod.ts";
-import { createDirectDomPlugin } from "../plugins/direct/mod.ts";
-import type { View } from "../runtime/vnode.ts";
 import type { PluginContext } from "../core/types.ts";
+import { createDirectDomPlugin } from "../plugins/direct/mod.ts";
+import { DomPlugin } from "../plugins/dom/mod.ts";
+import type { View } from "../runtime/vnode.ts";
+import { compileDirectToView } from "./mod.ts";
 
 // @ts-ignore jsdom ships no types here
 const { JSDOM } = await import("jsdom");
@@ -35,31 +35,25 @@ const ITER = Number(globalThis.process?.argv?.[3] ?? 25);
 const SOURCE = `table.t
   tbody
     for r in rows key r.id
-      tr(class:sel={r.id === selected})
+      tr(class:sel={r.selected})
         td.id {r.id}
         td.label {r.label}
         td.n {r.n}
         td.act(@click=select(r.id)) x
   tfoot
     tr
-      td.total(colspan=4) {total(rows)}`;
+      td.total(colspan=4) {total}`;
 
 interface Row {
   id: number;
   label: string;
   n: number;
+  selected?: boolean;
 }
 interface State {
   rows: Row[];
-  selected: number;
-  /** A function in the state: `{total(rows)}` is a calling binding. */
-  total: (rows: Row[]) => number;
+  total: number;
 }
-
-/** The sum the footer pays for on every render unless it is pre-checked
- * (the direct pipeline skips it while `rows` keeps its reference; the win
- * itself is proven by the call-count test, not by this noisy jsdom clock). */
-const total = (rows: Row[]): number => rows.reduce((n, r) => n + r.n, 0);
 
 const make = (n: number, from = 0): Row[] =>
   Array.from({ length: n }, (_, i) => ({
@@ -174,13 +168,13 @@ interface Scenario {
   note?: string;
 }
 
-const st = (rows: Row[], selected: number): State => ({
+// Compute derived fields before timing. Both templates only read paths.
+const st = (rows: Row[]): State => ({
   rows,
-  selected,
-  total,
+  total: rows.reduce((sum, row) => sum + row.n, 0),
 });
 
-const base: State = { rows: make(ROWS), selected: -1, total };
+const base = st(make(ROWS));
 const mid = Math.floor(ROWS / 2);
 const edited = (rows: Row[], i: number, label: string): Row[] => {
   const r = [...rows];
@@ -191,30 +185,39 @@ const edited = (rows: Row[], i: number, label: string): Row[] => {
 const scenarios: Scenario[] = [];
 {
   const steps: State[] = [];
-  const reported: boolean[] = [];
   for (let i = 0; i < ITER; i++) {
-    steps.push(st(edited(base.rows, mid, `edited ${i}`), -1));
+    steps.push(st(edited(base.rows, mid, `edited ${i}`)));
   }
   scenarios.push({ name: "update 1 cell", base, steps });
 }
 {
   const steps: State[] = [];
+  let rows = base.rows;
   for (let i = 0; i < ITER; i++) {
-    steps.push({
-      rows: base.rows.map((r) => ({
-        ...r,
-        label: `gen ${i} ${r.id}`,
-        n: r.n + i,
-      })),
-      selected: -1,
-      total,
-    });
+    rows = edited(rows, mid, `edited ${i}`);
+    rows.unshift(rows.pop()!);
+    steps.push(st(rows));
+  }
+  scenarios.push({ name: "move last to front + edit 1 cell", base, steps });
+}
+{
+  const steps: State[] = [];
+  for (let i = 0; i < ITER; i++) {
+    steps.push(
+      st(
+        base.rows.map((r) => ({
+          ...r,
+          label: `gen ${i} ${r.id}`,
+          n: r.n + i,
+        })),
+      ),
+    );
   }
   scenarios.push({ name: "update every cell", base, steps });
 }
 {
   const steps: State[] = [];
-  for (let i = 0; i < ITER; i++) steps.push(st(shuffled(base.rows), -1));
+  for (let i = 0; i < ITER; i++) steps.push(st(shuffled(base.rows)));
   scenarios.push({ name: "keyed shuffle (random permutation)", base, steps });
 }
 {
@@ -222,17 +225,13 @@ const scenarios: Scenario[] = [];
   let cur = base.rows;
   for (let i = 0; i < ITER; i++) {
     cur = [...cur].reverse();
-    steps.push(st(cur, -1));
+    steps.push(st(cur));
   }
   scenarios.push({ name: "keyed reverse", base, steps });
 }
 {
   // base -> +100 appended -> back (remove 100 from the tail) -> ...
-  const grown: State = {
-    rows: [...base.rows, ...make(100, ROWS)],
-    selected: -1,
-    total,
-  };
+  const grown = st([...base.rows, ...make(100, ROWS)]);
   const steps: State[] = [];
   for (let i = 0; i < ITER; i++) steps.push(i % 2 === 0 ? grown : base);
   scenarios.push({
@@ -250,11 +249,7 @@ const scenarios: Scenario[] = [];
 }
 {
   // remove 100 from the middle, and put them back
-  const cut: State = {
-    rows: [...base.rows.slice(0, mid), ...base.rows.slice(mid + 100)],
-    selected: -1,
-    total,
-  };
+  const cut = st([...base.rows.slice(0, mid), ...base.rows.slice(mid + 100)]);
   const steps: State[] = [];
   for (let i = 0; i < ITER; i++) steps.push(i % 2 === 0 ? cut : base);
   scenarios.push({
@@ -272,7 +267,12 @@ const scenarios: Scenario[] = [];
 }
 {
   const steps: State[] = [];
-  for (let i = 0; i < ITER; i++) steps.push(st(base.rows, (i * 37) % ROWS));
+  for (let i = 0; i < ITER; i++) {
+    const index = (i * 37) % ROWS;
+    const rows = base.rows.slice();
+    rows[index] = { ...rows[index], selected: true };
+    steps.push(st(rows));
+  }
   scenarios.push({ name: "select a row (class toggle)", base, steps });
 }
 

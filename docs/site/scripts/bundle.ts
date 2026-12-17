@@ -1,0 +1,35 @@
+import { join } from "node:path";
+import { pavlus } from "@pavlus/client/vite";
+import { build } from "vite";
+
+// Each generated page is portable. No dev server, remote assets or
+// network imports are required to run the compiled examples.
+export async function bundle(entry: string) {
+  const result = await build({
+    configFile: false,
+    publicDir: false,
+    logLevel: "error",
+    plugins: [pavlus()],
+    build: {
+      write: false,
+      lib: {
+        entry: join(import.meta.dirname, "..", entry),
+        formats: ["iife"],
+        name: "PavlusDocs",
+      },
+    },
+  });
+  const output = Array.isArray(result) ? result[0] : result;
+  if (!("output" in output)) throw Error("Missing bundle for " + entry);
+  let css = "",
+    scripts = "";
+  for (const file of output.output) {
+    if (file.type === "chunk")
+      scripts +=
+        "<script>" +
+        file.code.replace(/<\/script/gi, "<\\/script") +
+        "</script>";
+    else if (file.fileName.endsWith(".css")) css += file.source;
+  }
+  return { css, scripts };
+}

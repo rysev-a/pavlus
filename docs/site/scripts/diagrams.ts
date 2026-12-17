@@ -904,7 +904,7 @@ export function pureConceptSvg(): Svg {
     anchor: "middle",
     fill: C.muted,
   });
-  svg.text(1055, 330, "same id cancels the previous", {
+  svg.text(1055, 330, "latest per child and id", {
     size: 10.5,
     mono: true,
     anchor: "middle",

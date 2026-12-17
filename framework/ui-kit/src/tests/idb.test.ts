@@ -1,18 +1,18 @@
 // @vitest-environment jsdom
 import { expect, test } from "vitest";
 import {
-  createIdbPlugin,
-  createMemoryBackend,
-  idbEffector,
-  type Backend,
-  type IdbEffect,
-} from "../idb.ts";
-import {
   createFilesPlugin,
   filesEffector,
   isImageDataUrl,
   scaleSize,
 } from "../files.ts";
+import {
+  type Backend,
+  createIdbPlugin,
+  createMemoryBackend,
+  type IdbEffect,
+  idbEffector,
+} from "../idb.ts";
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
 

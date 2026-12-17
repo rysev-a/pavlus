@@ -8,7 +8,8 @@ import { TemplateError } from "./errors.ts";
  * calls, arrows and ternaries are errors that say where the logic belongs.
  */
 
-type Token = {
+/** A token of an expression. */
+export type Token = {
   t: "num" | "str" | "id" | "p" | "eof";
   v: string | number;
   pos: number;
@@ -75,7 +76,8 @@ const BINARY_OPS = new Set([
   "||",
 ]);
 
-function tokenize(src: string, at: Pos): Token[] {
+/** Splits an expression into tokens; the last one is always `eof`. */
+export function tokenize(src: string, at: Pos): Token[] {
   const toks: Token[] = [];
   const err = (m: string, i: number) =>
     new TemplateError(m, at.line, at.col + i);

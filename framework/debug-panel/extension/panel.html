@@ -1,32 +1,12 @@
 <!doctype html>
-<html>
-  <head>
-    <meta charset="utf-8" />
-    <link rel="stylesheet" href="panel.css" />
-    <script src="panel.js" defer></script>
-  </head>
-  <body>
-    <header id="bar">
-      <span id="dot" class="off"></span>
-      <span id="status">connecting…</span>
-      <span class="spacer"></span>
-      <button id="rescan" title="Ask the page for pavlus agents again">
-        rescan
-      </button>
-    </header>
-
-    <nav id="tabs">
-      <button data-tab="console" class="active">Console</button>
-      <button data-tab="store">Store</button>
-      <button data-tab="travel">Time travel</button>
-      <button data-tab="apps">Application</button>
-    </nav>
-
-    <main id="view">
-      <section id="tab-console" class="tab active"></section>
-      <section id="tab-store" class="tab"></section>
-      <section id="tab-travel" class="tab"></section>
-      <section id="tab-apps" class="tab"></section>
-    </main>
-  </body>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Pavlus DevTools</title>
+  <link rel="stylesheet" href="panel.css">
+  <script defer src="panel.js"></script>
+</head>
+<body><div id="panel"></div></body>
 </html>

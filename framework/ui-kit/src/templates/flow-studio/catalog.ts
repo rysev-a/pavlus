@@ -5,9 +5,9 @@ import { simulate, variantsOf } from "./engine.ts";
 import {
   type EdgeKind,
   type FlowEdge,
-  type PayloadField,
-  type Model,
   findNode,
+  type Model,
+  type PayloadField,
 } from "./model.ts";
 import { flatten } from "./modules.ts";
 

@@ -2,12 +2,12 @@
 // `pg select * from users`, `redis INCR rl:{ip}`, `respond 429 {"error":"slow"}`,
 // `handler auth.login`, `event click #save` ... Pure: text in, a node description out.
 import {
+  effectDef,
+  effectsIn,
   type FlowNode,
+  msgOfRoute,
   type NodeKind,
   type PluginManifest,
-  effectsIn,
-  effectDef,
-  msgOfRoute,
 } from "./model.ts";
 
 export interface QuickNode {

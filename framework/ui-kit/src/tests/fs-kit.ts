@@ -1,16 +1,17 @@
 // A tiny drawing kit for the Flow Studio tests (not a test itself).
+
+import { autoLayout } from "../templates/flow-studio/layout.ts";
 import {
-  type EdgeKind,
-  type FlowEdge,
-  type FlowNode,
-  type Model,
-  type NodeKind,
   addEdge,
   addNode,
+  type EdgeKind,
   emptyModel,
+  type FlowEdge,
+  type FlowNode,
   fieldsOf,
+  type Model,
+  type NodeKind,
 } from "../templates/flow-studio/model.ts";
-import { autoLayout } from "../templates/flow-studio/layout.ts";
 
 export class Kit {
   m: Model = emptyModel();

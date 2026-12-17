@@ -4,8 +4,8 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterAll, describe, expect, it } from "vitest";
 import type { PluginContext } from "@pavlus/core";
+import { afterAll, describe, expect, it } from "vitest";
 import { collector } from "../../testing/mod.ts";
 import {
   createPagesPlugin,

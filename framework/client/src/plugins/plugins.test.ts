@@ -2,9 +2,9 @@
 import { describe, expect, test } from "vitest";
 import type { Message } from "../core/types.ts";
 import { createHttpPlugin } from "./http/mod.ts";
-import { createWsPlugin, type SocketLike } from "./ws/mod.ts";
-import { createRouterPlugin } from "./router/mod.ts";
 import { createLoggerPlugin } from "./logger/mod.ts";
+import { createRouterPlugin } from "./router/mod.ts";
+import { createWsPlugin, type SocketLike } from "./ws/mod.ts";
 
 function harness() {
   const got: Message[] = [];

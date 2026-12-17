@@ -1,0 +1,56 @@
+div.trace-toolbar
+  div.trace-modes(role="group" aria-label="Delivery example")
+    for mode in modes key mode.index
+      button(aria-pressed=mode.pressed @click=mode(mode.index)) {mode.label}
+  div.trace-controls
+    button.run(@click=toggle)
+      svg(width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true")
+        path(d=icon)
+      | {play}
+    button.arrow(aria-label="Previous step" @click=previous disabled={first})
+      svg(width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true")
+        path(d="m12 4-6 6 6 6")
+    span.count {count}
+    button.arrow(aria-label="Next step" @click=next disabled={last})
+      svg(width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true")
+        path(d="m8 4 6 6-6 6")
+div.trace-grid
+  div.sequence
+    div.endpoints
+      span
+        svg(width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true")
+          rect(x="2" y="4" width="20" height="16" rx="2")
+          path(d="M2 9h20M5 6.5h1m2 0h1")
+        | Browser
+      span
+        svg(width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true")
+          rect(x="2" y="3" width="20" height="7" rx="2")
+          rect(x="2" y="14" width="20" height="7" rx="2")
+          path(d="M5 6.5h2m2 0h1M5 17.5h2m2 0h1")
+        | {server}
+    div.lanes(role="group" aria-label="Trace steps")
+      for step in steps key step.index
+        button(class=step.direction aria-pressed=step.pressed @click=select(step.index))
+          span.serial {step.number}
+          span.wire
+            span.packet
+          span.event {step.label}
+  div.trace-inspector
+    div.caption(aria-live="polite")
+      div.trace-info {app} · {kind}
+      // Size this row for the longest caption at the current width.
+      for caption in captions key caption.index
+        div.summary(aria-hidden=caption.hidden)
+          h2 {caption.title}
+          p {caption.detail}
+    div.trace-listing
+      div.trace-tabs
+        button(aria-pressed=exampleOn @click=example) Example
+        button(aria-pressed=sourceOn @click=source) Source
+      pre
+        code
+          for line in lines key line.index
+            span.code-line
+              for token in line.tokens key token.index
+                span(class=token.kind) {token.text}
+      div.trace-file {file}

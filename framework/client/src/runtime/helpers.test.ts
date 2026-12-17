@@ -90,16 +90,66 @@ describe("diffKeyedList", () => {
     ]);
   });
 
-  test("a reordered list moves items instead of rebuilding them", () => {
-    const log = run(["a", "b", "c"], ["c", "a", "b"]);
-    expect(log.some((l) => l.startsWith("move"))).toBe(true);
-    expect(
-      log.filter((l) => l.startsWith("insert") || l.startsWith("remove")),
-    ).toEqual([]);
-    // simple, not minimal: a rotation costs a move per displaced item
-    expect(log.filter((l) => l.startsWith("move")).length).toBeLessThanOrEqual(
-      2,
-    );
+  test("a rotation costs one move in either direction", () => {
+    const keys = Array.from({ length: 1000 }, (_, i) => String(i));
+    const rotated = ["999", ...keys.slice(0, -1)];
+    expect(run(keys, rotated).filter((s) => !s.startsWith("common"))).toEqual([
+      "move 999 before start:0",
+    ]);
+    expect(run(rotated, keys).filter((s) => !s.startsWith("common"))).toEqual([
+      "move 999 before end",
+    ]);
+  });
+
+  test("every partial permutation reaches its target with the fewest range moves", () => {
+    const prev = ["a", "b", "c", "d", "e"];
+    function check(next: string[], rest: string[]) {
+      const dom = [...prev];
+      const common: string[] = [];
+      let moves = 0;
+      const place = (key: string, before: string) => {
+        const slot = before === "end" ? dom.length : dom.indexOf(before);
+        if (slot < 0) throw new Error("Missing anchor " + before);
+        dom.splice(slot, 0, key);
+      };
+      diffKeyedList(prev, next, (k) => k, "end", {
+        remove(k) {
+          dom.splice(dom.indexOf(k), 1);
+        },
+        insert(i, before) {
+          place(next[i], before);
+        },
+        move(k, before) {
+          moves++;
+          dom.splice(dom.indexOf(k), 1);
+          place(k, before);
+        },
+        common(i, j) {
+          common.push(prev[i]);
+          expect(prev[i]).toBe(next[j]);
+        },
+      });
+      expect(dom).toEqual(next);
+      expect(common).toEqual(next.filter((k) => prev.includes(k)));
+      // Independent oracle: longest common subsequence by dynamic programming.
+      let lengths = Array(next.length + 1).fill(0);
+      for (const key of prev) {
+        const row = [0];
+        next.forEach((value, i) =>
+          row.push(
+            value === key ? lengths[i] + 1 : Math.max(lengths[i + 1], row[i]),
+          ),
+        );
+        lengths = row;
+      }
+      expect(moves).toBe(common.length - lengths[next.length]);
+      for (const k of rest)
+        check(
+          [...next, k],
+          rest.filter((x) => x !== k),
+        );
+    }
+    check([], [...prev, "new"]);
   });
 
   test("an unchanged list only reports common items", () => {

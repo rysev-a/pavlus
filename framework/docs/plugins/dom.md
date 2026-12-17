@@ -67,6 +67,35 @@ inputs, but also a button's `value`, which is `""` unless set), `key` from
 keyboard events. `@submit.prevent` and `.stop` call `preventDefault()` /
 `stopPropagation()` before the message is sent.
 
+## Sensors
+
+Three effects watch the page while it runs — the size of a box, a wheel
+turned over it, a drag that follows the pointer. They are built with the
+`domEffector` (a template imports it like the other effectors) or the same
+statics of `DomPlugin`:
+
+```ts
+import { domEffector as dom } from "@pavlus/client/plugins";
+
+dom.watch("#plot", "boardSize"); // replies { w, h } now and on every change
+dom.wheel("#plot", "boardWheel"); // replies { dx, dy, x, y, w, h, zoom }
+dom.drag("dragMove"); // replies { x, y, done, over } for every pointer move
+dom.drag("dragMove", "#plot"); // with rel: adds { rx, ry, inside }
+```
+
+| Effect  | Fields                  | Meaning                                                                                                                                                                                                                                                                                                                                                                                     |
+| ------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `watch` | `selector`, `onSuccess` | Replies `{ w, h }` — the size of the element that matches `selector`, in px — now and each time it changes (a `ResizeObserver` and the window's `resize`). A drawing that fills its box needs to know the box. Asking again for the same selector replaces that watcher.                                                                                                                    |
+| `wheel` | `selector`, `onSuccess` | Replies `{ dx, dy, x, y, w, h, zoom }` for the wheel turned over the element: `dx`, `dy` are the raw deltas, `x`, `y` the pointer in px from the element's corner, `zoom` says Shift, Cmd or Ctrl was held. The page does not scroll for a wheel over the element. A two-finger pinch is the same message (a wheel of the right size), with `mx`, `my`: how far the fingers moved together. |
+| `drag`  | `onSuccess`, `rel?`     | Replies `{ x, y, done, over }` (px of the window) for each move, and once more with `done`. `over` is the `data-drop` of the element under the pointer (or of its closest ancestor that has one), else null. With `rel` (a selector) it adds `{ rx, ry, inside }`: where the pointer is on that element, px from its corner, and whether it is within it.                                   |
+
+A drag starts where the pointer went down, not where it first moved: the
+plugin listens for the press on the document, so a quick drag that has only
+one move still reports where it began. A second finger is a pinch, not a
+press: it does not move the drag, and a pinch starting over a wheel element
+cancels the drag where it was (`{ done: true, cancel: true }`). The browser
+taking the gesture (a scroll) answers `pointercancel` the same way.
+
 ## Keeping the view in sync
 
 A mount is **not** tied to the state: it renders once, and the plugin never

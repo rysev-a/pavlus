@@ -1,8 +1,8 @@
 // The workspace: where the studios keep their project. A fake `fetch` plays the API.
 
 import type { Effect } from "@pavlus/client";
+import { localStorageEffector as storage } from "@pavlus/client/plugins";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { localEffector as local } from "../../../framework/ui-kit/src/local.ts";
 import { demoOf } from "../../../framework/ui-kit/src/templates/flow-studio/demos.ts";
 import { STORAGE_KEY as FLOW_KEY } from "../../../framework/ui-kit/src/templates/flow-studio/flow-studio.ts";
 import { projectText as flowText } from "../../../framework/ui-kit/src/templates/flow-studio/model.ts";
@@ -59,7 +59,7 @@ function setup(projectId: number | null, api = fakeApi()) {
     dispatchEffect: () => {},
   };
   const run = (e: Effect) =>
-    (ws.local.handle as (e: Effect, c: typeof ctx) => void)(e, ctx);
+    (ws.storage.handle as (e: Effect, c: typeof ctx) => void)(e, ctx);
   (ws.workspace.handle as (e: Effect, c: typeof ctx) => void)(
     workspaceEffector.listen("saved"),
     ctx,
@@ -77,7 +77,7 @@ describe("loading", () => {
   it("answers a load with the text on the server", async () => {
     const t = setup(7);
     t.api.docs.set("7/flow", "FLOW TEXT");
-    t.run(local.load(FLOW_KEY, "loaded"));
+    t.run(storage.load(FLOW_KEY, "loaded"));
     await vi.advanceTimersByTimeAsync(10);
     expect(t.answers("loaded")[0].payload).toEqual({
       text: "FLOW TEXT",
@@ -87,7 +87,7 @@ describe("loading", () => {
 
   it("answers null for a document that is not there yet", async () => {
     const t = setup(7);
-    t.run(local.load(FLOW_KEY, "loaded"));
+    t.run(storage.load(FLOW_KEY, "loaded"));
     await vi.advanceTimersByTimeAsync(10);
     expect(
       (t.answers("loaded")[0].payload as { text: unknown }).text,
@@ -96,7 +96,7 @@ describe("loading", () => {
 
   it("opens the studio on its sample when the server is down, and tells", async () => {
     const t = setup(7, fakeApi({ down: () => true }));
-    t.run(local.load(FLOW_KEY, "loaded"));
+    t.run(storage.load(FLOW_KEY, "loaded"));
     await vi.advanceTimersByTimeAsync(10);
     expect(
       (t.answers("loaded")[0].payload as { text: unknown }).text,
@@ -106,15 +106,15 @@ describe("loading", () => {
     );
   });
 
-  it("is not about the project outside a project: the plain local plugin answers", async () => {
+  it("is not about the project outside a project: the plain storage plugin answers", async () => {
     const t = setup(null);
     const store = new Map<string, string>();
     vi.stubGlobal("localStorage", {
       getItem: (k: string) => store.get(k) ?? null,
       setItem: (k: string, v: string) => void store.set(k, v),
     });
-    t.run(local.save(FLOW_KEY, "kept here"));
-    t.run(local.load(FLOW_KEY, "loaded"));
+    t.run(storage.save(FLOW_KEY, "kept here"));
+    t.run(storage.load(FLOW_KEY, "loaded"));
     expect(store.get(FLOW_KEY)).toBe("kept here");
     expect(t.answers("loaded")[0].payload).toEqual({ text: "kept here" });
     expect(t.api.fetchFn).not.toHaveBeenCalled();
@@ -125,9 +125,9 @@ describe("loading", () => {
 describe("saving", () => {
   it("waits for the edits to settle, then saves the last one once", async () => {
     const t = setup(7);
-    t.run(local.load(FLOW_KEY, "loaded"));
+    t.run(storage.load(FLOW_KEY, "loaded"));
     await vi.advanceTimersByTimeAsync(10);
-    for (const text of ["a", "ab", "abc"]) t.run(local.save(FLOW_KEY, text));
+    for (const text of ["a", "ab", "abc"]) t.run(storage.save(FLOW_KEY, text));
     expect(t.api.puts).toEqual([]);
     await vi.advanceTimersByTimeAsync(80);
     expect(t.api.puts).toEqual(["7/flow"]);
@@ -143,9 +143,9 @@ describe("saving", () => {
   it("does not save a text that is the one on the server (a studio saves what it just opened)", async () => {
     const t = setup(7);
     t.api.docs.set("7/flow", "SAME");
-    t.run(local.load(FLOW_KEY, "loaded"));
+    t.run(storage.load(FLOW_KEY, "loaded"));
     await vi.advanceTimersByTimeAsync(10);
-    t.run(local.save(FLOW_KEY, "SAME"));
+    t.run(storage.save(FLOW_KEY, "SAME"));
     await vi.advanceTimersByTimeAsync(100);
     expect(t.api.puts).toEqual([]);
     expect(t.events().map((e) => e.event)).not.toContain("changed");
@@ -154,10 +154,10 @@ describe("saving", () => {
   it("never writes over a document that could not be read", async () => {
     let down = true;
     const t = setup(7, fakeApi({ down: () => down }));
-    t.run(local.load(FLOW_KEY, "loaded"));
+    t.run(storage.load(FLOW_KEY, "loaded"));
     await vi.advanceTimersByTimeAsync(10);
     down = false;
-    t.run(local.save(FLOW_KEY, "the sample, edited"));
+    t.run(storage.save(FLOW_KEY, "the sample, edited"));
     await vi.advanceTimersByTimeAsync(200);
     expect(t.api.puts).toEqual([]);
   });
@@ -165,13 +165,13 @@ describe("saving", () => {
   it("tries again after a failure, with the newest text", async () => {
     let down = false;
     const t = setup(7, fakeApi({ down: () => down }));
-    t.run(local.load(FLOW_KEY, "loaded"));
+    t.run(storage.load(FLOW_KEY, "loaded"));
     await vi.advanceTimersByTimeAsync(10);
     down = true;
-    t.run(local.save(FLOW_KEY, "one"));
+    t.run(storage.save(FLOW_KEY, "one"));
     await vi.advanceTimersByTimeAsync(80);
     expect(t.events().some((e) => e.event === "error")).toBe(true);
-    t.run(local.save(FLOW_KEY, "two"));
+    t.run(storage.save(FLOW_KEY, "two"));
     down = false;
     await vi.advanceTimersByTimeAsync(400);
     expect(t.api.docs.get("7/flow")).toBe("two");
@@ -180,10 +180,10 @@ describe("saving", () => {
 
   it("a load waits for the saves before it: what was just edited is what is read", async () => {
     const t = setup(7);
-    t.run(local.load(UI_KEY, "loaded"));
+    t.run(storage.load(UI_KEY, "loaded"));
     await vi.advanceTimersByTimeAsync(10);
-    t.run(local.save(UI_KEY, "fresh"));
-    t.run(local.load(UI_KEY, "again"));
+    t.run(storage.save(UI_KEY, "fresh"));
+    t.run(storage.load(UI_KEY, "again"));
     await vi.advanceTimersByTimeAsync(10);
     expect((t.answers("again")[0].payload as { text: string }).text).toBe(
       "fresh",
@@ -227,7 +227,7 @@ describe("the interface is wired to the diagram", () => {
     const t = setup(7);
     t.api.docs.set("7/flow", flowText(flow));
     t.api.docs.set("7/interface", uiText({ ...emptyUi(), flow: null }));
-    t.run(local.load(UI_KEY, "loaded"));
+    t.run(storage.load(UI_KEY, "loaded"));
     await vi.advanceTimersByTimeAsync(10);
     const text = (t.answers("loaded")[0].payload as { text: string }).text;
     expect(JSON.parse(text).flow.name).toBe("The diagram");

@@ -1,0 +1,6 @@
+for line in lines key line.number
+  div.line(class:focus={line.focus})
+    i {line.number}
+    code
+      for token in line.tokens key token.index
+        span(class=token.kind) {token.text}

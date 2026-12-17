@@ -8,17 +8,21 @@
 // the files next to it: model, history (shared with the Visual Builder), layout,
 // engine (the simulation), sequence, catalog, timeline, lint, codegen, import-vb,
 // quick, faults and inspector. Side effects are plugins: `store`, `time` (the
-// player), `svg` (the canvas and the other drawings), `files` and `local` (the saved
-// project, the clipboard, the shortcuts, the reduced-motion query).
+// player), `svg` (the canvas and the other drawings), `files`, `storage` (the saved
+// project), `document` (the clipboard, the shortcuts, the reduced-motion query)
+// and `dom` (the wheel and the drags over the board).
 import { Component, type Effect, type Message } from "@pavlus/client";
 import {
   DomPlugin,
+  documentEffector as doc,
+  domEffector as dom,
+  type KeyPayload,
+  localStorageEffector as storage,
   storeEffector as store,
   svgEffector as svg,
   timeEffector as time,
 } from "@pavlus/client/plugins";
 import { filesEffector, type Picked } from "../../files.ts";
-import { type KeyPayload, localEffector as local } from "../../local.ts";
 import { addable, libraryEntries } from "../../plugin-library/index.ts";
 import { DEMOS as VB_DEMOS } from "../visual-builder/demos.ts";
 import {
@@ -89,9 +93,6 @@ import {
   attachNode,
   condNames,
   DEFAULT_TITLE,
-  NODE_H,
-  NODE_KINDS,
-  NODE_W,
   EFFECTS,
   emptyModel,
   type FlowNode,
@@ -113,6 +114,9 @@ import {
   type Model,
   moveFrame,
   moveNode,
+  NODE_H,
+  NODE_KINDS,
+  NODE_W,
   type NodeKind,
   newId,
   type PluginManifest,
@@ -1381,7 +1385,7 @@ export class FlowStudio extends Component<FsState> {
     return [
       store.merge("", { ...patch, ...d }),
       ...(saved
-        ? [local.save(STORAGE_KEY, projectText(next.hist.present))]
+        ? [storage.save(STORAGE_KEY, projectText(next.hist.present))]
         : []),
       ...this._paint(next, mount),
       ...extra,
@@ -1472,8 +1476,8 @@ export class FlowStudio extends Component<FsState> {
 
   enter(_msg: Message, state: FsState): Effect[] {
     return [
-      local.prefix("gotPrefix"),
-      local.keys("key", {
+      doc.prefix("gotPrefix"),
+      doc.keys("key", {
         root: ".fs",
         keys: [
           "Delete",
@@ -1497,17 +1501,17 @@ export class FlowStudio extends Component<FsState> {
           "o",
         ],
       }),
-      local.media("(prefers-reduced-motion: reduce)", "gotMotion"),
-      local.load(STORAGE_KEY, "loaded"),
-      local.load(MINE_KEY, "mineLoaded"),
-      local.load(BOARD_KEY, "boardLoaded"),
+      doc.media("(prefers-reduced-motion: reduce)", "gotMotion"),
+      storage.load(STORAGE_KEY, "loaded"),
+      storage.load(MINE_KEY, "mineLoaded"),
+      storage.load(BOARD_KEY, "boardLoaded"),
       ...(state.ready ? [time.setTimeout(SYNC, 0, "sync")] : []),
     ];
   }
 
   leave(): Effect[] {
     return [
-      local.unkeys(),
+      doc.unkeys(),
       time.cancel(TICK),
       time.cancel(SYNC),
       // the full screen is the board's: leaving the page ends it
@@ -1567,9 +1571,9 @@ export class FlowStudio extends Component<FsState> {
     return [
       ...this._paint(coreFrom(state), true),
       // the board fills its box: the box is measured, and Shift + wheel zooms it
-      local.watch("#fs-flow", "boardSize"),
-      local.watch("#fs-minimap", "miniSize"),
-      local.wheel("#fs-flow", "boardWheel"),
+      dom.watch("#fs-flow", "boardSize"),
+      dom.watch("#fs-minimap", "miniSize"),
+      dom.wheel("#fs-flow", "boardWheel"),
     ];
   }
 
@@ -1783,7 +1787,7 @@ export class FlowStudio extends Component<FsState> {
     return this._commit(
       state,
       { mine, message: `Kept ${p.name} in My library.` },
-      [local.save(MINE_KEY, pluginsText(mine))],
+      [storage.save(MINE_KEY, pluginsText(mine))],
     );
   }
 
@@ -1799,13 +1803,13 @@ export class FlowStudio extends Component<FsState> {
   mineDel(msg: Message, state: FsState): Effect[] {
     const mine = state.mine.filter((x) => x.name !== msg.payload);
     return this._commit(state, { mine }, [
-      local.save(MINE_KEY, pluginsText(mine)),
+      storage.save(MINE_KEY, pluginsText(mine)),
     ]);
   }
 
   pluginCopy(msg: Message, state: FsState): Effect[] {
     const p = this._root(state).plugins.find((x) => x.name === msg.payload);
-    return p ? [local.copy(pluginsText([p]), "copiedJson")] : [];
+    return p ? [doc.copy(pluginsText([p]), "copiedJson")] : [];
   }
 
   importFile(): Effect[] {
@@ -1851,7 +1855,7 @@ export class FlowStudio extends Component<FsState> {
   }
 
   copyJson(_msg: Message, state: FsState): Effect[] {
-    return [local.copy(projectText(this._root(state)), "copiedJson")];
+    return [doc.copy(projectText(this._root(state)), "copiedJson")];
   }
 
   copiedJson(_msg: Message, state: FsState): Effect[] {
@@ -1899,7 +1903,7 @@ export class FlowStudio extends Component<FsState> {
           moved: false,
         },
       }),
-      local.drag("dragMove"),
+      dom.drag("dragMove"),
     ];
   }
 
@@ -2145,7 +2149,7 @@ export class FlowStudio extends Component<FsState> {
           box,
         },
       }),
-      local.drag("dragMove"),
+      dom.drag("dragMove"),
     ];
   }
 
@@ -2202,16 +2206,22 @@ export class FlowStudio extends Component<FsState> {
     });
   }
 
-  /** Shift + wheel: zoom toward the pointer */
+  /** Shift + wheel: zoom toward the pointer; a plain wheel is the page's */
   boardWheel(msg: Message, state: FsState): Effect[] {
     const w = msg.payload as {
+      dx?: number;
       dy: number;
       x: number;
       y: number;
       mx?: number;
       my?: number;
+      zoom?: boolean;
     };
-    const factor = Math.exp(-w.dy * 0.0018);
+    // only Shift, Cmd or a pinch zoom here; a plain wheel is none of the board's
+    if (w.zoom === false) return [];
+    // Shift turns a vertical wheel into a horizontal one in some browsers
+    const wheel = w.dy !== 0 ? w.dy : (w.dx ?? 0);
+    const factor = Math.exp(-wheel * 0.0018);
     const zoomed = zoomAt(state.vp, factor, w.x, w.y);
     // two fingers moving together (a pinch) carry the board with them
     const vp = {
@@ -2223,7 +2233,7 @@ export class FlowStudio extends Component<FsState> {
   }
 
   toggleFull(): Effect[] {
-    return [local.fullscreen(".fs", "fullChanged")];
+    return [doc.fullscreen(".fs", "fullChanged")];
   }
 
   fullChanged(msg: Message, state: FsState): Effect[] {
@@ -2238,7 +2248,7 @@ export class FlowStudio extends Component<FsState> {
 
   /** the box of the board is measured again, once the page has laid itself out */
   remeasure(): Effect[] {
-    return [local.watch("#fs-flow", "boardSize")];
+    return [dom.watch("#fs-flow", "boardSize")];
   }
 
   /** the handle under the board: the height follows the pointer */
@@ -2247,7 +2257,7 @@ export class FlowStudio extends Component<FsState> {
       ...this._light(state, {
         drag: { kind: "height", cy0: null, h0: state.boardH },
       }),
-      local.drag("dragMove"),
+      dom.drag("dragMove"),
     ];
   }
 
@@ -2264,7 +2274,7 @@ export class FlowStudio extends Component<FsState> {
         boardH: h,
         vp: { ...state.vp, h },
       },
-      [local.save(BOARD_KEY, String(h))],
+      [storage.save(BOARD_KEY, String(h))],
     );
   }
 
@@ -2277,7 +2287,7 @@ export class FlowStudio extends Component<FsState> {
         sel: NO_SEL,
         drag: { kind: "frame", id, cx0: null, cy0: null, dx: 0, dy: 0 },
       }),
-      local.drag("dragMove"),
+      dom.drag("dragMove"),
     ];
   }
 
@@ -2300,7 +2310,7 @@ export class FlowStudio extends Component<FsState> {
           r,
         },
       }),
-      local.drag("dragMove"),
+      dom.drag("dragMove"),
     ];
   }
 
@@ -2409,7 +2419,7 @@ export class FlowStudio extends Component<FsState> {
       const vp = { ...state.vp, h };
       if (p.done)
         return this._commit(state, { drag: null, boardH: h, vp }, [
-          local.save(BOARD_KEY, String(h)),
+          storage.save(BOARD_KEY, String(h)),
         ]);
       const next: Core = { ...coreFrom(state), drag: { ...d }, boardH: h, vp };
       return [
@@ -2486,7 +2496,7 @@ export class FlowStudio extends Component<FsState> {
           frame: "",
         },
       }),
-      local.drag("dragMove", FLOW),
+      dom.drag("dragMove", FLOW),
     ];
   }
 
@@ -3425,14 +3435,14 @@ export class FlowStudio extends Component<FsState> {
 
   copyFile(_msg: Message, state: FsState): Effect[] {
     const f = state.source.code;
-    return [local.copy(f, "copyDone")];
+    return [doc.copy(f, "copyDone")];
   }
 
   copyAll(_msg: Message, state: FsState): Effect[] {
     const all = generateAll(this._root(state))
       .map((f) => `// ===== ${f.path} =====\n${f.code}`)
       .join("\n");
-    return [local.copy(all, "copyDone")];
+    return [doc.copy(all, "copyDone")];
   }
 
   copyDone(_msg: Message, state: FsState): Effect[] {

@@ -1,19 +1,19 @@
 // @vitest-environment jsdom
 import { describe, expect, test } from "vitest";
 import type { Message } from "../core/types.ts";
-import { storeEffector as store } from "./store/helpers.ts";
-import { httpEffector as http } from "./http/helpers.ts";
-import { timeEffector as time } from "./time/helpers.ts";
-import { loggerEffector as log } from "./logger/helpers.ts";
-import { wsEffector as ws } from "./ws/helpers.ts";
-import { routerEffector as router } from "./router/helpers.ts";
 import { DomPlugin } from "./dom/mod.ts";
-import { createStorePlugin } from "./store/mod.ts";
-import { createTimePlugin } from "./time/mod.ts";
+import { httpEffector as http } from "./http/helpers.ts";
 import { createHttpPlugin } from "./http/mod.ts";
+import { loggerEffector as log } from "./logger/helpers.ts";
 import { createLoggerPlugin } from "./logger/mod.ts";
-import { createWsPlugin, type SocketLike } from "./ws/mod.ts";
+import { routerEffector as router } from "./router/helpers.ts";
 import { createRouterPlugin } from "./router/mod.ts";
+import { storeEffector as store } from "./store/helpers.ts";
+import { createStorePlugin } from "./store/mod.ts";
+import { timeEffector as time } from "./time/helpers.ts";
+import { createTimePlugin } from "./time/mod.ts";
+import { wsEffector as ws } from "./ws/helpers.ts";
+import { createWsPlugin, type SocketLike } from "./ws/mod.ts";
 
 const view = { render: () => [], diff: () => [] };
 
@@ -277,6 +277,7 @@ describe("the plugins accept what the effectors build", () => {
     expect(got).toEqual([
       {
         id: "changed",
+        origin: "store",
         payload: { prev: { n: 1 }, next: { n: 2 } },
       },
     ]);

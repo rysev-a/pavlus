@@ -8,6 +8,7 @@
  * @module
  */
 
+import { stationaryRows } from "./list-order.ts";
 import type { View } from "./vnode.ts";
 
 /** Interpolated value as text. `null`, `undefined` and `false` render as nothing. */
@@ -78,24 +79,33 @@ export interface KeyedListOps {
   common(prevIndex: number, nextIndex: number): void;
 }
 
-function indexKeys(keys: string[]): Map<string, number> {
+/** Render and diff use the same normalized keys and one-based diagnostics. */
+export function checkListKey(
+  indices: Map<string, number>,
+  key: string,
+  index: number,
+  line?: number,
+): void {
+  const first = indices.get(key);
+  if (first !== undefined) {
+    const where = line === undefined ? "" : ` at line ${line}`;
+    throw new Error(
+      `pavlus: duplicate key ${key}${where} (positions ${first + 1} and ${index + 1})`,
+    );
+  }
+  indices.set(key, index);
+}
+
+function indexKeys(keys: string[], line?: number): Map<string, number> {
   const indices = new Map<string, number>();
-  keys.forEach((key, index) => {
-    if (indices.has(key)) throw new Error(`pavlus: duplicate key ${key}`);
-    indices.set(key, index);
-  });
+  for (let i = 0; i < keys.length; i++) checkListKey(indices, keys[i], i, line);
   return indices;
 }
 
 /**
- * Reconciles two keyed lists: removes first, then inserts and moves walking
- * from the end (so the node an item goes before always exists), then
- * `common` for items present on both sides. Simple, not minimal: moving the
- * last item to the front costs a move for every item it passes (a longest
- * increasing subsequence would cost one).
- *
- * @param itemStartId id of the start marker of an item, by key
- * @param listEndId id of the end marker of the whole list
+ * Validate both lists before emitting any operation. Inserts, deletes and
+ * edits alone take linear time. Only reordered survivors need the O(n log n)
+ * subsequence search. Space is linear in the two lists.
  */
 export function diffKeyedList(
   prevKeys: string[],
@@ -103,42 +113,39 @@ export function diffKeyedList(
   itemStartId: (key: string) => string,
   listEndId: string,
   ops: KeyedListOps,
+  line?: number,
 ): void {
-  const prevIndex = indexKeys(prevKeys);
-  const nextIndex = indexKeys(nextKeys);
-
-  // `order` follows the DOM order of the items that survive.
-  const order: string[] = [];
+  const prevIndex = indexKeys(prevKeys, line);
+  // Equal order also proves uniqueness on the next side. Binding guards
+  // still need to see edits and changes to state outside the loop.
+  if (sameValues(prevKeys, nextKeys)) {
+    for (let i = 0; i < nextKeys.length; i++) ops.common(i, i);
+    return;
+  }
+  const nextIndex = indexKeys(nextKeys, line);
   for (const key of prevKeys) {
-    if (nextIndex.has(key)) order.push(key);
-    else ops.remove(key);
+    if (!nextIndex.has(key)) ops.remove(key);
   }
 
-  for (let index = nextKeys.length - 1; index >= 0; index--) {
-    const key = nextKeys[index];
-    const following =
-      index + 1 < nextKeys.length ? nextKeys[index + 1] : undefined;
-    const beforeId =
-      following === undefined ? listEndId : itemStartId(following);
-    const slot = () =>
-      following === undefined ? order.length : order.indexOf(following);
+  const oldIndices = Int32Array.from(
+    nextKeys,
+    (key) => prevIndex.get(key) ?? -1,
+  );
+  const keep = stationaryRows(oldIndices);
 
-    if (!prevIndex.has(key)) {
-      ops.insert(index, beforeId);
-      order.splice(slot(), 0, key);
-      continue;
-    }
-    const position = order.indexOf(key);
-    if (order[position + 1] !== following) {
-      ops.move(key, beforeId);
-      order.splice(position, 1);
-      order.splice(slot(), 0, key);
-    }
+  // Walk backwards so the following row always exists as an anchor.
+  for (let i = nextKeys.length - 1; i >= 0; i--) {
+    if (oldIndices[i] >= 0 && (!keep || keep[i])) continue;
+    const before =
+      i + 1 < nextKeys.length ? itemStartId(nextKeys[i + 1]) : listEndId;
+    if (oldIndices[i] < 0) ops.insert(i, before);
+    else ops.move(nextKeys[i], before);
   }
 
-  nextKeys.forEach((key, index) => {
-    const before = prevIndex.get(key);
-    if (before !== undefined) ops.common(before, index);
+  // A stationary row can have new content. A moved row can still be the
+  // same object. The compiled binding guards decide which values to read.
+  oldIndices.forEach((old, i) => {
+    if (old >= 0) ops.common(old, i);
   });
 }
 

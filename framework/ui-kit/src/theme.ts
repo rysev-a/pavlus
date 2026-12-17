@@ -5,6 +5,7 @@ import {
   type LookPreset,
   parseLook,
   varsOf,
+  withTheme,
 } from "./theming.ts";
 
 /** What the application asks of the page: show this look. */
@@ -35,7 +36,8 @@ const KEY = LOOK_KEY;
 /** The look the visitor chose before, else the system's light or dark. */
 export function initialLook(win: Window = window): Look {
   const dark = win.matchMedia?.("(prefers-color-scheme: dark)").matches;
-  const fallback = defaultLook(dark ? "dark" : "light");
+  const mode = dark ? "dark" : "light";
+  const fallback = withTheme(defaultLook(mode), "blue", mode);
   try {
     const saved = win.localStorage.getItem(KEY);
     if (saved) return parseLook(JSON.parse(saved), fallback);

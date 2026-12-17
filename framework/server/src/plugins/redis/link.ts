@@ -1,10 +1,10 @@
 import net from "node:net";
 import tls from "node:tls";
 import {
-  RedisError,
-  type RedisArg,
-  RespParser,
   encodeCommand,
+  type RedisArg,
+  RedisError,
+  RespParser,
 } from "./resp.ts";
 
 export interface ReconnectOptions {

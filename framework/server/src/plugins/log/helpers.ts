@@ -1,5 +1,5 @@
-import type { LogEffect, LogLevel } from "./mod.ts";
 import type { Labels } from "./metrics.ts";
+import type { LogEffect, LogLevel } from "./mod.ts";
 
 type Of<T extends LogEffect["type"]> = Extract<LogEffect, { type: T }>;
 type Fields = Record<string, unknown>;

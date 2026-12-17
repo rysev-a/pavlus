@@ -1,5 +1,5 @@
 import { Link, type LinkOptions } from "./link.ts";
-import { RedisError, encodeCommand } from "./resp.ts";
+import { encodeCommand, RedisError } from "./resp.ts";
 
 export type SubKind = "s" | "p";
 

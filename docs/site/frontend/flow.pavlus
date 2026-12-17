@@ -1,0 +1,9 @@
+div.fv-bar
+  button.fv-btn#fv-prev(@click=previous) ‹ Prev
+  button.fv-btn.primary#fv-play(@click=toggle) {control}
+  button.fv-btn#fv-next(@click=next) Next ›
+  span.fv-phase {phase}
+div.fv-caption(aria-live="polite")
+  span.fv-counter {counter}
+  code.fv-label {label}
+  span.fv-text {caption}

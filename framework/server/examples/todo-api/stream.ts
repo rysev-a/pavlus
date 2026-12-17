@@ -6,17 +6,17 @@
 //   ... redis delivers -> stream.event -> sse.send ...
 //   client leaves -> http.aborted -> the runtime cancels the subscription
 import {
-  K,
   at,
+  type Handler,
   http,
   internal,
+  K,
   log,
+  type RouteFn,
   redis,
   reqOf,
   rq,
   sharedOf,
-  type Handler,
-  type RouteFn,
 } from "./kit.ts";
 
 const open: RouteFn = (call) => [

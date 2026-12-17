@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import { describe, expect, test } from "vitest";
-import { parse } from "../template/parser.ts";
 import type { Node } from "../template/ast.ts";
+import { parse } from "../template/parser.ts";
 import { compileTemplate } from "./mod.ts";
 
 /**

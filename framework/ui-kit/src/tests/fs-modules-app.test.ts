@@ -86,7 +86,9 @@ describe("opening a design with modules", () => {
 
   test("the saved copy keeps the modules", () => {
     const s = withModules();
-    const saved = s.last.find((e) => e.plugin === "local" && e.type === "save");
+    const saved = s.last.find(
+      (e) => e.plugin === "localstorage" && e.type === "save",
+    );
     expect(saved).toMatchObject({ key: STORAGE_KEY });
     const back = parseProject(String((saved as { text?: unknown }).text));
     expect(typeof back).not.toBe("string");

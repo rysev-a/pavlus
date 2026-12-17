@@ -15,15 +15,17 @@ DOM event / HTTP reply / timer tick / WS frame
           and sends the result back as a message
 ```
 
-| Plugin   | Does                                                      | Doc                      |
-| -------- | --------------------------------------------------------- | ------------------------ |
-| `store`  | holds the application state and its history               | [store.md](./store.md)   |
-| `dom`    | renders views, patches the DOM, owns every event listener | [dom.md](./dom.md)       |
-| `http`   | requests, cancellable by id                               | [http.md](./http.md)     |
-| `ws`     | WebSocket connections by id                               | [ws.md](./ws.md)         |
-| `time`   | clock, timeouts and intervals, cancellable by id          | [time.md](./time.md)     |
-| `logger` | writes log entries to the console                         | [logger.md](./logger.md) |
-| `router` | URL and history                                           | [router.md](./router.md) |
+| Plugin         | Does                                                                                                    | Doc                                  |
+| -------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `store`        | holds the application state and its history                                                             | [store.md](./store.md)               |
+| `dom`          | renders views, patches the DOM, owns every event listener; the sensors (`watch`, `wheel`, `drag`)       | [dom.md](./dom.md)                   |
+| `http`         | requests, cancellable by id                                                                             | [http.md](./http.md)                 |
+| `ws`           | WebSocket connections by id                                                                             | [ws.md](./ws.md)                     |
+| `time`         | clock, timeouts and intervals, cancellable by id                                                        | [time.md](./time.md)                 |
+| `logger`       | writes log entries to the console                                                                       | [logger.md](./logger.md)             |
+| `router`       | URL and history                                                                                         | [router.md](./router.md)             |
+| `localstorage` | saved data between visits (`localStorage`, RAM as a fallback)                                           | [localstorage.md](./localstorage.md) |
+| `document`     | the clipboard, a URL, the shortcuts, the media queries, the full screen, the prefix of an embedded page | [document.md](./document.md)         |
 
 ## Using plugins
 
@@ -98,15 +100,17 @@ class Users extends Component {
 }
 ```
 
-| Plugin | Effector            | Alias used in the docs | Defined in                      |
-| ------ | ------------------- | ---------------------- | ------------------------------- |
-| store  | `storeEffector`     | `store`                | `src/plugins/store/helpers.ts`  |
-| dom    | `DomPlugin` statics | `DomPlugin`            | `src/plugins/dom/mod.ts`        |
-| http   | `httpEffector`      | `http`                 | `src/plugins/http/helpers.ts`   |
-| ws     | `wsEffector`        | `ws`                   | `src/plugins/ws/helpers.ts`     |
-| time   | `timeEffector`      | `time`                 | `src/plugins/time/helpers.ts`   |
-| logger | `loggerEffector`    | `log`                  | `src/plugins/logger/helpers.ts` |
-| router | `routerEffector`    | `router`               | `src/plugins/router/helpers.ts` |
+| Plugin       | Effector                                         | Alias used in the docs | Defined in                        |
+| ------------ | ------------------------------------------------ | ---------------------- | --------------------------------- |
+| store        | `storeEffector`                                  | `store`                | `src/plugins/store/helpers.ts`    |
+| dom          | `DomPlugin` statics, `domEffector` (the sensors) | `DomPlugin`, `dom`     | `src/plugins/dom/mod.ts`          |
+| http         | `httpEffector`                                   | `http`                 | `src/plugins/http/helpers.ts`     |
+| ws           | `wsEffector`                                     | `ws`                   | `src/plugins/ws/helpers.ts`       |
+| time         | `timeEffector`                                   | `time`                 | `src/plugins/time/helpers.ts`     |
+| logger       | `loggerEffector`                                 | `log`                  | `src/plugins/logger/helpers.ts`   |
+| router       | `routerEffector`                                 | `router`               | `src/plugins/router/helpers.ts`   |
+| localstorage | `localStorageEffector`                           | `storage`              | `src/plugins/localstorage/mod.ts` |
+| document     | `documentEffector`                               | `doc`                  | `src/plugins/document/mod.ts`     |
 
 Import an effector from the plugin's entry point or from the `plugins` barrel
 (both re-export it). An effector does nothing by itself: it builds data, the
@@ -129,12 +133,16 @@ http.request({
 //   { id: "loaded", payload: { status: 200, data: [...] } }
 ```
 
-The fields that carry a message id are `replyTo`, `onSuccess`, `onError`,
-`onOpen`, `onMessage`, `onClose` and `onChange`. A child component
-mounted with `namespace(...)`/`children` has its own prefix put in front of
-exactly these fields, so the reply finds its way back to the child
-(`loaded` becomes `users.loaded`). A plugin that uses these names gets that for
-free.
+`namespace` prefixes the [reply fields declared by each built-in plugin](../../client/src/plugins/replies.ts).
+For example, `loaded` becomes `users.loaded`. The list includes `onFrame`
+for canvas, `onEnded` for audio and `onMounted` for DOM and SVG. Custom
+plugins can use `replyTo`, `onSuccess`, `onError`, `onOpen`, `onMessage`,
+`onClose` or `onChange` to get automatic prefixes.
+
+Keep the `ctx` passed to `handle` for asynchronous replies. Its `dispatch`
+and `dispatchEffect` inherit the original operation's context, even when
+two requests finish in reverse order. Supplying an explicit `ctx` on the
+reply overrides that default.
 
 ## Who owns what
 
@@ -169,15 +177,17 @@ free.
 Every plugin takes its outside world as an option, so tests need no mocking
 library and no real network, clock or browser:
 
-| Plugin | Option                                                              | What to pass                          |
-| ------ | ------------------------------------------------------------------- | ------------------------------------- |
-| http   | `fetch`                                                             | a fake `fetch`                        |
-| time   | `now`, `setTimeout`, `clearTimeout`, `setInterval`, `clearInterval` | a fake clock, or `vi.useFakeTimers()` |
-| ws     | `create`                                                            | a function returning a fake socket    |
-| logger | `sink`                                                              | an object whose methods collect calls |
-| router | `window`                                                            | a jsdom window                        |
-| dom    | `document`                                                          | a jsdom document                      |
-| store  | `now`, `maxHistory`                                                 | a counter for timestamps              |
+| Plugin       | Option                                                              | What to pass                          |
+| ------------ | ------------------------------------------------------------------- | ------------------------------------- |
+| http         | `fetch`                                                             | a fake `fetch`                        |
+| time         | `now`, `setTimeout`, `clearTimeout`, `setInterval`, `clearInterval` | a fake clock, or `vi.useFakeTimers()` |
+| ws           | `create`                                                            | a function returning a fake socket    |
+| logger       | `sink`                                                              | an object whose methods collect calls |
+| router       | `window`                                                            | a jsdom window                        |
+| dom          | `document`                                                          | a jsdom document                      |
+| store        | `now`, `maxHistory`                                                 | a counter for timestamps              |
+| localstorage | `storage`                                                           | a map-backed store                    |
+| document     | `document`                                                          | a fake document collecting listeners  |
 
 Application code is pure, so most tests do not need plugins at all: call the
 component with a message and a state and compare the returned effects (with
@@ -210,7 +220,7 @@ export type ClipboardEffect = {
   plugin: "clipboard";
   type: "write";
   text: string;
-  onDone: string;
+  onSuccess: string;
   onError: string;
 };
 
@@ -227,7 +237,7 @@ export function createClipboardPlugin(
     handle(effect, ctx) {
       const clipboard = opts.clipboard ?? navigator.clipboard;
       clipboard.writeText(effect.text).then(
-        () => ctx.dispatch({ id: effect.onDone }),
+        () => ctx.dispatch({ id: effect.onSuccess }),
         (error) => ctx.dispatch({ id: effect.onError, payload: String(error) }),
       );
     },
@@ -240,10 +250,10 @@ export function createClipboardPlugin(
 import type { ClipboardEffect } from "./mod.ts";
 
 export interface ClipboardEffector {
-  /** Copies `text`; replies `onDone`, or `onError` with the reason. */
+  /** Copies `text`; replies `onSuccess`, or `onError` with the reason. */
   write(
     text: string,
-    replies: { onDone: string; onError: string },
+    replies: { onSuccess: string; onError: string },
   ): ClipboardEffect;
 }
 

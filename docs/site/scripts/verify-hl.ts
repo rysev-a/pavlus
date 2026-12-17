@@ -14,11 +14,12 @@ const repo = join(here, "..", "..", "..");
 const s = readFileSync(join(site, "docs.html"), "utf8");
 
 let failures = 0;
-const check = (ok: boolean, msg: string): void => {
+const check = (ok: boolean, msg: string): boolean => {
   if (!ok) {
     failures += 1;
     console.log(`FAIL: ${msg}`);
   }
+  return ok;
 };
 
 // every code.hl block exists, has gutter metadata and balanced per-line spans
@@ -77,7 +78,7 @@ for (const [, title, reset, body] of cards) {
   const src = readFileSync(join(repo, file), "utf8").split("\n");
   const slice = src.slice(start - 1, start - 1 + lines.length);
   if (
-    check(
+    !check(
       slice.length === lines.length,
       `${key}: excerpt wants ${lines.length} lines, source has ${slice.length} there (${title})`,
     )
@@ -96,14 +97,10 @@ check(
   `only ${verified} excerpts verified against source, expected >= 15`,
 );
 
-// patch JSON blocks are runtime-highlighted
-check(
-  s.includes('<pre class="patches"><code>['),
-  "plain patches block missing",
-);
-
-// the inline script must be valid JS
-const script = s.match(/<script>\n([\s\S]*?)<\/script>/);
+// The single counter patch is static. Pavlus renders the interactive groups.
+check(s.includes('<pre class="patches"><code>'), "counter patches missing");
+check(s.includes('data-example="users-demo"'), "users demo missing");
+const script = s.match(/<script>([\s\S]*?)<\/script>/);
 check(script !== null, "inline script not found");
 if (script) new Function(script[1]);
 

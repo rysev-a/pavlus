@@ -3,24 +3,25 @@
 // of a chain becomes an edge from the handler to a route of the App lane, with a
 // pure handler and an `http.respond` behind it (built from the project's mock
 // route when it has one), so the imported flow runs end to end. Pure.
-import { autoLayout } from "./layout.ts";
-import {
-  type Model,
-  addEdge,
-  addNode,
-  fieldsOf,
-  findNode,
-  emptyModel,
-  msgOfRoute,
-} from "./model.ts";
+
 import { parseProject as parseVb } from "../visual-builder/io.ts";
 import {
   type Action,
+  allElements,
+  ELEMENTS,
   type El,
   type Model as VbModel,
-  ELEMENTS,
-  allElements,
 } from "../visual-builder/model.ts";
+import { autoLayout } from "./layout.ts";
+import {
+  addEdge,
+  addNode,
+  emptyModel,
+  fieldsOf,
+  findNode,
+  type Model,
+  msgOfRoute,
+} from "./model.ts";
 
 /** the prefix of the ids this import makes, so a second import replaces the first */
 export const VB_PREFIX = "vb-";

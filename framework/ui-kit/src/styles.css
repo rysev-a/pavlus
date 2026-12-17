@@ -129,10 +129,9 @@
 /* Base */
 * { box-sizing: border-box; border-color: var(--border); }
 html, body { margin: 0; min-height: 100%; }
-/* The page keeps its width when a scrollbar appears: the gutter is always reserved.
-   Browsers without the property keep a scrollbar track instead. */
-html { scrollbar-gutter: stable; }
-@supports not (scrollbar-gutter: stable) { html { overflow-y: scroll; } }
+/* The kit reserves its scrollbar gutter on the content pane. */
+html:not(.ui-kit) { scrollbar-gutter: stable; }
+@supports not (scrollbar-gutter: stable) { html:not(.ui-kit) { overflow-y: scroll; } }
 body {
   background: var(--background);
   color: var(--foreground);
@@ -164,30 +163,14 @@ h1, h2, h3, h4, p { margin: 0; }
 }
 
 /* ==== 2. ui_kit/styles/shell.css ==== */
-/* Application shell: sidebar column + floating top bar + page. The desktop trigger toggles
-   `data-sidebar` ("closed" = collapsed column); below 800px the sidebar is an off-canvas
-   drawer driven by `data-drawer` (the mobile trigger opens it, the scrim closes it). */
-.ui-shell { display: grid; grid-template-columns: 256px minmax(0, 1fr); min-height: 100vh; transition: grid-template-columns .2s ease; }
+/* Keep the landing navigation and the section links above both scroll areas. */
+.ui-kit > body > #app { height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+.ui-shell { display: grid; grid-template-columns: 256px minmax(0, 1fr); transition: grid-template-columns .2s ease; }
 .ui-shell[data-sidebar="closed"] { grid-template-columns: 0 minmax(0, 1fr); }
-/* The sidebar column stays in view while the page scrolls: sticky on the aside itself (an overflow:hidden parent would
-   make that parent the sticky container), as tall as the screen. */
-.ui-shell-aside { position: sticky; top: 0; align-self: start; height: 100vh; height: 100dvh; min-width: 0; overflow: hidden; }
+.ui-shell-aside { min-width: 0; overflow: hidden; }
 .ui-shell[data-sidebar="closed"] .ui-shell-aside { visibility: hidden; }
 .ui-shell-scrim { display: none; }
-.ui-shell-body { display: flex; flex-direction: column; min-width: 0; min-height: 100vh; }
-.ui-shell-header {
-  position: sticky; top: 12px; z-index: 30; display: flex; align-items: center; gap: 8px;
-  height: 56px; margin: 12px 16px 0; padding: 0 12px;
-  border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--background); box-shadow: var(--shadow-xs);
-}
-.ui-shell-header-start { flex: 1; min-width: 0; padding-left: 4px; }
-.ui-shell-header-actions { display: flex; align-items: center; gap: 4px; }
-.ui-shell-header-actions .ui-avatar { margin-left: 8px; }
-/* The top bar's triggers: icon-only buttons, the glyph is a CSS mask like the kit's other
-   icons. Below 800px the desktop trigger is replaced by the mobile one. */
-.ui-button.ui-shell-trigger::before { content: ""; width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
-.ui-button.ui-shell-trigger--desktop { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2'/%3E%3Cpath d='M9 3v18'/%3E%3C/svg%3E"); }
-.ui-button.ui-shell-trigger--mobile { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16'/%3E%3Cpath d='M4 12h16'/%3E%3Cpath d='M4 18h16'/%3E%3C/svg%3E"); display: none; }
+.ui-shell-body { display: flex; flex-direction: column; min-width: 0; overflow: auto; scrollbar-gutter: stable; }
 .ui-shell-content { flex: 1; width: 100%; max-width: 1480px; margin: 0 auto; padding: 24px 16px 32px; }
 .ui-shell-footer:empty { display: none; }
 
@@ -203,16 +186,13 @@ h1, h2, h3, h4, p { margin: 0; }
 .ui-brand-mark { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: var(--radius-md); background: var(--primary); color: var(--primary-foreground); font-size: 15px; font-weight: 700; }
 
 @media (max-width: 800px) {
-  .ui-shell, .ui-shell[data-sidebar="closed"] { grid-template-columns: 1fr; }
+  .ui-shell, .ui-shell[data-sidebar="closed"] { grid-template-columns: minmax(0, 1fr); }
   .ui-shell-aside, .ui-shell[data-sidebar="closed"] .ui-shell-aside {
-    position: fixed; inset: 0 auto 0 0; z-index: 60; width: 256px; overflow: visible; visibility: visible;
+    position: fixed; inset: 0 auto 0 0; z-index: 60; width: 256px; overflow: visible;
     transform: translateX(-100%); transition: transform .2s ease; box-shadow: var(--shadow-lg);
   }
-  .ui-shell[data-drawer="open"] .ui-shell-aside { transform: translateX(0); }
-  .ui-shell[data-drawer="open"] .ui-shell-scrim { display: block; position: fixed; inset: 0; z-index: 55; background: color-mix(in srgb, var(--overlay) 80%, transparent); }
-  .ui-button.ui-shell-trigger--desktop { display: none; }
-  .ui-button.ui-shell-trigger--mobile { display: inline-flex; }
-  .ui-shell-header { margin: 8px 8px 0; }
+  .ui-shell[data-sidebar="open"] .ui-shell-aside { transform: translateX(0); }
+  .ui-shell[data-sidebar="open"] .ui-shell-scrim { display: block; position: fixed; inset: 0; z-index: 55; background: color-mix(in srgb, var(--overlay) 80%, transparent); }
   .ui-shell-content { padding: 16px 8px 24px; }
 }
 @media (prefers-reduced-motion: reduce) { .ui-shell, .ui-shell-aside { transition: none; } }

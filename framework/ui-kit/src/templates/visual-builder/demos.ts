@@ -1,8 +1,9 @@
 // The built-in demos. Each is a whole model; every HTTP call goes to a mock
 // route, so they work on a static site.
+
+import { builder, go, http, key, notice, set } from "./build.ts";
 import { coffeeUi } from "./demo-coffee.ts";
 import { usersUi } from "./demo-users.ts";
-import { builder, go, http, key, notice, set } from "./build.ts";
 import type { Action, MockRoute, Model } from "./model.ts";
 
 const mock = (

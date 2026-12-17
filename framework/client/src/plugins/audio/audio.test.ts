@@ -1,15 +1,15 @@
 import { describe, expect, test } from "vitest";
 import type { Message } from "../../core/types.ts";
 import {
+  type AudioContextLike,
+  type AudioLike,
   audioEffector as audio,
   createAudioPlugin,
+  type MediaSessionLike,
   next,
   playlist,
   prev,
   shuffle,
-  type AudioContextLike,
-  type AudioLike,
-  type MediaSessionLike,
 } from "./mod.ts";
 
 function harness() {
@@ -555,4 +555,24 @@ describe("playlist helpers", () => {
     expect(shuffle(items, rnd)).toEqual(a);
     expect(shuffle([], rnd)).toEqual([]);
   });
+});
+
+test("two audio scopes can release the same local track ID independently", () => {
+  const { p, ctx } = setup();
+  const elements = FakeAudio.made;
+  const left = new AbortController();
+  const right = new AbortController();
+  p.handle(audio.load({ id: "track", src: "left.mp3" }), {
+    ...ctx,
+    signal: left.signal,
+  });
+  p.handle(audio.load({ id: "track", src: "right.mp3" }), {
+    ...ctx,
+    signal: right.signal,
+  });
+  expect(elements.map((el) => el.src)).toEqual(["left.mp3", "right.mp3"]);
+  right.abort();
+  expect(elements.map((el) => el.src)).toEqual(["left.mp3", ""]);
+  p.dispose?.();
+  expect(elements[0].src).toBe("");
 });

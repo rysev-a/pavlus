@@ -1,0 +1,228 @@
+footer.site nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+}
+header.site {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #fff;
+}
+header.site,
+nav.section-links {
+  color: #152747;
+  border-bottom: 1px solid #d6e0ee;
+  font:
+    500 14px / 1.35 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+header.site .site-row,
+header.site nav,
+nav.section-links {
+  display: flex;
+  align-items: center;
+  min-height: 0;
+  gap: 4px;
+}
+header.site .site-row {
+  max-width: 1280px;
+  margin: auto;
+  padding: 9px clamp(12px, 2.4vw, 28px);
+  gap: clamp(10px, 2.4vw, 32px);
+}
+header.site nav,
+nav.section-links {
+  flex-wrap: wrap;
+}
+header.site nav {
+  flex: 1;
+  justify-content: flex-start;
+  font-size: inherit;
+}
+header.site a,
+nav.section-links :is(a, button) {
+  text-decoration: none;
+  font-weight: 600;
+  white-space: nowrap;
+  letter-spacing: normal;
+  color: #405577;
+  border-radius: 7px;
+  padding: 7px 10px;
+}
+header.site a:hover,
+nav.section-links :is(a, button):hover {
+  color: #153fb0;
+  background: #f2f6ff;
+}
+header.site nav a.on,
+nav.section-links :is(a.on, button[aria-pressed="true"]) {
+  background: #e8efff;
+  color: #164ac5;
+}
+header.site a.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: -0.7px;
+  font-size: 19px;
+  color: #152747;
+  font-weight: 800;
+  padding: 0;
+}
+nav.section-links {
+  background: #f6f9ff;
+  border-top: 1px solid #e2e8f4;
+  justify-content: center;
+  padding: 5px;
+  font-size: 13px;
+}
+header.site nav.section-links {
+  border-bottom: 0;
+}
+nav.section-links button {
+  display: inline-flex;
+  align-items: center;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+nav.section-links :is(a, button) {
+  padding: 4px 10px;
+}
+body.fullstage {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.fullstage .deck,
+.fullstage .app {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+@media (max-width: 840px) {
+  header.site .site-row {
+    gap: 10px;
+    padding: 8px 12px;
+  }
+  header.site nav,
+  nav.section-links {
+    font-size: 13px;
+    gap: 2px;
+  }
+  header.site .site-row nav a {
+    padding: 6px;
+  }
+}
+@media (max-width: 710px) {
+  header.site {
+    position: relative;
+  }
+  header.site .site-row {
+    display: block;
+  }
+  header.site a.brand {
+    display: flex;
+    width: fit-content;
+    margin: 0 auto 5px;
+  }
+  header.site nav {
+    justify-content: center;
+    line-height: 1.15;
+  }
+  nav.section-links :is(a, button) {
+    padding: 5px;
+    font-size: 12px;
+  }
+  .fullstage header.site .site-row {
+    display: flex;
+  }
+  .fullstage header.site a.brand {
+    font-size: 0;
+    gap: 0;
+    margin: 0;
+  }
+  .fullstage header.site nav {
+    flex-wrap: nowrap;
+    overflow: auto;
+    justify-content: flex-start;
+    scrollbar-width: thin;
+  }
+  .fullstage header.site,
+  .fullstage .site-row,
+  .fullstage nav {
+    min-width: 0;
+  }
+}
+@media (max-height: 520px) {
+  .fullstage header.site {
+    display: flex;
+    align-items: center;
+  }
+  .fullstage header.site .site-row {
+    padding: 4px 8px;
+    margin: 0;
+  }
+  .fullstage header.site .site-row nav {
+    display: none;
+  }
+  .fullstage header.site .section-links {
+    flex-wrap: nowrap;
+    overflow: auto;
+    justify-content: flex-start;
+  }
+}
+
+header.site .site-row {
+  min-height: 58px;
+}
+header.site .site-row nav a:last-child {
+  margin-left: auto;
+}
+header.site .site-row nav a.on {
+  color: #1e4dc6;
+  background: #edf3ff;
+}
+header.site nav.section-links {
+  justify-content: safe center;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 6px 12px;
+  scrollbar-width: thin;
+}
+header.site .section-links a.on {
+  background: #dfebff;
+}
+@media (max-width: 710px) {
+  header.site .site-row nav a:last-child {
+    margin-left: 0;
+  }
+  header.site .site-row nav {
+    gap: 1px;
+  }
+  header.site .site-row nav a {
+    padding: 6px 5px;
+  }
+  header.site .site-row {
+    min-height: 0;
+  }
+}
+.dark header.site,
+.dark nav.section-links {
+  background: #121c30;
+  border-color: #273c5a;
+  color: #c5d6ef;
+}
+.dark header.site a,
+.dark header.site a.brand,
+.dark nav.section-links :is(a, button) {
+  color: #c5d6ef;
+}
+.dark header.site a.on,
+.dark header.site a:hover,
+.dark nav.section-links :is(a.on, a:hover, button:hover) {
+  background: #233e67;
+  color: #cbdfff;
+}

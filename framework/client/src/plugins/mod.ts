@@ -18,9 +18,12 @@ export type {
 export * from "./audio/mod.ts";
 export * from "./canvas/mod.ts";
 export * from "./canvas3d/mod.ts";
+export * from "./document/mod.ts";
+export * from "./document/take.ts";
 export * from "./dom/mod.ts";
 export * from "./geolocation/mod.ts";
 export * from "./http/mod.ts";
+export * from "./localstorage/mod.ts";
 export * from "./logger/mod.ts";
 export * from "./router/mod.ts";
 export * from "./serviceworker/mod.ts";

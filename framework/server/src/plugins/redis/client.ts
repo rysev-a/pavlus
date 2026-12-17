@@ -1,5 +1,5 @@
 import { Link, type LinkOptions } from "./link.ts";
-import { type RedisArg, RedisError, decode, encodeCommand } from "./resp.ts";
+import { decode, encodeCommand, type RedisArg, RedisError } from "./resp.ts";
 
 export class RedisClientError extends Error {
   code: string;

@@ -10,14 +10,14 @@ import {
   fill,
   getPath,
   initialData,
-  scopeOf,
   type Scope,
+  scopeOf,
   setPath,
   toText,
 } from "./bind.ts";
 import { isOk } from "./mock.ts";
 import type { Action, El, EventName, Model, StateKey } from "./model.ts";
-import { validateForm, validateField } from "./validate.ts";
+import { validateField, validateForm } from "./validate.ts";
 
 export const SLOTS = 24;
 

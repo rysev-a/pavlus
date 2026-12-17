@@ -30,5 +30,5 @@ export function createLoggerPlugin(
   };
 }
 
-export { loggerEffector } from "./helpers.ts";
 export type { LoggerEffector } from "./helpers.ts";
+export { loggerEffector } from "./helpers.ts";

@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import {
+  type BarDef,
   barOf,
   cleared,
   countLabel,
@@ -12,7 +13,6 @@ import {
   sortedBy,
   startFilters,
   visibleFruit,
-  type BarDef,
 } from "../blocks/filter-bar/filter-bar.ts";
 import {
   cardOf,

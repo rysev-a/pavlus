@@ -1,3 +1,4 @@
+import { scopedResources } from "../scoped.ts";
 import type { Plugin, PluginContext } from "../../core/types.ts";
 
 /** A fill/stroke style: a CSS colour string or a gradient defined earlier in the same op list. */
@@ -475,8 +476,8 @@ export function createCanvasPlugin(
 
   const images = new Map<string, ImageLike>();
   const loading = new Map<string, ImageLike>();
-  const frameLoops = new Map<string, () => void>();
-  const pointers = new Map<string, () => void>();
+  const frameLoops = scopedResources<() => void>((off) => off());
+  const pointers = scopedResources<() => void>((off) => off());
   /** Device pixel ratio set by `size`, per canvas. */
   const dprs = new WeakMap<object, number>();
 
@@ -705,14 +706,6 @@ export function createCanvasPlugin(
     }
   }
 
-  const stopFrame = (id: string): void => {
-    frameLoops.get(id)?.();
-    frameLoops.delete(id);
-  };
-  const stopPointer = (id: string): void => {
-    pointers.get(id)?.();
-    pointers.delete(id);
-  };
   const dropImage = (id: string): void => {
     const l = loading.get(id);
     if (l) l.onload = l.onerror = null;
@@ -815,7 +808,7 @@ export function createCanvasPlugin(
               code: "unsupported",
               message: "requestAnimationFrame is not available",
             });
-          stopFrame(effect.id);
+          frameLoops.remove(ctx, effect.id);
           let handle: unknown;
           let stopped = false;
           let last: number | undefined;
@@ -845,14 +838,14 @@ export function createCanvasPlugin(
             ctx.dispatch({ id: effect.onFrame, payload });
           };
           handle = raf(tick);
-          frameLoops.set(effect.id, () => {
+          frameLoops.set(ctx, effect.id, () => {
             stopped = true;
             caf(handle);
           });
           return;
         }
         case "stopFrames":
-          return stopFrame(effect.id);
+          return frameLoops.remove(ctx, effect.id);
         case "pointer": {
           const c = resolve(ctx, effect.target, effect.onError);
           if (!c) return;
@@ -861,7 +854,7 @@ export function createCanvasPlugin(
               code: "unsupported",
               message: "canvas cannot listen to events",
             });
-          stopPointer(effect.id);
+          pointers.remove(ctx, effect.id);
           const handler = (ev: Event): void => {
             const e = ev as PointerEvent;
             const r = c.getBoundingClientRect();
@@ -892,13 +885,13 @@ export function createCanvasPlugin(
             "pointerleave",
           ];
           for (const t of types) c.addEventListener(t, handler);
-          pointers.set(effect.id, () => {
+          pointers.set(ctx, effect.id, () => {
             for (const t of types) c.removeEventListener(t, handler);
           });
           return;
         }
         case "stopPointer":
-          return stopPointer(effect.id);
+          return pointers.remove(ctx, effect.id);
         case "snapshot": {
           const c = resolve(ctx, effect.target, effect.onError);
           if (!c) return;
@@ -918,11 +911,11 @@ export function createCanvasPlugin(
       }
     },
     images: () => [...images.keys()],
-    frameLoops: () => [...frameLoops.keys()],
-    pointers: () => [...pointers.keys()],
+    frameLoops: frameLoops.ids,
+    pointers: pointers.ids,
     dispose() {
-      for (const id of [...frameLoops.keys()]) stopFrame(id);
-      for (const id of [...pointers.keys()]) stopPointer(id);
+      frameLoops.dispose();
+      pointers.dispose();
       for (const id of [...loading.keys()]) dropImage(id);
       images.clear();
     },

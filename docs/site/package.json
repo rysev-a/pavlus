@@ -1,0 +1,24 @@
+{
+  "name": "@pavlus/docs",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.ts",
+    "build": "node scripts/build.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "test:browser": "npm run build && node scripts/check-anchors.ts && node scripts/verify-hl.ts && node scripts/check-learning.ts && node compiler/tests/pages.ts && node shared/check-guides.ts && node scripts/check-site.ts && node scripts/check-runtime.ts"
+  },
+  "dependencies": {
+    "@pavlus/client": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "jsdom": "^30.1.3",
+    "marked": "^15.0.12",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.5",
+    "vitest": "^5.0.5"
+  }
+}

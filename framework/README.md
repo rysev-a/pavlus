@@ -1,17 +1,34 @@
-# pavlus framework
+# Pavlus framework
 
-The framework packages, one concern each:
+A handler receives a message and the current state. It returns a list of effects. Plugins perform the work and send replies as new messages.
 
-| Directory      | npm name           | What                                                                                                                                                                                                                         |
-| -------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `core/`        | `@pavlus/core`     | The isomorphic heart: the `Message`/`Effect`/`Plugin` contract, the `createApp` loop, `toHandler`, and the pure store changes. Nothing here knows about the DOM or a socket.                                                 |
-| `frontend/`    | `@pavlus/client` | The browser half: dom/store/router/http/… plugins, the `Component` class, `namespace` and friends, the template compiler (`*.pavlus`), the vite plugin, SSR. Adds `mount` on top of `createApp`.                             |
-| `backend/`     | `@pavlus/server`  | The server half: the per-request runtime (rid tracking, deadlines, error isolation, graceful shutdown) and the http/ws/pg/redis/log/pages plugins, plus the class-controller kit (`controllersApp`, `HttpController`, `db`). |
-| `ui-kit/`      | `@pavlus/ui-kit`   | Every shadcn component as a pavlus template, with live-demo pages.                                                                                                                                                           |
-| `debug-panel/` | —                  | The devtools panel and its agents (in-repo).                                                                                                                                                                                 |
-| `editors/`     | —                  | The zed extension and the tree-sitter grammar for `*.pavlus`.                                                                                                                                                                |
-| `docs/`        | —                  | Framework docs: [architecture.md](./docs/architecture.md), [plugins](./docs/plugins/), routing, SSR.                                                                                                                         |
+[Interactive introduction](https://alexeirysev.dev/pavlus/docs/intro.html) · [Framework map](https://alexeirysev.dev/pavlus/docs/#framework) · [Migration notes](../CHANGELOG.md)
 
-`frontend` and `backend` both depend on `core` and never on each other; what
-they share is exactly the core contract. See the root [README](../README.md)
-for the applications that exercise all of this.
+## Choose a starting point
+
+| Directory | Package | Start here |
+| --- | --- | --- |
+| [core](core/src) | `@pavlus/core` | [Dispatch](core/src/app.ts), [types](core/src/types.ts), [lifetime scopes](core/src/scope.ts) and [state transitions](core/src/store.ts) shared by the TypeScript runtimes |
+| [client](client) | `@pavlus/client` | [Components](client/src/component/mod.ts), [template compiler](client/src/compiler), [runtime](client/src/runtime), [browser plugins](client/src/plugins) and [Vite](client/src/vite) |
+| [server](server) | `@pavlus/server` | Node.js [routing](server/src/routing.ts), request context and [HTTP, database and socket plugins](server/src/plugins) |
+| [rust](rust/README.md) | Cargo workspace | [Compiler](rust/compiler), [native and Wasm runtime](rust/runtime), [module delivery](rust/live) and [fixture tests](rust/fixtures) |
+| [ui-kit](ui-kit/README.md) | `@pavlus/ui-kit` | Browse [examples](ui-kit/src/pages), [blocks](ui-kit/src/blocks), templates and themes |
+| [debug-panel](debug-panel/README.md) | Pavlus DevTools | Connect the [development agent](debug-panel/agent) and inspect components in Chrome or Firefox |
+| [editors](editors) | Editor tooling | Zed support and the tree-sitter grammar |
+| [docs](docs) | Implementation notes | [Architecture](docs/architecture.md), [plugins](docs/plugins), [routing](docs/routing.md) and [tested examples](docs/core-and-frontend.md) |
+
+Use the [reading list](../docs/site/examples/reading-list) for a browser-only app. Use [Projects](../applications/flow-example) for an API backed by PostgreSQL. Use the [Rust counter](../applications/rust-counter) to try a Rust handler and WebAssembly. Both server paths can serve browser applications independently.
+
+## Try a change
+
+Run `npm ci` at the repository root with Node.js 24. npm links the TypeScript packages by workspace name. The Rust workspace uses stable Rust with the `wasm32-unknown-unknown` target.
+
+~~~sh
+npm test -w @pavlus/core
+npm test -w @pavlus/client
+node framework/docs/examples/core-and-frontend.mjs
+node framework/docs/examples/keyed-lists.mjs
+cargo test --manifest-path framework/rust/Cargo.toml --workspace
+~~~
+
+See [the documentation site](../docs/site/README.md) for the public guide, compiler labs and full browser checks.

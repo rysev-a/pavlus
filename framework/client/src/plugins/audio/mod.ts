@@ -1,3 +1,4 @@
+import { scopedResources } from "../scoped.ts";
 import type { Plugin } from "../../core/types.ts";
 
 export interface MediaErrorPayload {
@@ -282,10 +283,9 @@ export function createAudioPlugin(opts: AudioPluginOptions = {}): AudioPlugin {
   const ci =
     opts.clearInterval ?? ((h) => globalThis.clearInterval(h as number));
 
-  const sounds = new Map<string, Entry>();
   const tones = new Set<{ stop(): void }>();
   let audioCtx: AudioContextLike | undefined;
-  let handlers: string[] = [];
+  let clearSession: (() => void) | undefined;
 
   const getCtx = (): AudioContextLike | undefined => {
     if (!audioCtx && AudioContextCtor) audioCtx = new AudioContextCtor();
@@ -306,10 +306,7 @@ export function createAudioPlugin(opts: AudioPluginOptions = {}): AudioPlugin {
     e.offAnalyse?.();
     e.offAnalyse = undefined;
   };
-  const release = (id: string): void => {
-    const e = sounds.get(id);
-    if (!e) return;
-    sounds.delete(id);
+  const sounds = scopedResources<Entry>((e) => {
     e.listeners.forEach((off) => off());
     e.offObserve?.();
     e.offFade?.();
@@ -323,7 +320,7 @@ export function createAudioPlugin(opts: AudioPluginOptions = {}): AudioPlugin {
     } catch {
       /* already gone */
     }
-  };
+  });
 
   return {
     name: "audio",
@@ -348,6 +345,7 @@ export function createAudioPlugin(opts: AudioPluginOptions = {}): AudioPlugin {
             gain.connect(c.destination);
             const handle = {
               stop() {
+                ctx.signal?.removeEventListener("abort", handle.stop);
                 tones.delete(handle);
                 osc.onended = null;
                 try {
@@ -360,7 +358,9 @@ export function createAudioPlugin(opts: AudioPluginOptions = {}): AudioPlugin {
               },
             };
             tones.add(handle);
+            ctx.signal?.addEventListener("abort", handle.stop, { once: true });
             osc.onended = () => {
+              ctx.signal?.removeEventListener("abort", handle.stop);
               tones.delete(handle);
               osc.disconnect();
               gain.disconnect();
@@ -399,8 +399,15 @@ export function createAudioPlugin(opts: AudioPluginOptions = {}): AudioPlugin {
               previous: "previoustrack",
               seek: "seekto",
             };
-            for (const n of handlers) s.setActionHandler(n, null);
-            handlers = [];
+            clearSession?.();
+            const handlers: string[] = [];
+            const clear = () => {
+              ctx.signal?.removeEventListener("abort", clear);
+              for (const n of handlers) s.setActionHandler(n, null);
+              clearSession = undefined;
+            };
+            clearSession = clear;
+            ctx.signal?.addEventListener("abort", clear, { once: true });
             for (const [a, msg] of Object.entries(effect.actions ?? {})) {
               if (!msg) continue;
               const name = names[a as MediaSessionAction];
@@ -420,12 +427,12 @@ export function createAudioPlugin(opts: AudioPluginOptions = {}): AudioPlugin {
           return;
         }
         case "unloadAll":
-          for (const id of [...sounds.keys()]) release(id);
+          sounds.clear(ctx);
           return;
         case "unload":
-          return release(effect.id);
+          return sounds.remove(ctx, effect.id);
         case "load": {
-          release(effect.id);
+          sounds.remove(ctx, effect.id);
           if (!AudioCtor) return unsupported(effect.onError);
           let el: AudioLike;
           try {
@@ -434,7 +441,7 @@ export function createAudioPlugin(opts: AudioPluginOptions = {}): AudioPlugin {
             return errTo(effect.onError, err);
           }
           const entry: Entry = { el, onError: effect.onError, listeners: [] };
-          sounds.set(effect.id, entry);
+          sounds.set(ctx, effect.id, entry);
           const on = (t: string, fn: () => void) => {
             el.addEventListener(t, fn);
             entry.listeners.push(() => el.removeEventListener(t, fn));
@@ -471,7 +478,7 @@ export function createAudioPlugin(opts: AudioPluginOptions = {}): AudioPlugin {
         }
       }
 
-      const e = sounds.get(effect.id);
+      const e = sounds.get(ctx, effect.id);
       if (!e) {
         if (!AudioCtor && !g.Audio) return; // unsupported environment: no-op
         throw new Error(`pavlus/audio: no sound "${effect.id}"`);
@@ -609,13 +616,11 @@ export function createAudioPlugin(opts: AudioPluginOptions = {}): AudioPlugin {
         }
       }
     },
-    sounds: () => [...sounds.keys()],
+    sounds: sounds.ids,
     dispose() {
-      for (const id of [...sounds.keys()]) release(id);
+      sounds.dispose();
       for (const t of [...tones]) t.stop();
-      const s = session();
-      if (s) for (const n of handlers) s.setActionHandler(n, null);
-      handlers = [];
+      clearSession?.();
       try {
         void (audioCtx as { close?: () => unknown } | undefined)?.close?.();
       } catch {
@@ -626,5 +631,5 @@ export function createAudioPlugin(opts: AudioPluginOptions = {}): AudioPlugin {
   };
 }
 
-export { audioEffector, playlist, next, prev, shuffle } from "./helpers.ts";
 export type { AudioEffector } from "./helpers.ts";
+export { audioEffector, next, playlist, prev, shuffle } from "./helpers.ts";

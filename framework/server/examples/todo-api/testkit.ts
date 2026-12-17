@@ -1,14 +1,15 @@
 // Test support for the end-to-end tests: a throwaway Postgres schema, a
 // throwaway redis-server, and any number of server instances (the same app,
 // the same database, the same Redis) listening on ephemeral ports.
+
+import pg from "pg";
+import type { LogRecord } from "../../src/mod.ts";
+import { redisServerBinary } from "../../src/plugins/redis/testserver.ts";
 import {
   request,
   startTestRedis,
   type TestRedis,
 } from "../../src/testing/mod.ts";
-import type { LogRecord } from "../../src/mod.ts";
-import pg from "pg";
-import { redisServerBinary } from "../../src/plugins/redis/testserver.ts";
 import { buildServer, type ServerOptions, type TodoServer } from "./server.ts";
 
 export const DATABASE_URL =

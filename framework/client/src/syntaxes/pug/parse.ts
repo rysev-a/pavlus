@@ -27,11 +27,11 @@ import type {
 import { TemplateError } from "../../template/errors.ts";
 import { parseEvent, parseExpr } from "../../template/expr.ts";
 import {
-  isInline,
-  lex,
   type Chain,
   type EmbedHead,
   type InlineTag,
+  isInline,
+  lex,
   type OutletHead,
   type Piece,
   type RawAttr,

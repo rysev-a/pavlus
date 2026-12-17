@@ -1,0 +1,37 @@
+div.line.heading
+  h1 Events
+  button.btn(@click=new) Create event
+if create
+  form.card.pad.stack(@submit.prevent=outing)
+    label Event title
+      input(name="title" required maxlength="70")
+    label Location
+      input(name="place" required maxlength="70")
+    label Date and time (UTC)
+      input(type="datetime-local" name="date" required)
+    label Cover photo
+      select(name="photo")
+        for opt in choices
+          option(value=opt.name) {opt.name}
+    div.actions
+      button.btn Publish
+      button.muted(type="button" @click=new) Cancel
+div.tabs
+  a(href="/events" class:active=all) All events
+  a(href="/events?tab=mine" class:active=mine) Going
+if empty
+  section.card.empty Choose an event to plan your next outing.
+for e in list key e.id
+  section.card.event
+    img.cover(src=e.src alt="")
+    div.person
+      div.grow
+        small {e.when}
+        h2 {e.title}
+        p {e.place} · {e.size} going
+      if e.attending
+        button.muted(@click=withdraw(e.id))
+          i(data-i="check")
+          | Going
+      else
+        button.btn(@click=rsvp(e.id)) RSVP

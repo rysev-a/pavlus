@@ -10,11 +10,32 @@
  */
 import { Component } from "../component/mod.ts";
 import {
+  type Patch,
   RENDER_END,
   RENDER_START,
   toHtml,
   type View,
 } from "../runtime/vnode.ts";
+
+/** Serialize only inserted subtrees. Other template operations are already data. */
+export function livePatches(patches: Patch[]) {
+  return patches.map((p) => {
+    if (p.op === "insert")
+      return {
+        op: "insert" as const,
+        before: p.before,
+        html: toHtml(p.nodes, { live: true }),
+      };
+    if (p.op === "handler")
+      return {
+        op: "attr" as const,
+        id: p.id,
+        name: "data-pv-" + p.event,
+        value: JSON.stringify([p.msg.id, p.msg.payload]),
+      };
+    return p;
+  });
+}
 
 /** The HTML of `view` for `state`, as the DOM plugin expects it for hydration. */
 export function renderToString<S>(view: View<S>, state: S): string {

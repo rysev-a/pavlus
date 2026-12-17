@@ -1,0 +1,10 @@
+[workspace]
+members = ["views","server"]
+resolver = "3"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+panic = "abort"
+codegen-units = 1

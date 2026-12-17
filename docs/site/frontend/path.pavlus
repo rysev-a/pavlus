@@ -1,0 +1,7 @@
+nav.learning-path(aria-label="Frontend learning path")
+  for lesson in lessons key lesson.href
+    a(href=lesson.href)
+      span {lesson.number}
+      div
+        b {lesson.name}
+        small {lesson.description}

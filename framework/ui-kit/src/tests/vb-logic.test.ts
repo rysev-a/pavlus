@@ -1,12 +1,12 @@
 import { describe, expect, test } from "vitest";
 import {
-  type Run,
   envOf,
   execute,
   finish,
   fire,
   formInput,
   formSubmit,
+  type Run,
   startRun,
   writeKey,
 } from "../templates/visual-builder/actions.ts";
@@ -26,9 +26,11 @@ import {
   templateError,
   unsafeExpr,
 } from "../templates/visual-builder/bind.ts";
+import { http, notice, set } from "../templates/visual-builder/build.ts";
+import { walk } from "../templates/visual-builder/chain.ts";
 import {
-  DEMOS,
   counterDemo,
+  DEMOS,
   directoryDemo,
   landingDemo,
   salesDemo,
@@ -39,10 +41,8 @@ import {
   parseUrl,
   routeMock,
 } from "../templates/visual-builder/mock.ts";
-import { allElements, findElement } from "../templates/visual-builder/model.ts";
-import { walk } from "../templates/visual-builder/chain.ts";
-import { http, notice, set } from "../templates/visual-builder/build.ts";
 import type { Action } from "../templates/visual-builder/model.ts";
+import { allElements, findElement } from "../templates/visual-builder/model.ts";
 
 const S = (state: Record<string, unknown>, extra = {}) => scopeOf(state, extra);
 

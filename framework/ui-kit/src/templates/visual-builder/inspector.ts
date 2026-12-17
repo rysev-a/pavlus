@@ -2,48 +2,49 @@
 // changes the model. Every field carries a `ctx` string (what it edits) and a
 // `name`; one message `edit(ctx, name)` + the typed value does the rest, so the
 // template needs no code per field.
-import { exprError, parseInitial, refsOf, templateError } from "./bind.ts";
+
 import {
   type FlowRoute,
   routeAction,
   routesOf,
 } from "../flow-studio/flowlink.ts";
-import { matchPath, parseUrl } from "./mock.ts";
+import { exprError, parseInitial, refsOf, templateError } from "./bind.ts";
 import {
-  type Chain,
+  appendAction,
   blankAction,
+  type Chain,
+  editEvent,
   getAction,
   moveAction,
   removeAction,
   updateAction,
-  appendAction,
 } from "./chain.ts";
 import { layoutOf, setRect } from "./grid.ts";
+import { matchPath, parseUrl } from "./mock.ts";
 import {
   ACTION_LABEL,
   type Action,
   type ActionType,
+  allElements,
   BG_CHOICES,
   type Bp,
-  type El,
   ELEMENTS,
+  type El,
   EVENT_LABEL,
   type EventName,
+  eventsOf,
   type FieldSpec,
   type FormField,
+  findElement,
+  findSection,
   type KeyType,
   type MockRoute,
   type Model,
-  PAD_CHOICES,
-  STYLE_CHOICES,
-  allElements,
-  eventsOf,
-  findElement,
-  findSection,
   mapElement,
   mapSections,
+  PAD_CHOICES,
+  STYLE_CHOICES,
 } from "./model.ts";
-import { editEvent } from "./chain.ts";
 import { mapPage, uniqueSlug } from "./pages.ts";
 
 export interface Choice {

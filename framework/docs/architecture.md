@@ -106,6 +106,13 @@ flowchart TD
    messages are processed in one tick (message loops).
 6. `dispose()` disposes plugins in reverse registration order.
 
+If a plugin throws, queued synchronous replies are discarded. Observers see
+committed writes and the caller receives the original error. Direct effects
+use the same notification and disposal checks. For asynchronous replies,
+the context passed to `handle` carries the operation's `ctx` forward unless
+an effect or reply supplies its own. [Queue examples](./core-and-frontend.md)
+cover failures and out-of-order replies.
+
 ```mermaid
 sequenceDiagram
     participant Src as Outside (DOM event, timer, reply)
@@ -120,7 +127,7 @@ sequenceDiagram
     C->>A: app(message, state)
     A-->>C: Effect[] — plain data
     C->>S: handle(store.set(...)) — state replaced immutably
-    S->>C: dispatch({ id: onSuccess, payload: { prev, next } })
+    S->>C: dispatch({ id: onSuccess, origin: "store", payload: { prev, next } })
     C->>A: the paint handler diffs its view: { prev, next } → patches
     A-->>C: DomPlugin.update(patches)
     C->>D: handle(update) — patches → DOM
@@ -153,15 +160,21 @@ a plain object or a class that does not extend `Component` is refused.
 
 `Component#dispatch(message, state)` is where a message goes:
 
-1. The component's **own** handler for `msg.id` runs first, so a parent can
-   observe `users.loaded` addressed to its child.
+1. The component chooses one local handler for `msg.id`. Lookup tries the
+   exact method, then each dotted prefix from longest to shortest with a
+   trailing `.*`, then `*`. For example, `users.7.loaded` can reach
+   `"users.7.*"` or `"users.*"`. The method receives the full local ID.
 2. If the id starts with `<childName>.`, the remainder is forwarded to that child.
+
+Matching belongs to `Component`. A function decides how to interpret IDs
+itself. The [store example](../client/README.md#wildcard-message-handlers)
+shows how an application chooses its own reply names.
 
 `namespace(prefix, child, { key, props })` is the primitive behind `children`:
 
 - inbound: only messages `"<prefix>.x"` pass, and the child sees `"x"`;
 - outbound: reply ids in the child's effects (`onSuccess`, `replyTo`, …) get the
-  prefix back, and `store` effects with a `path` are re-rooted under `key`;
+  prefix back. All store writes, including recipes, are rooted under `key`.
 - state: the child sees `state[key]` plus read-only `props(state)`.
 
 ```mermaid
@@ -362,6 +375,8 @@ What `diff` gets away with:
   per root identifier) emits nothing at all.
 - **Keyed lists:** `diffKeyedList` (runtime) reconciles by key: remove, then
   insert/move walking from the end, then `common` for surviving items.
+  The [worked example](frontend-guide.md#one-move-and-one-edit) shows how the
+  runtime minimizes range moves and the compiler skips unchanged bindings.
 - **`if` blocks:** the branch index is computed per side; a flip clears between
   the markers and renders the new branch from `next` only; the same branch diffs
   inside.
@@ -394,11 +409,11 @@ propsNext, …)`.
 
 ## 7. The store plugin (`src/plugins/store/mod.ts`)
 
-- Effects: `set`, `merge`, `remove`, `undo`, `restoreTo`, all addressed by a
-  `Path` (`"user.email"` or `["users", 3, "name"]`). The writes (`set`, `merge`,
-  `remove`) carry an optional `onSuccess` message id — answered with a dispatch
-  carrying `{ prev, next }` only when the change actually landed (a no-op never
-  replies).
+- Writes use `set`, `merge`, `remove` or `update`. A path can be `"user.email"`
+  or `["users", 3, "name"]`. An `update` recipe drafts the component's stored
+  slice by default. A changed write with `onSuccess` dispatches a message
+  with `origin: "store"` and payload `{ prev, next }`. Each child boundary
+  slices these snapshots using the same selection as its current state.
 - Updates are pure functions (`setAt`, `removeAt`, `applyChange`) with structural
   sharing: untouched branches keep their object identity, which is exactly what
   `diff`'s `===` checks need. No-op writes return the same state and are not

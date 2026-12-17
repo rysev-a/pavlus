@@ -1,0 +1,6 @@
+a.quote(href=url class:fill=composing)
+  if composing
+    b Replying to {name}
+  else
+    b {name}
+  span {body}

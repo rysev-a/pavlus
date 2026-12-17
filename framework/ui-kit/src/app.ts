@@ -12,6 +12,7 @@ import {
   storeEffector as store,
 } from "@pavlus/client/plugins";
 import { DomPlugin } from "@pavlus/client/plugins/dom";
+import { navigationFor } from "../../../docs/site/frontend/navigation.ts";
 import view from "./app.pavlus";
 import {
   type EngineState,
@@ -85,19 +86,18 @@ export interface AppState {
   isTemplates: boolean;
   /** A template page is shown: the content column is wide. */
   contentWide: boolean;
-  menu: typeof MENU;
+  siteNav: ReturnType<typeof navigationFor>;
   /** The menu's links, with the addresses and the open section worked out. */
   menuLinks: MenuLink[];
   /** The sidebar of the section; empty for Theming. */
+  catalogQuery: string;
   nav: NavGroup[];
   /** The entries the sidebar shows: `nav`, with the addresses and the open page worked out. */
   navItems: SideGroup[];
   hasNav: boolean;
   count: number;
-  /** The base path the site is served from, without a trailing slash. */
+  /** The UI kit mount path, without a trailing slash. */
   root: string;
-  /** The site's home (`root` with its trailing slash). */
-  rootUrl: string;
   /** Where the source of the pages is on GitHub (the `frontend` folder). */
   source: string;
   /** The look the visitor chose (Theming), remembered between visits. */
@@ -113,10 +113,6 @@ export interface AppState {
   panel: PanelData;
   /** What the last export did, for the panel and the Theming page. */
   exportNote: string;
-  /** The sections menu on a narrow screen (the burger). */
-  menuOpen: boolean;
-  /** The burger's `aria-expanded` (from `menuOpen`). */
-  menuAria: "true" | "false";
   /** The fixed theming panel on the right. */
   panelOpen: boolean;
   /** The panel's `aria-pressed` and `aria-hidden` (from `panelOpen`). */
@@ -144,6 +140,7 @@ export interface AppState {
   sidebar: SidebarState;
   /** The `data-sidebar` value: the drawer's state, or "closed" with no sidebar. */
   sidebarAttr: string;
+  sidebarAria: "true" | "false";
   /** A narrow screen: the sidebar is a drawer that closes after a click. */
   compact: boolean;
   /** The Template engine page keeps its own state under `engine`. */
@@ -153,6 +150,7 @@ export interface AppState {
 }
 
 export interface Environment {
+  siteUrl: string;
   root: string;
   look: Look;
   compact: boolean;
@@ -168,15 +166,15 @@ export function initialState(env: Environment): AppState {
     section: "components",
     isTemplates: false,
     contentWide: false,
-    menu: MENU,
+    siteNav: navigationFor("ui-kit", env.siteUrl),
     menuLinks: [],
+    catalogQuery: "",
     nav: navFor("components"),
     navItems: [],
     hasNav: true,
     count: entries.length,
     root: env.root,
-    rootUrl: `${env.root}/`,
-    source: "https://github.com/rysev-a/pavlus/blob/main/ui-kit/src",
+    source: "https://github.com/rysev-a/pavlus/blob/main/framework/ui-kit/src",
     look: env.look,
     active: env.look,
     modeDark: env.look.mode === "dark",
@@ -186,8 +184,6 @@ export function initialState(env: Environment): AppState {
     panelOpen: false,
     panelAria: "false",
     panelHidden: "true",
-    menuOpen: false,
-    menuAria: "false",
     exportNote: "",
     templatesUrl: `${env.root}/templates`,
     tab: "preview",
@@ -204,6 +200,7 @@ export function initialState(env: Environment): AppState {
     srcCut: false,
     sidebar: env.compact ? "closed" : "open",
     sidebarAttr: "",
+    sidebarAria: "false",
     compact: env.compact,
     engine: engineState(),
     ...pageStates(),
@@ -214,7 +211,6 @@ export function initialState(env: Environment): AppState {
   applySidebar(s);
   applyTab(s);
   applySrcStatus(s);
-  applyMenuOpen(s);
   applyPanel(s);
   return s;
 }
@@ -240,11 +236,7 @@ function applySection(s: AppState): void {
 
 function applySidebar(s: AppState): void {
   s.sidebarAttr = s.hasNav ? s.sidebar : "closed";
-}
-
-/** The burger's `aria-expanded` follows `menuOpen`. */
-function applyMenuOpen(s: AppState): void {
-  s.menuAria = s.menuOpen ? "true" : "false";
+  s.sidebarAria = s.sidebarAttr === "open" ? "true" : "false";
 }
 
 /** The panel button's `aria-pressed` and the panel's `aria-hidden` follow `panelOpen`. */
@@ -350,9 +342,10 @@ export class AppShell extends Component<AppState> {
       : state.look;
     return [
       ...setRoute(msg.payload),
+      ...(state.route?.path !== path
+        ? [{ plugin: "layout", type: "scrollToTop" }]
+        : []),
       store.update<AppState>((s) => {
-        s.menuOpen = false;
-        applyMenuOpen(s);
         s.current = current;
         s.currentSourceUrl = current
           ? `${s.source}/${current.dir}/${current.slug}.pavlus`
@@ -382,39 +375,25 @@ export class AppShell extends Component<AppState> {
     ];
   }
 
-  "header.toggleMenu"(_msg: Message, state: AppState): Effect[] {
+  layoutChanged(msg: Message): Effect[] {
     return [
       store.update<AppState>((s) => {
-        s.menuOpen = !state.menuOpen;
-        applyMenuOpen(s);
-      }),
-    ];
-  }
-
-  /** A section of the top menu: go there and fold the menu. */
-  "header.navigate"(msg: Message): Effect[] {
-    return [
-      router.navigate(msg.payload as string),
-      store.update<AppState>((s) => {
-        s.menuOpen = false;
-        applyMenuOpen(s);
-      }),
-    ];
-  }
-
-  /** "Pages of this section": the sidebar drawer, and the menu folds. */
-  "header.openPages"(): Effect[] {
-    return [
-      store.update<AppState>((s) => {
-        s.sidebar = "open";
-        s.menuOpen = false;
-        applyMenuOpen(s);
+        s.compact = Boolean(msg.payload);
+        s.sidebar = s.compact ? "closed" : "open";
         applySidebar(s);
       }),
     ];
   }
 
-  "header.toggleSidebar"(_msg: Message, state: AppState): Effect[] {
+  "index.searchCatalog"(msg: Message): Effect[] {
+    return [store.set("catalogQuery", String(msg.event?.value ?? ""))];
+  }
+
+  "sections.navigate"(msg: Message): Effect[] {
+    return [router.navigate(msg.payload as string)];
+  }
+
+  "sections.toggleSidebar"(_msg: Message, state: AppState): Effect[] {
     return [
       store.update<AppState>((s) => {
         s.sidebar = state.sidebar === "open" ? "closed" : "open";
@@ -424,7 +403,7 @@ export class AppShell extends Component<AppState> {
   }
 
   /** Light or dark: the visitor's look everywhere, a template's own for the template. */
-  "header.toggleTheme"(_msg: Message, state: AppState): Effect[] {
+  "sections.toggleTheme"(_msg: Message, state: AppState): Effect[] {
     if (state.section === "templates") {
       const active = flipMode(state.active);
       return [
@@ -503,7 +482,7 @@ export class AppShell extends Component<AppState> {
     ];
   }
 
-  "header.togglePanel"(_msg: Message, state: AppState): Effect[] {
+  "sections.togglePanel"(_msg: Message, state: AppState): Effect[] {
     return [
       store.update<AppState>((s) => {
         s.panelOpen = !state.panelOpen;

@@ -1,0 +1,170 @@
+if profile
+  section.card.profile
+    img.cover(src=profile.banner alt="")
+    div.pad
+      img.big(src=profile.src alt="")
+      h1 {profile.name}
+      small {profile.city}
+      p {profile.bio}
+      div.actions
+        if profile.self
+          a.btn(href="/settings") Edit profile
+        else
+          a.btn(href=profile.chat) Message
+          if profile.accepted
+            button.muted(@click=disconnect(profile.id)) Remove friend
+          else
+            if profile.pending
+              button.muted(@click=disconnect(profile.id)) Cancel request
+            else
+              if profile.incoming
+                button.muted(@click=accept(profile.id)) Accept request
+              else
+                button.muted(@click=connect(profile.id)) Add friend
+if group
+  section.card.profile
+    img.cover(src=group.src alt="")
+    div.pad
+      h1 {group.name}
+      small {group.total}
+      p {group.about}
+      if group.joined
+        button.muted(@click=leave(group.id)) Leave community
+      else
+        button.btn(@click=join(group.id)) Join community
+if home
+  div.line.heading
+    h1 Feed
+    div.tabs
+      a(href="/" class:active=all) For you
+      a(href="/?tab=friends" class:active=friends) Friends
+      a(href="/?tab=groups" class:active=groups) Groups
+else
+  if profile
+    h2 Posts
+  else
+    if group
+      h2 Community posts
+    else
+      h1 {title}
+if search
+  p Results for “{q}”
+if hasFound
+  section.card.pad
+    for match in found
+      a.suggestion(href=match.url)
+        img.avatar(src=match.src alt="")
+        strong {match.name}
+        i(data-i="right")
+if compose
+  section.card.composer
+    form(@submit.prevent=publish)
+      div.write
+        a(href=self.url)
+          img.avatar(src=self.src alt="")
+        textarea(name="body" aria-label="Write a post" rows="1" maxlength="2000" placeholder=placeholder)
+        button.round(type="button" @click=picker aria-label="Attach photo" title="Attach photo")
+          i(data-i="image")
+        button.btn(type="submit") Post
+      if picker
+        div.picker
+          for item in items
+            button(type="button" @click=choose(item.name))
+              img(src=item.src alt=item.name)
+      if selection
+        div.preview
+          img(src=selection alt="Attached photo")
+          button.round(type="button" aria-label="Remove photo" @click=unpick)
+            i(data-i="close")
+    if picker
+      form.upload(@submit.prevent=attach)
+        input(type="hidden" name="ref")
+        label Upload JPEG or PNG · 4 MB max
+          input(type="file" accept="image/jpeg,image/png" data-upload="/upload" data-limit="4194304")
+        output
+if empty
+  div.card.empty
+    h3 No posts here yet
+    a.link(href="/") Browse your feed
+for p in posts key p.id
+  article.card.post
+    div.author
+      a(href=p.user.url)
+        span.portrait
+          img.avatar(src=p.user.src alt="")
+          if p.user.online
+            span.dot
+      div.byline
+        div
+          a.name(href=p.user.url) {p.user.name}
+          if p.group
+            a.via(href=p.group.url) · {p.group.name}
+          if p.original
+            a.via(href=p.originalUrl) · Shared a post
+        a.time(href=p.url)
+          | {p.time}
+          i(data-i="globe")
+      if p.own
+        button.tool(aria-label="Edit post" @click=edit(p.id))
+          i(data-i="edit")
+        button.tool(aria-label="Delete post" @click=remove(p.id))
+          i(data-i="trash")
+      button.tool(class:saved=p.saved aria-label="Save post" title="Save post" @click=save(p.id))
+        i(data-i="bookmark")
+    if p.confirm
+      div.actions.caution
+        strong Delete this post?
+        button.btn(@click=confirm(p.id)) Delete
+        button.muted(@click=cancel) Cancel
+    if p.edit
+      form.actions.caution(@submit.prevent=update(p.id))
+        input(name="body" value=p.body aria-label="Edit text" maxlength="2000" required)
+        button.btn Save
+        button.muted(type="button" @click=cancel) Cancel
+    else
+      if p.body
+        p.copy {p.body}
+    if p.src
+      button.shot(aria-label="Open photo" @click=view(p.photo))
+        img(src=p.src alt=p.photo loading="lazy")
+    div.reactions
+      button(class:liked=p.liked aria-label="Like post" @click=like(p.id))
+        i(data-i="heart")
+        | {p.likes}
+      button(class:talking=p.open aria-label="Comments" @click=comment(p.id))
+        i(data-i="reply")
+        | {p.comments}
+      button(aria-label="Share to profile" title="Share to profile" @click=share(p.id))
+        i(data-i="share")
+        | {p.shares}
+      a.permalink(href=p.url) View post
+    if p.open
+      div.discussion
+        for r in p.replies key r.id
+          div.comment
+            a(href=r.user.url)
+              img.avatar(src=r.user.src alt="")
+            div.bubble
+              a.name(href=r.user.url) {r.user.name}
+              small {r.time}
+              p {r.body}
+        form.write(@submit.prevent=reply(p.id))
+          img.avatar(src=self.src alt="")
+          input(name="body" placeholder="Write a comment…" aria-label="Write a comment" maxlength="600" required)
+          button.round(aria-label="Send comment")
+            i(data-i="send")
+if more
+  button.load.muted(@click=more) Load more posts
+if older
+  a.load.muted(href=older) Older posts
+
+if light
+  div.lightbox(data-gallery role="dialog" aria-modal="true" aria-label="Photo viewer")
+    button.backdrop(aria-label="Dismiss photo" @click=dismiss)
+    button.x(data-control="close" aria-label="Close photo" @click=dismiss)
+      i(data-i="close")
+    button(data-control="previous" aria-label="Previous photo" @click=view(prevPhoto))
+      i(data-i="left")
+    img(src=light alt="Selected photo" data-zoom)
+    button(data-control="next" aria-label="Next photo" @click=view(nextPhoto))
+      i(data-i="right")

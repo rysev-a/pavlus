@@ -15,6 +15,10 @@ const from = join(here, "extension");
 const to = join(here, "extension-firefox");
 
 for (const f of [
+  "icon16.png",
+  "icon32.png",
+  "icon48.png",
+  "icon128.png",
   "background.js",
   "content.js",
   "devtools.html",

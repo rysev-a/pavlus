@@ -124,11 +124,23 @@ export function createStorePlugin<S>(
   };
 
   const update = (effect: UpdateEffect, record: boolean): boolean => {
+    // Resolve at execution time. An earlier effect may have removed this row.
+    // Draft only stored data, never the props merged into a child's input.
+    const path = segments(effect.path ?? "");
+    let target: unknown = state;
+    for (const key of path) {
+      if (!target || typeof target !== "object" || !Object.hasOwn(target, key))
+        return false;
+      target = (target as Record<string | number, unknown>)[key];
+    }
+    if (path.length && target == null) return false;
     const { next, changed, root } = produceWithPaths(
-      state,
-      effect.recipe as (s: S) => void,
+      target,
+      effect.recipe as (s: unknown) => void,
     );
     if (!changed) return false;
+    // Restoring a scoped draft also undoes additions and deletions within it.
+    const restorePath = path.length ? path : root;
     if (record) {
       history.push({
         timestamp: now(),
@@ -136,13 +148,22 @@ export function createStorePlugin<S>(
         restoreEffect: {
           plugin: "store",
           type: "set",
-          path: root,
-          value: getIn(state, root).value,
+          path: restorePath,
+          value: getIn(state, restorePath).value,
         },
       });
       if (history.length > max) history.shift();
     }
-    state = next;
+    state = (
+      path.length
+        ? applyChange(state, {
+            plugin: "store",
+            type: "set",
+            path,
+            value: next,
+          })
+        : next
+    ) as S;
     return true;
   };
 
@@ -156,20 +177,17 @@ export function createStorePlugin<S>(
       switch (effect.type) {
         case "set":
         case "merge":
-        case "remove": {
-          const prev = state;
-          if (change(effect, true) && effect.onSuccess !== undefined)
-            ctx.dispatch({
-              id: effect.onSuccess,
-              payload: { prev, next: state },
-            });
-          return;
-        }
+        case "remove":
         case "update": {
           const prev = state;
-          if (update(effect, true) && effect.onSuccess !== undefined)
+          const changed =
+            effect.type === "update"
+              ? update(effect, true)
+              : change(effect, true);
+          if (changed && effect.onSuccess !== undefined)
             ctx.dispatch({
               id: effect.onSuccess,
+              origin: "store",
               payload: { prev, next: state },
             });
           return;

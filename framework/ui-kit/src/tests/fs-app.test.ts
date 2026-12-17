@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
 import type { Effect, Message } from "@pavlus/client";
+import { createDocumentPlugin } from "@pavlus/client/plugins";
 import { describe, expect, test } from "vitest";
-import { createLocalPlugin } from "../local.ts";
 import { allEntries } from "../registry.ts";
 import { DEMOS, loginDemo } from "../templates/flow-studio/demos.ts";
 import {
@@ -161,11 +161,11 @@ describe("views", () => {
     s.send("tlRid", "r2");
     expect(s.state.tlRids.find((r) => r.current)?.rid).toBe("r2");
   });
-  test("the source copies through the local plugin", () => {
+  test("the source copies through the document plugin", () => {
     const s = ready();
     s.send("setView", "source");
     s.send("copyFile");
-    expect(s.last.find((e) => e.plugin === "local")).toMatchObject({
+    expect(s.last.find((e) => e.plugin === "document")).toMatchObject({
       type: "copy",
       onSuccess: "copyDone",
     });
@@ -513,7 +513,7 @@ describe("editing", () => {
     expect(s.state.sel.kind).toBe("node");
     expect(s.state.inspector.title).toBe("redis.cmd");
     expect(s.state.live).toBe("Added Plugin effect redis.cmd");
-    expect(s.last.find((e) => e.plugin === "local")).toMatchObject({
+    expect(s.last.find((e) => e.plugin === "localstorage")).toMatchObject({
       type: "save",
       key: STORAGE_KEY,
     });
@@ -836,7 +836,7 @@ describe("the files", () => {
     const s = ready();
     s.send("addNodeOf", ["handler", "x.y"]);
     const saved = s.last.find(
-      (e) => e.plugin === "local" && e.type === "save",
+      (e) => e.plugin === "localstorage" && e.type === "save",
     ) as unknown as { text: string };
     expect(typeof parseProject(saved.text)).not.toBe("string");
     const fresh = ready();
@@ -868,18 +868,18 @@ describe("the files", () => {
     const s = ready();
     s.send("enter");
     const keys = s.last.find(
-      (e) => e.plugin === "local" && e.type === "keys",
+      (e) => e.plugin === "document" && e.type === "keys",
     ) as unknown as { root: string; keys: string[] };
     expect(keys.root).toBe(".fs");
     expect(keys.keys).toContain(" ");
     expect(
-      s.last.find((e) => e.plugin === "local" && e.type === "media"),
+      s.last.find((e) => e.plugin === "document" && e.type === "media"),
     ).toMatchObject({ query: "(prefers-reduced-motion: reduce)" });
     expect(
-      s.last.find((e) => e.plugin === "local" && e.type === "load"),
+      s.last.find((e) => e.plugin === "localstorage" && e.type === "load"),
     ).toMatchObject({ key: STORAGE_KEY });
     s.send("leave");
-    expect(kinds(s.last)).toContain("local.unkeys");
+    expect(kinds(s.last)).toContain("document.unkeys");
   });
   test("export downloads the JSON, copy puts it on the clipboard", () => {
     const s = ready();
@@ -895,7 +895,7 @@ describe("the files", () => {
     });
     expect(parseProject(d.text)).toEqual(model(s));
     s.send("copyJson");
-    expect(s.last[0]).toMatchObject({ plugin: "local", type: "copy" });
+    expect(s.last[0]).toMatchObject({ plugin: "document", type: "copy" });
   });
   test("import JSON: replaces the flow, or says what is wrong", () => {
     const s = ready();
@@ -1026,11 +1026,11 @@ describe("the shortcuts plugin", () => {
   function setup(root = ".fs") {
     document.body.innerHTML = `<div class="${root.slice(1)}"><button id="b">b</button><input id="i"/><svg><g id="g" tabindex="0"></g></svg></div>`;
     const got: Message[] = [];
-    const plugin = createLocalPlugin({ document });
+    const plugin = createDocumentPlugin({ document });
     const ctx = { dispatch: (m: Message) => got.push(m) } as never;
     plugin.handle(
       {
-        plugin: "local",
+        plugin: "document",
         type: "keys",
         onMessage: "key",
         root,
@@ -1080,9 +1080,9 @@ describe("the shortcuts plugin", () => {
   test("the Visual Builder keeps its keys (its own root and list)", () => {
     document.body.innerHTML = `<div class="vb"></div>`;
     const got: Message[] = [];
-    const plugin = createLocalPlugin({ document });
+    const plugin = createDocumentPlugin({ document });
     plugin.handle(
-      { plugin: "local", type: "keys", onMessage: "key" } as never,
+      { plugin: "document", type: "keys", onMessage: "key" } as never,
       { dispatch: (m: Message) => got.push(m) } as never,
     );
     document.body.dispatchEvent(
@@ -1100,9 +1100,9 @@ describe("the shortcuts plugin", () => {
     window.matchMedia = ((q: string) => ({
       matches: q.includes("reduce"),
     })) as never;
-    createLocalPlugin({ document }).handle(
+    createDocumentPlugin({ document }).handle(
       {
-        plugin: "local",
+        plugin: "document",
         type: "media",
         query: "(prefers-reduced-motion: reduce)",
         onSuccess: "gotMotion",

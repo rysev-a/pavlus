@@ -1,5 +1,5 @@
 /**
- * The three generated pages of the pavlus site.
+ * The main pages and shared navigation of the pavlus site.
  *
  * - index.html — the start page: hero, motivation, and the interactive
  *   six-actors diagram with play/pause/step controls
@@ -11,6 +11,13 @@
  * generated SVG (see diagrams.ts).
  */
 
+import {
+  asset,
+  header,
+  learningPath,
+  render,
+  directory,
+} from "./components.ts";
 import type { FlowStep } from "./diagrams.ts";
 import { codeLines, gutterStart, hlPavlus, hlTs } from "./highlight.ts";
 import type { Compiled } from "./run.ts";
@@ -60,7 +67,6 @@ export interface DocsInput {
     domApply: Excerpt;
     storeAnswer: Excerpt;
     childPaint: Excerpt;
-    outletShell: Excerpt;
     loggerType: Excerpt;
     loggerPlugin: Excerpt;
     timeType: Excerpt;
@@ -112,20 +118,10 @@ function figure(svg: Svg | string, caption?: string): string {
   return `<figure class="diagram">${body}${caption ? `<figcaption>${esc2(caption)}</figcaption>` : ""}</figure>`;
 }
 
-const STEPS_DATA: Record<string, { label: string; json: string }[]> = {};
-
 function stepsUi(exId: string, c: Compiled): string {
-  STEPS_DATA[exId] = c.steps.map((s) => ({ label: s.label, json: s.json }));
-  const btns = c.steps
-    .map(
-      (s, i) =>
-        `<button class="step-btn${i === 0 ? " on" : ""}" data-ex="${esc2(exId)}" data-step="${i}">${esc2(s.label)}</button>`,
-    )
-    .join("");
   const notes = c.ex.notes.map((n) => `<li>${n}</li>`).join("");
   return `
-  <div class="steps-bar">${btns}<span class="steps-note">→ <code data-label="${esc2(exId)}">${esc2(c.steps[0]?.label ?? "")}</code></span></div>
-  <pre class="patches" data-patches="${esc2(exId)}"><code>${esc2(c.steps[0]?.json ?? "[]")}</code></pre>
+  <div data-example="${esc2(exId)}"></div>
   <ul class="notes">${notes}</ul>`;
 }
 
@@ -133,11 +129,22 @@ function stepsUi(exId: string, c: Compiled): string {
 /* shared chrome                                                       */
 /* ------------------------------------------------------------------ */
 
-function chrome(opts: {
+export function chrome(opts: {
   title: string;
   description: string;
-  active: "home" | "docs" | "about";
+  active:
+    | "home"
+    | "intro"
+    | "guide"
+    | "docs"
+    | "about"
+    | "frontend"
+    | "routing"
+    | "rust"
+    | "server"
+    | "devtools";
   body: string;
+  css?: string;
   scripts?: string;
 }): string {
   return `<!doctype html>
@@ -145,6 +152,7 @@ function chrome(opts: {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
 <title>${esc2(opts.title)}</title>
 <meta name="description" content="${esc2(opts.description)}">
 <style>
@@ -163,29 +171,38 @@ h1 { font-size: 40px; line-height: 1.15; margin: 0 0 12px; letter-spacing: -0.02
 h2 { font-size: 27px; margin: 0 0 8px; letter-spacing: -0.01em; }
 h3 { font-size: 16px; margin: 28px 0 10px; color: var(--ink); }
 p { margin: 8px 0 14px; }
-header.site { position: sticky; top: 0; z-index: 10; background: rgba(251,252,254,0.92); backdrop-filter: blur(6px); border-bottom: 1px solid var(--border); }
-header.site .wrap { display: flex; gap: 18px; align-items: center; height: 52px; }
-header.site .brand { font-weight: 700; letter-spacing: -0.01em; }
-header.site nav { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13.5px; }
 .hero { padding: 56px 0 36px; }
 .hero .lead { font-size: 18px; color: var(--muted); max-width: 860px; }
-.hero .flow { background: var(--code-bg); color: var(--code-text); font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; line-height: 1.5; padding: 18px 22px; border-radius: 12px; margin: 22px 0 0; overflow-x: auto; }
+#why .flow { white-space: pre; background: var(--code-bg); color: var(--code-text); font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; line-height: 1.5; padding: 18px 22px; border-radius: 12px; margin: 22px 0 0; overflow-x: auto; }
 .layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 36px; align-items: start; }
 aside.menu { position: sticky; top: 64px; max-height: calc(100vh - 76px); overflow: auto; font-size: 13.5px; padding: 4px 0 30px; }
 .menu .group { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); margin: 18px 0 4px; }
 .menu .group:first-child { margin-top: 0; }
+.menu .topics .group { color: var(--accent); }
 .menu .group a { color: var(--accent); }
 .menu a.item { display: block; padding: 3px 0 3px 14px; margin-left: 2px; border-left: 2px solid var(--border); color: var(--ink); }
 .menu a.item:hover { color: var(--accent); border-left-color: var(--accent); text-decoration: none; }
 @media (max-width: 1080px) {
-  .layout { grid-template-columns: 1fr; gap: 0; }
+  .layout { grid-template-columns: minmax(0,1fr); gap: 0; }
   aside.menu { position: sticky; top: 52px; z-index: 9; display: flex; align-items: baseline; gap: 4px 16px; max-height: none; white-space: nowrap; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); padding: 10px 16px; margin: 0 0 10px; box-shadow: 0 6px 18px rgba(31,36,48,0.06); }
   .menu .group, .menu a.item { white-space: nowrap; }
+  .menu .topics { display: flex; gap: 16px; }
+  .menu .topics .group { display: none; }
   .menu .group { margin: 0 2px 0 0; }
   .menu a.item { display: inline-block; padding: 0; margin: 0; border-left: 0; }
   section[id], h3[id] { scroll-margin-top: 116px; }
 }
 section[id], h3[id] { scroll-margin-top: 64px; }
+.content { min-width:0; overflow-wrap:anywhere; }
+@media (max-width:710px) {
+  .wrap { padding:0 14px; }
+  aside.menu { top:0; }
+  .menu .topics { gap: 12px; font-size: 13px; }
+  h1 { font-size:32px; }
+  h2 { font-size:23px; }
+  .article { overflow-wrap:anywhere; }
+  table.t { display:block; overflow-x:auto; }
+}
 .part { margin: 56px 0 0; padding: 34px 0 6px; border-top: 2px solid var(--border); }
 .part-badge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); background: #eef2ff; border: 1px solid #dfe3ff; padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
 .sec-head { margin-bottom: 6px; }
@@ -195,8 +212,8 @@ figure.diagram svg { width: 100%; height: auto; display: block; background: #f6f
 figcaption { font-size: 12.5px; color: var(--muted); padding: 8px 4px 0; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
 .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; align-items: start; }
-.stack { display: grid; gap: 16px; align-content: start; }
-@media (max-width: 980px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+.stack { display: grid; grid-template-columns:minmax(0,1fr); gap: 16px; align-content: start; }
+@media (max-width: 980px) { .grid2, .grid3 { grid-template-columns: minmax(0,1fr); } }
 .codecard { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--panel); }
 .codecard-title { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; font-weight: 700; color: var(--muted); padding: 9px 14px; border-bottom: 1px solid var(--border); background: #f2f5f9; }
 .codecard pre { margin: 0; padding: 13px 14px; background: var(--code-bg); color: var(--code-text); font: 12px/1.55 ui-monospace, Menlo, Consolas, monospace; overflow: auto; max-height: 420px; }
@@ -223,11 +240,11 @@ pre.patches { margin: 10px 0 0; padding: 14px 16px; background: var(--code-bg); 
 .step-btn:hover { border-color: var(--accent); }
 .step-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .steps-note { font-size: 12.5px; color: var(--muted); }
-.steps-note code { color: var(--accent); }
+.steps-note code { color: var(--accent); margin-left:4px; }
 ul.notes { margin: 14px 0 0; padding-left: 20px; font-size: 13.5px; color: var(--muted); }
 ul.notes li { margin: 4px 0; }
 ul.notes code, p code, .tiny code, td code, li code { font-family: ui-monospace, Menlo, monospace; font-size: 0.92em; background: #eef1f6; border: 1px solid #e2e6ee; border-radius: 5px; padding: 1px 5px; color: var(--ink); }
-table.t { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13.5px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+table.t { width:100%; max-width:100%; border-collapse: collapse; margin: 12px 0; font-size: 13.5px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; }
 table.t th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: #f2f5f9; }
 table.t th, table.t td { padding: 9px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
 table.t tr:last-child td { border-bottom: none; }
@@ -237,7 +254,7 @@ table.t tr:last-child td { border-bottom: none; }
 .concept { border: 1px solid var(--border); border-radius: 12px; background: var(--panel); padding: 14px 16px; }
 .concept b { font-size: 14px; }
 .concept p { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
-.concept .k { font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: var(--accent); }
+.concept .k { display:block; font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: var(--accent); }
 footer.site { margin: 64px 0 0; border-top: 1px solid var(--border); padding: 26px 0 46px; font-size: 13px; color: var(--muted); }
 .site a.brand { color: var(--ink); }
 .site nav a.on { color: var(--accent); font-weight: 600; }
@@ -265,316 +282,21 @@ rect[data-node="server"].on { stroke: #16a34a; }
 /* the step dots live inside the svg's devtools — clickable svg circles */
 #fv-dots-g circle { cursor: pointer; }
 #fv-dots-g circle.on { fill: #6366f1; stroke: #6366f1; }
+${opts.css?.trimEnd() ?? ""}
+
+${asset("path.css")}
+${asset("navigation.css")}
+${asset("public.css")}
 </style>
 </head>
 <body>
-<header class="site"><div class="wrap">
-  <a class="brand" href="index.html">pavlus</a>
-  <nav>
-    <a href="../">ui-kit</a>
-    <a href="about.html"${opts.active === "about" ? ' class="on"' : ""}>about</a>
-    <a href="docs.html"${opts.active === "docs" ? ' class="on"' : ""}>docs</a>
-  </nav>
-</div></header>
+${header(opts.active === "home" ? "index.html" : opts.active + ".html")}
 ${opts.body}
-<footer class="site">
-  <div class="wrap">
-    <p>Generated by <code>docs/site/scripts/build.ts</code> — it compiles every example with the real
-      pavlus compiler and runs the real runtime. Regenerate with <code>npm run docs:build</code>.</p>
-    <p>More: <a href="${REPO}/blob/main/framework/README.md">framework/README.md</a> ·
-      <a href="${REPO}/blob/main/framework/docs/architecture.md">framework/docs/architecture.md</a> ·
-      <a href="${REPO}/tree/main/applications/diagram-programming/">applications/diagram-programming/</a> (a complete application) ·
-      <a href="about.html">about</a></p>
-  </div>
-</footer>
+${render("footer")}
 ${opts.scripts ?? ""}
 </body>
 </html>`;
 }
-
-/* ------------------------------------------------------------------ */
-/* scripts                                                             */
-/* ------------------------------------------------------------------ */
-
-const STEPS_SCRIPT = `<script>
-(function () {
-  var DATA = JSON.parse(document.getElementById("steps-data").textContent);
-  function hlJson(s) {
-    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-      .replace(/("(?:[^"]*)")([ \\t]*:)?|-?[0-9]+(?:[.][0-9]+)?|(?:true|false|null)/g,
-      function (m, str, colon) {
-        if (str !== undefined)
-          return '<span class="' + (colon ? "tk-key" : "tk-str") + '">' + str + '</span>' + (colon || "");
-        return '<span class="tk-' + (/^-?[0-9]/.test(m) ? "num" : "kw") + '">' + m + '</span>';
-      });
-  }
-  document.querySelectorAll("pre.patches > code").forEach(function (el) {
-    el.innerHTML = hlJson(el.textContent);
-  });
-  document.addEventListener("click", function (e) {
-    var b = e.target.closest("[data-step]");
-    if (!b) return;
-    var ex = b.getAttribute("data-ex");
-    var i = +b.getAttribute("data-step");
-    var d = DATA[ex] && DATA[ex][i];
-    if (!d) return;
-    var box = document.querySelector('[data-patches="' + ex + '"]');
-    if (box) box.firstElementChild.innerHTML = hlJson(d.json);
-    var lbl = document.querySelector('[data-label="' + ex + '"]');
-    if (lbl) lbl.textContent = d.label;
-    document.querySelectorAll('[data-ex="' + ex + '"][data-step]').forEach(function (x) {
-      x.classList.toggle("on", x === b);
-    });
-  });
-})();
-</script>`;
-
-const FLOWVIZ_SCRIPT = `<script>
-(function () {
-  var data = document.getElementById("flow-steps");
-  if (!data) return;
-  var STEPS = JSON.parse(data.textContent);
-  var svg = document.getElementById("flowviz-svg");
-  var packet = document.getElementById("fv-packet");
-  if (!svg || !packet) return;
-  var NS = "http://www.w3.org/2000/svg";
-  var nodes = {};
-  svg.querySelectorAll("rect[data-node]").forEach(function (r) {
-    nodes[r.getAttribute("data-node")] = r;
-  });
-  var counter = document.querySelector(".fv-counter");
-  var label = document.querySelector(".fv-label");
-  var text = document.querySelector(".fv-text");
-  var phaseEl = document.querySelector(".fv-phase");
-  var playBtn = document.getElementById("fv-play");
-  var prevBtn = document.getElementById("fv-prev");
-  var nextBtn = document.getElementById("fv-next");
-
-  // the toy browser is drawn inside the svg — these are its live parts
-  var urlTxt = document.getElementById("tb-url");
-  var urlPill = document.getElementById("tb-url-pill");
-  var stepTxt = document.getElementById("tb-step");
-  var chipTxt = document.getElementById("tb-chip");
-  var dbgTxt = document.getElementById("tb-dbg");
-  var infoTxt = document.getElementById("tb-tl-info");
-  var led = document.getElementById("fv-led");
-  var dotsG = document.getElementById("fv-dots-g");
-  var navEls = svg.querySelectorAll("text[data-nav]");
-  var viewEls = svg.querySelectorAll("g[data-view]");
-  var srvT = null, urlT = null;
-
-  var CHIP = {
-    msg: "#93c5fd", fx: "#c4b5fd", net: "#67e8f9",
-    state: "#6ee7b7", dom: "#fcd34d", app: "#cbd5e1", ssr: "#cbd5e1",
-  };
-
-  function mk(name, attrs, parent) {
-    var e = document.createElementNS(NS, name);
-    for (var k in attrs) e.setAttribute(k, attrs[k]);
-    parent.appendChild(e);
-    return e;
-  }
-
-  // the step dots inside the devtools: one circle per step, a wider gap
-  // between phases, green where the store commits — click any dot to jump
-  var dots = [];
-  if (dotsG) {
-    var dx = 1032;
-    STEPS.forEach(function (s, k) {
-      if (k > 0 && s.phase !== STEPS[k - 1].phase) dx += 12;
-      var commit = s.browser && s.browser.store;
-      var c = mk("circle", {
-        cx: dx, cy: 532, r: 5.5,
-        fill: commit ? "#16a34a" : "#0b1220",
-        stroke: commit ? "#16a34a" : "#334155", "stroke-width": 1.5,
-      }, dotsG);
-      var t = mk("title", {}, c);
-      t.textContent = s.phase + " — " + s.label;
-      c.addEventListener("click", function () { stop(); go(k); });
-      dots.push(c);
-      dx += 23;
-    });
-  }
-
-  function applyBrowser(f) {
-    if (!f) return;
-    if (f.url && urlTxt) {
-      urlTxt.textContent = "localhost:3000" + f.url;
-      pulseUrl();
-    }
-    if (f.view) {
-      viewEls.forEach(function (g) {
-        g.setAttribute("display", g.getAttribute("data-view") === f.view ? "inline" : "none");
-      });
-      var sec = f.view === "home" ? "overview" : "users";
-      navEls.forEach(function (n) {
-        var on = n.getAttribute("data-nav") === sec;
-        n.setAttribute("fill", on ? "#1d4ed8" : "#667085");
-        n.setAttribute("font-weight", on ? "700" : "400");
-      });
-    }
-    if (f.dbg) {
-      if (chipTxt) {
-        chipTxt.textContent = f.dbg.t;
-        chipTxt.setAttribute("fill", CHIP[f.dbg.t] || "#cbd5e1");
-      }
-      if (dbgTxt) dbgTxt.textContent = f.dbg.m;
-    }
-  }
-
-  var i = -1, playing = false, timer = null, raf = null;
-
-  function segPoint(pts, t) {
-    var segs = [], total = 0, k;
-    for (k = 1; k < pts.length; k++) {
-      var dx = pts[k][0] - pts[k - 1][0], dy = pts[k][1] - pts[k - 1][1];
-      var L = Math.sqrt(dx * dx + dy * dy);
-      segs.push(L); total += L;
-    }
-    var d = t * total;
-    for (k = 0; k < segs.length; k++) {
-      if (d <= segs[k] || k === segs.length - 1) {
-        var f = segs[k] === 0 ? 1 : d / segs[k];
-        return [pts[k][0] + (pts[k + 1][0] - pts[k][0]) * f,
-                pts[k][1] + (pts[k + 1][1] - pts[k][1]) * f];
-      }
-      d -= segs[k];
-    }
-    return pts[pts.length - 1];
-  }
-
-  function lit(ids) {
-    for (var k in nodes)
-      if (nodes[k]) nodes[k].classList.toggle("lit", ids.indexOf(k) >= 0);
-  }
-
-  function pulseUrl() {
-    if (!urlPill) return;
-    urlPill.setAttribute("stroke", "#4f46e5");
-    if (urlTxt) urlTxt.setAttribute("fill", "#1d4ed8");
-    clearTimeout(urlT);
-    urlT = setTimeout(function () {
-      urlPill.setAttribute("stroke", "#d4d9e0");
-      if (urlTxt) urlTxt.setAttribute("fill", "#1f2430");
-    }, 950);
-  }
-
-  function go(n, instant) {
-    if (raf) cancelAnimationFrame(raf);
-    i = ((n % STEPS.length) + STEPS.length) % STEPS.length;
-    var s = STEPS[i];
-    var srv = nodes.server;
-    if (s.flash) {
-      if (led) led.setAttribute("fill", "#16a34a");
-      if (srv) srv.classList.add("on");
-      clearTimeout(srvT);
-      srvT = setTimeout(function () {
-        if (led) led.setAttribute("fill", "#cbd5e1");
-        if (srv) srv.classList.remove("on");
-      }, 1300);
-    } else {
-      if (led) led.setAttribute("fill", "#cbd5e1");
-      if (srv) srv.classList.remove("on");
-      clearTimeout(srvT);
-    }
-    lit([s.from, s.to]);
-    packet.setAttribute("fill", s.color);
-    counter.textContent = "step " + (i + 1) + " / " + STEPS.length;
-    label.textContent = s.label;
-    text.textContent = s.caption;
-    if (phaseEl) phaseEl.textContent = s.phase;
-    dots.forEach(function (d, k) { d.classList.toggle("on", k === i); });
-    if (stepTxt) stepTxt.textContent = (i + 1) + "/" + STEPS.length;
-    // store tab: count the commits so far for the info line
-    var nc = 0, last = "—";
-    for (var k = 0; k <= i; k++) {
-      var b = STEPS[k].browser;
-      if (b && b.store) { nc++; last = b.store; }
-    }
-    if (infoTxt) infoTxt.textContent = "state #" + nc + " — " + last;
-
-    var landed = false;
-    function land() {
-      if (landed) return;
-      landed = true;
-      applyBrowser(s.browser);
-    }
-    if (s.fly) {
-      var pts = s.fly.map(function (f) { return f.p; });
-      if (instant) {
-        var fin = pts[pts.length - 1];
-        packet.setAttribute("cx", fin[0]);
-        packet.setAttribute("cy", fin[1]);
-        packet.setAttribute("opacity", "1");
-        land();
-        return;
-      }
-      var leg = 0, lt0 = null, LEG = 420;
-      // a waypoint flagged jump teleports the packet — the browser is a
-      // black box, no leg between its two edges is ever animated
-      function skipJumps() {
-        while (leg < pts.length - 1 && s.fly[leg + 1] && s.fly[leg + 1].jump) {
-          leg++;
-          packet.setAttribute("cx", pts[leg][0]);
-          packet.setAttribute("cy", pts[leg][1]);
-          packet.setAttribute("opacity", "1");
-        }
-      }
-      skipJumps();
-      if (leg >= pts.length - 1) { land(); return; }
-      function flyFrame(ts) {
-        if (lt0 === null) lt0 = ts;
-        var p = Math.min(1, (ts - lt0) / LEG);
-        var e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-        var a = pts[leg], b2 = pts[leg + 1];
-        packet.setAttribute("cx", a[0] + (b2[0] - a[0]) * e);
-        packet.setAttribute("cy", a[1] + (b2[1] - a[1]) * e);
-        packet.setAttribute("opacity", "1");
-        if (p >= 1) {
-          leg++;
-          lt0 = null;
-          skipJumps();
-          if (leg >= pts.length - 1) { land(); return; }
-        }
-        raf = requestAnimationFrame(flyFrame);
-      }
-      raf = requestAnimationFrame(flyFrame);
-      return;
-    }
-    var t0 = null, DUR = instant ? 0 : 650;
-    function frame(ts) {
-      if (t0 === null) t0 = ts;
-      var p = DUR === 0 ? 1 : Math.min(1, (ts - t0) / DUR);
-      var e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-      var pt = segPoint(s.pts, e);
-      packet.setAttribute("cx", pt[0]);
-      packet.setAttribute("cy", pt[1]);
-      packet.setAttribute("opacity", "1");
-      if (p >= 1) land();
-      raf = p < 1 ? requestAnimationFrame(frame) : null;
-    }
-    if (instant) land();
-    raf = requestAnimationFrame(frame);
-  }
-
-  function play() {
-    playing = true;
-    playBtn.textContent = "⏸ pause";
-    go(i + 1);
-    timer = setInterval(function () { go(i + 1); }, 1800);
-  }
-  function stop() {
-    if (timer) clearInterval(timer);
-    timer = null;
-    playing = false;
-    playBtn.textContent = "▶ play";
-  }
-  playBtn.addEventListener("click", function () { playing ? stop() : play(); });
-  prevBtn.addEventListener("click", function () { stop(); go(i - 1); });
-  nextBtn.addEventListener("click", function () { stop(); go(i + 1); });
-  go(0, true);
-})();
-</script>`;
 
 /* ------------------------------------------------------------------ */
 /* the common flowviz — one svg: the diagram with the toy browser and   */
@@ -584,21 +306,12 @@ const FLOWVIZ_SCRIPT = `<script>
 function flowvizStage(flowSvg: string): string {
   return `<div class="flowviz">
       ${flowSvg}
-      <div class="fv-bar">
-        <button class="fv-btn" id="fv-prev">‹ prev</button>
-        <button class="fv-btn primary" id="fv-play">▶ play</button>
-        <button class="fv-btn" id="fv-next">next ›</button>
-        <span class="fv-phase"></span>
-      </div>
-      <div class="fv-caption"><span class="fv-counter"></span><code class="fv-label"></code><span class="fv-text"></span></div>
+      <div id="flow-controls"></div>
     </div>`;
 }
 
 function flowvizScripts(flowStepsJson: string): string {
-  return (
-    `<script type="application/json" id="flow-steps">${flowStepsJson}</script>` +
-    FLOWVIZ_SCRIPT
-  );
+  return `<script type="application/json" id="flow-steps">${flowStepsJson}</script>`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -685,7 +398,7 @@ if (value < 1 || value > 6) throw new Error(\`out of range: \${value}\`);`;
 
 /* ------------------------------------------------------------------ */
 
-export function renderDocsPage(input: DocsInput): string {
+export function renderDocsPage(input: DocsInput, client: string): string {
   // examples
   const exampleSections = input.examples
     .map(({ c, svg }, idx) => {
@@ -723,57 +436,73 @@ export function renderDocsPage(input: DocsInput): string {
     .join("\n");
 
   // users demo patch tabs
-  STEPS_DATA["users-demo"] = input.users.patches;
-  const usersTabs = input.users.patches
-    .map(
-      (p, i) =>
-        `<button class="step-btn${i === 0 ? " on" : ""}" data-ex="users-demo" data-step="${i}">${esc2(p.label)}</button>`,
-    )
-    .join("");
-  const usersPatchesBlock = `
-  <div class="steps-bar">${usersTabs}<span class="steps-note">→ <code data-label="users-demo">${esc2(input.users.patches[0]?.label ?? "")}</code></span></div>
-  <pre class="patches" data-patches="users-demo"><code>${esc2(input.users.patches[0]?.json ?? "[]")}</code></pre>`;
+  const groups = Object.fromEntries(
+    input.examples.map(({ c }) => [
+      c.ex.id,
+      c.steps.map(({ label, json }) => ({ label, json })),
+    ]),
+  );
+  groups["users-demo"] = input.users.patches;
+  const usersPatchesBlock = '<div data-example="users-demo"></div>';
 
-  // after exampleSections + users-demo have filled STEPS_DATA
-  const dataJson = JSON.stringify(STEPS_DATA).replace(/</g, "\\u003c");
+  const dataJson = JSON.stringify(groups).replace(/</g, "\\u003c");
 
   const body = `<div class="wrap">
 
 <div class="layout">
 <aside class="menu" id="menu">
+  <div class="group">On this page</div>
+  <a class="item" href="#learn">Frontend guide</a>
+  <a class="item" href="#framework">Framework map</a>
+  <a class="item" href="#migration">Upgrading to 3.0</a>
+  <div class="group">Compiler labs</div>
+  <a class="item" href="compiler/details/index.html">Compiler diagrams</a>
+  <a class="item" href="compiler/text/index.html">ID vs position</a>
+  <a class="item" href="compiler/lists/index.html">Keyed lists</a>
+  <a class="item" href="compiler/keys/index.html">Nested rows</a>
   <div class="group"><a href="#part1">Template engine</a></div>
-  <a class="item" href="#text">variables</a>
-  <a class="item" href="#attributes">attributes</a>
-  <a class="item" href="#events">events</a>
-  <a class="item" href="#if">conditions</a>
-  <a class="item" href="#for">cycles</a>
-  <a class="item" href="#components">components and routing</a>
+  <a class="item" href="#text">Variables</a>
+  <a class="item" href="#attributes">Attributes</a>
+  <a class="item" href="#events">Events</a>
+  <a class="item" href="#if">Conditions</a>
+  <a class="item" href="#for">List rendering</a>
+  <a class="item" href="#components">Components and routing</a>
   <div class="group"><a href="#core">Core</a></div>
-  <a class="item" href="#core">the pure concept</a>
-  <a class="item" href="#core-source">the core, in full</a>
-  <a class="item" href="#core-counter">one click, one tick</a>
-  <a class="item" href="#core-users">a real walkthrough</a>
-  <a class="item" href="#purity">the purity contract</a>
-  <a class="item" href="#glossary">glossary</a>
+  <a class="item" href="#core">Message loop</a>
+  <a class="item" href="#core-source">Source walkthrough</a>
+  <a class="item" href="#core-counter">Counter example</a>
+  <a class="item" href="#core-users">User list example</a>
+  <a class="item" href="#purity">Purity</a>
+  <a class="item" href="#glossary">Glossary</a>
   <div class="group"><a href="#plugins">Plugins</a></div>
   <a class="item" href="#plugin-dom">DOM</a>
-  <a class="item" href="#plugin-http">http</a>
-  <a class="item" href="#plugin-store">store</a>
-  <a class="item" href="#plugin-logger">logger</a>
-  <a class="item" href="#plugin-time">time</a>
+  <a class="item" href="#plugin-http">HTTP</a>
+  <a class="item" href="#plugin-store">Store</a>
+  <a class="item" href="#plugin-logger">Logger</a>
+  <a class="item" href="#plugin-time">Time</a>
   <a class="item" href="#plugin-ws">WebSockets</a>
-  <a class="item" href="#plugin-custom">your own plugin</a>
+  <a class="item" href="#plugin-custom">Custom plugins</a>
 </aside>
 
 <main class="content">
 
 <section class="page-head">
-  <span class="part-badge">docs</span>
+  <span class="part-badge">Pavlus 3.0</span>
   <h1>Documentation</h1>
-  <p class="lead">Everything below is generated by <code>npm run docs:build</code>:
-  the build compiles every example with the real pavlus compiler and runs the real
-  runtime — every AST, generated function and patch you see is genuine output,
-  not an illustration.</p>
+  <p>New to Pavlus? Start with a <a href="intro.html">single click</a>. Already building? Jump to the <a href="#framework">framework map</a> or <a href="devtools.html">debug a message</a>.</p>
+  <h2 id="learn">Frontend guide</h2>
+  <p>Start with one click, then build a reading list and see how the compiler and plugins update the page.</p>
+  ${learningPath()}
+  ${directory()}
+  <section id="migration" class="migration">
+    <span class="part-badge">Upgrading from 2.x</span>
+    <h2>Child state in 3.0</h2>
+    <p>A child’s <code>store.update()</code> now receives its own stored value. In a board with keyed cards, <code>card.7.rename</code> can edit the title of card 7. A board title or dirty flag belongs in a board handler.</p>
+    ${pre("Card handler", 'store.update<CardState>((draft) => {\n  draft.title = "Saved";\n}, { onSuccess: "renamed" })', { lang: "ts" })}
+    <p>A successful change sends <code>card.7.renamed</code> to the board. The card receives <code>renamed</code>. A no-op sends no reply. A handler at the root still receives the full root draft.</p>
+    <p>Plugin work follows component lifetimes. Two keyed cards can each send an HTTP request named <code>save</code>. Removing one card cancels its request and drops late replies. Choose <code>latest</code>, <code>first</code>, <code>parallel</code> or <code>queue</code> for repeated requests within one scope.</p>
+    <a href="composition/index.html">Step through a card save →</a>
+  </section>
 </section>
 
 <section class="part" id="part1">
@@ -799,6 +528,11 @@ ${exampleSections}
   reaches the parent as <code>users.select</code>. One name ties the three layers together:
   <code>users</code> in the template, <code>users</code> in the parent's <code>children</code>,
   <code>users</code> in the state.</p>
+  <p class="intro">A parent can handle <code>users.select</code> by name or use
+  <code>"users.*"</code> for a group of messages, including <code>users.7.select</code>.
+  A <code>Component</code> tries the exact method first, then the longest matching
+  prefix, then <code>"*"</code>. The child still receives its local message.
+  Function components can match IDs directly in application code.</p>
   <p class="intro">Pages that replace each other are routes, not embeds: the shell's template
   embeds the sidebar and leaves the page to <code>+outlet</code>, and a <code>routing</code> table says
   which page shows at which path. Each entry is a child like any other (its own state key, its own message
@@ -852,12 +586,12 @@ ${exampleSections}
   <p class="intro">The walkthrough below is the same diagram as a story: press play (or step through with prev / next — the controls live under the diagram) and watch one admin session — open the start page, load the users, edit one row, remove another. The toy browser is drawn into the diagram itself: it stays in sync with every step, its store devtools count every commit, and the dots inside them mark the steps — green where the store commits, click any dot to jump — and the server under it flashes green each time the browser — and only the browser — talks to it.</p>
   ${flowvizStage(input.flowSvg)}
 
-  <h3 id="core-source">The core, in full</h3>
-  <p>This is the whole engine (from <code>framework/client/src/core/mod.ts</code>): a queue, one call to the app,
-  effects to plugins, then <code>onState</code> if the state identity changed. Messages that arrive while a
-  tick is running are processed in the same tick.</p>
+  <h3 id="core-source">From a message to its effects</h3>
+  <p>The core runs one handler at a time. It keeps the child address with each effect while
+  handing plain data to the plugin. After a state change, the core ends inactive scopes and
+  notifies plugins through <code>onState</code>.</p>
   ${pre(
-    "core — createApp().dispatch · framework/client/src/core/mod.ts",
+    "processMessage · framework/core/src/app.ts",
     input.excerpts.core.code,
     {
       lang: "ts",
@@ -874,7 +608,7 @@ ${exampleSections}
     ${pre("counter.pavlus", input.counter.template, { lang: "pavlus" })}
     ${pre("the whole app", input.counter.app, { lang: "ts" })}
   </div>
-  <pre class="patches"><code>${esc2(input.counter.patches.json)}</code></pre>
+  <pre class="patches"><code>${hlTs(input.counter.patches.json)}</code></pre>
 
   <h3 id="core-users">Complex: from the init message to the browser</h3>
   <p>The users app starts with <code>mounted</code> — the first message, dispatched once the view is in the
@@ -905,7 +639,7 @@ ${exampleSections}
     <tr><td><b>Effector</b></td><td>A plugin's typed effect builder: <code>store.set(…)</code>, <code>http.request(…)</code>.</td></tr>
     <tr><td><b>Plugin</b></td><td>Owns side effects and its own state; turns the outside world into messages.</td></tr>
     <tr><td><b>Component</b></td><td>A function or class instance mapping <code>(message, state)</code> to effects; may have a <code>view</code>, <code>children</code>, <code>routing</code>.</td></tr>
-    <tr><td><b>Handler</b></td><td>A component method named after the message id it handles.</td></tr>
+    <tr><td><b>Handler</b></td><td>A component method that matches a message ID by name or wildcard.</td></tr>
     <tr><td><b>View</b></td><td>A compiled template: <code>{ render, diff, meta }</code>.</td></tr>
     <tr><td><b>VNode</b></td><td>What <code>render</code> returns: <code>el</code>, <code>text</code> or <code>marker</code> nodes with ids where patched.</td></tr>
     <tr><td><b>Patch</b></td><td>What <code>diff</code> returns: one of eight DOM operations as data.</td></tr>
@@ -930,6 +664,7 @@ ${exampleSections}
     <tr><th>Effect</th><th>What it does</th></tr>
     <tr><td><code>store.set(path, value)</code></td><td>Sets the value at <code>path</code>, creating missing parents.</td></tr>
     <tr><td><code>store.merge(path, obj)</code></td><td>Shallow-merges into the object at <code>path</code>.</td></tr>
+    <tr><td><code>store.update(recipe, options?)</code></td><td>Edits a draft scoped to the current component. An optional path selects a deeper value.</td></tr>
     <tr><td><code>store.remove(path)</code></td><td>Removes the value; an array element is spliced out.</td></tr>
     <tr><td><code>store.undo(steps?)</code></td><td>Applies the recorded inverse of the last changes.</td></tr>
     <tr><td><code>store.restoreTo(ts)</code></td><td>Undoes everything recorded after <code>ts</code> (time travel).</td></tr>
@@ -952,10 +687,14 @@ ${exampleSections}
   )}
 
   <h3 id="plugin-http">The http plugin: requests are effects, replies are messages</h3>
-  <p>A request carries a required <code>id</code>: sending another request with the same id cancels the
-  previous one (think search-as-you-type), and a cancelled request never dispatches anything. On success or
-  failure the plugin dispatches the <code>onSuccess</code> / <code>onError</code> message — the app never
-  sees a promise. On the server the same plugin answers <code>settled()</code> for rendering after load.</p>
+  <p>Each child can use the same local request <code>id</code>. For example, cards 7 and 8
+  can both save with <code>id: "save"</code>. A second save on card 7 replaces only its
+  own pending request. Removing card 7 cancels its requests and timers.</p>
+  <p>Choose <code>concurrency</code> per ID. The default <code>latest</code> replaces pending work,
+  <code>first</code> ignores repeats while busy, <code>parallel</code> lets every request run and
+  <code>queue</code> runs them in order. Add <code>debounce: 300</code> to a search request to
+  wait for a pause in typing. Completed requests send <code>onSuccess</code> or
+  <code>onError</code>. Cancelled requests send neither.</p>
   ${pre(
     "the whole surface — framework/client/src/plugins/http/mod.ts",
     input.excerpts.httpType.code,
@@ -1060,8 +799,11 @@ ${exampleSections}
   <p>A connection is identified by id: <code>ws.connect({ id, url, onOpen, onMessage, onClose })</code>
   opens it, and every frame arrives as a message — JSON frames parsed, plain text as strings.
   <code>ws.send</code> is an effect like any other, <code>ws.close</code> closes; connecting again
-  with the same id replaces the old socket. The socket constructor is injectable, so tests drive
-  frames through a fake.</p>
+  with the same id in the same scope replaces the old socket.</p>
+  <p>A child can return <code>ws.subscribe({ topic: "messages", onMessage: "received" })</code>
+  to listen on the shared <code>live</code> socket. The server receives a subscribe frame
+  for the first listener and an unsubscribe frame when the last one leaves. Incoming
+  <code>{ topic, payload }</code> frames reach each active child at its own address.</p>
   ${pre(
     "the ws effects — framework/client/src/plugins/ws/mod.ts",
     input.excerpts.wsType.code,
@@ -1124,14 +866,14 @@ ${exampleSections}
     body,
     scripts:
       `<script type="application/json" id="steps-data">${dataJson}</script>` +
-      STEPS_SCRIPT +
-      flowvizScripts(flowStepsJson),
+      flowvizScripts(flowStepsJson) +
+      client,
   });
 }
 
 /* ------------------------------------------------------------------ */
 
-export function renderStartPage(input: StartInput): string {
+export function renderStartPage(input: StartInput, client: string): string {
   const flowStepsJson = JSON.stringify(input.flowSteps).replace(
     /</g,
     "\\u003c",
@@ -1140,118 +882,130 @@ export function renderStartPage(input: StartInput): string {
   const body = `<div class="wrap">
 
 <style>
-  .overview img { display:block; width:100%; height:auto; max-height:max(360px, calc(100vh - 252px)); object-fit:contain; margin:18px auto 28px }
-  #flow-demo { scroll-margin-top:70px }
-  .hero { padding-top:24px }
-  .hero .cta-row { margin-top:14px }
+  .lessons-intro { margin-bottom:40px }
+  .review-quote { margin:40px 0 0; padding-left:clamp(16px, 3vw, 32px); border-left:4px solid var(--accent) }
+  .review-quote blockquote { margin:0; max-width:68ch; font-size:clamp(19px, 2vw, 24px); line-height:1.45; letter-spacing:-0.015em; text-wrap:balance }
+  .review-quote figcaption { display:flex; flex-wrap:wrap; gap:4px 18px; padding:12px 0 0; font-size:14px }
 </style>
-<section class="hero">
-  <span class="part-badge">a TypeScript framework · plugins do the dirty work</span>
-  <h1>The framework where your code is a pure function</h1>
-  <div class="cta-row">
-    <a class="cta primary" href="modules.html">Watch a request →</a>
-    <a class="cta" href="modules.html#imports">Explore file imports</a>
-    <a class="cta" href="#flow-demo">Step through the demo ↓</a>
-  </div>
-  <a href="modules.html" class="overview" aria-label="Watch GET /projects travel through the runtime">
-    <img width="1600" height="900" alt="Pavlus call flow from a browser click through the client, server and PostgreSQL, then back to the project list" src="data:image/svg+xml;base64,${input.overview}">
-  </a>
-
-  <p class="lead">pavlus applications are 100% pure functions: a handler takes a message and the state, and returns effects — plain data. Plugins do every dirty thing (DOM, HTTP, time, storage). Templates compile to two pure functions, <code>render(state)</code> and <code>diff(prev,&nbsp;next)</code> — one click becomes a handful of patches, not a re-render.</p>
-
+${render("hero", { image: "data:image/svg+xml;base64," + input.overview })}
+<section class="lessons-intro">
+  <h2>Frontend guide</h2>
+  ${learningPath()}
+</section>
+<section class="demo">
   <h2 id="flow-demo">Interactive application demo</h2>
   ${flowvizStage(input.flowSvg)}
 
-  <p class="tiny">One picture: your application as one island (app + core), the plugin column — and, drawn right into the diagram, the toy browser with its store devtools and the server underneath. Every plugin touches exactly two neighbours, the core and the browser; only the browser talks to the server — watch its light flash green. The controls under the diagram walk a tiny admin session step by step; the dots inside the browser's devtools mark the steps — green where the store commits — and clicking one jumps straight there.</p>
+  <p class="tiny">Play the session or choose a dot in the browser diagram. Green dots mark store writes. Watch the server light up when the browser sends a request.</p>
 
   <div class="cta-row">
     <a class="cta primary" href="docs.html">Read the docs</a>
     <a class="cta" href="about.html">About the concept</a>
-    <a class="cta" href="https://www.npmjs.com/package/@pavlus/client">npm ↗</a>
+    <a class="cta" href="devtools.html">Get DevTools</a>
   </div>
 </section>
 
-<section class="part" id="why">
-  <span class="part-badge">why pavlus</span>
-  <h2>Why: the dirty work belongs to plugins, not to you</h2>
-  <div class="motivation">
-    <div class="concept"><b>Handlers stay pure</b> <span class="k">app(message, state) → Effect[]</span><p>Same message + same state ⇒ same effects. No Date.now(), no fetch(), no DOM in application code — so every handler is tested by calling it with data.</p></div>
-    <div class="concept"><b>Effects are data, not callbacks</b> <span class="k">{ plugin, type, … }</span><p>A handler returns an array of plain effects. Plugins (dom, store, http, time, ws, logger) interpret them. No promise chains, no event spaghetti, no spies.</p></div>
-    <div class="concept"><b>Templates compile to pure functions</b> <span class="k">render · diff</span><p>The compiler records which state roots every subtree reads; diff skips everything whose inputs did not change (=== checks), so a click patches one text node.</p></div>
-    <div class="concept"><b>SSR falls out for free</b> <span class="k">same render on the server</span><p>The same pure render(state) produces HTML on the server; the http plugin answers settled() once data has loaded. One mental model everywhere.</p></div>
-  </div>
-
-  <div class="flow">DOM event / HTTP reply / timer / WS frame
+${render("principles", {
+  diagram: `DOM event / HTTP reply / timer / WS frame
         │  plugins turn the outside world into messages
         ▼
   core:  app(message, state) → effects[]      ← pure, deterministic
         │  effects are plain data
         ▼
-  plugins: dom · store · http · ws · time · logger · router · yours</div>
-</section>
+  plugins: dom · store · http · ws · time · logger · router · yours`,
+})}
+
 
 </div>`;
 
   return chrome({
-    title: "Pavlus — the framework where your code is a pure function",
+    title: "Pavlus · Traceable applications in TypeScript and Rust",
     description:
-      "pavlus is a TypeScript framework where the application is a pure function: app(message, state) → Effect[]. Plugins do the dirty work.",
+      "Build with pure handlers, compiled views and plugins. Follow a click from browser to PostgreSQL in TypeScript and explore Rust and Wasm delivery.",
     active: "home",
     body,
-    scripts: flowvizScripts(flowStepsJson),
+    scripts: flowvizScripts(flowStepsJson) + client,
   });
 }
 
 /* ------------------------------------------------------------------ */
 
 export function renderAboutPage(): string {
-  const body = `<div class="wrap">
-
-<section class="page-head">
-  <span class="part-badge">about</span>
-  <h1>pavlus — an application that is a function</h1>
-  <p class="lead">pavlus (npm: <code>@pavlus/client</code>) is a TypeScript framework where the whole application is a pure function: <code>app(message, state) → Effect[]</code>. The framework's job is to make that practical — a compiler, a tiny core, and plugins that do the dirty work.</p>
-</section>
-
-<section>
-  <h2>The pieces</h2>
-  <p>The <strong>compiler</strong> turns <code>.pavlus</code> templates (an indented tree, pug-style) into two pure functions, <code>render(state)</code> and <code>diff(prev, next)</code>. Because it records which state roots every subtree reads, <code>diff</code> skips unchanged subtrees with a <code>===</code> check — updates are eight kinds of small patch ops, never a re-render of the world.</p>
-  <p>The <strong>core</strong> is a message loop: it calls the app with each message, hands the returned effects to the plugins in order, and notifies every plugin when the state identity changed. That is the entire engine — the six actors around it (browser, dom, store, http, the app island, the core) only talk through data: messages in, effects out.</p>
-  <p>The <strong>plugins</strong> own everything impure: DOM, state, network, logs, timers, sockets — and <code>applications/diagram-programming/</code> in the repo is a complete real application built this way (projects kept in Postgres behind a <code>@pavlus/server</code> API, two visual editors mounted from the ui-kit). This site is generated: the build compiles every documented example with the real compiler and runs the real runtime.</p>
-</section>
-
-<section>
-  <h2>The six concepts</h2>
-  <div class="concept-grid">
-    <div class="concept"><b>Message</b> <span class="k">{ id, payload?, event? }</span><p>The input of the app. Everything that happens outside — a click, an HTTP reply, a timer — arrives as one.</p></div>
-    <div class="concept"><b>Effect</b> <span class="k">{ plugin, type, … }</span><p>The output of the app. A request for a plugin to do something. Not a callback — data.</p></div>
-    <div class="concept"><b>Handler</b> <span class="k">load(msg, state, ctx)</span><p>A component method named after the message id it handles. No switch, no registry.</p></div>
-    <div class="concept"><b>Plugin</b> <span class="k">{ name, handle, … }</span><p>Owns every side effect and its own state, and turns the outside world into messages.</p></div>
-    <div class="concept"><b>View</b> <span class="k">{ render, diff, meta }</span><p>A compiled template. Both functions are pure — the DOM plugin is their only interpreter.</p></div>
-    <div class="concept"><b>Patch</b> <span class="k">{ op: "text", … }</span><p>What <code>diff</code> returns: one of eight DOM operations, as data. The DOM effect of a state change.</p></div>
-  </div>
-</section>
-
-<section>
-  <h2>Where to go</h2>
-  <table class="t">
-    <tr><th>What</th><th>Where</th></tr>
-    <tr><td>docs on this site</td><td><a href="docs.html">docs.html</a> — the template engine, the core, the plugins</td></tr>
-    <tr><td>the pure concept</td><td><a href="docs.html#core">docs.html#core</a> — the six actors and the whole core source</td></tr>
-    <tr><td>framework README</td><td><a href="${REPO}/blob/main/framework/README.md">framework/README.md</a></td></tr>
-    <tr><td>architecture</td><td><a href="${REPO}/blob/main/framework/docs/architecture.md">framework/docs/architecture.md</a></td></tr>
-    <tr><td>reference application</td><td><a href="${REPO}/tree/main/applications/diagram-programming/">applications/diagram-programming/</a></td></tr>
-    <tr><td>the package</td><td><a href="https://www.npmjs.com/package/@pavlus/client">@pavlus/client</a></td></tr>
-  </table>
-  <p class="tiny">Generated by <code>docs/site/scripts/build.ts</code> — <code>npm run docs:build</code> regenerates all three pages.</p>
-</section>
-
-</div>`;
+  const concepts = [
+    [
+      "Message",
+      "{ id, payload?, event? }",
+      "A click, HTTP reply or timer tick expressed as input to the application.",
+    ],
+    [
+      "Effect",
+      "{ plugin, type, … }",
+      "A description of the work a plugin should perform.",
+    ],
+    [
+      "Handler",
+      "app(message, state)",
+      "A function that decides which effects to return for this message.",
+    ],
+    [
+      "Plugin",
+      "{ name, handle, … }",
+      "The code that performs an effect and can dispatch a reply.",
+    ],
+    [
+      "View",
+      "{ render, diff, meta }",
+      "A compiled template that describes the first screen and subsequent updates.",
+    ],
+    [
+      "Patch",
+      '{ op: "text", … }',
+      "One edit, such as changing the text of an existing node.",
+    ],
+  ].map(([name, signature, description]) => ({ name, signature, description }));
+  const links = [
+    ["Docs", "docs.html", "Template engine, core and plugins"],
+    ["Core", "docs.html#core", "The message loop"],
+    [
+      "Framework",
+      REPO + "/blob/main/framework/README.md",
+      "framework/README.md",
+    ],
+    [
+      "Architecture",
+      REPO + "/blob/main/framework/docs/architecture.md",
+      "framework/docs/architecture.md",
+    ],
+    [
+      "Reference application",
+      REPO + "/tree/main/applications/diagram-programming/",
+      "Flow Studio and Visual Builder",
+    ],
+    [
+      "Package",
+      "https://www.npmjs.com/package/@pavlus/client",
+      "@pavlus/client",
+    ],
+  ].map(([name, href, label]) => ({ name, href, label }));
+  const body = render("about", { concepts, links });
 
   return chrome({
     title: "Pavlus — about",
     description: "What pavlus is, how it is built, and where to read next.",
     active: "about",
+    css: `
+      #review { max-width: 76ch; font-size: 16px }
+      #review h3 { font-size: 20px; line-height: 1.35 }
+      #review table { width: 100%; font-size: 15px }
+      #review code { font-size: .88em }
+      #review p code { padding: 0; border: 0; background: transparent; color: #4338ca }
+      #review th { white-space: nowrap }
+      #review td:first-child { line-height: 2 }
+      @media (max-width: 600px) {
+        #review table { display: table; font-size: 13px }
+        #review th, #review td { padding: 8px 6px; overflow-wrap: anywhere }
+      }
+    `,
     body,
   });
 }

@@ -1,3 +1,4 @@
+import { scopedResources } from "../scoped.ts";
 import type { Plugin } from "../../core/types.ts";
 
 /** Serializable error payload sent to `onError`. */
@@ -200,7 +201,6 @@ export function createVideoPlugin(opts: VideoPluginOptions = {}): VideoPlugin {
     "document" in opts
       ? (opts.document ?? null)
       : ((globalThis as { document?: DocumentLike }).document ?? null);
-  const entries = new Map<string, Entry>();
 
   const listen = (el: VideoLike, events: string[], fn: (t: string) => void) => {
     const subs = events.map((t) => {
@@ -211,10 +211,7 @@ export function createVideoPlugin(opts: VideoPluginOptions = {}): VideoPlugin {
     return () => subs.forEach((off) => off());
   };
 
-  const release = (id: string): void => {
-    const e = entries.get(id);
-    if (!e) return;
-    entries.delete(id);
+  const entries = scopedResources<Entry>((e) => {
     e.offLoad?.();
     e.offObserve?.();
     if (e.hasSrc) {
@@ -226,7 +223,7 @@ export function createVideoPlugin(opts: VideoPluginOptions = {}): VideoPlugin {
         /* element already gone */
       }
     }
-  };
+  });
 
   return {
     name: "video",
@@ -244,7 +241,7 @@ export function createVideoPlugin(opts: VideoPluginOptions = {}): VideoPlugin {
       }
 
       if (effect.type === "load") {
-        release(effect.id);
+        entries.remove(ctx, effect.id);
         let el: VideoLike;
         if (effect.target !== undefined) {
           const t =
@@ -261,7 +258,7 @@ export function createVideoPlugin(opts: VideoPluginOptions = {}): VideoPlugin {
           el = d.createElement("video") as VideoLike;
         }
         const entry: Entry = { el, hasSrc: false, onError: effect.onError };
-        entries.set(effect.id, entry);
+        entries.set(ctx, effect.id, entry);
         if (effect.preload) el.preload = effect.preload;
         if (effect.poster !== undefined) el.poster = effect.poster;
         let src = effect.src;
@@ -309,7 +306,7 @@ export function createVideoPlugin(opts: VideoPluginOptions = {}): VideoPlugin {
         return;
       }
 
-      const e = entries.get(effect.id);
+      const e = entries.get(ctx, effect.id);
       if (!e) {
         if (effect.type === "unload") return;
         throw new Error(`pavlus/video: no video "${effect.id}"`);
@@ -388,7 +385,7 @@ export function createVideoPlugin(opts: VideoPluginOptions = {}): VideoPlugin {
           return;
         }
         case "unload":
-          return release(effect.id);
+          return entries.remove(ctx, effect.id);
         case "captureFrame": {
           try {
             const w = el.videoWidth;
@@ -413,12 +410,12 @@ export function createVideoPlugin(opts: VideoPluginOptions = {}): VideoPlugin {
         }
       }
     },
-    videos: () => [...entries.keys()],
+    videos: entries.ids,
     dispose() {
-      for (const id of [...entries.keys()]) release(id);
+      entries.dispose();
     },
   };
 }
 
-export { videoEffector } from "./helpers.ts";
 export type { VideoEffector } from "./helpers.ts";
+export { videoEffector } from "./helpers.ts";

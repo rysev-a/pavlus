@@ -200,7 +200,9 @@ describe("the library in the editor", () => {
   test("My library keeps a plugin of the project for every project", () => {
     const s = ready().send("pluginUse", "mailer").send("pluginSave", "mailer");
     expect(s.state.mine.map((p) => p.name)).toEqual(["mailer"]);
-    const saved = s.last.find((e) => e.plugin === "local" && e.type === "save");
+    const saved = s.last.find(
+      (e) => e.plugin === "localstorage" && e.type === "save",
+    );
     expect(saved).toMatchObject({ key: "pavlus-flow-plugins" });
     expect(JSON.parse(String((saved as { text?: string }).text))[0].name).toBe(
       "mailer",
@@ -226,7 +228,7 @@ describe("the library in the editor", () => {
       .send("mineDel", "sms");
     expect(s.state.mine).toEqual([]);
     expect(
-      s.last.find((e) => e.plugin === "local" && e.type === "save"),
+      s.last.find((e) => e.plugin === "localstorage" && e.type === "save"),
     ).toBeDefined();
     s.send("mineLoaded", { text: "{nope" });
     expect(s.state.mine).toEqual([]);

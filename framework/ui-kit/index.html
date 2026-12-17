@@ -1,14 +1,26 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="ui-kit">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
     <meta
       name="description"
-      content="Every shadcn component as a pavlus template."
+      content="Search live Pavlus components, inspect templates and explore themes."
     />
-    <title>pavlus ui-kit</title>
+    <title>UI kit · Pavlus</title>
+    <script>
+      // GitHub Pages serves this shell as 404.html for nested lessons.
+      // The guide restores the original address from the fragment.
+      {
+        const lesson = "%BASE_URL%docs/guide/routing";
+        const { pathname, search, hash } = location;
+        if (pathname === lesson || pathname.startsWith(lesson + "/")) {
+          const suffix = pathname.slice(lesson.length) || "/";
+          location.replace("%BASE_URL%docs/routing.html#" + suffix + search + hash);
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="app"></div>

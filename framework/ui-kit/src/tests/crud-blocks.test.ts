@@ -1,5 +1,13 @@
 import { expect, test } from "vitest";
 import {
+  draftOf,
+  type FieldDef,
+  fieldsView,
+  reduceDraft,
+  rowOf,
+  validateDraft,
+} from "../blocks/crud-form/form.ts";
+import {
   type ColumnDef,
   type FilterDef,
   initialTable,
@@ -7,14 +15,6 @@ import {
   reduceTable,
   tableView,
 } from "../blocks/crud-table/table.ts";
-import {
-  draftOf,
-  fieldsView,
-  type FieldDef,
-  reduceDraft,
-  rowOf,
-  validateDraft,
-} from "../blocks/crud-form/form.ts";
 
 interface P {
   id: number;

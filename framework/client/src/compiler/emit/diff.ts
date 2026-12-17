@@ -9,7 +9,7 @@ import type {
 import { nodeDeps } from "../analyze.ts";
 import { elementInfo } from "./element-info.ts";
 import { RenderEmitter } from "./render.ts";
-import { cap, camel, json, type Ctx, type Side } from "./shared.ts";
+import { type Ctx, camel, cap, json, type Side } from "./shared.ts";
 
 /**
  * Emits the body of `diff`: the patches between two states. A new child or
@@ -440,6 +440,6 @@ export class DiffEmitter extends RenderEmitter {
         this.w.line("common() {},");
       }
     });
-    this.w.line("});");
+    this.w.line(`}, ${n.line});`);
   }
 }

@@ -10,20 +10,20 @@
 import { codeTemplate, missingOutputs } from "./code.ts";
 import type { Step, Trace } from "./engine.ts";
 import {
-  type FlowEdge,
-  type FlowNode,
-  type Model,
-  type ModuleDef,
-  type ModulePort,
-  type PayloadField,
   addNode,
   blankDef,
   blankEdge,
   blankNode,
   blankPort,
   defOf,
+  type FlowEdge,
+  type FlowNode,
   findDef,
+  type Model,
+  type ModuleDef,
+  type ModulePort,
   newId,
+  type PayloadField,
   slugify,
 } from "./model.ts";
 

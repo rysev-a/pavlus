@@ -1,14 +1,14 @@
 // Import of a Visual Builder project: its elements with events fill the Browser lane,
 // its HTTP actions become edges to routes, and the result runs.
 import { describe, expect, test } from "vitest";
+import { generateFrontend } from "../templates/flow-studio/codegen.ts";
+import { outcomes, simulate } from "../templates/flow-studio/engine.ts";
 import {
-  VB_PREFIX,
   importVisualBuilder,
   importVisualBuilderText,
   pathOfUrl,
+  VB_PREFIX,
 } from "../templates/flow-studio/import-vb.ts";
-import { generateFrontend } from "../templates/flow-studio/codegen.ts";
-import { outcomes, simulate } from "../templates/flow-studio/engine.ts";
 import { lint } from "../templates/flow-studio/lint.ts";
 import {
   addNode,

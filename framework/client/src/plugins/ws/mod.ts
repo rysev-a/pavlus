@@ -8,10 +8,18 @@ export type WsEffect =
       url: string;
       onOpen?: string;
       /** Payload is the received data (JSON frames are parsed). */
-      onMessage: string;
+      onMessage?: string;
       onClose?: string;
       onError?: string;
     }
+  | {
+      plugin: "ws";
+      type: "subscribe";
+      id?: string;
+      topic: string;
+      onMessage: string;
+    }
+  | { plugin: "ws"; type: "unsubscribe"; id?: string; topic: string }
   | { plugin: "ws"; type: "send"; id: string; data: unknown }
   | { plugin: "ws"; type: "close"; id: string; code?: number; reason?: string };
 
@@ -37,27 +45,96 @@ export interface WsPlugin extends Plugin<WsEffect, any> {
 export function createWsPlugin(opts: WsPluginOptions = {}): WsPlugin {
   const create =
     opts.create ?? ((url) => new WebSocket(url) as unknown as SocketLike);
-  const sockets = new Map<string, SocketLike>();
-
-  const drop = (id: string, s: SocketLike): void => {
-    s.onopen = s.onmessage = s.onclose = s.onerror = null;
-    if (sockets.get(id) === s) sockets.delete(id);
+  type Connection = {
+    socket: SocketLike;
+    id: string;
+    open: boolean;
+    drop: () => void;
   };
+  type Subscriber = { deliver: (payload: unknown) => void; remove: () => void };
+  type Listeners = Map<AbortSignal | undefined, Subscriber>;
+  const sockets = new Map<string, Connection>();
+  const topics = new Map<string, Map<string, Listeners>>();
+  const key = (scope: string, id: string) => JSON.stringify([scope, id]);
+
+  function control(
+    address: string,
+    type: "subscribe" | "unsubscribe",
+    topic: string,
+  ) {
+    const connection = sockets.get(address);
+    if (connection?.open)
+      connection.socket.send(JSON.stringify({ type, topic }));
+  }
 
   return {
     name: "ws",
     handle(effect, ctx) {
+      const id = effect.id ?? "live";
+      const local = key(ctx.scope ?? "", id);
+      // A child can listen on an app connection without owning its lifetime.
+      // Retain the address while disconnected so an unsubscribe before
+      // reconnect removes the old local topic instead of a shared one.
+      const address =
+        sockets.has(local) || topics.has(local) ? local : key("", id);
+      const { signal } = ctx;
       switch (effect.type) {
-        case "connect": {
-          const old = sockets.get(effect.id);
-          if (old) {
-            drop(effect.id, old);
-            old.close();
+        case "subscribe": {
+          const { topic, onMessage } = effect;
+          let channels = topics.get(address);
+          if (!channels) topics.set(address, (channels = new Map()));
+          let listeners = channels.get(topic);
+          if (!listeners) channels.set(topic, (listeners = new Map()));
+          const deliver = (payload: unknown) =>
+            ctx.dispatch({ id: onMessage, payload });
+          const previous = listeners.get(signal);
+          if (previous) {
+            previous.deliver = deliver;
+            return;
           }
-          const s = create(effect.url);
-          sockets.set(effect.id, s);
-          s.onopen = () => effect.onOpen && ctx.dispatch({ id: effect.onOpen });
-          s.onmessage = (ev) => {
+          const remove = () => {
+            signal?.removeEventListener("abort", remove);
+            listeners.delete(signal);
+            if (listeners.size) return;
+            channels.delete(topic);
+            if (!channels.size) topics.delete(address);
+            control(address, "unsubscribe", topic);
+          };
+          signal?.addEventListener("abort", remove, { once: true });
+          listeners.set(signal, { deliver, remove });
+          if (listeners.size === 1) control(address, "subscribe", topic);
+          return;
+        }
+        case "unsubscribe":
+          return topics.get(address)?.get(effect.topic)?.get(signal)?.remove();
+        case "connect": {
+          sockets.get(local)?.drop();
+          const socket = create(effect.url);
+          const cleanup = () => {
+            signal?.removeEventListener("abort", drop);
+            socket.onopen =
+              socket.onmessage =
+              socket.onclose =
+              socket.onerror =
+                null;
+            sockets.delete(local);
+          };
+          const drop = () => {
+            cleanup();
+            socket.close();
+          };
+          const connection = { socket, id, open: false, drop };
+          sockets.set(local, connection);
+          signal?.addEventListener("abort", drop, { once: true });
+          socket.onopen = () => {
+            if (sockets.get(local) !== connection) return;
+            connection.open = true;
+            for (const topic of topics.get(local)?.keys() ?? [])
+              control(local, "subscribe", topic);
+            if (effect.onOpen) ctx.dispatch({ id: effect.onOpen });
+          };
+          socket.onmessage = (ev) => {
+            if (sockets.get(local) !== connection) return;
             let data = ev.data;
             if (typeof data === "string") {
               try {
@@ -66,45 +143,65 @@ export function createWsPlugin(opts: WsPluginOptions = {}): WsPlugin {
                 /* plain text frame */
               }
             }
-            ctx.dispatch({ id: effect.onMessage, payload: data });
+            if (
+              data &&
+              typeof data === "object" &&
+              "topic" in data &&
+              typeof data.topic === "string"
+            ) {
+              const listeners = topics.get(local)?.get(data.topic);
+              const payload =
+                "payload" in data
+                  ? data.payload
+                  : "data" in data
+                    ? data.data
+                    : data;
+              if (listeners)
+                for (const subscriber of [...listeners.values()])
+                  subscriber.deliver(payload);
+            }
+            if (effect.onMessage)
+              ctx.dispatch({ id: effect.onMessage, payload: data });
           };
-          s.onclose = (ev) => {
-            drop(effect.id, s);
+          socket.onclose = (ev) => {
+            if (sockets.get(local) !== connection) return;
+            cleanup();
             if (effect.onClose)
               ctx.dispatch({
                 id: effect.onClose,
                 payload: { code: ev.code, reason: ev.reason },
               });
           };
-          s.onerror = () =>
-            effect.onError && ctx.dispatch({ id: effect.onError });
+          socket.onerror = () => {
+            if (sockets.get(local) !== connection) return;
+            if (effect.onError) ctx.dispatch({ id: effect.onError });
+          };
           return;
         }
         case "send": {
-          const s = sockets.get(effect.id);
-          if (!s) throw new Error(`pavlus/ws: no connection "${effect.id}"`);
-          s.send(
+          const connection = sockets.get(address);
+          if (!connection)
+            throw new Error('pavlus/ws: no connection "' + id + '"');
+          connection.socket.send(
             typeof effect.data === "string"
               ? effect.data
               : JSON.stringify(effect.data),
           );
           return;
         }
-        case "close": {
-          const s = sockets.get(effect.id);
-          if (s) s.close(effect.code, effect.reason);
-        }
+        case "close":
+          sockets.get(local)?.socket.close(effect.code, effect.reason);
       }
     },
-    connections: () => [...sockets.keys()],
+    connections: () => [...sockets.values()].map((s) => s.id),
     dispose() {
-      for (const [id, s] of [...sockets]) {
-        drop(id, s);
-        s.close();
-      }
+      for (const connection of sockets.values()) connection.drop();
+      for (const channels of topics.values())
+        for (const listeners of channels.values())
+          for (const sub of listeners.values()) sub.remove();
     },
   };
 }
 
-export { wsEffector } from "./helpers.ts";
 export type { WsEffector } from "./helpers.ts";
+export { wsEffector } from "./helpers.ts";

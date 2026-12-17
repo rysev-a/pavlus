@@ -1,0 +1,40 @@
+import Header from "./header.pavlus"
+import Rail from "./rail.pavlus"
+import Community from "./community.pavlus"
+
++Header#header(...navigation)
+main.layout
+  +Rail#rail(all=all only=only saved=saved tags=tags)
+  section.middle
+    div.row.heading
+      h1 {heading}
+      a.btn.mobile.end(href="/new") ＋ New
+    div.topiclist
+      for t in items key t.id
+        article.topic
+          img.avatar(src=t.author.photo alt="")
+          div.fill
+            div.by
+              b {t.author.name}
+              small {t.latest}
+              button.bare.end(@click=bookmark(t.id) aria-label="Save topic" class:selected=t.bookmarked)
+                if t.bookmarked
+                  span ★
+                else
+                  span ☆
+            h2
+              a(href=t.href) {t.title}
+            if t.hit
+              a.excerpt(href=t.hit) Matching reply · {t.body}
+            else
+              p.excerpt {t.body}
+            div.row
+              a.tag(href=t.label.href) #{t.label.label}
+              if t.solution
+                span.success ✓ Solved
+              a.count.end(href=t.href)
+                i.ico.bubbles
+                span {t.count}
+      if empty
+        p.empty No discussions here yet.
+  +Community#community(online=online topics=topics solved=solved users=users)

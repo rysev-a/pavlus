@@ -6,36 +6,35 @@ import {
   type FieldView,
   field as vbField,
 } from "../visual-builder/inspector.ts";
+import { nodeFault, updateFault } from "./faults.ts";
 import {
-  type EdgeKind,
-  type FieldType,
-  type Fault,
-  type FlowEdge,
-  type FlowNode,
-  type Model,
-  DEFAULT_LATENCY,
   PLUGIN_NAMES as BUILTIN_NAMES,
+  condNames,
+  DEFAULT_LATENCY,
   EDGE_KINDS,
   EDGE_LABEL,
-  FIELD_TYPES,
-  KIND_LABEL,
-  condNames,
+  type EdgeKind,
   effectDefIn,
   effectsIn,
-  latencyIn,
-  timeoutIn,
+  type Fault,
+  FIELD_TYPES,
+  type FieldType,
+  type FlowEdge,
+  type FlowNode,
   fieldsOf,
   findDef,
   findEdge,
   findNode,
+  KIND_LABEL,
   laneOf,
+  latencyIn,
+  type Model,
   onErrorOf,
   setOnError,
+  timeoutIn,
   updateEdge,
   updateNode,
 } from "./model.ts";
-import { nodeFault, updateFault } from "./faults.ts";
-import { effectLines, pluginInUse, updatePlugin } from "./plugins.ts";
 import {
   type Dir,
   setBody,
@@ -43,6 +42,7 @@ import {
   updatePort,
   usesOf,
 } from "./modules.ts";
+import { effectLines, pluginInUse, updatePlugin } from "./plugins.ts";
 
 export type { FieldView };
 

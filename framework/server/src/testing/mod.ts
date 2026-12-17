@@ -1,9 +1,10 @@
-export { flow } from "./flow.ts";
-export type { Flow, FlowOptions } from "./flow.ts";
-export { scenario, ScenarioError } from "./scenario.ts";
-export type { Step, ScenarioResult } from "./scenario.ts";
-export { matches, mismatch } from "./match.ts";
-export { fakeHttp, fakeWs } from "./fakes.ts";
+export type { TestRedis } from "../plugins/redis/testserver.ts";
+export {
+  freePort,
+  redisServerBinary,
+  startTestRedis,
+} from "../plugins/redis/testserver.ts";
+export { collector } from "./collector.ts";
 export type {
   FakeHttpPlugin,
   FakeRequest,
@@ -11,18 +12,17 @@ export type {
   FakeWsClient,
   FakeWsPlugin,
 } from "./fakes.ts";
-export { request, connectWs } from "./net.ts";
+export { fakeHttp, fakeWs } from "./fakes.ts";
+export type { Flow, FlowOptions } from "./flow.ts";
+export { flow } from "./flow.ts";
+export { matches, mismatch } from "./match.ts";
 export type {
   Target,
   TestRequest,
   TestResponse,
-  WsTestClient,
   WsConnectOptions,
+  WsTestClient,
 } from "./net.ts";
-export { collector } from "./collector.ts";
-export {
-  startTestRedis,
-  redisServerBinary,
-  freePort,
-} from "../plugins/redis/testserver.ts";
-export type { TestRedis } from "../plugins/redis/testserver.ts";
+export { connectWs, request } from "./net.ts";
+export type { ScenarioResult, Step } from "./scenario.ts";
+export { ScenarioError, scenario } from "./scenario.ts";

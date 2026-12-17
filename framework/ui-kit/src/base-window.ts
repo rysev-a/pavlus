@@ -1,5 +1,5 @@
 /**
- * The site lives under a base path on GitHub Pages (`/pavlus/`), but the
+ * The UI kit lives at `/ui-kit` (or `/pavlus/ui-kit` on Pages), but the
  * pages are routed as `/button`, `/tabs`... The router plugin takes a
  * `window` option, so main.ts gives it this view of the real window: the
  * location without the base, and `pushState` / `replaceState` with it put
@@ -27,7 +27,8 @@ export function withBase(root: string, url: string): string {
 export function windowAt(root: string, win: Window = window): Window {
   const location = {
     get pathname() {
-      return stripBase(root, win.location.pathname);
+      const path = stripBase(root, win.location.pathname);
+      return path === "/index.html" ? "/" : path;
     },
     get search() {
       return win.location.search;

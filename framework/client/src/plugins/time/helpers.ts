@@ -5,24 +5,24 @@ type Of<T extends TimeEffect["type"]> = Extract<TimeEffect, { type: T }>;
 /** Builders for time effects. */
 export interface TimeEffector {
   /** Replies with the current time (ms since epoch) as message `replyTo`. */
-  now(replyTo: string): Of<"now">;
+  now<R extends string>(replyTo: R): Of<"now"> & { replyTo: R };
   /** Fires message `replyTo` (with `payload`) once after `ms`. Restarts timer `id`. */
-  setTimeout(
+  setTimeout<R extends string>(
     id: string,
     ms: number,
-    replyTo: string,
+    replyTo: R,
     payload?: unknown,
-  ): Of<"setTimeout">;
+  ): Of<"setTimeout"> & { replyTo: R };
   /** Fires message `replyTo` (with `payload`) every `ms`. Restarts timer `id`. */
-  setInterval(
+  setInterval<R extends string>(
     id: string,
     ms: number,
-    replyTo: string,
+    replyTo: R,
     payload?: unknown,
-  ): Of<"setInterval">;
+  ): Of<"setInterval"> & { replyTo: R };
   /** Stops timer `id` (timeout or interval). */
   cancel(id: string): Of<"cancel">;
-  /** Stops every timer. */
+  /** Stops every timer in this scope. */
   cancelAll(): Of<"cancelAll">;
 }
 

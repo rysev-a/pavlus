@@ -1,0 +1,25 @@
+main.wrap.portal
+  div.portal-intro
+    span.part-badge @pavlus/server
+    h1 A request in Node.js
+    p Follow GET /projects from the HTTP plugin to a PostgreSQL query and back. The server keeps request context with the effects, so the handler only needs a message.
+    div.cta-row
+      a.cta.primary(href="modules.html") Trace the request →
+      a.cta(href="https://github.com/rysev-a/pavlus/tree/main/applications/flow-example") Open the example ↗
+  h2 1. Route a request
+  p Map the method and path to a message ID. The HTTP plugin accepts the connection and the server dispatches projects.list.
+  pre
+    code {routes}
+  h2 2. Return an effect
+  p The PostgreSQL plugin executes the query. A successful result becomes projects.listed. The error branch returns a 503 response.
+  pre
+    code {handler}
+  h2 3. Run it locally
+  p From the repository root, start the example database and the development server. Open the URL it prints and select Load projects.
+  pre
+    code {run}
+  h2 Which server fits?
+  p Use @pavlus/server for TypeScript HTTP handlers, PostgreSQL, Redis and WebSockets. The separate Rust workspace compiles templates to native code and WebAssembly. Its live runtime can serve modules over HTTP, over a WebSocket, or through a combination of the two.
+  div.cta-row
+    a.cta(href="rust.html") Explore Rust and Wasm →
+    a.cta(href="docs.html#framework") Browse all plugins

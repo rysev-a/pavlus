@@ -30,15 +30,16 @@ export type StoreEffect =
     }
   | { plugin: "store"; type: "remove"; path: Path; onSuccess?: string }
   /**
-   * Recipe-style write: `recipe` mutates a draft of the state (see
-   * `produce`), the store keeps structural sharing, and history records the
-   * shallowest path that covers every change (so undo restores exactly the
-   * branch the recipe touched). Unlike the other changes this effect is not
-   * plain data — it lives in history for undo, not for serialization.
+   * A recipe edits a draft of the stored target. Untouched branches keep
+   * their identity. A scoped recipe restores the previous target on undo.
+   * A root recipe records the shallowest path covering all changes.
+   * The recipe function lives in memory and cannot be serialized.
    */
   | {
       plugin: "store";
       type: "update";
+      /** Recipe target relative to the owning component. Defaults to its root. */
+      path?: Path;
       recipe: (draft: never) => void;
       onSuccess?: string;
     }

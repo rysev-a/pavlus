@@ -1,7 +1,8 @@
 // The pages route-helper: what its three handlers answer for the messages the
 // routes table and the pages plugin produce.
-import { expect, test } from "vitest";
+
 import type { Message } from "@pavlus/core";
+import { expect, test } from "vitest";
 import { PagesAPI } from "./pages-api.ts";
 
 /** Calls the method named like the message (what the module dispatch does). */

@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, test } from "vitest";
 import { compileToView } from "../../compiler/mod.ts";
-import { parse } from "../../template/parser.ts";
 import { TemplateError } from "../../template/errors.ts";
+import { parse } from "../../template/parser.ts";
 import { mountView } from "../../testing/mod.ts";
 import { expectSameAs } from "../equivalence.ts";
 import { parseJsx } from "./parse.ts";

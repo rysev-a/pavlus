@@ -1,6 +1,15 @@
 import { describe, expect, test } from "vitest";
 import { builder } from "../templates/visual-builder/build.ts";
 import {
+  appendAction,
+  blankAction,
+  getAction,
+  moveAction,
+  removeAction,
+  rows,
+  updateAction,
+} from "../templates/visual-builder/chain.ts";
+import {
   addElement,
   clampRect,
   freeSpot,
@@ -22,29 +31,15 @@ import {
   undo,
 } from "../templates/visual-builder/history.ts";
 import {
-  appendAction,
-  blankAction,
-  getAction,
-  moveAction,
-  removeAction,
-  rows,
-  updateAction,
-} from "../templates/visual-builder/chain.ts";
-import {
-  validateField,
-  validateForm,
-} from "../templates/visual-builder/validate.ts";
-import {
   blankField,
   duplicateElement,
+  EL_TYPES,
+  ELEMENTS,
   emptyModel,
   findElement,
   makeElement,
   removeElement,
-  ELEMENTS,
-  EL_TYPES,
 } from "../templates/visual-builder/model.ts";
-import { makeSection } from "../templates/visual-builder/sections.ts";
 import {
   addSectionTo,
   deleteSection,
@@ -53,6 +48,11 @@ import {
   newPage,
   uniqueSlug,
 } from "../templates/visual-builder/pages.ts";
+import { makeSection } from "../templates/visual-builder/sections.ts";
+import {
+  validateField,
+  validateForm,
+} from "../templates/visual-builder/validate.ts";
 
 const b = builder(0);
 const sec = () => {

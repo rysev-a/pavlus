@@ -1,7 +1,7 @@
 // Turns an `http.respond` effect into status + headers + body. Pure, so the
 // fake http plugin in `testing` answers exactly like the real one.
 import { createHash } from "node:crypto";
-import { serializeCookie, type CookieOptions } from "./cookies.ts";
+import { type CookieOptions, serializeCookie } from "./cookies.ts";
 
 export type RespondEffect = {
   status?: number;

@@ -10,22 +10,22 @@ import {
   execute,
   startRun,
 } from "../templates/visual-builder/actions.ts";
+import { notice, set } from "../templates/visual-builder/build.ts";
 import { generatedText } from "../templates/visual-builder/codegen.ts";
+import { addElement } from "../templates/visual-builder/grid.ts";
 import { actionFields } from "../templates/visual-builder/inspector.ts";
 import { parseProject, projectText } from "../templates/visual-builder/io.ts";
 import {
   type Action,
-  type El,
-  type Model,
   allElements,
   blankField,
+  type El,
   emptyModel,
+  type Model,
   makeElement,
 } from "../templates/visual-builder/model.ts";
-import { addElement } from "../templates/visual-builder/grid.ts";
 import { columnsOf, stageOf } from "../templates/visual-builder/stage.ts";
 import { validateField } from "../templates/visual-builder/validate.ts";
-import { notice, set } from "../templates/visual-builder/build.ts";
 import {
   page,
   stateOf,

@@ -1,5 +1,5 @@
-import { describe, expect, test } from "vitest";
 import { parseSync } from "vite";
+import { describe, expect, test } from "vitest";
 import { exprToTs, generateServer } from "../templates/flow-studio/codegen.ts";
 import {
   outcomes,
@@ -9,12 +9,12 @@ import {
 } from "../templates/flow-studio/engine.ts";
 import { lint } from "../templates/flow-studio/lint.ts";
 import {
-  type Model,
   addEdge,
   addNode,
   emptyModel,
   fieldsOf,
   isExprCond,
+  type Model,
   parseProject,
   projectText,
 } from "../templates/flow-studio/model.ts";

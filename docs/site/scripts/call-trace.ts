@@ -65,7 +65,7 @@ export function callTrace(sample: ReturnType<typeof runtimeExample>) {
     state: ["Next state · " + rows.length + " projects", next],
     paint: [
       "paint · prev + next",
-      { id: change.onSuccess, payload: { prev, next } },
+      { id: change.onSuccess, origin: "store", payload: { prev, next } },
     ],
     states: ["Projects · 0 → " + rows.length, { prev, next }],
     patches: [patches.length + " insert patches", patches],

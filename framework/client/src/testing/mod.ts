@@ -1,5 +1,5 @@
-import type { Message, PluginContext } from "../core/types.ts";
 import { viewOf } from "../component/mod.ts";
+import type { Message, PluginContext } from "../core/types.ts";
 import { DomPlugin } from "../plugins/dom/mod.ts";
 import type { View } from "../runtime/vnode.ts";
 

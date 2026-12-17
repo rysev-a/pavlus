@@ -1,6 +1,6 @@
 import type { Node, TemplateAst } from "../template/ast.ts";
 import { DiffEmitter } from "./emit/diff.ts";
-import { json, type Ctx } from "./emit/shared.ts";
+import { type Ctx, json } from "./emit/shared.ts";
 
 /** Writes the whole module: `meta`, `render` and `diff`. */
 class Codegen extends DiffEmitter {

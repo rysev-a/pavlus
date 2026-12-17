@@ -1,0 +1,3 @@
+div#tabs
+  for tab in tabs key tab.name
+    button(aria-pressed=tab.selected @click=select(tab.index)) {tab.name}

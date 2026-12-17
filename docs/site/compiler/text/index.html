@@ -1,0 +1,1338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Text updates · Pavlus</title>
+<style>*{box-sizing:border-box}:root{--ink:#17243f;--blue:#265bd8;--green:#017766;--warm:#b94f10;--dim:#566580;--line:#d6dfed;--mono:ui-monospace, "SFMono-Regular", Consolas, monospace;color:var(--ink);background:#f5f8fc;font:15px/1.5 -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif}body,h1,h2,h3,p,figure{margin:0}button,select,input{font:inherit;color:inherit;cursor:pointer;accent-color:var(--blue)}button,select{background:#fff;border:1px solid #c9d5e6;border-radius:8px;min-height:36px;padding:6px 12px;font-size:14px;font-weight:600}button:hover,select:hover{border-color:var(--blue);color:var(--blue)}button[aria-pressed=true]{color:var(--blue);background:#ecf2ff;border-color:#86a8fc}:focus-visible{outline-offset:3px;outline:3px solid #83a5ff}a{color:var(--blue);font-weight:600;text-decoration:none}a:hover{text-decoration:underline}code,.mono{font-family:var(--mono)}.shell{width:min(1240px,94%);margin:auto}.controls,.title,.transport,#tabs,.spread,.legend{align-items:center;gap:12px;display:flex}.title,.spread{justify-content:space-between}.title{flex-wrap:wrap;padding:24px 0 18px}h1{letter-spacing:-1.3px;font-size:clamp(25px,3vw,34px);line-height:1.15}.title p{color:var(--dim);margin-top:5px}.controls{flex-wrap:wrap;gap:10px;font-size:14px}.controls label{cursor:pointer;align-items:center;gap:7px;font-weight:550;display:flex}.controls input{width:17px;height:17px;margin:0}main{padding-bottom:32px}.lab{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:start;gap:18px;display:grid}.panel,.timeline{border:1px solid var(--line);background:#fff;border-radius:15px;overflow:hidden;box-shadow:0 3px 7px #1a356106}.timeline{grid-template-columns:minmax(310px,.82fr) minmax(0,1.18fr);align-items:center;gap:22px;margin-bottom:18px;padding:17px 20px;display:grid}.transport{gap:14px}#scrub{flex:1;width:100%;min-width:0;height:32px;margin:0}#count{font:600 13px var(--mono);white-space:nowrap;color:var(--dim)}#play{background:var(--blue);color:#fff;border:0;justify-content:center;align-items:center;gap:8px;min-width:90px;display:flex}#play:hover{background:#194abf}#play:before{content:"";border:6px solid #0000;border-left:10px solid #fff;border-right:none}#play.running:before{border:0 solid #fff;border-width:0 3px;width:4px;height:12px}#speed{min-height:33px;padding:6px;font-size:13px}.caption{border-left:1px solid var(--line);grid-template-rows:auto 1fr;grid-template-columns:minmax(0,1fr);min-height:65px;padding-left:22px;display:grid}.caption h2{grid-area:1/1}.caption [aria-hidden=true]{visibility:hidden}#action,h2{letter-spacing:-.25px;font-size:17px;line-height:1.3}.caption p,.tip{color:var(--dim);font-size:14px;line-height:1.48}.caption p{text-wrap:pretty;grid-area:2/1;margin-top:4px}.plot{background-color:#fbfdff;background-image:radial-gradient(#dbe4f3 1px,#0000 1px);background-size:18px 18px}.legend{flex-wrap:wrap;gap:16px;font-size:13px;font-weight:550}.legend span{align-items:center;gap:7px;display:inline-flex}.legend span:before{content:"";background:currentColor;border-radius:50%;width:8px;height:8px}.blue{color:var(--blue)}.green{color:var(--green)}.warm{color:var(--warm)}.tip{border-top:1px solid var(--line);padding:15px 20px}.tip strong{color:var(--ink)}#tabs{scrollbar-width:thin;background:#182943;gap:18px;padding:0 16px;overflow:auto}#tabs button{white-space:nowrap;letter-spacing:.1px;color:#bacce5;background:0 0;border:none;border-bottom:3px solid #0000;border-radius:0;padding:14px 0 11px;font-size:13px}#tabs button[aria-pressed=true],#tabs button:hover{color:#fff;border-color:#81a9ff}#tabs button:focus-visible{outline-offset:-3px}#code{color:#dee9fc;height:330px;font:13px / 1.72 var(--mono);scrollbar-width:thin;scrollbar-color:#506888 transparent;background:#101d31;padding:14px 0;position:relative;overflow:auto}.line{width:100%;min-height:1.72em;padding-right:14px;display:flex}.line code{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}.line i{text-align:right;-webkit-user-select:none;user-select:none;color:#839bb9;flex:none;width:41px;margin-right:14px;font-style:normal}.line.focus{background:#203e69;box-shadow:inset 3px 0 #83b3ff}.line .word{color:#d8afff}.line .string{color:#94ead0}.line .number{color:#ffce90}.line .note{color:#95aac7}section>header,figure>header{border-bottom:1px solid var(--line);padding:15px 20px}@media (width<=980px){.lab{grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);gap:12px}.timeline{gap:14px;padding:14px}.transport{gap:9px}.caption{padding-left:14px}#tabs{gap:12px}}@media (width<=820px){.lab,.timeline{grid-template-columns:minmax(0,1fr)}.caption{border:0;padding:0}.timeline{margin-bottom:12px}.title{padding:18px 0 14px}.shell{width:calc(100% - 24px)}.controls{gap:8px}.legend{gap:9px;font-size:12px}section>header,figure>header,.tip{padding:13px}#code{font-size:12px}}@media (width<=480px),(width>=821px) and (width<=1070px){#tabs{grid-template-columns:repeat(3,1fr);gap:0;padding:0 8px;display:grid}#tabs button{padding:9px 0 6px}}@media (prefers-reduced-motion:reduce){*,:before,:after{transition:none!important;animation:none!important}}.controls #value{cursor:text;background:#fff;border:1px solid #c9d5e6;border-radius:8px;width:110px;height:36px;padding:6px 10px}#value:disabled{opacity:.6}#finish{min-width:118px;color:var(--blue)}.lab,.sources{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;display:grid}.lab>section{--accent:var(--blue);--wash:#edf3ff}.lab>section+section{--accent:var(--green);--wash:#e6f8f3}.lab header span{color:var(--accent);background:var(--wash);border-radius:6px;padding:3px 9px;font-size:12px;font-weight:650}.plot{padding:16px 20px}.address{font:600 14px / 1.5 var(--mono);color:var(--accent);overflow-wrap:anywhere;margin-bottom:15px;display:block}.parent,.node,.outcome{align-items:center;gap:12px;display:flex}.parent{margin-bottom:3px}.parent b{font:600 14px var(--mono);background:#fff;border:1px solid #cbd9ed;border-radius:7px;padding:6px 10px}.parent small,.node span{color:var(--dim);font:13px var(--mono)}.children{--step:55px;min-height:calc(var(--rows) * var(--step));padding-left:22px}.node{box-sizing:border-box;height:calc(var(--step) - 9px);background:#fff;border:1px solid #cdd9ee;border-radius:9px;margin-bottom:9px;margin-left:21px;padding:0 12px;font-size:14px;position:relative;top:9px}.node:before{content:"";width:21px;height:var(--step);border:0 solid #adbed9;border-width:0 0 1.5px 1.5px;border-bottom-left-radius:7px;position:absolute;bottom:50%;right:100%}.node:first-child:before{height:calc(var(--step) / 2 + 8px)}.node code{color:var(--dim);white-space:nowrap;margin-left:auto;font-size:13px}.node b{font-weight:600}.node b,.outcome b{white-space:pre;scrollbar-width:thin;min-width:0;max-width:100%;overflow:auto}.node span,.node code,.outcome span{flex-shrink:0}.marker{color:var(--dim);background:#f2f5fc;border-style:dashed}.marker b{font-size:13px;font-weight:400}.target{color:var(--accent);background:var(--wash);box-shadow:0 0 0 2px var(--wash);border-color:currentColor}.target:before{border-color:var(--accent)}.target code{color:inherit;font-weight:650}.outside{border-style:dashed}.miss{--accent:#ac4c12;--wash:#fff2e1}.outcome{border-top:1px solid var(--line);justify-content:space-between;min-height:54px;padding:13px 20px;font-size:14px}.outcome span{color:var(--accent);font-weight:600}.outcome b{text-align:right;font-size:14px}.source{color:#dee9fc;background:#101d31;margin-top:16px}.sources{gap:0}.sources>div+div{border-left:1px solid #354969}.sources h3{color:#a6c5ff;margin:0;padding:12px 16px;font-size:13px;font-weight:550}.sources>div+div h3{color:#81e7d0}.listing{height:210px;font:13px / 1.72 var(--mono);scrollbar-width:thin;scrollbar-color:#506888 transparent;padding:0 0 12px;position:relative;overflow:auto}.takeaway{color:var(--dim);margin:14px 0;font-size:14px}@media (width<=980px){.lab{gap:10px}.plot{padding:12px}.address{font-size:12px}.node{gap:6px;margin-left:12px;padding:0 8px;font-size:13px}.node:before{width:12px}.children{--step:57px;padding-left:14px}.node code,.node span,.parent small{font-size:11px}.node b{line-height:1.15}.outcome{flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;min-height:68px;padding:8px 12px}.outcome b{text-align:left}.listing{font-size:12px}.line i{width:24px;margin-right:8px}}@media (width<=680px){.lab,.sources{grid-template-columns:minmax(0,1fr)}.controls{gap:8px;font-size:13px}nav .controls{justify-content:flex-end}.node{font-size:12px}.outcome{min-height:58px}.listing{height:170px}.sources>div+div{border:0;border-top:1px solid #354969}#finish{font-size:13px}#scenario{padding:6px;font-size:13px}}@media (width<=390px){nav{flex-wrap:wrap;justify-content:space-around;gap:4px;padding-block:6px}.address{font-size:11px}}
+/*$vite$:1*/
+footer.site nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+}
+header.site {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #fff;
+}
+header.site,
+nav.section-links {
+  color: #152747;
+  border-bottom: 1px solid #d6e0ee;
+  font:
+    500 14px / 1.35 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+header.site .site-row,
+header.site nav,
+nav.section-links {
+  display: flex;
+  align-items: center;
+  min-height: 0;
+  gap: 4px;
+}
+header.site .site-row {
+  max-width: 1280px;
+  margin: auto;
+  padding: 9px clamp(12px, 2.4vw, 28px);
+  gap: clamp(10px, 2.4vw, 32px);
+}
+header.site nav,
+nav.section-links {
+  flex-wrap: wrap;
+}
+header.site nav {
+  flex: 1;
+  justify-content: flex-start;
+  font-size: inherit;
+}
+header.site a,
+nav.section-links :is(a, button) {
+  text-decoration: none;
+  font-weight: 600;
+  white-space: nowrap;
+  letter-spacing: normal;
+  color: #405577;
+  border-radius: 7px;
+  padding: 7px 10px;
+}
+header.site a:hover,
+nav.section-links :is(a, button):hover {
+  color: #153fb0;
+  background: #f2f6ff;
+}
+header.site nav a.on,
+nav.section-links :is(a.on, button[aria-pressed="true"]) {
+  background: #e8efff;
+  color: #164ac5;
+}
+header.site a.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: -0.7px;
+  font-size: 19px;
+  color: #152747;
+  font-weight: 800;
+  padding: 0;
+}
+nav.section-links {
+  background: #f6f9ff;
+  border-top: 1px solid #e2e8f4;
+  justify-content: center;
+  padding: 5px;
+  font-size: 13px;
+}
+header.site nav.section-links {
+  border-bottom: 0;
+}
+nav.section-links button {
+  display: inline-flex;
+  align-items: center;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+nav.section-links :is(a, button) {
+  padding: 4px 10px;
+}
+body.fullstage {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.fullstage .deck,
+.fullstage .app {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+@media (max-width: 840px) {
+  header.site .site-row {
+    gap: 10px;
+    padding: 8px 12px;
+  }
+  header.site nav,
+  nav.section-links {
+    font-size: 13px;
+    gap: 2px;
+  }
+  header.site .site-row nav a {
+    padding: 6px;
+  }
+}
+@media (max-width: 710px) {
+  header.site {
+    position: relative;
+  }
+  header.site .site-row {
+    display: block;
+  }
+  header.site a.brand {
+    display: flex;
+    width: fit-content;
+    margin: 0 auto 5px;
+  }
+  header.site nav {
+    justify-content: center;
+    line-height: 1.15;
+  }
+  nav.section-links :is(a, button) {
+    padding: 5px;
+    font-size: 12px;
+  }
+  .fullstage header.site .site-row {
+    display: flex;
+  }
+  .fullstage header.site a.brand {
+    font-size: 0;
+    gap: 0;
+    margin: 0;
+  }
+  .fullstage header.site nav {
+    flex-wrap: nowrap;
+    overflow: auto;
+    justify-content: flex-start;
+    scrollbar-width: thin;
+  }
+  .fullstage header.site,
+  .fullstage .site-row,
+  .fullstage nav {
+    min-width: 0;
+  }
+}
+@media (max-height: 520px) {
+  .fullstage header.site {
+    display: flex;
+    align-items: center;
+  }
+  .fullstage header.site .site-row {
+    padding: 4px 8px;
+    margin: 0;
+  }
+  .fullstage header.site .site-row nav {
+    display: none;
+  }
+  .fullstage header.site .section-links {
+    flex-wrap: nowrap;
+    overflow: auto;
+    justify-content: flex-start;
+  }
+}
+
+header.site .site-row {
+  min-height: 58px;
+}
+header.site .site-row nav a:last-child {
+  margin-left: auto;
+}
+header.site .site-row nav a.on {
+  color: #1e4dc6;
+  background: #edf3ff;
+}
+header.site nav.section-links {
+  justify-content: safe center;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 6px 12px;
+  scrollbar-width: thin;
+}
+header.site .section-links a.on {
+  background: #dfebff;
+}
+@media (max-width: 710px) {
+  header.site .site-row nav a:last-child {
+    margin-left: 0;
+  }
+  header.site .site-row nav {
+    gap: 1px;
+  }
+  header.site .site-row nav a {
+    padding: 6px 5px;
+  }
+  header.site .site-row {
+    min-height: 0;
+  }
+}
+.dark header.site,
+.dark nav.section-links {
+  background: #121c30;
+  border-color: #273c5a;
+  color: #c5d6ef;
+}
+.dark header.site a,
+.dark header.site a.brand,
+.dark nav.section-links :is(a, button) {
+  color: #c5d6ef;
+}
+.dark header.site a.on,
+.dark header.site a:hover,
+.dark nav.section-links :is(a.on, a:hover, button:hover) {
+  background: #233e67;
+  color: #cbdfff;
+}
+</style>
+</head>
+<body>
+<header class="site"><div class="site-row"><a aria-label="Pavlus home" class="brand" href="../../index.html"><svg width="23" height="24" viewBox="0 0 24 24" fill="#2958dd" aria-hidden="true"><path d="M0 5 12 0l12 5-12 5zM0 8l12 5 12-5v4l-12 5-12-5zM0 15l12 5 12-5v4l-12 5-12-5z"></path></svg>Pavlus</a><nav aria-label="Pavlus"><a href="../../docs.html" aria-current="page" class="on">Docs</a><a href="../../../ui-kit">UI kit</a><a href="../../devtools.html">DevTools</a><a href="https://github.com/rysev-a/pavlus">GitHub ↗</a></nav></div><nav aria-label="Documentation sections" class="section-links"><a href="../../docs.html">← Docs overview</a><a href="../../compiler/index.html">Slides</a><a href="../../compiler/details/index.html">Diagrams</a><a href="../../compiler/text/index.html" aria-current="page" class="on">ID vs position</a><a href="../../compiler/lists/index.html">Keyed lists</a><a href="../../compiler/keys/index.html">Nested rows</a></nav></header>
+<script>(function(){var e=Object.defineProperty,t=(t,n)=>{let r={};for(var i in t)e(r,i,{get:t[i],enumerable:!0});return n||e(r,Symbol.toStringTag,{value:`Module`}),r},n=`import { scopedResources } from "../scoped.ts";
+import type {
+  Effect,
+  Message,
+  Plugin,
+  PluginContext,
+} from "../../core/types.ts";
+import {
+  type EventMsg,
+  type Patch,
+  RENDER_END,
+  RENDER_START,
+  type View,
+  type VNode,
+} from "../../runtime/vnode.ts";
+
+export type DomEffect =
+  | {
+      plugin: "dom";
+      type: "mount";
+      /** CSS selector or element. */
+      target: string | Element;
+      /** A compiled template; for a component, \`viewOf(component)\`. */
+      view: View;
+      /** Message id dispatched once the view is in the DOM. */
+      onMounted?: string;
+      /**
+       * For a view that cannot compute patches of its own (a direct view):
+       * the plugin repaints the mount on every state change. Set by \`createApp\`
+       * from the component's \`updateDomOnStateChange\`.
+       */
+      followState?: boolean;
+    }
+  | { plugin: "dom"; type: "unmount"; target: string | Element }
+  | {
+      plugin: "dom";
+      type: "update";
+      /**
+       * The changes a component's view diff computed — which nodes get new
+       * text, attributes, event listeners, what is inserted and removed.
+       * Applied as-is: the plugin never re-diffs and never reads the state.
+       */
+      patches: Patch[];
+      /**
+       * The mount the patches belong to. Omitted (by a component that paints
+       * itself) when the patches are scoped to the application's only mount.
+       */
+      target?: string | Element;
+    }
+  | { plugin: "dom"; type: "focus"; target: string | Element }
+  | { plugin: "dom"; type: "blur"; target: string | Element }
+  | { plugin: "dom"; type: "watch"; selector: string; onSuccess: string }
+  | { plugin: "dom"; type: "wheel"; selector: string; onSuccess: string }
+  | { plugin: "dom"; type: "drag"; onSuccess: string; rel?: string };
+
+/**
+ * The sensors of the plugin, as an effector: effects a template asks for while
+ * it runs (the size of a box, a wheel turned over it, a drag that follows the
+ * pointer). The rendering effects are built with the {@link DomPlugin} statics.
+ */
+export const domEffector = {
+  /**
+   * Replies \`{ w, h }\` (the size of the element that matches \`selector\`, in px) now
+   * and each time it changes: a drawing that fills its box needs to know the box.
+   */
+  watch: (selector: string, onSuccess: string): DomEffect => ({
+    plugin: "dom",
+    type: "watch",
+    selector,
+    onSuccess,
+  }),
+  /**
+   * Replies \`{ dx, dy, x, y, w, h, zoom }\` for the wheel turned over the element:
+   * \`dx\` and \`dy\` are the raw deltas, \`x\`, \`y\` are the pointer in px from the
+   * element's corner, and \`zoom\` says Shift, Cmd or Ctrl (a pinch on a trackpad)
+   * was held. The page does not scroll for a wheel over the element — it belongs
+   * to the element, whatever the modifiers; a wheel over anything else is the
+   * page's. A pinch of two fingers on the element is the same message (a wheel
+   * of the right size), with \`mx\`, \`my\`: how far the fingers moved together.
+   */
+  wheel: (selector: string, onSuccess: string): DomEffect => ({
+    plugin: "dom",
+    type: "wheel",
+    selector,
+    onSuccess,
+  }),
+  /**
+   * A drag that follows the pointer wherever it goes, off the element too: replies
+   * \`{ x, y, done, over }\` (px of the window) for each move, and once more with \`done\`.
+   * \`over\` is the \`data-drop\` of the element under the pointer (or of its closest ancestor
+   * that has one), else null: what the thing being dragged is over. With \`rel\` (a selector)
+   * it also says where the pointer is on that element: \`{ rx, ry, inside }\`, px from its
+   * corner, and whether it is within it.
+   */
+  drag: (onSuccess: string, rel?: string): DomEffect => ({
+    plugin: "dom",
+    type: "drag",
+    onSuccess,
+    ...(rel ? { rel } : {}),
+  }),
+};
+
+export interface DomPluginOptions {
+  /** Defaults to the global \`document\`. */
+  document?: Document;
+}
+
+export interface DomStats {
+  mounts: number;
+  /** Nodes tracked by id across all mounts. */
+  nodes: number;
+  /** Event listeners currently attached by the plugin. */
+  listeners: number;
+}
+
+interface Listening {
+  /** Latest message per event type; the DOM listener reads it on every event. */
+  msgs: Map<string, EventMsg>;
+  fns: Map<string, EventListener>;
+}
+
+interface Instance {
+  container: Element;
+  unbind?: () => void;
+  start: Comment;
+  end: Comment;
+  view: View;
+  nodes: Map<string, Node>;
+  /** The state the instance was last rendered or repainted with. */
+  state: unknown;
+  /** Set by \`followState\`: the plugin repaints the instance on state changes. */
+  follow: boolean;
+}
+
+/**
+ * The only code that touches the DOM. Mounts compiled views, applies the
+ * patches it is given — the ones a component's view diff computed — and owns
+ * every event listener it adds. It never diffs and never reads the state:
+ * what to change is decided above it, by the components.
+ *
+ * A component paints itself in a handler (usually \`paint\`, the answer of a
+ * store write): it diffs its own view and returns \`DomPlugin.update(patches)\`
+ * with no target and node ids relative to itself. Every child boundary it
+ * passes through ({@link namespace}) scopes the ids to where the child is
+ * embedded, so by the time the effect reaches the plugin the ids address
+ * nodes of the one mount.
+ *
+ * The instance methods are the executor API (what an effect asks for); the
+ * static methods build the effects themselves:
+ *
+ * \`\`\`ts
+ * import { DomPlugin } from "@pavlus/client/plugins/dom";
+ *
+ * // in a handler, as an effect:
+ * return [DomPlugin.update(patches)];
+ * // in the plugin list:
+ * createApp({ app, plugins: [store, new DomPlugin()], mount: "#app" });
+ * \`\`\`
+ */
+export class DomPlugin implements Plugin<DomEffect, any> {
+  name = "dom" as const;
+
+  private readonly doc: Document;
+  private readonly instances = new Map<Element, Instance>();
+  private readonly listening = new WeakMap<Node, Listening>();
+  private readonly ids = new WeakMap<Node, string>();
+  private listenerCount = 0;
+  private ctx: PluginContext<any> | undefined;
+  /* --- sensors (watch / wheel / drag): one of each, the latest wins --- */
+  private readonly resources = scopedResources<() => void>((off) => off());
+  private offPointer: (() => void) | undefined;
+  /** a second finger came down: the drag of the first one is over (cancelled where it was) */
+  private cancelPointer: (() => void) | undefined;
+  /** where the pointer last went down (px of the window): where a drag started */
+  private pressed: { x: number; y: number } | undefined;
+  private primaryDown = true;
+  private offDragStart: (() => void) | undefined;
+  private offDown: (() => void) | undefined;
+
+  constructor(opts: DomPluginOptions = {}) {
+    this.doc = opts.document ?? globalThis.document;
+  }
+
+  /* -------------------------------------------------------- effect builders */
+
+  /** Builds a \`mount\` effect: render \`view\` into \`target\`. */
+  static mount(
+    target: string | Element,
+    view: View,
+    options: { onMounted?: string; followState?: boolean } = {},
+  ): DomEffect {
+    return {
+      plugin: "dom",
+      type: "mount",
+      target,
+      view,
+      ...(options.onMounted !== undefined && { onMounted: options.onMounted }),
+      ...(options.followState === true && { followState: true }),
+    };
+  }
+
+  /** Builds an \`unmount\` effect: remove what is mounted at \`target\`. */
+  static unmount(target: string | Element): DomEffect {
+    return { plugin: "dom", type: "unmount", target };
+  }
+
+  /** Builds an \`update\` effect: apply \`patches\` (see the instance method). */
+  static update(patches: Patch[], target?: string | Element): DomEffect {
+    return { plugin: "dom", type: "update", patches, target };
+  }
+
+  /**
+   * Moves the patches of a component that paints itself into the scope of the
+   * embed they pass through: node ids get \`ids\` in front (the \`"/nid"\` of the
+   * \`+Child#name\` node), the event messages of \`handler\` patches get \`ns\` (the
+   * \`"name."\` prefix). What a boundary above already scoped stays correct:
+   * each level only adds its own segment in front.
+   */
+  static scopePatches(
+    patches: Patch[],
+    scope: { ids?: string; ns?: string },
+  ): Patch[] {
+    const id = (s: string): string =>
+      scope.ids === undefined ? s : scope.ids + s;
+    const msg = (m: EventMsg): EventMsg =>
+      scope.ns === undefined ? m : { ...m, id: scope.ns + m.id };
+    const vnodes = (ns: VNode[]): VNode[] =>
+      ns.map((n) => {
+        if (n.t === "marker") return { ...n, id: id(n.id) };
+        if (n.t === "text")
+          return n.id === undefined ? n : { ...n, id: id(n.id) };
+        const events =
+          scope.ns === undefined || Object.keys(n.events).length === 0
+            ? n.events
+            : Object.fromEntries(
+                Object.entries(n.events).map(([k, m]) => [k, msg(m)]),
+              );
+        return {
+          ...n,
+          id: n.id === undefined ? undefined : id(n.id),
+          events,
+          children: vnodes(n.children),
+        };
+      });
+    return patches.map((p): Patch => {
+      switch (p.op) {
+        case "text":
+        case "attr":
+        case "rmAttr":
+        case "handler":
+          return p.op === "handler"
+            ? { ...p, id: id(p.id), msg: msg(p.msg) }
+            : { ...p, id: id(p.id) };
+        case "insert":
+          return { ...p, before: id(p.before), nodes: vnodes(p.nodes) };
+        case "clear":
+          return { ...p, from: id(p.from), to: id(p.to) };
+        case "remove":
+          return { ...p, from: id(p.from), to: id(p.to) };
+        case "move":
+          return { ...p, from: id(p.from), to: id(p.to), before: id(p.before) };
+      }
+    });
+  }
+
+  /** Builds a \`focus\` effect: focus the first element matching \`target\`. */
+  static focus(target: string | Element): DomEffect {
+    return { plugin: "dom", type: "focus", target };
+  }
+
+  /** Builds a \`blur\` effect: remove focus from the first match of \`target\`. */
+  static blur(target: string | Element): DomEffect {
+    return { plugin: "dom", type: "blur", target };
+  }
+
+  /** Builds a \`watch\` effect; see {@link domEffector.watch}. */
+  static watch(selector: string, onSuccess: string): DomEffect {
+    return { plugin: "dom", type: "watch", selector, onSuccess };
+  }
+
+  /** Builds a \`wheel\` effect; see {@link domEffector.wheel}. */
+  static wheel(selector: string, onSuccess: string): DomEffect {
+    return { plugin: "dom", type: "wheel", selector, onSuccess };
+  }
+
+  /** Builds a \`drag\` effect; see {@link domEffector.drag}. */
+  static drag(onSuccess: string, rel?: string): DomEffect {
+    return {
+      plugin: "dom",
+      type: "drag",
+      onSuccess,
+      ...(rel ? { rel } : {}),
+    };
+  }
+
+  /* ------------------------------------------------------- executor methods */
+
+  /**
+   * Renders \`view\` (a compiled template, or \`viewOf(component)\`) into
+   * \`target\`, replacing whatever was mounted there, from the current state.
+   * A server render in the container (\`renderToString\`) is hydrated: the
+   * markup stays, the listeners and ids attach to it. \`onMounted\` is
+   * dispatched once it is in the DOM.
+   */
+  mount(
+    target: string | Element,
+    view: View,
+    options: {
+      onMounted?: string;
+      ctx?: PluginContext<any>;
+      followState?: boolean;
+    } = {},
+  ): void {
+    const ctx = options.ctx ?? this.ctx;
+    const container = this.resolve(target);
+    if (this.instances.has(container)) this.unmount(container);
+    const state = ctx?.getState();
+    const nodes = view.render(state);
+    const server = DomPlugin.serverRender(container);
+    const inst: Instance = {
+      container,
+      start: server?.start ?? this.doc.createComment(RENDER_START),
+      end: server?.end ?? this.doc.createComment(RENDER_END),
+      view,
+      nodes: new Map(),
+      state,
+      follow: options.followState === true,
+    };
+    if (ctx?.signal) {
+      const { signal } = ctx;
+      const remove = () => {
+        if (this.instances.get(container) === inst) this.unmount(container);
+      };
+      signal.addEventListener("abort", remove, { once: true });
+      inst.unbind = () => signal.removeEventListener("abort", remove);
+    }
+    // A server render in the container (\`renderToString\`) is hydrated: the
+    // markup stays, the listeners and ids are attached to it.
+    if (server) {
+      try {
+        let cursor: Node | null = server.start.nextSibling;
+        for (const v of nodes) cursor = this.adopt(v, cursor, container, inst);
+        if (cursor !== server.end)
+          this.mismatch("extra content after the render");
+        this.instances.set(container, inst);
+        if (options.onMounted) ctx?.dispatch({ id: options.onMounted });
+        return;
+      } catch (e) {
+        if (!(e instanceof Mismatch)) throw e;
+        console.warn(
+          \`pavlus/dom: the server render does not match the view (\${(e as Error).message}); rendering afresh\`,
+        );
+        this.removeRange(server.start, server.end, true, inst);
+        inst.nodes.clear();
+        inst.start = this.doc.createComment(RENDER_START);
+        inst.end = this.doc.createComment(RENDER_END);
+      }
+    }
+    container.appendChild(inst.start);
+    for (const v of nodes) container.appendChild(this.build(v, inst));
+    container.appendChild(inst.end);
+    this.instances.set(container, inst);
+    if (options.onMounted) ctx?.dispatch({ id: options.onMounted });
+  }
+
+  /** Removes what was mounted into \`target\`, with all its listeners. */
+  unmount(target: string | Element): void {
+    const container = this.resolve(target);
+    const inst = this.instances.get(container);
+    if (!inst) return;
+    inst.unbind?.();
+    this.removeRange(inst.start, inst.end, true, inst);
+    this.instances.delete(container);
+  }
+
+  /**
+   * Applies the patches a component's view diff computed. Without a target
+   * the patches belong to the application's only mount — there must be
+   * exactly one. Throws when there is nothing (or not exactly one) to apply
+   * them to.
+   */
+  update(target: string | Element | undefined, patches: Patch[]): void {
+    let inst: Instance | undefined;
+    if (target === undefined) {
+      if (this.instances.size !== 1) {
+        throw new Error(
+          \`pavlus/dom: an update without a target needs exactly one mount, found \${this.instances.size}\`,
+        );
+      }
+      inst = this.instances.values().next().value;
+    } else {
+      const el =
+        typeof target === "string" ? this.doc.querySelector(target) : target;
+      inst = el ? this.instances.get(el) : undefined;
+    }
+    if (!inst)
+      throw new Error(\`pavlus/dom: nothing mounted at "\${String(target)}"\`);
+    this.apply(patches, inst);
+  }
+
+  /** Focuses the first element matching \`target\`. */
+  focus(target: string | Element): void {
+    this.elementAt(target)?.focus();
+  }
+
+  /** Removes focus from the first element matching \`target\`. */
+  blur(target: string | Element): void {
+    this.elementAt(target)?.blur();
+  }
+
+  stats(): DomStats {
+    let nodes = 0;
+    for (const i of this.instances.values()) nodes += i.nodes.size;
+    return {
+      mounts: this.instances.size,
+      nodes,
+      listeners: this.listenerCount,
+    };
+  }
+
+  /* -------------------------------------------------------- plugin surface */
+
+  init(ctx: PluginContext<any>) {
+    this.ctx = ctx;
+    // Firefox starts a drag only when it has data: give every drag some
+    if (!this.doc) return;
+    const dragstart = (e: Event): void => {
+      const t = e.target as Element | null;
+      const dt = (e as DragEvent).dataTransfer;
+      if (dt && t?.closest?.("[data-vb-drag]")) {
+        dt.setData("text/plain", "vb");
+        dt.effectAllowed = "copyMove";
+      }
+    };
+    this.doc.addEventListener("dragstart", dragstart);
+    this.offDragStart = () =>
+      this.doc.removeEventListener("dragstart", dragstart);
+    // a drag starts where the pointer went down, not where it first moved: a quick
+    // drag may have only a move at the far end
+    const down = (e: Event): void => {
+      const p = e as PointerEvent;
+      // a second finger is a pinch, not a press: no drag follows it
+      this.primaryDown = p.isPrimary !== false;
+      if (!this.primaryDown) return;
+      if (typeof p.clientX === "number")
+        this.pressed = { x: p.clientX, y: p.clientY };
+    };
+    this.doc.addEventListener("pointerdown", down, true);
+    this.offDown = () =>
+      this.doc.removeEventListener("pointerdown", down, true);
+  }
+
+  handle(effect: DomEffect, ctx: PluginContext<any>) {
+    switch (effect.type) {
+      case "mount":
+        return this.mount(effect.target, effect.view, {
+          onMounted: effect.onMounted,
+          ctx,
+          followState: effect.followState,
+        });
+      case "unmount":
+        return this.unmount(effect.target);
+      case "update":
+        return this.update(effect.target, effect.patches);
+      case "focus":
+        return this.focus(effect.target);
+      case "blur":
+        return this.blur(effect.target);
+      case "watch":
+        return this.watchEffect(effect, ctx);
+      case "wheel":
+        return this.wheelEffect(effect, ctx);
+      case "drag":
+        return this.dragEffect(effect, ctx);
+    }
+  }
+
+  dispose() {
+    for (const c of [...this.instances.keys()]) this.unmount(c);
+    this.offDragStart?.();
+    this.offDown?.();
+    this.resources.dispose();
+    this.offPointer?.();
+    this.cancelPointer = undefined;
+    this.ctx = undefined;
+  }
+
+  /**
+   * Repaints the mounts that asked for it (\`followState\`): a view that has
+   * no component painting it — the root of an app whose component sets
+   * \`updateDomOnStateChange\`, typically a direct view without a \`diff\`.
+   * The patches come from the view's own \`diff\` of what it was last painted
+   * with against the new state, addressed to the mount's own nodes.
+   */
+  onState(next: unknown): void {
+    for (const inst of [...this.instances.values()]) {
+      if (!inst.follow) continue;
+      if (typeof inst.view.diff !== "function") continue; // a direct view
+      this.apply(inst.view.diff(inst.state, next), inst);
+      inst.state = next;
+    }
+  }
+
+  /* --------------------------------------------------------------- sensors */
+
+  /** Replies the size of an element now and each time it changes. */
+  private watchEffect(
+    effect: Extract<DomEffect, { type: "watch" }>,
+    ctx: PluginContext<any>,
+  ): void {
+    // one watcher per selector: asking again replaces it
+    this.resources.remove(ctx, "watch:" + effect.selector);
+    const el = this.doc.querySelector(effect.selector);
+    const win = this.doc.defaultView;
+    if (!el || !win) return;
+    let last = "";
+    const tell = (): void => {
+      const r = el.getBoundingClientRect();
+      const size = { w: Math.round(r.width), h: Math.round(r.height) };
+      const key = \`\${size.w}x\${size.h}\`;
+      if (key === last || size.w === 0 || size.h === 0) return;
+      last = key;
+      ctx.dispatch({ id: effect.onSuccess, payload: size });
+    };
+    tell();
+    // the box changes when the element does, and when the window does
+    win.addEventListener("resize", tell);
+    const RO = (win as unknown as { ResizeObserver?: typeof ResizeObserver })
+      .ResizeObserver;
+    const ro = RO ? new RO(tell) : undefined;
+    ro?.observe(el);
+    this.resources.set(ctx, "watch:" + effect.selector, () => {
+      win.removeEventListener("resize", tell);
+      ro?.disconnect();
+    });
+  }
+
+  /** The wheel (and a two-finger pinch) over an element, as messages. */
+  private wheelEffect(
+    effect: Extract<DomEffect, { type: "wheel" }>,
+    ctx: PluginContext<any>,
+  ): void {
+    this.resources.remove(ctx, "wheel");
+    const doc = this.doc;
+    if (!doc) return;
+    const fn = (e: Event): void => {
+      const w = e as WheelEvent;
+      const el = (w.target as Element | null)?.closest?.(effect.selector);
+      if (!el) return;
+      // the page does not scroll (or zoom) for a wheel over the element
+      w.preventDefault();
+      const r = el.getBoundingClientRect();
+      ctx.dispatch({
+        id: effect.onSuccess,
+        payload: {
+          dx: w.deltaX,
+          dy: w.deltaY,
+          x: w.clientX - r.left,
+          y: w.clientY - r.top,
+          w: r.width,
+          h: r.height,
+          zoom: w.shiftKey || w.ctrlKey || w.metaKey,
+        },
+      });
+    };
+    doc.addEventListener("wheel", fn, { passive: false, capture: true });
+    // two fingers on the element are a pinch: the same message, as a wheel that
+    // zooms in by the ratio of the distances (\`dy\` of a wheel is -ln(ratio) / 0.0018)
+    let gap = 0;
+    let mid: { x: number; y: number } | undefined;
+    const middle = (t: TouchList): { x: number; y: number } => ({
+      x: (t[0].clientX + t[1].clientX) / 2,
+      y: (t[0].clientY + t[1].clientY) / 2,
+    });
+    const spread = (t: TouchList): number =>
+      Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    const onStart = (e: Event): void => {
+      const t = (e as TouchEvent).touches;
+      gap = t.length === 2 ? spread(t) : 0;
+      mid = t.length === 2 ? middle(t) : undefined;
+      // the first finger was dragging something (the board): it is the pinch now
+      if (t.length === 2) this.cancelPointer?.();
+    };
+    const onTouch = (e: Event): void => {
+      const t = (e as TouchEvent).touches;
+      if (t.length !== 2) {
+        gap = 0;
+        mid = undefined;
+        return;
+      }
+      const el = (t[0].target as Element | null)?.closest?.(effect.selector);
+      if (!el) return;
+      e.preventDefault();
+      const now = spread(t);
+      const at = middle(t);
+      if (gap > 0 && now > 0) {
+        const r = el.getBoundingClientRect();
+        // zoom about where the fingers were; the fingers moving together carry the
+        // board with them (\`mx\`, \`my\`: how far the middle of them went)
+        ctx.dispatch({
+          id: effect.onSuccess,
+          payload: {
+            dy: -Math.log(now / gap) / 0.0018,
+            x: (mid ?? at).x - r.left,
+            y: (mid ?? at).y - r.top,
+            mx: at.x - (mid ?? at).x,
+            my: at.y - (mid ?? at).y,
+            w: r.width,
+            h: r.height,
+            zoom: true,
+          },
+        });
+      }
+      gap = now;
+      mid = at;
+    };
+    const onEnd = (e: Event): void => {
+      const t = (e as TouchEvent).touches;
+      gap = t.length === 2 ? spread(t) : 0;
+      mid = t.length === 2 ? middle(t) : undefined;
+    };
+    doc.addEventListener("touchstart", onStart, { passive: true });
+    doc.addEventListener("touchmove", onTouch, { passive: false });
+    doc.addEventListener("touchend", onEnd, { passive: true });
+    doc.addEventListener("touchcancel", onEnd, { passive: true });
+    this.resources.set(ctx, "wheel", () => {
+      doc.removeEventListener("wheel", fn, { capture: true });
+      doc.removeEventListener("touchstart", onStart);
+      doc.removeEventListener("touchmove", onTouch);
+      doc.removeEventListener("touchend", onEnd);
+      doc.removeEventListener("touchcancel", onEnd);
+    });
+  }
+
+  /** A drag that follows the pointer wherever it goes, off the element too. */
+  private dragEffect(
+    effect: Extract<DomEffect, { type: "drag" }>,
+    ctx: PluginContext<any>,
+  ): void {
+    // the press was a second finger's: the first one's drag goes on (or is cancelled)
+    if (!this.primaryDown) return;
+    this.offPointer?.();
+    const doc = this.doc;
+    const win = doc?.defaultView;
+    if (!doc || !win) return;
+    const send = (
+      at: { clientX: number; clientY: number },
+      done: boolean,
+      cancel = false,
+    ): void => {
+      const under = doc.elementFromPoint?.(at.clientX, at.clientY);
+      const over = under?.closest?.("[data-drop]")?.getAttribute("data-drop");
+      const box = effect.rel
+        ? doc.querySelector(effect.rel)?.getBoundingClientRect()
+        : undefined;
+      ctx.dispatch({
+        id: effect.onSuccess,
+        payload: {
+          x: at.clientX,
+          y: at.clientY,
+          done,
+          ...(cancel ? { cancel: true } : {}),
+          over: over ?? null,
+          ...(box
+            ? {
+                rx: at.clientX - box.left,
+                ry: at.clientY - box.top,
+                inside:
+                  at.clientX >= box.left &&
+                  at.clientX <= box.right &&
+                  at.clientY >= box.top &&
+                  at.clientY <= box.bottom,
+              }
+            : {}),
+        },
+      });
+    };
+    // a second finger (a pinch) is not the pointer that is followed
+    let last: { clientX: number; clientY: number } | undefined;
+    const move = (e: Event): void => {
+      if ((e as PointerEvent).isPrimary === false) return;
+      last = e as PointerEvent;
+      send(e as PointerEvent, false);
+    };
+    // the first sample is where the pointer went down, shaped like a
+    // move: a click without a move still says where it was
+    if (this.pressed) {
+      send({ clientX: this.pressed.x, clientY: this.pressed.y }, false);
+      last = { clientX: this.pressed.x, clientY: this.pressed.y };
+      this.pressed = undefined;
+    }
+    const stop = (e: Event): void => {
+      if ((e as PointerEvent).isPrimary === false) return;
+      // the browser took the gesture (a scroll): it did not end where the pointer is
+      send(e as PointerEvent, true, e.type === "pointercancel");
+      this.offPointer?.();
+      this.offPointer = undefined;
+      this.cancelPointer = undefined;
+    };
+    this.cancelPointer = () => {
+      if (last) send(last, true, true);
+      this.offPointer?.();
+      this.offPointer = undefined;
+      this.cancelPointer = undefined;
+    };
+    win.addEventListener("pointermove", move);
+    win.addEventListener("pointerup", stop);
+    win.addEventListener("pointercancel", stop);
+    const clear = () => {
+      ctx.signal?.removeEventListener("abort", clear);
+      if (this.offPointer === clear) {
+        this.offPointer = undefined;
+        this.cancelPointer = undefined;
+      }
+      win.removeEventListener("pointermove", move);
+      win.removeEventListener("pointerup", stop);
+      win.removeEventListener("pointercancel", stop);
+    };
+    this.offPointer = clear;
+    ctx.signal?.addEventListener("abort", clear, { once: true });
+  }
+
+  /* -------------------------------------------------------- DOM internals */
+
+  private resolve(t: string | Element): Element {
+    const el = typeof t === "string" ? this.doc.querySelector(t) : t;
+    if (!el) throw new Error(\`pavlus/dom: target "\${String(t)}" not found\`);
+    return el;
+  }
+
+  private elementAt(t: string | Element): HTMLElement | null {
+    return (
+      typeof t === "string" ? this.doc.querySelector(t) : t
+    ) as HTMLElement | null;
+  }
+
+  /** Live form state lives in properties; the attribute only seeds it. */
+  private static readonly PROPS = new Set(["value", "checked", "selected"]);
+
+  private static writeAttr(el: Element, name: string, value: string | null) {
+    if (value === null) el.removeAttribute(name);
+    else el.setAttribute(name, value);
+    if (DomPlugin.PROPS.has(name) && name in el) {
+      (el as unknown as Record<string, unknown>)[name] =
+        name === "value" ? (value ?? "") : value !== null;
+    }
+  }
+
+  private static snapshot(ev: Event): Message["event"] {
+    const t = ev.target as HTMLInputElement | null;
+    const info: NonNullable<Message["event"]> = { type: ev.type };
+    if (t && "value" in t && typeof t.value === "string") info.value = t.value;
+    if (t && "checked" in t && typeof t.checked === "boolean")
+      info.checked = t.checked;
+    if ("key" in ev) info.key = (ev as KeyboardEvent).key;
+    return info;
+  }
+
+  private setHandler(el: Element, event: string, msg: EventMsg): void {
+    let l = this.listening.get(el);
+    if (!l) this.listening.set(el, (l = { msgs: new Map(), fns: new Map() }));
+    l.msgs.set(event, msg);
+    if (l.fns.has(event)) return; // listener reads the latest message
+    const fn: EventListener = (ev) => {
+      const m = l!.msgs.get(event)!;
+      if (m.prevent) ev.preventDefault();
+      if (m.stop) ev.stopPropagation();
+      this.ctx?.dispatch({
+        id: m.id,
+        payload: m.payload,
+        event: DomPlugin.snapshot(ev),
+      });
+    };
+    l.fns.set(event, fn);
+    el.addEventListener(event, fn);
+    this.listenerCount++;
+  }
+
+  private register(v: VNode, node: Node, inst: Instance): void {
+    if (v.id !== undefined) {
+      inst.nodes.set(v.id, node);
+      this.ids.set(node, v.id);
+    }
+  }
+
+  private build(v: VNode, inst: Instance, ns: string | null = null): Node {
+    let node: Node;
+    if (v.t === "text") node = this.doc.createTextNode(v.text);
+    else if (v.t === "marker") node = this.doc.createComment("");
+    else {
+      const el = DomPlugin.create(this.doc, v.tag, ns);
+      const childNs = DomPlugin.childNs(v.tag, ns);
+      for (const [k, val] of Object.entries(v.attrs))
+        DomPlugin.writeAttr(el, k, val);
+      for (const [ev, msg] of Object.entries(v.events))
+        this.setHandler(el, ev, msg);
+      for (const c of v.children) el.appendChild(this.build(c, inst, childNs));
+      node = el;
+    }
+    this.register(v, node, inst);
+    return node;
+  }
+
+  private static readonly SVG_NS = "http://www.w3.org/2000/svg";
+  private static readonly MATH_NS = "http://www.w3.org/1998/Math/MathML";
+
+  /**
+   * An element for \`tag\` in (or under) the namespace \`ns\`: \`svg\` and \`math\`
+   * open their own namespace, an element below an \`svg\` belongs to it (an
+   * HTML \`createElement\` there would render but never work — gradients,
+   * transforms and friends silently do nothing).
+   */
+  private static create(
+    doc: Document,
+    tag: string,
+    ns: string | null,
+  ): Element {
+    if (tag === "svg") return doc.createElementNS(DomPlugin.SVG_NS, tag);
+    if (tag === "math") return doc.createElementNS(DomPlugin.MATH_NS, tag);
+    if (ns === DomPlugin.SVG_NS || ns === DomPlugin.MATH_NS)
+      return doc.createElementNS(ns, tag);
+    return doc.createElement(tag);
+  }
+
+  /** The namespace the children of \`tag\` under \`ns\` live in. */
+  private static childNs(tag: string, ns: string | null): string | null {
+    if (tag === "svg") return DomPlugin.SVG_NS;
+    if (tag === "math") return DomPlugin.MATH_NS;
+    if (tag === "foreignObject") return null; // HTML inside SVG
+    return ns;
+  }
+
+  /** The comments \`renderToString\` put around a server render, if any. */
+  private static serverRender(
+    container: Element,
+  ): { start: Comment; end: Comment } | null {
+    let start: Comment | null = null;
+    for (const n of container.childNodes) {
+      if (n.nodeType !== 8) continue;
+      const data = (n as Comment).data;
+      if (data === RENDER_START) start = n as Comment;
+      else if (data === RENDER_END && start)
+        return { start, end: n as Comment };
+    }
+    return null;
+  }
+
+  private mismatch(what: string): never {
+    throw new Mismatch(what);
+  }
+
+  /**
+   * Hydration: adopts the DOM \`node\` for \`v\` (listeners, ids; the markup is
+   * already there) and returns the sibling to continue with. The HTML parser
+   * merges adjacent text nodes and drops empty ones, so text is split or
+   * inserted as needed. Anything else that differs is a \`Mismatch\`.
+   *
+   * One tolerance: an element the view sees as childless may hold exactly a
+   * server render (\`<!--pavlus-->…<!--/pavlus-->\` filling it) — a parent
+   * renders its slots empty and the mounted child fills them, so the
+   * leftover markup is left for that mount to hydrate.
+   */
+  private adopt(
+    v: VNode,
+    node: Node | null,
+    parent: Node,
+    inst: Instance,
+  ): Node | null {
+    let adopted: Node;
+    if (v.t === "text") {
+      if (v.text === "") {
+        adopted = parent.insertBefore(this.doc.createTextNode(""), node);
+        this.register(v, adopted, inst);
+        return node;
+      }
+      if (!node || node.nodeType !== 3)
+        this.mismatch(\`expected text "\${v.text}"\`);
+      const text = node as Text;
+      if (text.data !== v.text) {
+        if (!text.data.startsWith(v.text))
+          this.mismatch(\`text "\${text.data}" is not "\${v.text}"\`);
+        text.splitText(v.text.length);
+      }
+      adopted = text;
+    } else if (v.t === "marker") {
+      if (!node || node.nodeType !== 8)
+        this.mismatch(\`expected a marker (\${v.id})\`);
+      adopted = node!;
+    } else {
+      if (!node || node.nodeType !== 1 || (node as Element).localName !== v.tag)
+        this.mismatch(\`expected <\${v.tag}>\`);
+      const el = node as Element;
+      for (const [ev, msg] of Object.entries(v.events))
+        this.setHandler(el, ev, msg);
+      let child: Node | null = el.firstChild;
+      for (const cv of v.children) child = this.adopt(cv, child, el, inst);
+      if (child && v.children.length === 0 && this.slotRender(el, child))
+        child = null;
+      if (child) this.mismatch(\`extra content in <\${v.tag}>\`);
+      adopted = el;
+    }
+    this.register(v, adopted, inst);
+    return adopted.nextSibling;
+  }
+
+  /**
+   * True when \`from\` starts the only content of \`el\` and that content is
+   * exactly a server render: \`<!--pavlus-->…<!--/pavlus-->\` up to the end of
+   * the element.
+   */
+  private slotRender(el: Element, from: Node): boolean {
+    if (from.nodeType !== 8 || (from as Comment).data !== RENDER_START)
+      return false;
+    const last = el.lastChild;
+    return (
+      last !== from &&
+      last !== null &&
+      last.nodeType === 8 &&
+      (last as Comment).data === RENDER_END
+    );
+  }
+
+  /** Detaches listeners and forgets ids for a node and everything below it. */
+  private disposeTree(node: Node, inst: Instance): void {
+    const l = this.listening.get(node);
+    if (l) {
+      for (const [ev, fn] of l.fns) {
+        node.removeEventListener(ev, fn);
+        this.listenerCount--;
+      }
+      this.listening.delete(node);
+    }
+    const id = this.ids.get(node);
+    if (id !== undefined) {
+      inst.nodes.delete(id);
+      this.ids.delete(node);
+    }
+    node.childNodes.forEach((c) => this.disposeTree(c, inst));
+  }
+
+  private removeRange(
+    from: Node,
+    to: Node,
+    inclusive: boolean,
+    inst: Instance,
+  ): void {
+    let n: Node | null = inclusive ? from : from.nextSibling;
+    const stop = inclusive ? to.nextSibling : to;
+    while (n && n !== stop) {
+      const next: Node | null = n.nextSibling;
+      this.disposeTree(n, inst);
+      n.parentNode?.removeChild(n);
+      n = next;
+    }
+  }
+
+  private get(inst: Instance, id: string): Node {
+    const n = inst.nodes.get(id);
+    if (!n) throw new Error(\`pavlus/dom: unknown node id "\${id}"\`);
+    return n;
+  }
+
+  /** Applies patches a component computed, to the mount they belong to. */
+  private apply(patches: Patch[], inst: Instance): void {
+    for (const p of patches) {
+      switch (p.op) {
+        case "text":
+          this.get(inst, p.id).textContent = p.text;
+          break;
+        case "attr":
+          DomPlugin.writeAttr(this.get(inst, p.id) as Element, p.name, p.value);
+          break;
+        case "rmAttr":
+          DomPlugin.writeAttr(this.get(inst, p.id) as Element, p.name, null);
+          break;
+        case "handler":
+          this.setHandler(this.get(inst, p.id) as Element, p.event, p.msg);
+          break;
+        case "insert": {
+          const ref = this.get(inst, p.before);
+          const parent = ref.parentNode!;
+          // the DOM parent knows the namespace (an insert into a live <svg>
+          // must create SVG elements, whatever the patch says)
+          const ns =
+            parent.nodeType === 1
+              ? (parent as Element).namespaceURI
+              : undefined;
+          for (const v of p.nodes)
+            parent.insertBefore(this.build(v, inst, ns ?? null), ref);
+          break;
+        }
+        case "clear":
+          this.removeRange(
+            this.get(inst, p.from),
+            this.get(inst, p.to),
+            false,
+            inst,
+          );
+          break;
+        case "remove":
+          this.removeRange(
+            this.get(inst, p.from),
+            this.get(inst, p.to),
+            true,
+            inst,
+          );
+          break;
+        case "move": {
+          const from = this.get(inst, p.from);
+          const to = this.get(inst, p.to);
+          const ref = this.get(inst, p.before);
+          const parent = ref.parentNode!;
+          const range: Node[] = [];
+          for (let n: Node | null = from; n; n = n.nextSibling) {
+            range.push(n);
+            if (n === to) break;
+          }
+          for (const n of range) parent.insertBefore(n, ref);
+          break;
+        }
+      }
+    }
+  }
+}
+
+class Mismatch extends Error {}
+`,r=e=>JSON.stringify(e,null,2);function i(e,t){let n=/("(?:\\.|[^"\\])*"|\/\/.*|\b(?:return|if|else|function|const|let|export|import|from|case|switch|type|true|false|for|in|of|key|undefined)\b|\b\d+\b)/g;return e.split(`
+`).map((e,r)=>({number:r+1,focus:!!t?.test(e),tokens:e.split(n).map((e,t)=>({text:e,index:t,kind:t%2?e.startsWith(`"`)?`string`:e.startsWith(`//`)?`note`:/^\d/.test(e)?`number`:`word`:``})).filter(e=>e.text)}))}function a(e){let t=-1,n=0;for(;n<e.length;n++){let r=e[n];if(!(r<0)){if(r<t)break;t=r}}if(n===e.length)return null;let r=[],i=new Int32Array(e.length);for(let t=0;t<e.length;t++){let n=e[t];if(n<0)continue;let a=0,o=r.length;for(o&&e[r[o-1]]<n&&(a=o);a<o;){let t=Math.floor((a+o)/2);e[r[t]]<n?a=t+1:o=t}i[t]=a===0?-1:r[a-1],r[a]=t}let a=new Uint8Array(e.length);for(let e=r[r.length-1];e>=0;e=i[e])a[e]=1;return a}var o=e=>e.split(`/`).filter(Boolean);function s(e,t){if(t.name)return t.name;if(e===`*`)return`fallback`;let n=o(e).filter(e=>!e.startsWith(`:`)),r=n[n.length-1]??o(e).pop()?.slice(1);return r?r.replace(/[^\w$]/g,`_`):`index`}function c(e){if(!e||typeof e!=`object`)return null;let t=e;return{path:t.path??`/`,base:t.base??``,params:t.params??{},search:t.search??``,hash:t.hash??``}}function l(e,t){let n=o(t.path);if(e===`*`)return{params:{},route:{...t,params:{...t.params}}};let r=o(e);if(r.length===0)return n.length===0?{params:{},route:{...t}}:null;if(n.length<r.length)return null;let i={};for(let e=0;e<r.length;e++)if(r[e].startsWith(`:`))i[r[e].slice(1)]=decodeURIComponent(n[e]);else if(r[e]!==n[e])return null;let a=n.slice(r.length);return{params:i,route:{path:a.length?`/${a.join(`/`)}`:`/`,base:`${t.base}/${n.slice(0,r.length).join(`/`)}`,params:{...t.params,...i},search:t.search,hash:t.hash}}}function u(e,t){let n=null,r=-1;for(let[i,a]of Object.entries(e)){if(i===`*`)continue;let e=l(i,t),c=o(i).length;e&&c>r&&(n={pattern:i,name:s(i,a),spec:a,route:e.route},r=c)}if(!n&&e[`*`]){let r=l(`*`,t);n={pattern:`*`,name:s(`*`,e[`*`]),spec:e[`*`],route:r.route}}return n}var d=e=>typeof e==`object`&&!!e;function f(e){if(d(e))return typeof e.render==`function`?e:d(e.view)&&typeof e.view.render==`function`?e.view:void 0}function p(e,t){return e.select?e.select(t):e.component}var m=new WeakMap,h=(e,t)=>e===t||e!==null&&t!==null&&e.path===t.path&&e.base===t.base&&e.search===t.search&&e.hash===t.hash&&g(e.params,t.params),g=(e,t)=>{let n=Object.keys(e);return n.length===Object.keys(t).length&&n.every(n=>e[n]===t[n])};function _(e,t,n){let r=m.get(e);if(r&&r.state===t&&h(r.route,n))return r.out;let i=e.key===void 0?t:t?.[e.key],a={...d(i)?i:{},...e.props?.(t)??{},route:n};return m.set(e,{state:t,route:n,out:a}),a}function v(e,t){let n=d(e)?e.routing:void 0;if(!n)throw Error("pavlus: +outlet needs a component with a `routing` table; mount the component, not only its view");let r=c(t?.route);if(!r)return null;let i=u(n,r);if(!i)return null;let a=p(i.spec,t),o=i.spec.view??f(a);if(!o)throw Error(`pavlus: routing entry "${i.pattern}" has neither a view nor a component with one`);return{name:i.name,view:o,component:a,state:_(i.spec,t,i.route)}}function y(e,t,n){if(!d(e))return;let{children:r,routing:i}=e,a=r?.[t]??Object.entries(i??{}).find(([e,n])=>s(e,n)===t)?.[1];return a?p(a,n):void 0}var b=t({asView:()=>E,checkListKey:()=>D,childEnv:()=>y,diffKeyedList:()=>k,joinClasses:()=>C,resolveOutlet:()=>v,sameValues:()=>T,setAttr:()=>w,toAttr:()=>S,toText:()=>x});function x(e){return e==null||e===!1?``:String(e)}function S(e){return e==null||e===!1?null:e===!0?``:String(e)}function C(e){let t=e.filter(Boolean).join(` `);return t===``?null:t}function w(e,t,n){n!==null&&(e[t]=n)}function T(e,t){return e===t||Array.isArray(e)&&Array.isArray(t)&&e.length===t.length&&e.every((e,n)=>e===t[n])}function E(e){if(e==null)return null;let t=e.view??e;if(typeof t.render!=`function`)throw Error(`pavlus: +{...} needs a view or a component with a view`);return t}function D(e,t,n,r){let i=e.get(t);if(i!==void 0){let e=r===void 0?``:` at line ${r}`;throw Error(`pavlus: duplicate key ${t}${e} (positions ${i+1} and ${n+1})`)}e.set(t,n)}function O(e,t){let n=new Map;for(let r=0;r<e.length;r++)D(n,e[r],r,t);return n}function k(e,t,n,r,i,o){let s=O(e,o);if(T(e,t)){for(let e=0;e<t.length;e++)i.common(e,e);return}let c=O(t,o);for(let t of e)c.has(t)||i.remove(t);let l=Int32Array.from(t,e=>s.get(e)??-1),u=a(l);for(let e=t.length-1;e>=0;e--){if(l[e]>=0&&(!u||u[e]))continue;let a=e+1<t.length?n(t[e+1]):r;l[e]<0?i.insert(e,a):i.move(t[e],a)}l.forEach((e,t)=>{e>=0&&i.common(e,t)})}var A=`pavlus`,j=`/pavlus`,M=new Set([`area`,`base`,`br`,`col`,`embed`,`hr`,`img`,`input`,`link`,`meta`,`source`,`track`,`wbr`]),N=e=>e.replace(/&/g,`&amp;`).replace(/</g,`&lt;`).replace(/>/g,`&gt;`),P=e=>encodeURIComponent(e).replaceAll(`-`,`%2D`);function ee(e,t={}){let n=``;for(let r of e)if(r.t===`text`)n+=t.live&&r.id!=null?`<!--p:${P(r.id)}-->${N(r.text)}<!--/-->`:N(r.text);else if(r.t===`marker`)t.live?n+=`<!--p:${P(r.id)}-->`:t.markers&&(n+=`<!--${r.id}-->`);else{n+=`<${r.tag}`;let e=r.attrs;if(t.live){e={...e},r.tag===`form`&&r.events.submit&&(e.method??=`post`),r.id!=null&&(e[`data-pv`]=r.id);for(let[t,n]of Object.entries(r.events))e[`data-pv-`+t]=JSON.stringify([n.id,n.payload])}for(let[t,r]of Object.entries(e))n+=` ${t}="${N(r).replace(/"/g,`&quot;`)}"`;n+=`>`,M.has(r.tag)||(n+=ee(r.children,t)+`</${r.tag}>`)}return n}function te(e,t){let n=0,r=``;for(let i=t;i<e.length;i++){let t=e[i];if(r)t===`\\`?i++:t===r&&(r=``);else if(t===`"`)r=t;else if(t===`(`)n++;else if(t===`)`&&--n===0)return i+1}return-1}function ne(e,t,n){if(n!==`diff`)return e;let r=e.trim();if(!r||r.startsWith(`//`)||r.startsWith(`/**`))return e;if(r.startsWith(`function diff(`))return`${e} __rec.enter(prev, next);`;if(r===`const patches = [];`)return`const patches = __rec.patches();`;if(r===`return patches;`)return`return __rec.leave(patches);`;if(r===`if (prev === next) return patches;`)return`if (__rec.test(${t}, prev === next)) return __rec.leave(patches);`;let i=/^(\} else )?if \(/.exec(r);if(i){let e=i[0].length-1,n=te(r,e);return`${r.slice(0,e)}(__rec.test(${t}, ${r.slice(e+1,n-1)}))${r.slice(n)}`}if(r===`} else {`)return`${r} __rec.line(${t});`;let a=/^const ([\w$]+) = (.*);$/.exec(r);if(a)return`const ${a[1]} = __rec.value(${t}, ${JSON.stringify(a[1])}, (${a[2]}));`;let o=/^(?:remove|move|insert|common)\([^)]*\) \{/.exec(r);return o?`${o[0]} __rec.line(${t});${r.slice(o[0].length)}`:/^(?:const |patches\.push\(|diffKeyedList\(|for \(|setAttr\(|[\w$]+\.push\()/.test(r)?`__rec.line(${t}); ${r}`:e}function F(e,t){try{return Function(...e,t)}catch(n){if(n instanceof SyntaxError||typeof document>`u`)throw n;let r=`__pavlusUnit`,i=document.createElement(`script`);i.textContent=`window.${r} = function (${e.join(`, `)}) {\n${t}\n}`,document.head.append(i),i.remove();let a=window[r];if(!a)throw n;return a}}var re=e=>e===void 0||typeof e==`function`?e:structuredClone(e);function ie(e){let t=[],n=!1,r=new Set,i=e=>{n&&t.push(e)},a=e=>{let t=0,n=[];return{enter(r,a){n.push(t),i({k:`enter`,unit:e,prev:r,next:a})},leave(r){return t=n.pop()??0,i({k:`leave`,unit:e}),[...r]},line(n){t=n,i({k:`line`,unit:e,i:n})},value(n,r,a){return t=n,i({k:`value`,unit:e,i:n,name:r,value:ae(a)}),a},test(n,r){return t=n,i({k:`test`,unit:e,i:n,ok:!!r}),r},patches(){let n=[];return n.push=(...a)=>{for(let o of a)r.has(o)||i({k:`patch`,unit:e,i:t,patch:o}),r.add(o),Array.prototype.push.call(n,o);return n.length},n},list:(n,r,a,o,s,c)=>{let l=t;i({k:`list`,unit:e,i:l,prev:[...n],next:[...r]});let u=n.filter(e=>r.includes(e)),d=e=>r.find(t=>a(t)===e)??null,f=(e,t)=>{u=u.filter(t=>t!==e);let n=t===null?u.length:u.indexOf(t);u.splice(n,0,e)},p=n.filter(e=>!r.includes(e)),m=(t,r,a)=>{i({k:`op`,unit:e,i:l,op:t,key:r,before:a,order:p.length===0?[...u]:n.filter(e=>u.includes(e)||p.includes(e))})};k(n,r,a,o,{remove(e){p=p.filter(t=>t!==e),m(`remove`,e,null),s.remove(e)},insert(e,t){f(r[e],d(t)),m(`insert`,r[e],d(t)),s.insert(e,t)},move(e,t){f(e,d(t)),m(`move`,e,d(t)),s.move(e,t)},common(e,t){m(`common`,r[t],null),s.common(e,t)}},c)}}},o=[];e.forEach((e,t)=>{let n=a(t),r={...b,diffKeyedList:n.list,__rec:n};for(let[t,n]of Object.entries(e.children))r[t]=o[n];let i=Object.keys(r),s=e.code.map(e=>ne(e.text,e.i,e.fn)).join(`
+`);o.push(F(i,`${s}\nreturn { render, diff, meta };`)(...i.map(e=>r[e])))});let s=o[o.length-1];return{render:(e,...t)=>s.render(e,...t),diff(e,i){t.length=0,r.clear(),n=!0;try{return{patches:s.diff(e,i),hits:re(t)}}finally{n=!1}}}}function ae(e){return typeof e==`function`?void 0:e}function I(e,t){switch(e.k){case`lit`:return;case`id`:t.add(e.name);return;case`member`:I(e.obj,t);return;case`index`:I(e.obj,t),I(e.index,t);return}}function L(e,t){for(let n of e??[])typeof n!=`string`&&I(n,t)}var oe=new WeakMap;function R(e){let t=oe.get(e);if(t)return t;let n=new Set;switch(e.type){case`text`:L(e.parts,n);break;case`element`:e.attrs.forEach(e=>L(e.value,n)),e.toggles.forEach(e=>I(e.test,n)),e.events.forEach(e=>e.args.forEach(e=>I(e,n))),se(e.children).forEach(e=>n.add(e));break;case`if`:for(let t of e.branches)t.test&&I(t.test,n),se(t.children).forEach(e=>n.add(e));break;case`outlet`:n.add(``);break;case`embed`:e.dynamic&&I(e.dynamic,n),e.key&&I(e.key,n);for(let t of e.props)`spread`in t?I(t.spread,n):L(t.value,n);break;case`for`:{let t=se(e.children);e.key&&I(e.key,t),t.delete(e.item),e.index&&t.delete(e.index),t.forEach(e=>n.add(e)),I(e.of,n);break}}return oe.set(e,n),n}function se(e){let t=new Set;for(let n of e)R(n).forEach(e=>t.add(e));return t}var z=class extends Error{line;col;constructor(e,t,n){super(`${e} (line ${t}, col ${n})`),this.name=`TemplateError`,this.line=t,this.col=n}},ce=`=> === !== ?? ?. && || == != <= >= + - * / % < > ! ? : . , ( ) [ ]`.split(` `),le={true:{k:`lit`,value:!0},false:{k:`lit`,value:!1},null:{k:`lit`,value:null},undefined:{k:`lit`,value:void 0}},ue={n:`
+`,t:`	`,r:`\r`},de=`compute it in component code (framework/docs/philosophy.md)`,fe=new Set([`+`,`-`,`*`,`/`,`%`,`==`,`!=`,`===`,`!==`,`<`,`>`,`<=`,`>=`,`&&`,`||`]);function pe(e,t){let n=[],r=(e,n)=>new z(e,t.line,t.col+n),i=0;for(;i<e.length;){let t=e[i];if(/\s/.test(t)){i++;continue}if(/[0-9]/.test(t)||t===`.`&&/[0-9]/.test(e[i+1]??``)){let t=/^(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/i.exec(e.slice(i));n.push({t:`num`,v:Number(t[0]),pos:i}),i+=t[0].length;continue}if(t===`"`||t===`'`){let a=``,o=i+1;for(;;){if(o>=e.length)throw r(`Unterminated string`,i);let n=e[o];if(n===`\\`){let t=e[o+1]??``;a+=ue[t]??t,o+=2}else if(n===t){o++;break}else a+=n,o++}n.push({t:`str`,v:a,pos:i}),i=o;continue}if(/[A-Za-z_$]/.test(t)){let t=/^[\w$]+/.exec(e.slice(i));n.push({t:`id`,v:t[0],pos:i}),i+=t[0].length;continue}let a=ce.find(t=>e.startsWith(t,i));if(!a)throw r(`Unexpected character "${t}"`,i);n.push({t:`p`,v:a,pos:i}),i+=a.length}return n.push({t:`eof`,v:``,pos:e.length}),n}function me(e){return e===`=>`?`an arrow function`:e===`?.`?`optional chaining`:e===`??`?`the nullish operator`:e===`?`||e===`:`?`a ternary`:e===`!`?`negation (!)`:e===`(`||e===`)`?`a call (or parentheses)`:e===`[`?`an array literal`:fe.has(e)?`the "${e}" operator`:`"${e}"`}var he=class{i=0;toks;at;constructor(e,t){this.toks=e,this.at=t}err(e,t){return new z(e,this.at.line,this.at.col+t.pos)}peek(){return this.toks[this.i]}isP(e){let t=this.peek();return t.t===`p`&&t.v===e}refuse(){let e=this.peek();throw e.t===`p`?this.err(`${me(e.v)} is not allowed in a template expression — ${de}`,e):this.err(e.t===`eof`?`Unexpected end of expression`:`Unexpected "${e.v}"`,e)}parseAll(){let e=this.expr();return this.peek().t!==`eof`&&this.refuse(),e}expr(){let e=this.peek();if(e.t===`num`||e.t===`str`)return this.i++,{k:`lit`,value:e.v};if(e.t===`id`){this.i++;let t=le[e.v];if(t)return t;let n={k:`id`,name:e.v};for(;;)if(this.isP(`.`)){this.i++;let e=this.peek();e.t!==`id`&&this.refuse(),this.i++,n={k:`member`,obj:n,prop:e.v}}else if(this.isP(`[`)){this.i++;let e=this.peek();e.t!==`num`&&e.t!==`str`&&this.refuse(),this.i++,this.isP(`]`)||this.refuse(),this.i++,n={k:`index`,obj:n,index:{k:`lit`,value:e.v}}}else return n}this.refuse()}};function B(e,t){if(!e.trim())throw new z(`Empty expression`,t.line,t.col);return new he(pe(e,t),t).parseAll()}function ge(e,t){let n=pe(e,t);new he(n,t);let r=``,i=n[0];if(!i||i.t!==`id`)throw new z("Event handler must be a message id like `save` or `remove(item)`",t.line,t.col);r=i.v;let a=1;for(;;){let e=n[a],t=n[a+1];if(e&&e.t===`p`&&e.v===`.`&&t&&t.t===`id`)r+=`.${t.v}`,a+=2;else break}let o=[],s=n[a];if(s&&s.t===`p`&&s.v===`(`){for(a++;;){let e=n[a];if(e&&e.t===`p`&&e.v===`)`)break;if(e&&e.t===`eof`)throw new z(`Unclosed ( in event arguments`,t.line,t.col+e.pos);let r=[],i=0;for(;a<n.length;a++){let e=n[a];if(e.t===`eof`||e.t===`p`&&i===0&&(e.v===`,`||e.v===`)`))break;e.t===`p`&&(e.v===`(`||e.v===`[`)&&i++,e.t===`p`&&(e.v===`)`||e.v===`]`)&&i--,r.push(e)}let s=r[r.length-1],c={t:`eof`,v:``,pos:s?s.pos+String(s.v).length:0},l=new he([...r,c],t);o.push(l.parseAll());let u=n[a];if(u&&u.t===`p`&&u.v===`,`)a++;else if(u&&u.t===`p`&&u.v===`)`)break;else throw new z(`Unclosed ( in event arguments`,t.line,t.col)}a++;let e=n[a];if(e&&e.t!==`eof`)throw new z(`Unexpected "${e.v}" after event arguments`,t.line,t.col+e.pos)}else{let e=n[a];if(e&&e.t!==`eof`)throw new z(`${me(String(e.v))} is not allowed in an event binding — ${de}`,t.line,t.col+e.pos)}return{msg:r,args:o}}var _e=new Set([`area`,`base`,`br`,`col`,`embed`,`hr`,`img`,`input`,`link`,`meta`,`source`,`track`,`wbr`]),ve=new Set([`String`,`Array`,`Map`,`Set`,`Error`]);function V(e,t){return{line:e.no,col:e.indent+t+1}}function ye(e){let t=0,n=``;for(let r=0;r<e.length;r++){let i=e[r];if(n)i===`\\`?r++:i===n&&(n=``);else if(t>0&&(i===`"`||i===`'`))n=i;else if(i===`(`||i===`{`)t++;else if(i===`)`||i===`}`)t--;else if(t===0&&i===`/`&&e[r+1]===`/`&&(r===0||/\s/.test(e[r-1])))return e.slice(0,r).trimEnd()}return e}function be(e,t,n){let r=0,i=``;for(let n=t;n<e.length;n++){let t=e[n];if(i)t===`\\`?n++:t===i&&(i=``);else if(t===`"`||t===`'`)i=t;else if(t===`{`)r++;else if(t===`}`&&--r===0)return n}let a=V(n,t);throw new z(`Unclosed {`,a.line,a.col)}function xe(e,t,n,r){let i=[],a=``;for(let r=0;r<e.length;r++){let o=e[r];if(o===`\\`&&(e[r+1]===`{`||e[r+1]===`}`))a+=e[++r];else if(o===`{`){let o=be(e,r,n);a&&i.push(a),a=``,i.push(B(e.slice(r+1,o),V(n,t+r+1))),r=o}else a+=o}return a&&i.push(a),Se(i,n,r),i}function Se(e,t,n){if(n)for(let r=0;r<e.length;r++){if(typeof e[r]==`string`)continue;let i=r+1;for(;i<e.length;){let t=e[i];if(typeof t!=`string`||t.trim())break;i++}if(i<e.length&&typeof e[i]!=`string`){n(`Two interpolations with no static text between them — compose the value in code and pass one field (framework/docs/philosophy.md)`,t.no);return}r=i-1}}function Ce(e,t){let n=t,r=0,i=``;for(;n<e.length;n++){let t=e[n];if(i)t===`\\`?n++:t===i&&(i=``);else if(t===`"`||t===`'`)i=t;else if(t===`(`||t===`[`||t===`{`)r++;else if(t===`)`||t===`]`||t===`}`){if(r===0)break;r--}else if(r===0&&(/\s/.test(t)||t===`,`))break}return n}function we(e,t,n,r){let i=[],a=t;for(;;){for(;a<e.length&&(/\s/.test(e[a])||e[a]===`,`);)a++;if(a>=e.length){let e=V(n,t-1);throw new z(`Unclosed (`,e.line,e.col)}if(e[a]===`)`)return{attrs:i,end:a+1};if(e.startsWith(`...`,a)){let t=V(n,a),r=Ce(e,a+3);i.push({name:`...`,value:[B(e.slice(a+3,r),V(n,a+3))],bare:!0,pos:t,spread:!0}),a=r;continue}let o=/^[@\w:.\-]+/.exec(e.slice(a));if(!o){let t=V(n,a);throw new z(`Unexpected "${e[a]}" in attributes`,t.line,t.col)}let s=o[0],c=V(n,a);if(a+=s.length,e[a]!==`=`)i.push({name:s,value:null,bare:!1,pos:c});else if(a++,s.startsWith(`@`)){let t=Ce(e,a);i.push({name:s,value:null,bare:!0,pos:c,raw:e.slice(a,t)}),a=t}else if(e[a]===`"`||e[a]===`'`){let t=e[a],o=a+1;for(;o<e.length&&e[o]!==t;)o+=e[o]===`\\`?2:1;if(o>=e.length){let e=V(n,a);throw new z(`Unterminated string`,e.line,e.col)}i.push({name:s,value:xe(e.slice(a+1,o),a+1,n,r),bare:!1,pos:c}),a=o+1}else if(e[a]===`{`){let t=be(e,a,n);i.push({name:s,value:[B(e.slice(a+1,t),V(n,a+1))],bare:!0,pos:c}),a=t+1}else{let t=Ce(e,a);i.push({name:s,value:[B(e.slice(a,t),V(n,a))],bare:!0,pos:c}),a=t}}}var Te=class{nid=0;warn;constructor(e){this.warn=e}element(e){let t=e.text,n=0,r=/^[A-Za-z][\w-]*/.exec(t),i=`div`;r&&(i=r[0],n=i.length);let a={type:`element`,nid:this.nid++,tag:i,classes:[],toggles:[],attrs:[],events:[],children:[],pos:V(e,0)};for(;;){let e=/^([.#])([\w-]+)/.exec(t.slice(n));if(!e)break;e[1]===`.`?a.classes.push(e[2]):a.attrs.push({name:`id`,value:[e[2]]}),n+=e[0].length}if(n===0){let n=V(e,0);throw new z(`Cannot parse line "${t}"`,n.line,n.col)}if(t[n]===`(`){let r=we(t,n+1,e,this.warn);for(let e of r.attrs)this.addAttr(a,e);n=r.end}let o=t.slice(n);if(o&&!/^\s/.test(o)){let t=V(e,n);throw new z(`Unexpected "${o[0]}"`,t.line,t.col)}let s=o.trim();if(s){let t=xe(s,n+(o.length-o.trimStart().length),e,this.warn);a.children.push({type:`text`,nid:this.nid++,line:e.no,parts:t})}return a}addAttr(e,t){if(t.spread)throw new z("`...spread` is only allowed in component props (+Name(...))",t.pos.line,t.pos.col);let n=()=>{if(t.value?.length!==1||typeof t.value[0]==`string`)throw new z(`"${t.name}" needs an expression value`,t.pos.line,t.pos.col);return t.value[0]};if(t.name.startsWith(`@`)){let[n,...r]=t.name.slice(1).split(`.`);if(!t.raw)throw new z("Event handler must be a message id like `save` or `remove(item)`",t.pos.line,t.pos.col);let{msg:i,args:a}=ge(t.raw,t.pos),o={name:n,msg:i,args:a,prevent:r.includes(`prevent`),stop:r.includes(`stop`)};e.events.push(o)}else if(t.name.startsWith(`class:`)){let r={name:t.name.slice(6),test:n()};e.toggles.push(r)}else{let n={name:t.name,value:t.value};e.attrs.push(n)}}embed(e,t){let n=e.text,r=(t,n)=>{let r=V(e,n);throw new z(t,r.line,r.col)},i=1,a=null,o=null,s=``;if(n[i]===`{`){let t=be(n,i,e);o=B(n.slice(i+1,t),V(e,i+1)),i=t+1}else{let e=/^[A-Za-z_$][\w$]*/.exec(n.slice(i));if(!e)return r(`Expected a component name or {expression} after +`,i);if(a=e[0],!t.has(a))return r(`"${a}" is not imported. Add \`import ${a} from "..."\` or use +{${a}} for a component that comes from the state`,i);s=a[0].toLowerCase()+a.slice(1),i+=a.length}if(n[i]===`#`){let e=/^#([A-Za-z_$][\w$]*)/.exec(n.slice(i));if(!e)return r(`Instance name must be an identifier`,i);s=e[1],i+=e[0].length}if(!s)return r(`A dynamic component needs an instance name: +{expr}#name(...)`,i);let c=[],l=null;if(n[i]===`(`){let t=we(n,i+1,e,this.warn);for(let e of t.attrs)if(e.spread)c.push({spread:e.value[0]});else if(!/^[A-Za-z_$][\w$]*$/.test(e.name))throw new z(`"${e.name}" is not a valid prop name`,e.pos.line,e.pos.col);else if(e.name===`key`){let t=e.value??[];if(t.length!==1||typeof t[0]==`string`)throw new z(`The embed's key must be one expression: key=user.id`,e.pos.line,e.pos.col);l=t[0]}else c.push({name:e.name,value:e.value});i=t.end}return n.slice(i).trim()?r(`Unexpected "${n.slice(i).trim()}" after component`,i):{type:`embed`,nid:this.nid++,component:a,dynamic:o,name:s,key:l,props:c,pos:V(e,0)}}text(e,t,n){return{type:`text`,nid:this.nid++,line:e.no,parts:xe(t,n,e,this.warn)}}};function Ee(e,t={}){let n=new Te(t.warn),r=[];e.split(/\r?\n/).forEach((e,t)=>{if(!e.trim())return;let n=t+1,i=e.length-e.trimStart().length;if(e.slice(0,i).includes(`	`))throw new z(`Tabs are not allowed, use spaces`,n,1);let a=e.trim();a.startsWith(`//`)||(a.startsWith(`|`)||(a=ye(a)),a&&r.push({no:n,indent:i,text:a}))});let i=[],a=[],o=new Set,s=[{indent:-1,childIndent:null,into:i}];for(let e of r){let t=/^import\s+([A-Za-z_$][\w$]*)\s+from\s+(?:"([^"]+)"|'([^']+)')$/.exec(e.text);if(t){let n=t=>{throw new z(t,e.no,e.indent+1)};(e.indent!==0||i.length>0)&&n("`import` lines must be at the top of the file"),(!/^[A-Z]/.test(t[1])||ve.has(t[1]))&&n(`"${t[1]}" cannot be used as a component name (start with a capital letter, not ${[...ve].join(`/`)})`),o.has(t[1])&&n(`"${t[1]}" is imported twice`),o.add(t[1]),a.push({local:t[1],from:t[2]??t[3]});continue}for(;s[s.length-1].indent>=e.indent;)s.pop();let r=s[s.length-1];if(r.into===null)throw new z(`This line cannot have children`,e.no,1);if(r.childIndent===null)r.childIndent=e.indent;else if(r.childIndent!==e.indent)throw new z(`Inconsistent indentation`,e.no,1);let c=e.text,l=null,u=null,d;if(d=/^if\s+(.+?):?$/.exec(c)){let t={type:`if`,nid:n.nid++,line:e.no,branches:[{test:B(d[1],V(e,c.indexOf(d[1]))),children:[]}]};l=t,u=t.branches[0].children}else if((d=/^else\s+if\s+(.+?):?$/.exec(c))||/^else:?$/.test(c)){let t=r.into[r.into.length-1];if(t?.type!==`if`||t.branches[t.branches.length-1].test===null)throw new z("`else` without matching `if`",e.no,e.indent+1);let n={test:d?B(d[1],V(e,c.lastIndexOf(d[1]))):null,children:[]};t.branches.push(n),u=n.children}else if(d=/^for\s+(\w+)(?:\s*,\s*(\w+))?\s+in\s+(.+?):?$/.exec(c)){let t=d[3],r=null,i=/^(.+?)\s+key\s+(.+)$/.exec(t);i&&(t=i[1],r=i[2]);let a={type:`for`,nid:n.nid++,line:e.no,item:d[1],index:d[2]??null,of:B(t,V(e,c.indexOf(t))),key:r===null?null:B(r,V(e,c.lastIndexOf(r))),children:[]};l=a,u=a.children}else if(c.startsWith(`|`)){let t=c.slice(c[1]===` `?2:1);l=n.text(e,t,c[1]===` `?2:1)}else if(c.startsWith(`{`))l=n.text(e,c,0);else if(/^\+outlet\b/.test(c)){if(c.trim()!==`+outlet`)throw new z("`+outlet` takes nothing after it",e.no,e.indent+8);l={type:`outlet`,nid:n.nid++,line:e.no}}else if(c.startsWith(`+`))l=n.embed(e,o);else{let t=n.element(e);l=t,u=_e.has(t.tag)?null:t.children}if(l){let e=r.into[r.into.length-1];l.type===`text`&&e?.type===`text`&&l.parts.unshift(`
+`),r.into.push(l)}s.push({indent:e.indent,childIndent:null,into:u})}return{imports:a,nodes:i}}var H=e=>JSON.stringify(e),U=e=>typeof e==`string`,W=e=>e.charAt(0).toUpperCase()+e.slice(1),G=e=>e.replace(/[^A-Za-z0-9$]+(.)?/g,(e,t)=>t?t.toUpperCase():``),De=e=>{let t=Object.entries(e).map(([e,t])=>`${H(e)}: ${H(t)}`);return t.length?`{ ${t.join(`, `)} }`:`{}`};function Oe(e){return e.type===`element`||e.type===`embed`?e.pos.line:e.line}function ke(e){switch(e.type){case`element`:return`<${e.tag}${e.classes.map(e=>`.${e}`).join(``)}>`;case`text`:return`text`;case`if`:return`if`;case`for`:return`for ${e.item}${e.index?`, ${e.index}`:``}`;case`embed`:return`+${e.component??`{...}`}#${e.name}`;case`outlet`:return`+outlet`}}function Ae(e){return e.value===null||e.value.every(U)}function je(e){let t=e.attrs.find(e=>e.name===`class`),n=e.toggles.length>0||t!==void 0&&!Ae(t),r={},i=[];for(let t of e.attrs)t.name!==`class`&&(Ae(t)?r[t.name]=t.value===null?``:t.value.join(``):i.push(t));if(!n){let n=[...e.classes,...t?.value??[]].join(` `).trim();n&&(r.class=n)}let a=e.events.filter(e=>e.args.length>0);return{staticAttrs:r,dynAttrs:i,classAttr:t,classDynamic:n,dynEvents:a,hasId:i.length>0||n||a.length>0}}var Me=Object.keys(b),Ne=`await.break.case.catch.class.const.continue.debugger.default.delete.do.else.enum.export.extends.false.finally.for.function.if.implements.import.in.instanceof.interface.let.new.null.package.private.protected.public.return.static.super.switch.this.throw.true.try.typeof.undefined.var.void.while.with.yield.arguments.eval.Array.Error.Map.Object.Set.String`.split(`.`),Pe=[`state`,`prev`,`next`,`nodes`,`patches`,`meta`,`render`,`diff`,`idSuffix`,`messagePrefix`,`key`,`index`,`beforeId`,`prevIndex`,`nextIndex`],Fe=class{lines=[];depth;constructor(e=0){this.depth=e}line(e){this.lines.push(e===``?``:`  `.repeat(this.depth)+e)}raw(e){this.lines.push(...e)}indent(e){this.depth++,e(),this.depth--}block(e,t,n=`}`){this.line(`${e} {`),this.indent(t),this.line(n)}chain(e){e.forEach((e,t)=>{let n=e.test===null?`{`:`if (${e.test}) {`;this.line(t===0?n:`} else ${n}`),this.indent(e.body)}),this.line(`}`)}call(e,t,n){let r=`${e}${t.join(`, `)}${n}`;if(r.length+this.depth*2<=100)return this.line(r);this.line(e),this.indent(()=>t.forEach(e=>this.line(`${e},`))),this.line(n)}entries(e,t,n){this.line(e),this.indent(()=>t.forEach(e=>this.line(`${e},`))),this.line(n)}},Ie=class{w=new Fe;scopes;helpers=new Set;constructor(e){this.scopes=[new Set([...Ne,...Me,...Pe,`env`,...e.imports.map(e=>e.local)])]}name(e){let t=e.replace(/[^\w$]/g,`_`);/^[A-Za-z_$]/.test(t)||(t=`_${t}`);let n=e=>this.scopes.some(t=>t.has(e)),r=t;for(let e=2;n(r);e++)r=`${t}${e}`;return this.scopes[this.scopes.length-1].add(r),r}scoped(e){this.scopes.push(new Set);try{return e()}finally{this.scopes.pop()}}h(e){return this.helpers.add(e),e}capture(e,t){let n=this.w;this.w=new Fe(n.depth+e),t();let r=this.w.lines;return this.w=n,r}id(e,t,n){return`${n.suffix} + ${H(`${e}${t}`)}`}marker(e,t){this.w.line(`${e}.push({ t: "marker", id: ${t} });`)}bind(e,t,n,r,i){let a=new Map(e.scope);return a.set(t.item,n),t.index&&a.set(t.index,r),{...e,scope:a,suffix:i}}note(e,t=``){this.w.line(`// line ${Oe(e)}: ${ke(e)}${t}`)}},K=class extends Ie{expr(e,t,n){switch(e.k){case`lit`:return e.value===void 0?`undefined`:H(e.value);case`id`:{let r=t.scope.get(e.name);return r?r[n]:`${t.roots[n]}.${e.name}`}case`member`:return`(${this.expr(e.obj,t,n)})?.${e.prop}`;case`index`:return`(${this.expr(e.obj,t,n)})?.[${this.expr(e.index,t,n)}]`}}parts(e,t,n){if(e.every(U))return H(e.join(``));let r=e.map(e=>U(e)?H(e):`${this.h(`toText`)}(${this.expr(e,t,n)})`);return U(e[0])||r.unshift(`""`),r.join(` + `)}attrValue(e,t,n){return e.value===null?`""`:e.value.every(U)?H(e.value.join(``)):e.value.length===1?`${this.h(`toAttr`)}(${this.expr(e.value[0],t,n)})`:this.parts(e.value,t,n)}classValue(e,t,n,r){let i=[];e.classes.length&&i.push(H(e.classes.join(` `)));for(let t of e.toggles)i.push(`(${this.expr(t.test,n,r)} ? ${H(t.name)} : "")`);return t.classAttr&&i.push(this.attrValue(t.classAttr,n,r)),`${this.h(`joinClasses`)}([${i.join(`, `)}])`}payload(e,t,n){return e.args.length===0?`undefined`:e.args.length===1?this.expr(e.args[0],t,n):`[${e.args.map(e=>this.expr(e,t,n)).join(`, `)}]`}eventMsg(e,t,n){let r=`${e.prevent?`, prevent: true`:``}${e.stop?`, stop: true`:``}`;return`{ id: ${n.prefix} + ${H(e.msg)}, payload: ${t}${r} }`}propsJs(e,t,n){let r=e.props.map(e=>{if(`spread`in e)return`...(${this.expr(e.spread,t,n)})`;let r=e.value,i=r===null?`true`:r.length===1&&!U(r[0])?this.expr(r[0],t,n):this.parts(r,t,n);return`${H(e.name)}: ${i}`});return r.length?`{ ${r.join(`, `)} }`:`{}`}childSuffix(e,t){return`${t.suffix} + ${H(`/${e.nid}`)}`}childPrefix(e,t){let n=`${t.prefix} + ${H(`${e.name}.`)}`;return e.key?`${n} + String(${this.expr(e.key,t,`next`)}) + "."`:n}childEnvJs(e,t){return e.component?`${this.h(`childEnv`)}(env, ${H(e.name)}, ${t.roots.next})`:this.expr(e.dynamic,t,`next`)}outletArgs(e,t,n){return[`${e}.state`,`${n.suffix} + ${H(`/${t.nid}`)}`,`${n.prefix} + ${e}.name + "."`,`${e}.component`]}},Le=class extends K{renderNodes(e,t,n){for(let r of e)this.renderNode(r,t,n)}renderNode(e,t,n){switch(e.type){case`text`:{let r=e.parts.some(e=>!U(e))?`id: ${this.id(e.nid,``,t)}, `:``;this.w.line(`${n}.push({ t: "text", ${r}text: ${this.parts(e.parts,t,`next`)} });`);return}case`element`:return this.renderElement(e,t,n);case`if`:return this.renderIf(e,t,n);case`for`:return this.renderFor(e,t,n);case`embed`:return this.renderEmbed(e,t,n);case`outlet`:return this.renderOutlet(e,t,n)}}renderElement(e,t,n){let r=je(e),i=G(e.tag),a=this.name(`${i}Children`),o=this.name(`${i}Attrs`);this.note(e),this.w.line(`const ${a} = [];`),this.renderNodes(e.children,t,a),this.w.line(`const ${o} = ${De(r.staticAttrs)};`);for(let e of r.dynAttrs)this.w.call(`${this.h(`setAttr`)}(${o}, ${H(e.name)}, `,[this.attrValue(e,t,`next`)],`);`);r.classDynamic&&this.w.call(`${this.h(`setAttr`)}(${o}, "class", `,[this.classValue(e,r,t,`next`)],`);`);let s=`{}`;e.events.length&&(s=this.name(`${i}Events`),this.w.entries(`const ${s} = {`,e.events.map(e=>`${H(e.name)}: ${this.eventMsg(e,this.payload(e,t,`next`),t)}`),`};`)),this.w.entries(`${n}.push({`,[`t: "el"`,...r.hasId?[`id: ${this.id(e.nid,``,t)}`]:[],`tag: ${H(e.tag)}`,`attrs: ${o}`,`events: ${s}`,`children: ${a}`],`});`)}renderIf(e,t,n){this.note(e),this.marker(n,this.id(e.nid,`s`,t)),this.w.chain(e.branches.map(e=>({test:e.test?this.expr(e.test,t,`next`):null,body:()=>this.scoped(()=>this.renderNodes(e.children,t,n))}))),this.marker(n,this.id(e.nid,`e`,t))}renderFor(e,t,n){let r=this.name(`${e.item}List`);this.note(e),this.marker(n,this.id(e.nid,`s`,t)),this.w.line(`const ${r} = (${this.expr(e.of,t,`next`)}) || [];`);let i=e.key?this.name(`${e.item}Keys`):null;i&&this.w.line(`const ${i} = new Map();`),this.scoped(()=>{let a=this.name(e.index??`${e.item}Index`),o=this.name(e.item),s=this.name(`${e.item}Key`),c=this.name(`${e.item}Suffix`),l=this.bind(t,e,{prev:o,next:o},{prev:a,next:a},c);this.w.block(`for (let ${a} = 0; ${a} < ${r}.length; ${a}++)`,()=>{this.w.line(`const ${o} = ${r}[${a}];`),this.w.line(`const ${s} = String(${e.key?this.expr(e.key,l,`next`):a});`),i&&this.w.line(`${this.h(`checkListKey`)}(${i}, ${s}, ${a}, ${e.line});`),this.w.line(`const ${c} = ${t.suffix} + "#" + ${s};`),this.marker(n,`${c} + ${H(`${e.nid}[`)}`),this.renderNodes(e.children,l,n),this.marker(n,`${c} + ${H(`${e.nid}]`)}`)})}),this.marker(n,this.id(e.nid,`e`,t))}renderEmbed(e,t,n){let r=r=>this.w.call(`${n}.push(...${r}.render(`,[this.propsJs(e,t,`next`),this.childSuffix(e,t),this.childPrefix(e,t),this.childEnvJs(e,t)],`));`);this.note(e);let i=e.key!==null;if(e.component&&i){this.marker(n,this.id(e.nid,`s`,t)),r(e.component),this.marker(n,this.id(e.nid,`e`,t));return}if(e.component)return r(e.component);let a=this.name(`${e.name}View`);this.marker(n,this.id(e.nid,`s`,t)),this.w.line(`const ${a} = ${this.h(`asView`)}(${this.expr(e.dynamic,t,`next`)});`),this.w.block(`if (${a})`,()=>r(a)),this.marker(n,this.id(e.nid,`e`,t))}renderOutlet(e,t,n){let r=this.name(`outlet`);this.note(e),this.marker(n,this.id(e.nid,`s`,t)),this.w.line(`const ${r} = ${this.h(`resolveOutlet`)}(env, ${t.roots.next});`),this.w.block(`if (${r})`,()=>{this.w.call(`${n}.push(...${r}.view.render(`,this.outletArgs(r,e,t),`));`)}),this.marker(n,this.id(e.nid,`e`,t))}},Re=class extends Le{diffEmbed(e,t){let n=this.childSuffix(e,t),r=this.childPrefix(e,t),i=this.propsJs(e,t,`prev`),a=this.propsJs(e,t,`next`),o=this.childEnvJs(e,t),s=null;if(e.key){let n=this.name(`prev${W(e.name)}Key`),r=this.name(`next${W(e.name)}Key`);this.w.line(`const ${n} = String(${this.expr(e.key,t,`prev`)});`),this.w.line(`const ${r} = String(${this.expr(e.key,t,`next`)});`),s=`${n} !== ${r}`}let c=this.id(e.nid,`s`,t),l=this.id(e.nid,`e`,t);if(e.component){s?(this.w.block(`if (${s})`,()=>{this.w.line(`patches.push({ op: "clear", from: ${c}, to: ${l} });`),this.w.call(`patches.push({ op: "insert", before: ${l}, nodes: ${e.component}.render(`,[a,n,r,o],`) });`)}),this.w.line(`else {`),this.w.indent(()=>{this.w.call(`patches.push(...${e.component}.diff(`,[i,a,n,r,o],`));`)}),this.w.line(`}`)):this.w.call(`patches.push(...${e.component}.diff(`,[i,a,n,r,o],`));`);return}let u=this.name(`prev${W(e.name)}View`),d=this.name(`next${W(e.name)}View`);this.w.line(`const ${u} = ${this.h(`asView`)}(${this.expr(e.dynamic,t,`prev`)});`),this.w.line(`const ${d} = ${this.h(`asView`)}(${this.expr(e.dynamic,t,`next`)});`);let f=s?`${u} !== ${d} || ${s}`:`${u} !== ${d}`;this.w.line(`if (${f}) {`),this.w.indent(()=>{this.w.line(`// another view (or key) means another instance: replace, never diff across`),this.w.line(`if (${u}) patches.push({ op: "clear", from: ${c}, to: ${l} });`),this.w.block(`if (${d})`,()=>{this.w.call(`patches.push({ op: "insert", before: ${l}, nodes: ${d}.render(`,[a,n,r,o],`) });`)})}),this.w.line(`} else if (${d}) {`),this.w.indent(()=>{this.w.call(`patches.push(...${d}.diff(`,[i,a,n,r,o],`));`)}),this.w.line(`}`)}diffOutlet(e,t){let n=this.name(`prevOutlet`),r=this.name(`nextOutlet`),i=this.id(e.nid,`s`,t),a=this.id(e.nid,`e`,t),o=this.h(`resolveOutlet`);this.w.line(`const ${n} = ${o}(env, ${t.roots.prev});`),this.w.line(`const ${r} = ${o}(env, ${t.roots.next});`),this.w.line(`if (${n}?.view !== ${r}?.view || ${n}?.name !== ${r}?.name) {`),this.w.indent(()=>{this.w.line(`// another page: replace what is between the markers`),this.w.line(`if (${n}) patches.push({ op: "clear", from: ${i}, to: ${a} });`),this.w.block(`if (${r})`,()=>{this.w.call(`patches.push({ op: "insert", before: ${a}, nodes: ${r}.view.render(`,this.outletArgs(r,e,t),`) });`)})}),this.w.line(`} else if (${r}) {`),this.w.indent(()=>{this.w.call(`patches.push(...${r}.view.diff(`,[`${n}.state`,...this.outletArgs(r,e,t)],`));`)}),this.w.line(`}`)}diffNodes(e,t,n){for(let r of e)this.diffNode(r,t,n)}changed(e,t){return e.has(``)?`true`:[...e].map(e=>{let n=t.scope.get(e);return n?`${n.prev} !== ${n.next}`:`${t.roots.prev}.${e} !== ${t.roots.next}.${e}`}).join(` || `)}diffNode(e,t,n){let r=R(e);if(r.size===0)return;let i=r.has(``),a=n!==null&&(i?n.has(``):n.size===r.size&&[...r].every(e=>n.has(e))),o=()=>this.capture(+!a,()=>{switch(e.type){case`text`:return this.diffText(e,t);case`element`:return this.diffElement(e,t,r);case`if`:return this.diffIf(e,t,r);case`for`:return this.diffFor(e,t);case`embed`:return this.diffEmbed(e,t);case`outlet`:return this.diffOutlet(e,t)}}),s=a?o():this.scoped(o);s.length&&(a?(this.note(e),this.w.raw(s)):(this.note(e,` (reads: ${i?`the route and the routed child`:[...r].join(`, `)})`),this.w.line(`if (${this.changed(r,t)}) {`),this.w.raw(s),this.w.line(`}`)))}diffText(e,t){let n=this.name(`prevText`),r=this.name(`nextText`);this.w.line(`const ${n} = ${this.parts(e.parts,t,`prev`)};`),this.w.line(`const ${r} = ${this.parts(e.parts,t,`next`)};`),this.w.line(`if (${n} !== ${r}) patches.push({ op: "text", id: ${this.id(e.nid,``,t)}, text: ${r} });`)}diffElement(e,t,n){let r=je(e),i=this.id(e.nid,``,t),a=(e,t,n)=>{let r=this.name(`prev${W(G(e))}`),a=this.name(`next${W(G(e))}`);this.w.line(`const ${r} = ${t};`),this.w.line(`const ${a} = ${n};`),this.w.block(`if (${r} !== ${a})`,()=>{this.w.line(`patches.push(${a} === null`),this.w.indent(()=>{this.w.line(`? { op: "rmAttr", id: ${i}, name: ${H(e)} }`),this.w.line(`: { op: "attr", id: ${i}, name: ${H(e)}, value: ${a} });`)})})};for(let e of r.dynAttrs)a(e.name,this.attrValue(e,t,`prev`),this.attrValue(e,t,`next`));r.classDynamic&&a(`class`,this.classValue(e,r,t,`prev`),this.classValue(e,r,t,`next`));for(let e of r.dynEvents){let n=this.name(`prev${W(G(e.name))}Payload`),r=this.name(`next${W(G(e.name))}Payload`);this.w.line(`const ${n} = ${this.payload(e,t,`prev`)};`),this.w.line(`const ${r} = ${this.payload(e,t,`next`)};`);let a=e.args.length===1?`${n} === ${r}`:`${this.h(`sameValues`)}(${n}, ${r})`;this.w.block(`if (!(${a}))`,()=>{this.w.line(`patches.push({ op: "handler", id: ${i}, event: ${H(e.name)}, msg: ${this.eventMsg(e,r,t)} });`)})}this.diffNodes(e.children,t,n)}diffIf(e,t,n){let r=this.name(`prevBranch`),i=this.name(`nextBranch`),a=e.branches[e.branches.length-1].test===null,o=n=>{let r=a?String(e.branches.length-1):`-1`;for(let i=e.branches.length-1;i>=0;i--){let a=e.branches[i].test;a&&(r=`${this.expr(a,t,n)} ? ${i} : ${r}`)}return r},s=this.id(e.nid,`s`,t),c=this.id(e.nid,`e`,t),l=e.branches.map(e=>this.scoped(()=>this.capture(2,()=>this.diffNodes(e.children,t,n))));this.w.line(`const ${r} = ${o(`prev`)};`),this.w.line(`const ${i} = ${o(`next`)};`),this.w.line(`if (${r} !== ${i}) {`),this.w.indent(()=>{this.w.line(`// another branch: replace what is between the markers`),this.w.line(`if (${r} !== -1) patches.push({ op: "clear", from: ${s}, to: ${c} });`),this.w.block(`if (${i} !== -1)`,()=>this.scoped(()=>{let n=this.name(`branchNodes`);this.w.line(`const ${n} = [];`),this.w.chain(e.branches.map((e,r)=>({test:`${i} === ${r}`,body:()=>this.scoped(()=>this.renderNodes(e.children,t,n))}))),this.w.line(`patches.push({ op: "insert", before: ${c}, nodes: ${n} });`)}))}),l.some(e=>e.length)&&(this.w.line(`} else {`),this.w.indent(()=>{this.w.line(`// the same branch: diff inside it`),l.forEach((e,t)=>{e.length&&(this.w.line(`if (${i} === ${t}) {`),this.w.raw(e),this.w.line(`}`))})})),this.w.line(`}`)}diffFor(e,t){let n=W(e.item),r=this.name(`prev${n}List`),i=this.name(`next${n}List`),a=this.name(`prev${n}Keys`),o=this.name(`next${n}Keys`),s=this.name(`${e.item}StartId`),c=this.name(`${e.item}EndId`),l=n=>this.scoped(()=>{let r=this.name(e.item),i=this.name(e.index??`${e.item}Index`),a=this.bind(t,e,{prev:r,next:r},{prev:i,next:i},t.suffix);return`(${r}, ${i}) => String(${e.key?this.expr(e.key,a,n):i})`}),u=l(`prev`),d=l(`next`),f=this.scoped(()=>this.capture(2,()=>{let n=this.name(e.item),r=this.name(`${e.item}Key`),a=this.name(`${e.item}Suffix`),l=this.name(`${e.item}Nodes`),u=this.bind(t,e,{prev:n,next:n},{prev:`index`,next:`index`},a);this.w.line(`const ${n} = ${i}[index];`),this.w.line(`const ${r} = ${o}[index];`),this.w.line(`const ${a} = ${t.suffix} + "#" + ${r};`),this.w.line(`const ${l} = [];`),this.marker(l,`${s}(${r})`),this.renderNodes(e.children,u,l),this.marker(l,`${c}(${r})`),this.w.line(`patches.push({ op: "insert", before: beforeId, nodes: ${l} });`)})),p=this.scoped(()=>this.capture(2,()=>{let a=this.name(`prev${n}`),s=this.name(`next${n}`),c=this.name(`${e.item}Suffix`),l=new Map(t.scope);l.set(e.item,{prev:a,next:s}),e.index&&l.set(e.index,{prev:`prevIndex`,next:`nextIndex`});let u=this.capture(0,()=>this.diffNodes(e.children,{...t,scope:l,suffix:c},null));u.length&&(this.w.line(`const ${a} = ${r}[prevIndex];`),this.w.line(`const ${s} = ${i}[nextIndex];`),this.w.line(`const ${c} = ${t.suffix} + "#" + ${o}[nextIndex];`),this.w.raw(u))}));this.w.line(`const ${r} = (${this.expr(e.of,t,`prev`)}) || [];`),this.w.line(`const ${i} = (${this.expr(e.of,t,`next`)}) || [];`),this.w.line(`const ${a} = ${r}.map(${u});`),this.w.line(`const ${o} = ${i}.map(${d});`),this.w.line(`const ${s} = (key) => ${t.suffix} + "#" + key + ${H(`${e.nid}[`)};`),this.w.line(`const ${c} = (key) => ${t.suffix} + "#" + key + ${H(`${e.nid}]`)};`),this.w.line(`${this.h(`diffKeyedList`)}(${a}, ${o}, ${s}, ${this.id(e.nid,`e`,t)}, {`),this.w.indent(()=>{this.w.line(`remove(key) { patches.push({ op: "remove", from: ${s}(key), to: ${c}(key) }); },`),this.w.line(`insert(index, beforeId) {`),this.w.raw(f),this.w.line(`},`),this.w.line(`move(key, beforeId) { patches.push({ op: "move", from: ${s}(key), to: ${c}(key), before: beforeId }); },`),p.length?(this.w.line(`common(prevIndex, nextIndex) {`),this.w.raw(p),this.w.line(`},`)):this.w.line(`common() {},`)}),this.w.line(`}, ${e.line});`)}},ze=class extends Re{generate(e){let t=new Map,n=!1,r=(e,i=!1)=>{for(let a of e)if(a.type===`outlet`)n||=a.nid;else if(a.type===`embed`){let e=`${i?`#`:``}/${a.nid}`;t.has(a.name)||t.set(a.name,e)}else a.type===`element`||a.type===`for`?r(a.children,i||a.type===`for`):a.type===`if`&&a.branches.forEach(e=>r(e.children,i))};r(e.nodes);let i={scope:new Map,suffix:`idSuffix`,prefix:`messagePrefix`,roots:{prev:`state`,next:`state`}},a={...i,roots:{prev:`prev`,next:`next`}};return this.w.line(`const meta = { embeds: ${H(Object.fromEntries(t))}, outlet: ${n===!1?`false`:n} };`),this.w.line(``),this.w.line(`/** The template for a state, as virtual nodes. Pure. */`),this.w.block(`function render(state, idSuffix = "", messagePrefix = "", env)`,()=>this.scoped(()=>{this.w.line(`const nodes = [];`),this.renderNodes(e.nodes,i,`nodes`),this.w.line(`return nodes;`)})),this.w.line(``),this.w.line("/** The DOM patches that turn the template of `prev` into that of `next`. Pure. */"),this.w.block(`function diff(prev, next, idSuffix = "", messagePrefix = "", env)`,()=>this.scoped(()=>{this.w.line(`const patches = [];`),this.w.line(`if (prev === next) return patches;`),this.diffNodes(e.nodes,a,null),this.w.line(`return patches;`)})),this.w.lines.join(`
+`)}};function Be(e){let t=new ze(e);return{code:t.generate(e),helpers:[...t.helpers].sort()}}function Ve(e){let t=new Map,n=e=>{for(let r of e)r.type===`text`?r.parts.forEach((e,n)=>{typeof e!=`string`&&t.set(e,`parts[${n}]`)}):r.type===`element`?(r.attrs.forEach((e,n)=>{for(let r of e.value??[])typeof r!=`string`&&t.set(r,`attrs[${n}]`)}),r.toggles.forEach((e,n)=>t.set(e.test,`toggles[${n}]`)),r.events.forEach((e,n)=>{for(let r of e.args)t.set(r,`events[${n}]`)}),n(r.children)):r.type===`if`?r.branches.forEach((e,r)=>{e.test&&t.set(e.test,`branches[${r}].test`),n(e.children)}):r.type===`for`?(t.set(r.of,`of`),r.key&&t.set(r.key,`key`),n(r.children)):r.type===`embed`&&(r.dynamic&&t.set(r.dynamic,`dynamic`),r.key&&t.set(r.key,`key`),r.props.forEach((e,n)=>{if(`spread`in e)t.set(e.spread,`props[${n}]`);else for(let r of e.value??[])typeof r!=`string`&&t.set(r,`props[${n}]`)}))};return n(e.nodes),t}function He(e){let t=Ve(e),n=[],r=[],i=()=>n[n.length-1],a=[],o=0,s=(e,t,n)=>{let r=e,i=r[t];r[t]=n(i),a.push(()=>{r[t]=i})},c=e=>t=>function(r,...i){n.push({kind:e,node:r,field:null,subs:[]});try{return t.call(this,r,...i)}finally{n.pop()}},l=e=>t=>function(...n){let r=t.apply(this,n),a=i(),o=a&&e(a,...n);return a&&o&&(a.field=o),r};s(Fe.prototype,`line`,e=>function(t){return t===``?e.call(this,t):(r.push({stack:[...n],field:i()?.field??null}),e.call(this,`${t}\u0001${r.length-1}`))}),s(Re.prototype,`diffNode`,c(`diff`)),s(Le.prototype,`renderNode`,c(`render`)),s(Re.prototype,`changed`,e=>function(...t){let n=e.apply(this,t),r=i();return r&&(r.field=`reads`,r.subs.push({text:n,field:`reads`})),n}),s(K.prototype,`expr`,e=>function(n,...r){o++;try{let a=e.call(this,n,...r),s=t.get(n);return o===1&&s&&i()?.subs.push({text:a,field:s}),a}finally{o--}}),s(K.prototype,`attrValue`,l((e,t)=>e.node.type===`element`?`attrs[${e.node.attrs.indexOf(t)}]`:null)),s(K.prototype,`classValue`,l((e,t)=>`class`)),s(K.prototype,`payload`,l((e,t)=>e.node.type===`element`?`events[${e.node.events.indexOf(t)}]`:null));let u;try{u=Be(e)}finally{for(let e of a)e()}let d=`meta`,f=new Map,p=u.code.split(`
+`).map((e,t)=>{let n=e.lastIndexOf(``),i=n<0?e:e.slice(0,n),a=n<0?null:r[Number(e.slice(n+1))];i.startsWith(`function render`)&&(d=`render`),i.startsWith(`/** The DOM patches`)&&(d=`diff`);let o=a?.stack??[],s=o[o.length-1],c=o.filter(e=>e.kind===`diff`).pop(),l=c?.node.nid??null;return{i:t,text:i,fn:d,nid:s?.node.nid??null,owner:l,field:a?.field??null,group:d===`diff`?Ue(i.trim(),a?.field??null,s,c,f):d,subs:s?.subs??[]}});for(let e of p)e.fn===`diff`&&e.group===`same`&&e.text.trim()===`}`&&(p.some(t=>t.i>e.i&&t.nid===e.nid&&t.group===`same`)||(e.group=`swap`));for(let e of p){if(e.fn!==`diff`||e.group!==`guard`||!/^\s*\/\/ line /.test(e.text)||e.text.includes(`(reads:`))continue;let t=p[e.i+1];t?.nid===e.nid&&(e.group=t.group)}return{code:p,helpers:u.helpers}}function Ue(e,t,n,r,i){if(!n||!r)return`shell`;let a=r.node,o=i.get(a.nid);if(n.kind===`render`)return o??`render`;if(e.startsWith(`// line `)||t===`reads`)return`guard`;let s=e=>(i.set(a.nid,e),e);switch(a.type){case`text`:return`text`;case`element`:return t??`guard`;case`embed`:return`child`;case`outlet`:return`outlet`;case`if`:return/^const (prev|next)Branch/.test(e)?s(`pick`):/^if \(prevBranch\d* !== /.test(e)?s(`swap`):e===`} else {`&&o===`swap`?s(`same`):o??`pick`;case`for`:return e.startsWith(`diffKeyedList(`)||/^\}, \d+\);$/.test(e)?s(`call`):e.startsWith(`remove(key)`)?s(`remove`):e.startsWith(`insert(index`)?s(`insert`):e.startsWith(`move(key`)?s(`move`):e.startsWith(`common(`)?s(`common`):o??s(`keys`)}}function We(e){let t=0,n=``;for(let r=0;r<e.length;r++){let i=e[r];if(n)i===`\\`?r++:i===n&&(n=``);else if(t>0&&(i===`"`||i===`'`))n=i;else if(i===`(`||i===`{`)t++;else if(i===`)`||i===`}`)t--;else if(t===0&&i===`/`&&e[r+1]===`/`&&(r===0||/\s/.test(e[r-1])))return e.slice(0,r).trimEnd()}return e}function Ge(e,t){let n=0,r=``;for(let i=t;i<e.length;i++){let t=e[i];if(r)t===`\\`?i++:t===r&&(r=``);else if(t===`"`||t===`'`)r=t;else if(t===`{`)n++;else if(t===`}`&&--n===0)return i}return e.length-1}function Ke(e,t){let n=t,r=0,i=``;for(;n<e.length;n++){let t=e[n];if(i)t===`\\`?n++:t===i&&(i=``);else if(t===`"`||t===`'`)i=t;else if(t===`(`||t===`[`||t===`{`)r++;else if(t===`)`||t===`]`||t===`}`){if(r===0)break;r--}else if(r===0&&(/\s/.test(t)||t===`,`))break}return n}function qe(e){let t=[],n=0,r=0,i=[];return e.split(/\r?\n/).forEach((e,a)=>{let o=a+1,s=e.length-e.trimStart().length,c=e.trim(),l={no:o,raw:e,indent:s,text:c,kind:`blank`,nid:null,chunks:[]};if(t.push(l),!c)return;if(c.startsWith(`//`)){l.kind=`comment`;return}c.startsWith(`|`)||(c=We(c)),l.text=c;let u=(e,t)=>{let n=c.slice(e,t);return{src:n,col:s+e,toks:pe(n,{line:o,col:s+e+1})}},d=(e,t,n,i,a,u={})=>{let d=c.slice(e,t);l.chunks.push({id:r++,line:o,from:s+e,to:s+t,text:d,role:n,segs:u.segs??[{text:d,role:n}],nid:a,field:i,exprs:u.exprs??[]})},f=(e,t)=>{let n=[],r=e;for(let i=e;i<t;i++)if(c[i]===`\\`&&(c[i+1]===`{`||c[i+1]===`}`))i++;else if(c[i]===`{`){i>r&&n.push({from:r,to:i,hole:!1});let e=Ge(c,i);n.push({from:i,to:e+1,hole:!0}),i=e,r=e+1}return t>r&&n.push({from:r,to:t,hole:!1}),n},p=(e,t)=>{let r=n++;f(e,t).forEach((e,t)=>{d(e.from,e.to,e.hole?`hole`:`text`,`parts[${t}]`,r,{exprs:e.hole?[u(e.from+1,e.to-1)]:[]})})},m=(e,t,n)=>{let r=e;for(;;){for(;r<c.length&&(/\s/.test(c[r])||c[r]===`,`);)r++;if(r>=c.length)return r;if(c[r]===`)`)return r+1;let e=r;if(c.startsWith(`...`,r)){let i=Ke(c,r+3);d(e,i,`hole`,n(`...`,!0),t,{exprs:[u(r+3,i)]}),r=i;continue}let i=/^[@\w:.\-]+/.exec(c.slice(r));if(!i)return c.length;let a=i[0],o=a.startsWith(`@`),s=o?`event`:`attr`;if(r+=a.length,c[r]!==`=`){d(e,r,s,n(a,!1),t);continue}r++;let l=[{text:a,role:s},{text:`=`,role:`punct`}];if(o){let i=Ke(c,r),o=u(r,i),s=o.toks.findIndex(e=>e.t===`p`&&e.v===`(`),f=s<0?i:r+o.toks[s].pos;d(e,i,`event`,n(a,!1),t,{exprs:[o],segs:[...l,{text:c.slice(r,f),role:`event`},...f<i?[{text:c.slice(f,i),role:`hole`}]:[]]}),r=i}else if(c[r]===`"`||c[r]===`'`){let i=c[r],o=r+1;for(;o<c.length&&c[o]!==i;)o+=c[o]===`\\`?2:1;let s=f(r+1,o),p=s.some(e=>e.hole);d(e,o+1,p?`hole`:`attr`,n(a,!1),t,{exprs:s.filter(e=>e.hole).map(e=>u(e.from+1,e.to-1)),segs:[...l,{text:i,role:`punct`},...s.map(e=>({text:c.slice(e.from,e.to),role:e.hole?`hole`:`text`})),{text:i,role:`punct`}]}),r=o+1}else{let i=c[r]===`{`,o=i?Ge(c,r)+1:Ke(c,r),s=i?u(r+1,o-1):u(r,o);d(e,o,`hole`,n(a,!1),t,{exprs:[s],segs:[...l,{text:c.slice(r,o),role:`hole`}]}),r=o}}},h;if(h=/^import\s+([A-Za-z_$][\w$]*)\s+from\s+(?:"[^"]+"|'[^']+')$/.exec(c)){l.kind=`import`;let e=c.indexOf(h[1],6);d(0,c.length,`comp`,`imports`,null,{segs:[{text:c.slice(0,e),role:`block`},{text:h[1],role:`comp`},{text:c.slice(e+h[1].length),role:`text`}]})}else if(i=i.filter(e=>e.indent<=s),h=/^if\s+(.+?):?$/.exec(c)){l.kind=`if`;let e=n++;l.nid=e,i=i.filter(e=>e.indent<s),i.push({indent:s,nid:e,branches:1});let t=c.indexOf(h[1],2);d(0,2,`block`,`type`,e),d(t,t+h[1].length,`hole`,`branches[0].test`,e,{exprs:[u(t,t+h[1].length)]})}else if((h=/^else\s+if\s+(.+?):?$/.exec(c))||/^else:?$/.test(c)){l.kind=`else`;let e=i.find(e=>e.indent===s),t=e?.nid??null;l.nid=t;let n=e?e.branches++:0;if(h){let e=c.lastIndexOf(h[1]);d(0,/^else\s+if/.exec(c)[0].length,`block`,`type`,t),d(e,e+h[1].length,`hole`,`branches[${n}].test`,t,{exprs:[u(e,e+h[1].length)]})}else d(0,4,`block`,`branches[${n}].test`,t)}else if(h=/^for\s+(\w+)(?:\s*,\s*(\w+))?\s+in\s+(.+?):?$/.exec(c)){l.kind=`for`;let e=n++;l.nid=e;let t=/^(.+?)\s+key\s+(.+)$/.exec(h[3]),r=/\sin\s/.exec(c).index+1,i=c.indexOf(h[3],r+2),a=c.indexOf(h[1],3);if(d(0,3,`block`,`type`,e),d(a,a+h[1].length,`block`,`item`,e),h[2]){let t=c.indexOf(h[2],a+h[1].length);d(t,t+h[2].length,`block`,`index`,e)}let o=i+(t?t[1]:h[3]).length;if(d(r,o,`hole`,`of`,e,{exprs:[u(i,o)],segs:[{text:c.slice(r,i),role:`block`},{text:c.slice(i,o),role:`hole`}]}),t){let n=c.indexOf(`key`,o),r=i+h[3].length-t[2].length,a=r+t[2].length;d(n,a,`hole`,`key`,e,{exprs:[u(r,a)],segs:[{text:c.slice(n,r),role:`block`},{text:c.slice(r,a),role:`hole`}]})}}else if(c.startsWith(`|`)||c.startsWith(`{`))l.kind=`text`,l.nid=n,p(c[0]===`{`?0:c[1]===` `?2:1,c.length);else if(/^\+outlet\b/.test(c))l.kind=`outlet`,l.nid=n++,d(0,c.length,`comp`,`type`,l.nid);else if(c.startsWith(`+`)){l.kind=`embed`;let e=n++;l.nid=e;let t=1;c[1]===`{`?(t=Ge(c,1)+1,d(0,t,`comp`,`dynamic`,e,{exprs:[u(2,t-1)],segs:[{text:`+`,role:`comp`},{text:c.slice(1,t),role:`hole`}]})):(t+=/^[A-Za-z_$][\w$]*/.exec(c.slice(1))?.[0].length??0,d(0,t,`comp`,`component`,e));let r=/^#[A-Za-z_$][\w$]*/.exec(c.slice(t));r&&(d(t,t+r[0].length,`comp`,`name`,e),t+=r[0].length);let i=0;c[t]===`(`&&m(t+1,e,(e,t)=>e===`key`&&!t?`key`:`props[${i++}]`)}else{l.kind=`element`;let e=n++;l.nid=e;let t=0,r=/^[A-Za-z][\w-]*/.exec(c);r&&(t=r[0].length,d(0,t,`tag`,`tag`,e));let i={classes:0,attrs:0,toggles:0,events:0};for(;;){let n=/^([.#])([\w-]+)/.exec(c.slice(t));if(!n)break;let r=n[1]===`.`?`classes[${i.classes++}]`:`attrs[${i.attrs++}]`;d(t,t+n[0].length,`attr`,r,e),t+=n[0].length}c[t]===`(`&&(t=m(t+1,e,e=>e.startsWith(`@`)?`events[${i.events++}]`:e.startsWith(`class:`)?`toggles[${i.toggles++}]`:`attrs[${i.attrs++}]`));let a=c.slice(t);a.trim()&&p(t+a.length-a.trimStart().length,c.length)}}),t}var Je=e=>(e??[]).filter(e=>typeof e!=`string`);function Ye(e){let t=[],n=(e,n,r,i,a=null,o=``,s=Je(a))=>{t.push({group:e,path:n,kind:r,raw:i,value:a,label:o,exprs:s})},r=e=>e.length?`dynamic`:`static`;switch(e.type){case`text`:e.parts.forEach((e,t)=>n(`parts`,`parts[${t}]`,typeof e==`string`?`static`:`dynamic`,e,[e]));break;case`element`:n(`tag`,`tag`,`static`,e.tag,[e.tag]),e.classes.forEach((e,t)=>n(`classes`,`classes[${t}]`,`static`,e,[e])),e.toggles.forEach((e,t)=>n(`toggles`,`toggles[${t}]`,`dynamic`,e,[e.test],e.name)),e.attrs.forEach((e,t)=>n(`attrs`,`attrs[${t}]`,r(Je(e.value)),e,e.value,e.name)),e.events.forEach((e,t)=>n(`events`,`events[${t}]`,`event`,e,null,e.name,e.args));break;case`if`:e.branches.forEach((e,t)=>n(`branches`,`branches[${t}].test`,e.test?`dynamic`:`block`,e.test,e.test?[e.test]:null,t===0?`if`:e.test?`else if`:`else`));break;case`for`:n(`item`,`item`,`block`,e.item,[e.item]),e.index&&n(`index`,`index`,`block`,e.index,[e.index]),n(`of`,`of`,`dynamic`,e.of,[e.of]),e.key&&n(`key`,`key`,`dynamic`,e.key,[e.key]);break;case`embed`:e.component&&n(`component`,`component`,`comp`,e.component,[e.component]),e.dynamic&&n(`dynamic`,`dynamic`,`dynamic`,e.dynamic,[e.dynamic]),n(`name`,`name`,`comp`,e.name,[e.name]),e.key&&n(`key`,`key`,`dynamic`,e.key,[e.key]),e.props.forEach((e,t)=>`spread`in e?n(`props`,`props[${t}]`,`dynamic`,e,[e.spread],`...`):n(`props`,`props[${t}]`,r(Je(e.value)),e,e.value,e.name))}return t}function Xe(e,t){if(t.type===`text`&&t.parts[0]===`
+`){let t=/^parts\[(\d+)\]$/.exec(e.field);if(t)return`parts[${Number(t[1])+1}]`}return e.field}function Ze(e,t,n,r={}){let i=Ee(n),a=qe(n),o=a.flatMap(e=>e.chunks),{code:s,helpers:c}=He(i),l=new Map,u=(e,t,n,r)=>e.map(e=>{let i=o.filter(t=>t.nid===e.nid),a={node:e,nid:e.nid,line:e.type===`element`||e.type===`embed`?e.pos.line:e.line,parent:t,branch:n,depth:r,children:[],items:Ye(e).map(t=>({...t,chunks:i.filter(n=>Xe(n,e)===t.path).map(e=>e.id)})),reads:[...R(e)]};return l.set(e.nid,a),e.type===`element`||e.type===`for`?a.children=u(e.children,e.nid,null,r+1):e.type===`if`&&(a.children=e.branches.flatMap((t,n)=>u(t.children,e.nid,n,r+1))),e.nid});return{index:e,name:t,source:n,ast:i,lines:a,chunks:o,nodes:l,roots:u(i.nodes,null,null,0),code:s,helpers:c,children:r}}function q(e){let t=Ze(0,`ids.pavlus`,e),n=ie([t]),r={render:(e,t,r)=>n.render(e,t,r),diff:(e,t)=>n.diff(e,t).patches};return{template:e,unit:t,view:r,html:e=>ee(n.render(e)),diff:r.diff}}function Qe(e){let t={...b},n=Object.keys(t);return F(n,`${e.unit.code.map(e=>e.text).join(`
+`)}\nreturn { render, diff };`)(...n.map(e=>t[e]))}q(`p
+  span Text
+  User {name}`);var $e=q(`p
+  span Text
+  | User {name}`);q(`p
+  span Text
+  for user in users key user.id
+    | User {user.name}`),q(`main
+  +{card}#one(name=name)`);var et=q(`p
+  span text
+  if isShow
+    {userName}
+  {productName}`),tt={isShow:!1,userName:`Ann`,productName:`Tea`};function nt(e,t,n){let r=t[t.length-1],i=t.slice(0,-1),a=([e,...t])=>[...i,r+e,...t];for(let t of n){let n=a(t.at);e.push(t.op===`move`?{...t,from:a(t.from),at:n}:{...t,at:n})}}function rt(e,t){let n=Object.keys(e);return n.length===Object.keys(t).length&&n.every(n=>Object.hasOwn(t,n)&&e[n]===t[n])}function it(e,t,n){return{render:n=>e.render(t(n)),size:n=>e.size(t(n)),diff(r,i){let a=t(r),o=t(i);if(n&&n(r)!==n(i)){let t=[],n=e.size(a),r=e.render(o);return n&&t.push({op:`remove`,at:[0],count:n}),r.length&&t.push({op:`insert`,at:[0],nodes:r}),t}return rt(a,o)?[]:e.diff(a,o)}}}function at(e){let t=new Int32Array(e.length+1);function n(e,n){for(let r=e+1;r<t.length;r+=r&-r)t[r]+=n}function r(e){let n=0;for(let r=e;r>0;r-=r&-r)n+=t[r];return n}for(let n=1;n<t.length;n++){t[n]+=e[n-1];let r=n+(n&-n);r<t.length&&(t[r]+=t[n])}return{add:n,before:r}}function ot(e,t,n){let r=a(n);if(!r)return;let i=at(t),o=t.length;for(let a=n.length-1;a>=0;a--){let s=n[a];if(s<0)continue;if(r[a]){o=s;continue}let c=t[s],l=i.before(s);i.add(s,-c);let u=i.before(o);l!==u&&e.push({op:`move`,from:[l],at:[u],count:c}),i.add(o,c)}}function st(e,t){function n(t){let n=new Map;return{rows:e.items(t).map((r,i)=>{let a=e.scope(t,r,i),o=e.key(a);if(typeof o!=`string`&&!Number.isFinite(o))throw Error(`A for key must be a string or finite number`);if(n.has(o))throw Error(`Duplicate for key: ${o}`);return n.set(o,i),{data:a,key:o}}),byKey:n}}return{render(e){return n(e).rows.flatMap(({data:e})=>t.render(e))},size(n){return e.items(n).reduce((r,i,a)=>r+t.size(e.scope(n,i,a)),0)},diff(e,r){let i=n(e),a=n(r),o=[],s=i.rows.map(({data:e})=>t.size(e)),c=a.rows.map(({key:e,data:n})=>{let r=i.byKey.get(e);if(r===void 0)return{data:n};let a=rt(i.rows[r].data,n);return{i:r,data:n,same:a,width:a?s[r]:t.size(n)}}),l=s.reduce((e,t)=>e+t,0);for(let e=s.length-1;e>=0;e--){let t=s[e];l-=t;let n=a.byKey.get(i.rows[e].key);t&&(n===void 0||!c[n].width)&&(o.push({op:`remove`,at:[l],count:t}),s[e]=0)}ot(o,s,Int32Array.from(c,({i:e})=>e===void 0||!s[e]?-1:e));let u=0;for(let{i:e,data:n,width:r,same:a}of c)if(e===void 0){let e=t.render(n);e.length&&o.push({op:`insert`,at:[u],nodes:e}),u+=e.length}else r&&(a||nt(o,[u],t.diff(i.rows[e].data,n)),u+=r);return o}}}function J(e,t){switch(e.k){case`lit`:return e.value===void 0?`undefined`:JSON.stringify(e.value);case`id`:return`${t}.${e.name}`;case`member`:return`${J(e.obj,t)}?.${e.prop}`;case`index`:return`${J(e.obj,t)}?.[${J(e.index,t)}]`}}var ct=(e,t)=>e.every(e=>typeof e==`string`)?JSON.stringify(e.join(``)):[...typeof e[0]==`string`?[]:[`""`],...e.map(e=>typeof e==`string`?JSON.stringify(e):`toText(${J(e,t)})`)].join(` + `);function lt(e,t,n,r){let i=String(r);for(let r=e.branches.length-1;r>=0;r--){let{test:a}=e.branches[r];i=a?`${J(a,t)} ? ${n[r]} : ${i}`:String(n[r])}return i}var ut={fixed:0,dynamic:[]};function dt(e){let t={fixed:0,dynamic:[]};for(let n of e)if(n.type===`element`||n.type===`text`)t.fixed++;else if(n.type===`if`||n.type===`for`||n.type===`embed`)t.dynamic.push(n);else throw Error(`no places for "${n.type}" yet`);return t}function ft({fixed:e,dynamic:t},n){if(!t.length)return String(e);let r=e=>e.branches.map(e=>dt(e.children)),[i]=t;if(t.length===1&&i.type===`if`&&r(i).every(e=>!e.dynamic.length))return lt(i,n,r(i).map(t=>e+t.fixed),e);let a=t.map(e=>e.type===`if`?`(${lt(e,n,r(e).map(e=>ft(e,n)),0)})`:`part${e.nid}.size(${n})`);return[...e?[e]:[],...a].join(` + `)}var pt=e=>`${J(e,`prev`)} !== ${J(e,`next`)}`,mt=e=>e.filter(e=>typeof e!=`string`&&e.k!==`lit`);function ht(e){let t=0;for(let n of e)if(n.type===`text`)t+=mt(n.parts).length;else if(n.type===`element`)t+=ht(n.children);else if(n.type===`if`)for(let e of n.branches)t+=1+ht(e.children);return t}var gt=e=>e.some(e=>R(e).size>0),Y=e=>e.map(e=>`  ${e}`);function _t(e,t){return e.flatMap(e=>{if(e.type===`text`)return[`{ t: "text", text: ${ct(e.parts,t)} },`];if(e.type===`element`)return[`{ t: "el", tag: ${JSON.stringify(e.tag)},${vt(e)} children: [`,...Y(_t(e.children,t)),`] },`];if(e.type===`for`||e.type===`embed`)return[`...part${e.nid}.render(${t}),`];if(e.type===`if`){let n=[];e.branches.forEach((e,r)=>{let i=r===0?`...(`:`] : `;n.push(`${i}${e.test?`${J(e.test,t)} ? `:``}[`),n.push(...Y(_t(e.children,t)))});let r=e.branches[e.branches.length-1];return[...n,r.test?`] : []),`:`]),`]}throw Error(`no places for "${e.type}" yet`)})}function vt(e){if(e.attrs.some(e=>e.value?.some(e=>typeof e!=`string`))||e.events.length||e.toggles.length)throw Error(`no places for changing attributes and events yet`);let t={};e.classes.length&&(t.class=e.classes.join(` `));for(let n of e.attrs)t[n.name]=(n.value??[]).join(``);return Object.keys(t).length?` attrs: ${JSON.stringify(t)},`:``}function yt(e,t,n){let r={fixed:n.fixed,dynamic:[...n.dynamic]};return e.flatMap(e=>{let n=R(e).size===0?[]:bt(e,t,r),{fixed:i,dynamic:a}=dt([e]);return r.fixed+=i,r.dynamic.push(...a),n})}function bt(e,t,n){let r=[...t,ft(n,`next`)],i=`[${r.join(`, `)}]`;if(e.type===`text`)return[`if (${mt(e.parts).map(pt).join(` || `)})`,`  patches.push({ op: "text", at: ${i}, text: ${ct(e.parts,`next`)} });`];if(e.type===`element`){let t=yt(e.children,r,ut),n=[...R(e)];return ht(e.children)<=n.length?t:[`if (${n.map(e=>`prev.${e} !== next.${e}`).join(` || `)}) {`,...Y(t),`}`]}if(e.type===`for`||e.type===`embed`)return[`if (${[...R(e)].map(e=>`prev.${e} !== next.${e}`).join(` || `)})`,`  appendAt(patches, ${i}, part${e.nid}.diff(prev, next));`];if(e.type===`if`)return xt(e,t,n,i);throw Error(`no places for "${e.type}" yet`)}function xt(e,t,n,r){let i=t=>e.branches[t]?.children??[],a=e=>{let t=dt(i(e));return t.fixed===0&&t.dynamic.length===0?[]:[`patches.push({ op: "remove", at: ${r}, count: ${ft(t,`prev`)} });`]},o=e=>i(e).length===0?[]:[`patches.push({ op: "insert", at: ${r}, nodes: [`,...Y(_t(i(e),`next`)),`] });`],s=e=>gt(i(e))?yt(i(e),t,n):[];if(e.branches.length===1||e.branches.length===2&&!e.branches[1].test){let t=e.branches[0].test,[n,r]=[J(t,`prev`),J(t,`next`)],i=[`if (${n}) {`,`  if (${r}) {`,...Y(Y([`// stays: look inside`,...s(0)])),`  } else {`,...Y(Y([`// goes: ask nothing inside`,...a(0),...o(1)])),`  }`,`} else if (${r}) {`,...Y([`// comes: made from the new data`,...a(1),...o(0)])],c=s(1);return c.length?[...i,`} else {`,...Y([`// stays away: look into the else`,...c]),`}`]:[...i,`}`]}let c=e.branches.map((e,t)=>t),l=(e,t)=>c.flatMap(n=>{let r=e(n);return r.length?[`if (${t} === ${n}) {`,...Y(r),`}`]:[]});return[`{`,`  const was = ${lt(e,`prev`,c,-1)};`,`  const is = ${lt(e,`next`,c,-1)};`,`  if (was !== is) {`,...Y(Y([...l(a,`was`),...l(o,`is`)])),`  } else {`,...Y(Y(l(s,`is`))),`  }`,`}`]}function St(e){return[`function render(state) {`,`  return [`,...Y(Y(_t(e,`state`))),`  ];`,`}`,``,`function diff(prev, next) {`,`  const patches = [];`,...Y(yt(e,[],ut)),`  return patches;`,`}`,``,`function size(state) {`,`  return ${ft(dt(e),`state`)};`,`}`]}function Ct(e){return e.props.map(e=>{if(`spread`in e)return`...(${J(e.spread,`state`)})`;let t=e.value===null?`true`:e.value.length===1&&typeof e.value[0]!=`string`?J(e.value[0],`state`):ct(e.value,`state`);return`${JSON.stringify(e.name)}: ${t}`}).join(`, `)}function wt(e){if(!e.key)throw Error(`A positional for loop requires a stable key`);let t=se(e.children);I(e.key,t);let n=[...t].map(t=>`${t}: ${t===e.item?`item`:t===e.index?`index`:`state.${t}`}`);return[`const row${e.nid} = (() => {`,...Y(St(e.children)),`  return { render, diff, size };`,`})();`,`const part${e.nid} = keyed({`,`  items: state => ${J(e.of,`state`)} ?? [],`,`  scope: (state, item, index) => ({ ${n.join(`, `)} }),`,`  key: state => ${J(e.key,`state`)},`,`}, row${e.nid});`,``]}function Tt(e,t){let n=e=>Tt(e,t);return e.flatMap(e=>{if(e.type===`element`)return n(e.children);if(e.type===`if`)return e.branches.flatMap(e=>n(e.children));if(e.type===`for`)return[...n(e.children),...wt(e)];if(e.type!==`embed`)return[];if(!e.component)throw Error(`Only static components have places`);if(!Object.hasOwn(t,e.component))throw Error(`Missing component ${e.component}`);let r=e.key?`, state => ${J(e.key,`state`)}`:``;return[`const part${e.nid} = embedded(components.${e.component},`,`  state => ({ ${Ct(e)} })${r});`,``]})}function Et(e,{components:t={}}={}){let n=Ee(e),r=[...Tt(n.nodes,t),...St(n.nodes)].join(`
+`);return{template:e,ast:n,code:r,view:F([`toText`,`appendAt`,`embedded`,`keyed`,`components`],`${r}\nreturn { render, diff, size };`)(x,nt,it,st,t)}}function Dt(e){return{template:e.template,id:Qe(e),code:e.unit.code.map(e=>e.text).join(`
+`),position:Et(e.template)}}var Ot=Dt($e),kt=Dt(et);function At(e,t){let n=e===`insert`||e===`remove`,r=n?kt:Ot,i=n?{...tt,isShow:e===`remove`}:{name:`Ann`},a=n?{...tt,isShow:e===`insert`,productName:t}:{name:e===`same`?i.name:t},o=r.id.diff(i,a),s=r.position.view.diff(i,a);return{scenario:e,views:r,prev:i,next:a,patches:o,orders:s,byId:o.find(e=>e.op===`text`),byPosition:s.find(e=>e.op===`text`)}}var jt=`/**
+ * Carries out orders that say where a node stands. There is nothing to keep:
+ * each order is followed from the root again.
+ */
+import type { Note, Order, Place } from "../app/position.ts";
+
+/** The node at the end of the way. */
+export function nodeAt(root: Node, at: Place): Node {
+  let node = root;
+  for (const i of at) node = node.childNodes[i];
+  return node;
+}
+
+export function build(note: Note): Node {
+  if (note.t === "text") return document.createTextNode(note.text);
+  const el = document.createElement(note.tag);
+  for (const [k, v] of Object.entries(note.attrs ?? {})) el.setAttribute(k, v);
+  el.append(...note.children.map(build));
+  return el;
+}
+
+export function apply(root: Node, orders: Order[]): void {
+  for (const o of orders) {
+    if (o.op === "text") {
+      nodeAt(root, o.at).textContent = o.text;
+      continue;
+    }
+    const parent = nodeAt(root, o.at.slice(0, -1));
+    const i = o.at[o.at.length - 1];
+    if (o.op === "insert") {
+      const before = parent.childNodes[i] ?? null;
+      for (const n of o.nodes) parent.insertBefore(build(n), before);
+    } else if (o.op === "move") {
+      const from = o.from[o.from.length - 1];
+      const moved = document.createDocumentFragment();
+      for (let k = 0; k < o.count; k++) moved.append(parent.childNodes[from]);
+      parent.insertBefore(moved, parent.childNodes[i] ?? null);
+    } else
+      for (let k = 0; k < o.count; k++)
+        parent.removeChild(parent.childNodes[i]);
+  }
+}
+`,Mt={embeds:{},outlet:!1};function Nt(e,t=``,n=``,r){let i=[],a=[],o=[],s=[];s.push({t:`text`,id:t+`3`,text:``+x(e.label)});let c={id:`play`,"aria-keyshortcuts":`Space`};w(c,`class`,C([e.playing?`running`:``]));let l={click:{id:n+`toggle`,payload:void 0}};o.push({t:`el`,id:t+`2`,tag:`button`,attrs:c,events:l,children:s});let u=[],d={id:`scrub`,type:`range`,"aria-label":`Step`,min:`1`};w(d,`max`,S(e.total)),w(d,`value`,S(e.position)),w(d,`aria-valuetext`,S(e.summary));let f={pointerdown:{id:n+`stop`,payload:void 0},input:{id:n+`scrub`,payload:void 0}};o.push({t:`el`,id:t+`4`,tag:`input`,attrs:d,events:f,children:u});let p=[];p.push({t:`text`,id:t+`6`,text:``+x(e.count)}),o.push({t:`el`,tag:`span`,attrs:{id:`count`},events:{},children:p});let m=[],h=[];h.push({t:`text`,text:`0.5×`}),m.push({t:`el`,tag:`option`,attrs:{value:`.5`},events:{},children:h});let g=[];g.push({t:`text`,text:`1×`}),m.push({t:`el`,tag:`option`,attrs:{value:`1`,selected:`selected`},events:{},children:g});let _=[];_.push({t:`text`,text:`2×`}),m.push({t:`el`,tag:`option`,attrs:{value:`2`},events:{},children:_});let v={id:`speed`,"aria-label":`Speed`},y={change:{id:n+`speed`,payload:void 0}};o.push({t:`el`,tag:`select`,attrs:v,events:y,children:m}),a.push({t:`el`,tag:`div`,attrs:{class:`transport`},events:{},children:o});let b=[],T=[];T.push({t:`text`,id:t+`16`,text:``+x(e.title)}),b.push({t:`el`,tag:`h2`,attrs:{id:`action`},events:{},children:T});let E=[];E.push({t:`text`,id:t+`18`,text:``+x(e.description)}),b.push({t:`el`,tag:`p`,attrs:{id:`explain`},events:{},children:E}),b.push({t:`marker`,id:t+`19s`});let O=e.captions||[],k=new Map;for(let e=0;e<O.length;e++){let n=O[e],r=String(n?.index);D(k,r,e,14);let i=t+`#`+r;b.push({t:`marker`,id:i+`19[`});let a=[];a.push({t:`text`,id:i+`21`,text:``+x(n?.title)}),b.push({t:`el`,tag:`h2`,attrs:{"aria-hidden":`true`},events:{},children:a});let o=[];o.push({t:`text`,id:i+`23`,text:``+x(n?.description)}),b.push({t:`el`,tag:`p`,attrs:{"aria-hidden":`true`},events:{},children:o}),b.push({t:`marker`,id:i+`19]`})}return b.push({t:`marker`,id:t+`19e`}),a.push({t:`el`,tag:`div`,attrs:{"aria-live":`polite`,class:`caption`},events:{},children:b}),i.push({t:`el`,tag:`section`,attrs:{"aria-label":`Walkthrough`,class:`timeline`},events:{},children:a}),i}function Pt(e,t,n=``,r=``,i){let a=[];if(e===t)return a;if(e.playing!==t.playing||e.label!==t.label||e.total!==t.total||e.position!==t.position||e.summary!==t.summary||e.count!==t.count||e.title!==t.title||e.description!==t.description||e.captions!==t.captions){if(e.playing!==t.playing||e.label!==t.label||e.total!==t.total||e.position!==t.position||e.summary!==t.summary||e.count!==t.count){if(e.playing!==t.playing||e.label!==t.label){let r=C([e.playing?`running`:``]),i=C([t.playing?`running`:``]);if(r!==i&&a.push(i===null?{op:`rmAttr`,id:n+`2`,name:`class`}:{op:`attr`,id:n+`2`,name:`class`,value:i}),e.label!==t.label){let r=``+x(e.label),i=``+x(t.label);r!==i&&a.push({op:`text`,id:n+`3`,text:i})}}if(e.total!==t.total||e.position!==t.position||e.summary!==t.summary){let r=S(e.total),i=S(t.total);r!==i&&a.push(i===null?{op:`rmAttr`,id:n+`4`,name:`max`}:{op:`attr`,id:n+`4`,name:`max`,value:i});let o=S(e.position),s=S(t.position);o!==s&&a.push(s===null?{op:`rmAttr`,id:n+`4`,name:`value`}:{op:`attr`,id:n+`4`,name:`value`,value:s});let c=S(e.summary),l=S(t.summary);c!==l&&a.push(l===null?{op:`rmAttr`,id:n+`4`,name:`aria-valuetext`}:{op:`attr`,id:n+`4`,name:`aria-valuetext`,value:l})}if(e.count!==t.count){let r=``+x(e.count),i=``+x(t.count);r!==i&&a.push({op:`text`,id:n+`6`,text:i})}}if(e.title!==t.title||e.description!==t.description||e.captions!==t.captions){if(e.title!==t.title){let r=``+x(e.title),i=``+x(t.title);r!==i&&a.push({op:`text`,id:n+`16`,text:i})}if(e.description!==t.description){let r=``+x(e.description),i=``+x(t.description);r!==i&&a.push({op:`text`,id:n+`18`,text:i})}if(e.captions!==t.captions){let r=e.captions||[],i=t.captions||[],o=r.map((e,t)=>String(e?.index)),s=i.map((e,t)=>String(e?.index)),c=e=>n+`#`+e+`19[`,l=e=>n+`#`+e+`19]`;k(o,s,c,n+`19e`,{remove(e){a.push({op:`remove`,from:c(e),to:l(e)})},insert(e,t){let r=i[e],o=s[e],u=n+`#`+o,d=[];d.push({t:`marker`,id:c(o)});let f=[];f.push({t:`text`,id:u+`21`,text:``+x(r?.title)}),d.push({t:`el`,tag:`h2`,attrs:{"aria-hidden":`true`},events:{},children:f});let p=[];p.push({t:`text`,id:u+`23`,text:``+x(r?.description)}),d.push({t:`el`,tag:`p`,attrs:{"aria-hidden":`true`},events:{},children:p}),d.push({t:`marker`,id:l(o)}),a.push({op:`insert`,before:t,nodes:d})},move(e,t){a.push({op:`move`,from:c(e),to:l(e),before:t})},common(e,t){let o=r[e],c=i[t],l=n+`#`+s[t];if(o!==c){let e=``+x(o?.title),t=``+x(c?.title);e!==t&&a.push({op:`text`,id:l+`21`,text:t})}if(o!==c){let e=``+x(o?.description),t=``+x(c?.description);e!==t&&a.push({op:`text`,id:l+`23`,text:t})}}},14)}}}return a}var Ft={render:Nt,diff:Pt,meta:Mt},It={embeds:{},outlet:!1};function Lt(e,t=``,n=``,r){let i=[];i.push({t:`marker`,id:t+`0s`});let a=e.lines||[],o=new Map;for(let e=0;e<a.length;e++){let n=a[e],r=String(n?.number);D(o,r,e,1);let s=t+`#`+r;i.push({t:`marker`,id:s+`0[`});let c=[],l=[];l.push({t:`text`,id:s+`3`,text:``+x(n?.number)}),c.push({t:`el`,tag:`i`,attrs:{},events:{},children:l});let u=[];u.push({t:`marker`,id:s+`5s`});let d=n?.tokens||[],f=new Map;for(let e=0;e<d.length;e++){let t=d[e],n=String(t?.index);D(f,n,e,5);let r=s+`#`+n;u.push({t:`marker`,id:r+`5[`});let i=[];i.push({t:`text`,id:r+`7`,text:``+x(t?.text)});let a={};w(a,`class`,C([S(t?.kind)])),u.push({t:`el`,id:r+`6`,tag:`span`,attrs:a,events:{},children:i}),u.push({t:`marker`,id:r+`5]`})}u.push({t:`marker`,id:s+`5e`}),c.push({t:`el`,tag:`code`,attrs:{},events:{},children:u});let p={};w(p,`class`,C([`line`,n?.focus?`focus`:``])),i.push({t:`el`,id:s+`1`,tag:`div`,attrs:p,events:{},children:c}),i.push({t:`marker`,id:s+`0]`})}return i.push({t:`marker`,id:t+`0e`}),i}function Rt(e,t,n=``,r=``,i){let a=[];if(e===t)return a;if(e.lines!==t.lines){let r=e.lines||[],i=t.lines||[],o=r.map((e,t)=>String(e?.number)),s=i.map((e,t)=>String(e?.number)),c=e=>n+`#`+e+`0[`,l=e=>n+`#`+e+`0]`;k(o,s,c,n+`0e`,{remove(e){a.push({op:`remove`,from:c(e),to:l(e)})},insert(e,t){let r=i[e],o=s[e],u=n+`#`+o,d=[];d.push({t:`marker`,id:c(o)});let f=[],p=[];p.push({t:`text`,id:u+`3`,text:``+x(r?.number)}),f.push({t:`el`,tag:`i`,attrs:{},events:{},children:p});let m=[];m.push({t:`marker`,id:u+`5s`});let h=r?.tokens||[],g=new Map;for(let e=0;e<h.length;e++){let t=h[e],n=String(t?.index);D(g,n,e,5);let r=u+`#`+n;m.push({t:`marker`,id:r+`5[`});let i=[];i.push({t:`text`,id:r+`7`,text:``+x(t?.text)});let a={};w(a,`class`,C([S(t?.kind)])),m.push({t:`el`,id:r+`6`,tag:`span`,attrs:a,events:{},children:i}),m.push({t:`marker`,id:r+`5]`})}m.push({t:`marker`,id:u+`5e`}),f.push({t:`el`,tag:`code`,attrs:{},events:{},children:m});let _={};w(_,`class`,C([`line`,r?.focus?`focus`:``])),d.push({t:`el`,id:u+`1`,tag:`div`,attrs:_,events:{},children:f}),d.push({t:`marker`,id:l(o)}),a.push({op:`insert`,before:t,nodes:d})},move(e,t){a.push({op:`move`,from:c(e),to:l(e),before:t})},common(e,t){let o=r[e],c=i[t],l=n+`#`+s[t];if(o!==c){let e=C([`line`,o?.focus?`focus`:``]),t=C([`line`,c?.focus?`focus`:``]);e!==t&&a.push(t===null?{op:`rmAttr`,id:l+`1`,name:`class`}:{op:`attr`,id:l+`1`,name:`class`,value:t});let n=``+x(o?.number),r=``+x(c?.number);n!==r&&a.push({op:`text`,id:l+`3`,text:r});let i=o?.tokens||[],s=c?.tokens||[],u=i.map((e,t)=>String(e?.index)),d=s.map((e,t)=>String(e?.index)),f=e=>l+`#`+e+`5[`,p=e=>l+`#`+e+`5]`;k(u,d,f,l+`5e`,{remove(e){a.push({op:`remove`,from:f(e),to:p(e)})},insert(e,t){let n=s[e],r=d[e],i=l+`#`+r,o=[];o.push({t:`marker`,id:f(r)});let c=[];c.push({t:`text`,id:i+`7`,text:``+x(n?.text)});let u={};w(u,`class`,C([S(n?.kind)])),o.push({t:`el`,id:i+`6`,tag:`span`,attrs:u,events:{},children:c}),o.push({t:`marker`,id:p(r)}),a.push({op:`insert`,before:t,nodes:o})},move(e,t){a.push({op:`move`,from:f(e),to:p(e),before:t})},common(e,t){let n=i[e],r=s[t],o=l+`#`+d[t];if(n!==r){let e=C([S(n?.kind)]),t=C([S(r?.kind)]);e!==t&&a.push(t===null?{op:`rmAttr`,id:o+`6`,name:`class`}:{op:`attr`,id:o+`6`,name:`class`,value:t});let i=``+x(n?.text),s=``+x(r?.text);i!==s&&a.push({op:`text`,id:o+`7`,text:s})}}},5)}}},1)}return a}var zt={render:Lt,diff:Rt,meta:It},Bt={embeds:{},outlet:!1};function Vt(e,t=``,n=``,r){let i=[],a=[];a.push({t:`marker`,id:t+`1s`});let o=e.tabs||[],s=new Map;for(let e=0;e<o.length;e++){let r=o[e],i=String(r?.name);D(s,i,e,2);let c=t+`#`+i;a.push({t:`marker`,id:c+`1[`});let l=[];l.push({t:`text`,id:c+`3`,text:``+x(r?.name)});let u={};w(u,`aria-pressed`,S(r?.selected));let d={click:{id:n+`select`,payload:r?.index}};a.push({t:`el`,id:c+`2`,tag:`button`,attrs:u,events:d,children:l}),a.push({t:`marker`,id:c+`1]`})}return a.push({t:`marker`,id:t+`1e`}),i.push({t:`el`,tag:`div`,attrs:{id:`tabs`},events:{},children:a}),i}function Ht(e,t,n=``,r=``,i){let a=[];if(e===t)return a;if(e.tabs!==t.tabs){let i=e.tabs||[],o=t.tabs||[],s=i.map((e,t)=>String(e?.name)),c=o.map((e,t)=>String(e?.name)),l=e=>n+`#`+e+`1[`,u=e=>n+`#`+e+`1]`;k(s,c,l,n+`1e`,{remove(e){a.push({op:`remove`,from:l(e),to:u(e)})},insert(e,t){let i=o[e],s=c[e],d=n+`#`+s,f=[];f.push({t:`marker`,id:l(s)});let p=[];p.push({t:`text`,id:d+`3`,text:``+x(i?.name)});let m={};w(m,`aria-pressed`,S(i?.selected));let h={click:{id:r+`select`,payload:i?.index}};f.push({t:`el`,id:d+`2`,tag:`button`,attrs:m,events:h,children:p}),f.push({t:`marker`,id:u(s)}),a.push({op:`insert`,before:t,nodes:f})},move(e,t){a.push({op:`move`,from:l(e),to:u(e),before:t})},common(e,t){let s=i[e],l=o[t],u=n+`#`+c[t];if(s!==l){let e=S(s?.selected),t=S(l?.selected);e!==t&&a.push(t===null?{op:`rmAttr`,id:u+`2`,name:`aria-pressed`}:{op:`attr`,id:u+`2`,name:`aria-pressed`,value:t});let n=s?.index,i=l?.index;n!==i&&a.push({op:`handler`,id:u+`2`,event:`click`,msg:{id:r+`select`,payload:i}});let o=``+x(s?.name),c=``+x(l?.name);o!==c&&a.push({op:`text`,id:u+`3`,text:c})}}},2)}return a}var Ut={render:Vt,diff:Ht,meta:Bt},Wt={embeds:{timeline:`/24`,source:`/57`,idSource:`/63`,pathSource:`/68`},outlet:!1};function Gt(e,t=``,n=``,r){let i=[],a=[],o=[],s=[],c=[];c.push({t:`text`,text:`Updating a text node`}),s.push({t:`el`,tag:`h1`,attrs:{},events:{},children:c});let l=[];l.push({t:`text`,text:`One template, two ways to find the same text.`}),s.push({t:`el`,tag:`p`,attrs:{},events:{},children:l}),o.push({t:`el`,tag:`div`,attrs:{},events:{},children:s});let u=[],d=[],f=[];f.push({t:`text`,text:`Change text`}),d.push({t:`el`,tag:`option`,attrs:{value:`edit`},events:{},children:f});let p=[];p.push({t:`text`,text:`Insert a sibling`}),d.push({t:`el`,tag:`option`,attrs:{value:`insert`},events:{},children:p});let m=[];m.push({t:`text`,text:`Remove a sibling`}),d.push({t:`el`,tag:`option`,attrs:{value:`remove`},events:{},children:m});let h=[];h.push({t:`text`,text:`Outside insertion`}),d.push({t:`el`,tag:`option`,attrs:{value:`outside`},events:{},children:h});let g=[];g.push({t:`text`,text:`No change`}),d.push({t:`el`,tag:`option`,attrs:{value:`same`},events:{},children:g});let _={id:`scenario`,"aria-label":`Text scenario`},v={change:{id:n+`scenario`,payload:void 0}};u.push({t:`el`,tag:`select`,attrs:_,events:v,children:d});let b=[];b.push({t:`text`,text:`New value`});let T=[],E={id:`value`,type:`text`,autocomplete:`off`};w(E,`value`,S(e.value)),w(E,`disabled`,S(e.disabled));let O={input:{id:n+`value`,payload:void 0}};b.push({t:`el`,id:t+`21`,tag:`input`,attrs:E,events:O,children:T}),u.push({t:`el`,tag:`label`,attrs:{},events:{},children:b});let k=[];k.push({t:`text`,id:t+`23`,text:``+x(e.finish)});let A={id:`finish`},j={click:{id:n+`finish`,payload:void 0}};u.push({t:`el`,tag:`button`,attrs:A,events:j,children:k}),o.push({t:`el`,tag:`div`,attrs:{class:`controls`},events:{},children:u}),a.push({t:`el`,tag:`div`,attrs:{class:`title`},events:{},children:o}),a.push(...Ft.render({...e.timeline},t+`/24`,n+`timeline.`,y(r,`timeline`,e)));let M=[];M.push({t:`marker`,id:t+`26s`});let N=e.trees||[],P=new Map;for(let e=0;e<N.length;e++){let n=N[e],r=String(n?.id);D(P,r,e,23);let i=t+`#`+r;M.push({t:`marker`,id:i+`26[`});let a=[],o=[],s=[];s.push({t:`text`,id:i+`30`,text:``+x(n?.heading)}),o.push({t:`el`,tag:`h2`,attrs:{},events:{},children:s});let c=[];c.push({t:`text`,id:i+`32`,text:``+x(n?.badge)}),o.push({t:`el`,tag:`span`,attrs:{},events:{},children:c}),a.push({t:`el`,tag:`header`,attrs:{class:`spread`},events:{},children:o});let l=[],u=[],d=[];d.push({t:`text`,id:i+`36`,text:``+x(n?.address)}),u.push({t:`el`,tag:`code`,attrs:{class:`address`},events:{},children:d});let f=[],p=[];p.push({t:`text`,text:`<p>`}),f.push({t:`el`,tag:`b`,attrs:{},events:{},children:p});let m=[];m.push({t:`text`,id:i+`41`,text:``+x(n?.parent)}),f.push({t:`el`,tag:`small`,attrs:{},events:{},children:m}),u.push({t:`el`,tag:`div`,attrs:{class:`parent`},events:{},children:f});let h=[];h.push({t:`marker`,id:i+`43s`});let g=n?.rows||[],_=new Map;for(let e=0;e<g.length;e++){let t=g[e],n=String(t?.key);D(_,n,e,35);let r=i+`#`+n;h.push({t:`marker`,id:r+`43[`});let a=[],o=[];o.push({t:`text`,id:r+`46`,text:``+x(t?.name)}),a.push({t:`el`,tag:`span`,attrs:{},events:{},children:o});let s=[];s.push({t:`text`,id:r+`48`,text:``+x(t?.value)}),a.push({t:`el`,tag:`b`,attrs:{},events:{},children:s});let c=[];c.push({t:`text`,id:r+`50`,text:``+x(t?.label)}),a.push({t:`el`,tag:`code`,attrs:{},events:{},children:c});let l={};w(l,`class`,C([S(t?.css)])),h.push({t:`el`,id:r+`44`,tag:`div`,attrs:l,events:{},children:a}),h.push({t:`marker`,id:r+`43]`})}h.push({t:`marker`,id:i+`43e`}),u.push({t:`el`,tag:`div`,attrs:{class:`children`},events:{},children:h}),l.push({t:`el`,tag:`div`,attrs:{class:`plot`},events:{},children:u});let v=[],y=[];y.push({t:`text`,id:i+`53`,text:``+x(n?.result)}),v.push({t:`el`,tag:`span`,attrs:{},events:{},children:y});let b=[];b.push({t:`text`,id:i+`55`,text:``+x(n?.change)}),v.push({t:`el`,tag:`b`,attrs:{},events:{},children:b}),l.push({t:`el`,tag:`div`,attrs:{class:`outcome`},events:{},children:v});let T={};w(T,`id`,S(n?.id)),w(T,`class`,C([n?.miss?`miss`:``])),a.push({t:`el`,id:i+`33`,tag:`div`,attrs:T,events:{},children:l});let E={class:`panel`};w(E,`aria-label`,S(n?.heading)),M.push({t:`el`,id:i+`27`,tag:`section`,attrs:E,events:{},children:a}),M.push({t:`marker`,id:i+`26]`})}M.push({t:`marker`,id:t+`26e`});let ee={class:`lab`};w(ee,`style`,S(e.height)),a.push({t:`el`,id:t+`25`,tag:`div`,attrs:ee,events:{},children:M});let te=[];te.push(...Ut.render({tabs:e.tabs},t+`/57`,n+`source.`,y(r,`source`,e)));let ne=[],F=[],re=[];re.push({t:`text`,text:`By ID`}),F.push({t:`el`,tag:`h3`,attrs:{},events:{},children:re});let ie=[];ie.push(...zt.render({lines:e.idCode},t+`/63`,n+`idSource.`,y(r,`idSource`,e))),F.push({t:`el`,tag:`div`,attrs:{id:`idCode`,tabindex:`0`,"data-listing":`id`,class:`listing`},events:{},children:ie}),ne.push({t:`el`,tag:`div`,attrs:{},events:{},children:F});let ae=[],I=[];I.push({t:`text`,text:`By position`}),ae.push({t:`el`,tag:`h3`,attrs:{},events:{},children:I});let L=[];L.push(...zt.render({lines:e.pathCode},t+`/68`,n+`pathSource.`,y(r,`pathSource`,e))),ae.push({t:`el`,tag:`div`,attrs:{id:`pathCode`,tabindex:`0`,"data-listing":`position`,class:`listing`},events:{},children:L}),ne.push({t:`el`,tag:`div`,attrs:{},events:{},children:ae}),te.push({t:`el`,tag:`div`,attrs:{class:`sources`},events:{},children:ne}),a.push({t:`el`,tag:`section`,attrs:{"aria-label":`Compare code`,class:`panel source`},events:{},children:te});let oe=[];return oe.push({t:`text`,id:t+`70`,text:``+x(e.takeaway)}),a.push({t:`el`,tag:`p`,attrs:{id:`takeaway`,class:`takeaway`},events:{},children:oe}),i.push({t:`el`,tag:`main`,attrs:{class:`shell`},events:{},children:a}),i}function Kt(e,t,n=``,r=``,i){let a=[];if(e===t)return a;if(e.value!==t.value||e.disabled!==t.disabled||e.finish!==t.finish||e.timeline!==t.timeline||e.height!==t.height||e.trees!==t.trees||e.tabs!==t.tabs||e.idCode!==t.idCode||e.pathCode!==t.pathCode||e.takeaway!==t.takeaway){if(e.value!==t.value||e.disabled!==t.disabled||e.finish!==t.finish){if(e.value!==t.value||e.disabled!==t.disabled){let r=S(e.value),i=S(t.value);r!==i&&a.push(i===null?{op:`rmAttr`,id:n+`21`,name:`value`}:{op:`attr`,id:n+`21`,name:`value`,value:i});let o=S(e.disabled),s=S(t.disabled);o!==s&&a.push(s===null?{op:`rmAttr`,id:n+`21`,name:`disabled`}:{op:`attr`,id:n+`21`,name:`disabled`,value:s})}if(e.finish!==t.finish){let r=``+x(e.finish),i=``+x(t.finish);r!==i&&a.push({op:`text`,id:n+`23`,text:i})}}if(e.timeline!==t.timeline&&a.push(...Ft.diff({...e.timeline},{...t.timeline},n+`/24`,r+`timeline.`,y(i,`timeline`,t))),e.height!==t.height||e.trees!==t.trees){let r=S(e.height),i=S(t.height);if(r!==i&&a.push(i===null?{op:`rmAttr`,id:n+`25`,name:`style`}:{op:`attr`,id:n+`25`,name:`style`,value:i}),e.trees!==t.trees){let r=e.trees||[],i=t.trees||[],o=r.map((e,t)=>String(e?.id)),s=i.map((e,t)=>String(e?.id)),c=e=>n+`#`+e+`26[`,l=e=>n+`#`+e+`26]`;k(o,s,c,n+`26e`,{remove(e){a.push({op:`remove`,from:c(e),to:l(e)})},insert(e,t){let r=i[e],o=s[e],u=n+`#`+o,d=[];d.push({t:`marker`,id:c(o)});let f=[],p=[],m=[];m.push({t:`text`,id:u+`30`,text:``+x(r?.heading)}),p.push({t:`el`,tag:`h2`,attrs:{},events:{},children:m});let h=[];h.push({t:`text`,id:u+`32`,text:``+x(r?.badge)}),p.push({t:`el`,tag:`span`,attrs:{},events:{},children:h}),f.push({t:`el`,tag:`header`,attrs:{class:`spread`},events:{},children:p});let g=[],_=[],v=[];v.push({t:`text`,id:u+`36`,text:``+x(r?.address)}),_.push({t:`el`,tag:`code`,attrs:{class:`address`},events:{},children:v});let y=[],b=[];b.push({t:`text`,text:`<p>`}),y.push({t:`el`,tag:`b`,attrs:{},events:{},children:b});let T=[];T.push({t:`text`,id:u+`41`,text:``+x(r?.parent)}),y.push({t:`el`,tag:`small`,attrs:{},events:{},children:T}),_.push({t:`el`,tag:`div`,attrs:{class:`parent`},events:{},children:y});let E=[];E.push({t:`marker`,id:u+`43s`});let O=r?.rows||[],k=new Map;for(let e=0;e<O.length;e++){let t=O[e],n=String(t?.key);D(k,n,e,35);let r=u+`#`+n;E.push({t:`marker`,id:r+`43[`});let i=[],a=[];a.push({t:`text`,id:r+`46`,text:``+x(t?.name)}),i.push({t:`el`,tag:`span`,attrs:{},events:{},children:a});let o=[];o.push({t:`text`,id:r+`48`,text:``+x(t?.value)}),i.push({t:`el`,tag:`b`,attrs:{},events:{},children:o});let s=[];s.push({t:`text`,id:r+`50`,text:``+x(t?.label)}),i.push({t:`el`,tag:`code`,attrs:{},events:{},children:s});let c={};w(c,`class`,C([S(t?.css)])),E.push({t:`el`,id:r+`44`,tag:`div`,attrs:c,events:{},children:i}),E.push({t:`marker`,id:r+`43]`})}E.push({t:`marker`,id:u+`43e`}),_.push({t:`el`,tag:`div`,attrs:{class:`children`},events:{},children:E}),g.push({t:`el`,tag:`div`,attrs:{class:`plot`},events:{},children:_});let A=[],j=[];j.push({t:`text`,id:u+`53`,text:``+x(r?.result)}),A.push({t:`el`,tag:`span`,attrs:{},events:{},children:j});let M=[];M.push({t:`text`,id:u+`55`,text:``+x(r?.change)}),A.push({t:`el`,tag:`b`,attrs:{},events:{},children:M}),g.push({t:`el`,tag:`div`,attrs:{class:`outcome`},events:{},children:A});let N={};w(N,`id`,S(r?.id)),w(N,`class`,C([r?.miss?`miss`:``])),f.push({t:`el`,id:u+`33`,tag:`div`,attrs:N,events:{},children:g});let P={class:`panel`};w(P,`aria-label`,S(r?.heading)),d.push({t:`el`,id:u+`27`,tag:`section`,attrs:P,events:{},children:f}),d.push({t:`marker`,id:l(o)}),a.push({op:`insert`,before:t,nodes:d})},move(e,t){a.push({op:`move`,from:c(e),to:l(e),before:t})},common(e,t){let o=r[e],c=i[t],l=n+`#`+s[t];if(o!==c){let e=S(o?.heading),t=S(c?.heading);e!==t&&a.push(t===null?{op:`rmAttr`,id:l+`27`,name:`aria-label`}:{op:`attr`,id:l+`27`,name:`aria-label`,value:t});let n=``+x(o?.heading),r=``+x(c?.heading);n!==r&&a.push({op:`text`,id:l+`30`,text:r});let i=``+x(o?.badge),s=``+x(c?.badge);i!==s&&a.push({op:`text`,id:l+`32`,text:s});let u=S(o?.id),d=S(c?.id);u!==d&&a.push(d===null?{op:`rmAttr`,id:l+`33`,name:`id`}:{op:`attr`,id:l+`33`,name:`id`,value:d});let f=C([o?.miss?`miss`:``]),p=C([c?.miss?`miss`:``]);f!==p&&a.push(p===null?{op:`rmAttr`,id:l+`33`,name:`class`}:{op:`attr`,id:l+`33`,name:`class`,value:p});let m=``+x(o?.address),h=``+x(c?.address);m!==h&&a.push({op:`text`,id:l+`36`,text:h});let g=``+x(o?.parent),_=``+x(c?.parent);g!==_&&a.push({op:`text`,id:l+`41`,text:_});let v=o?.rows||[],y=c?.rows||[],b=v.map((e,t)=>String(e?.key)),T=y.map((e,t)=>String(e?.key)),E=e=>l+`#`+e+`43[`,D=e=>l+`#`+e+`43]`;k(b,T,E,l+`43e`,{remove(e){a.push({op:`remove`,from:E(e),to:D(e)})},insert(e,t){let n=y[e],r=T[e],i=l+`#`+r,o=[];o.push({t:`marker`,id:E(r)});let s=[],c=[];c.push({t:`text`,id:i+`46`,text:``+x(n?.name)}),s.push({t:`el`,tag:`span`,attrs:{},events:{},children:c});let u=[];u.push({t:`text`,id:i+`48`,text:``+x(n?.value)}),s.push({t:`el`,tag:`b`,attrs:{},events:{},children:u});let d=[];d.push({t:`text`,id:i+`50`,text:``+x(n?.label)}),s.push({t:`el`,tag:`code`,attrs:{},events:{},children:d});let f={};w(f,`class`,C([S(n?.css)])),o.push({t:`el`,id:i+`44`,tag:`div`,attrs:f,events:{},children:s}),o.push({t:`marker`,id:D(r)}),a.push({op:`insert`,before:t,nodes:o})},move(e,t){a.push({op:`move`,from:E(e),to:D(e),before:t})},common(e,t){let n=v[e],r=y[t],i=l+`#`+T[t];if(n!==r){let e=C([S(n?.css)]),t=C([S(r?.css)]);e!==t&&a.push(t===null?{op:`rmAttr`,id:i+`44`,name:`class`}:{op:`attr`,id:i+`44`,name:`class`,value:t});let o=``+x(n?.name),s=``+x(r?.name);o!==s&&a.push({op:`text`,id:i+`46`,text:s});let c=``+x(n?.value),l=``+x(r?.value);c!==l&&a.push({op:`text`,id:i+`48`,text:l});let u=``+x(n?.label),d=``+x(r?.label);u!==d&&a.push({op:`text`,id:i+`50`,text:d})}}},35);let O=``+x(o?.result),A=``+x(c?.result);O!==A&&a.push({op:`text`,id:l+`53`,text:A});let j=``+x(o?.change),M=``+x(c?.change);j!==M&&a.push({op:`text`,id:l+`55`,text:M})}}},23)}}if((e.tabs!==t.tabs||e.idCode!==t.idCode||e.pathCode!==t.pathCode)&&(e.tabs!==t.tabs&&a.push(...Ut.diff({tabs:e.tabs},{tabs:t.tabs},n+`/57`,r+`source.`,y(i,`source`,t))),(e.idCode!==t.idCode||e.pathCode!==t.pathCode)&&(e.idCode!==t.idCode&&a.push(...zt.diff({lines:e.idCode},{lines:t.idCode},n+`/63`,r+`idSource.`,y(i,`idSource`,t))),e.pathCode!==t.pathCode&&a.push(...zt.diff({lines:e.pathCode},{lines:t.pathCode},n+`/68`,r+`pathSource.`,y(i,`pathSource`,t))))),e.takeaway!==t.takeaway){let r=``+x(e.takeaway),i=``+x(t.takeaway);r!==i&&a.push({op:`text`,id:n+`70`,text:i})}}return a}var qt={render:Gt,diff:Kt,meta:Wt};function Jt(e){let t=new Map;function n(n){let r=t.get(n);if(r)return r;let i=new Map,a=()=>{n?.removeEventListener(`abort`,a),t.delete(n);let r=[...i.values()];i.clear();for(let t of r)e(t)};n?.addEventListener(`abort`,a,{once:!0});let o={items:i,clear:a};return t.set(n,o),o}function r(n,r){let i=t.get(n.signal);if(!i||!i.items.has(r))return;let a=i.items.get(r);i.items.delete(r),i.items.size||i.clear(),e(a)}return{get(e,n){return t.get(e.signal)?.items.get(n)},set(t,i,a){r(t,i),t.signal?.aborted?e(a):n(t.signal).items.set(i,a)},remove:r,clear(e){t.get(e.signal)?.clear()},get empty(){return t.size===0},*values(){for(let{items:e}of t.values())yield*e.values()},ids(){return[...t.values()].flatMap(({items:e})=>[...e.keys()])},dispose(){for(let e of[...t.values()])e.clear()}}}var Yt=class e{name=`dom`;doc;instances=new Map;listening=new WeakMap;ids=new WeakMap;listenerCount=0;ctx;resources=Jt(e=>e());offPointer;cancelPointer;pressed;primaryDown=!0;offDragStart;offDown;constructor(e={}){this.doc=e.document??globalThis.document}static mount(e,t,n={}){return{plugin:`dom`,type:`mount`,target:e,view:t,...n.onMounted!==void 0&&{onMounted:n.onMounted},...n.followState===!0&&{followState:!0}}}static unmount(e){return{plugin:`dom`,type:`unmount`,target:e}}static update(e,t){return{plugin:`dom`,type:`update`,patches:e,target:t}}static scopePatches(e,t){let n=e=>t.ids===void 0?e:t.ids+e,r=e=>t.ns===void 0?e:{...e,id:t.ns+e.id},i=e=>e.map(e=>{if(e.t===`marker`)return{...e,id:n(e.id)};if(e.t===`text`)return e.id===void 0?e:{...e,id:n(e.id)};let a=t.ns===void 0||Object.keys(e.events).length===0?e.events:Object.fromEntries(Object.entries(e.events).map(([e,t])=>[e,r(t)]));return{...e,id:e.id===void 0?void 0:n(e.id),events:a,children:i(e.children)}});return e.map(e=>{switch(e.op){case`text`:case`attr`:case`rmAttr`:case`handler`:return e.op===`handler`?{...e,id:n(e.id),msg:r(e.msg)}:{...e,id:n(e.id)};case`insert`:return{...e,before:n(e.before),nodes:i(e.nodes)};case`clear`:return{...e,from:n(e.from),to:n(e.to)};case`remove`:return{...e,from:n(e.from),to:n(e.to)};case`move`:return{...e,from:n(e.from),to:n(e.to),before:n(e.before)}}})}static focus(e){return{plugin:`dom`,type:`focus`,target:e}}static blur(e){return{plugin:`dom`,type:`blur`,target:e}}static watch(e,t){return{plugin:`dom`,type:`watch`,selector:e,onSuccess:t}}static wheel(e,t){return{plugin:`dom`,type:`wheel`,selector:e,onSuccess:t}}static drag(e,t){return{plugin:`dom`,type:`drag`,onSuccess:e,...t?{rel:t}:{}}}mount(t,n,r={}){let i=r.ctx??this.ctx,a=this.resolve(t);this.instances.has(a)&&this.unmount(a);let o=i?.getState(),s=n.render(o),c=e.serverRender(a),l={container:a,start:c?.start??this.doc.createComment(`pavlus`),end:c?.end??this.doc.createComment(`/pavlus`),view:n,nodes:new Map,state:o,follow:r.followState===!0};if(i?.signal){let{signal:e}=i,t=()=>{this.instances.get(a)===l&&this.unmount(a)};e.addEventListener(`abort`,t,{once:!0}),l.unbind=()=>e.removeEventListener(`abort`,t)}if(c)try{let e=c.start.nextSibling;for(let t of s)e=this.adopt(t,e,a,l);e!==c.end&&this.mismatch(`extra content after the render`),this.instances.set(a,l),r.onMounted&&i?.dispatch({id:r.onMounted});return}catch(e){if(!(e instanceof Xt))throw e;console.warn(`pavlus/dom: the server render does not match the view (${e.message}); rendering afresh`),this.removeRange(c.start,c.end,!0,l),l.nodes.clear(),l.start=this.doc.createComment(A),l.end=this.doc.createComment(j)}a.appendChild(l.start);for(let e of s)a.appendChild(this.build(e,l));a.appendChild(l.end),this.instances.set(a,l),r.onMounted&&i?.dispatch({id:r.onMounted})}unmount(e){let t=this.resolve(e),n=this.instances.get(t);n&&(n.unbind?.(),this.removeRange(n.start,n.end,!0,n),this.instances.delete(t))}update(e,t){let n;if(e===void 0){if(this.instances.size!==1)throw Error(`pavlus/dom: an update without a target needs exactly one mount, found ${this.instances.size}`);n=this.instances.values().next().value}else{let t=typeof e==`string`?this.doc.querySelector(e):e;n=t?this.instances.get(t):void 0}if(!n)throw Error(`pavlus/dom: nothing mounted at "${String(e)}"`);this.apply(t,n)}focus(e){this.elementAt(e)?.focus()}blur(e){this.elementAt(e)?.blur()}stats(){let e=0;for(let t of this.instances.values())e+=t.nodes.size;return{mounts:this.instances.size,nodes:e,listeners:this.listenerCount}}init(e){if(this.ctx=e,!this.doc)return;let t=e=>{let t=e.target,n=e.dataTransfer;n&&t?.closest?.(`[data-vb-drag]`)&&(n.setData(`text/plain`,`vb`),n.effectAllowed=`copyMove`)};this.doc.addEventListener(`dragstart`,t),this.offDragStart=()=>this.doc.removeEventListener(`dragstart`,t);let n=e=>{let t=e;this.primaryDown=t.isPrimary!==!1,this.primaryDown&&typeof t.clientX==`number`&&(this.pressed={x:t.clientX,y:t.clientY})};this.doc.addEventListener(`pointerdown`,n,!0),this.offDown=()=>this.doc.removeEventListener(`pointerdown`,n,!0)}handle(e,t){switch(e.type){case`mount`:return this.mount(e.target,e.view,{onMounted:e.onMounted,ctx:t,followState:e.followState});case`unmount`:return this.unmount(e.target);case`update`:return this.update(e.target,e.patches);case`focus`:return this.focus(e.target);case`blur`:return this.blur(e.target);case`watch`:return this.watchEffect(e,t);case`wheel`:return this.wheelEffect(e,t);case`drag`:return this.dragEffect(e,t)}}dispose(){for(let e of[...this.instances.keys()])this.unmount(e);this.offDragStart?.(),this.offDown?.(),this.resources.dispose(),this.offPointer?.(),this.cancelPointer=void 0,this.ctx=void 0}onState(e){for(let t of[...this.instances.values()])t.follow&&typeof t.view.diff==`function`&&(this.apply(t.view.diff(t.state,e),t),t.state=e)}watchEffect(e,t){this.resources.remove(t,`watch:`+e.selector);let n=this.doc.querySelector(e.selector),r=this.doc.defaultView;if(!n||!r)return;let i=``,a=()=>{let r=n.getBoundingClientRect(),a={w:Math.round(r.width),h:Math.round(r.height)},o=`${a.w}x${a.h}`;o!==i&&a.w!==0&&a.h!==0&&(i=o,t.dispatch({id:e.onSuccess,payload:a}))};a(),r.addEventListener(`resize`,a);let o=r.ResizeObserver,s=o?new o(a):void 0;s?.observe(n),this.resources.set(t,`watch:`+e.selector,()=>{r.removeEventListener(`resize`,a),s?.disconnect()})}wheelEffect(e,t){this.resources.remove(t,`wheel`);let n=this.doc;if(!n)return;let r=n=>{let r=n,i=r.target?.closest?.(e.selector);if(!i)return;r.preventDefault();let a=i.getBoundingClientRect();t.dispatch({id:e.onSuccess,payload:{dx:r.deltaX,dy:r.deltaY,x:r.clientX-a.left,y:r.clientY-a.top,w:a.width,h:a.height,zoom:r.shiftKey||r.ctrlKey||r.metaKey}})};n.addEventListener(`wheel`,r,{passive:!1,capture:!0});let i=0,a,o=e=>({x:(e[0].clientX+e[1].clientX)/2,y:(e[0].clientY+e[1].clientY)/2}),s=e=>Math.hypot(e[0].clientX-e[1].clientX,e[0].clientY-e[1].clientY),c=e=>{let t=e.touches;i=t.length===2?s(t):0,a=t.length===2?o(t):void 0,t.length===2&&this.cancelPointer?.()},l=n=>{let r=n.touches;if(r.length!==2){i=0,a=void 0;return}let c=r[0].target?.closest?.(e.selector);if(!c)return;n.preventDefault();let l=s(r),u=o(r);if(i>0&&l>0){let n=c.getBoundingClientRect();t.dispatch({id:e.onSuccess,payload:{dy:-Math.log(l/i)/.0018,x:(a??u).x-n.left,y:(a??u).y-n.top,mx:u.x-(a??u).x,my:u.y-(a??u).y,w:n.width,h:n.height,zoom:!0}})}i=l,a=u},u=e=>{let t=e.touches;i=t.length===2?s(t):0,a=t.length===2?o(t):void 0};n.addEventListener(`touchstart`,c,{passive:!0}),n.addEventListener(`touchmove`,l,{passive:!1}),n.addEventListener(`touchend`,u,{passive:!0}),n.addEventListener(`touchcancel`,u,{passive:!0}),this.resources.set(t,`wheel`,()=>{n.removeEventListener(`wheel`,r,{capture:!0}),n.removeEventListener(`touchstart`,c),n.removeEventListener(`touchmove`,l),n.removeEventListener(`touchend`,u),n.removeEventListener(`touchcancel`,u)})}dragEffect(e,t){if(!this.primaryDown)return;this.offPointer?.();let n=this.doc,r=n?.defaultView;if(!n||!r)return;let i=(r,i,a=!1)=>{let o=(n.elementFromPoint?.(r.clientX,r.clientY))?.closest?.(`[data-drop]`)?.getAttribute(`data-drop`),s=e.rel?n.querySelector(e.rel)?.getBoundingClientRect():void 0;t.dispatch({id:e.onSuccess,payload:{x:r.clientX,y:r.clientY,done:i,...a?{cancel:!0}:{},over:o??null,...s?{rx:r.clientX-s.left,ry:r.clientY-s.top,inside:r.clientX>=s.left&&r.clientX<=s.right&&r.clientY>=s.top&&r.clientY<=s.bottom}:{}}})},a,o=e=>{e.isPrimary!==!1&&(a=e,i(e,!1))};this.pressed&&=(i({clientX:this.pressed.x,clientY:this.pressed.y},!1),a={clientX:this.pressed.x,clientY:this.pressed.y},void 0);let s=e=>{e.isPrimary!==!1&&(i(e,!0,e.type===`pointercancel`),this.offPointer?.(),this.offPointer=void 0,this.cancelPointer=void 0)};this.cancelPointer=()=>{a&&i(a,!0,!0),this.offPointer?.(),this.offPointer=void 0,this.cancelPointer=void 0},r.addEventListener(`pointermove`,o),r.addEventListener(`pointerup`,s),r.addEventListener(`pointercancel`,s);let c=()=>{t.signal?.removeEventListener(`abort`,c),this.offPointer===c&&(this.offPointer=void 0,this.cancelPointer=void 0),r.removeEventListener(`pointermove`,o),r.removeEventListener(`pointerup`,s),r.removeEventListener(`pointercancel`,s)};this.offPointer=c,t.signal?.addEventListener(`abort`,c,{once:!0})}resolve(e){let t=typeof e==`string`?this.doc.querySelector(e):e;if(!t)throw Error(`pavlus/dom: target "${String(e)}" not found`);return t}elementAt(e){return typeof e==`string`?this.doc.querySelector(e):e}static PROPS=new Set([`value`,`checked`,`selected`]);static writeAttr(t,n,r){r===null?t.removeAttribute(n):t.setAttribute(n,r),e.PROPS.has(n)&&n in t&&(t[n]=n===`value`?r??``:r!==null)}static snapshot(e){let t=e.target,n={type:e.type};return t&&`value`in t&&typeof t.value==`string`&&(n.value=t.value),t&&`checked`in t&&typeof t.checked==`boolean`&&(n.checked=t.checked),`key`in e&&(n.key=e.key),n}setHandler(t,n,r){let i=this.listening.get(t);if(i||this.listening.set(t,i={msgs:new Map,fns:new Map}),i.msgs.set(n,r),i.fns.has(n))return;let a=t=>{let r=i.msgs.get(n);r.prevent&&t.preventDefault(),r.stop&&t.stopPropagation(),this.ctx?.dispatch({id:r.id,payload:r.payload,event:e.snapshot(t)})};i.fns.set(n,a),t.addEventListener(n,a),this.listenerCount++}register(e,t,n){e.id!==void 0&&(n.nodes.set(e.id,t),this.ids.set(t,e.id))}build(t,n,r=null){let i;if(t.t===`text`)i=this.doc.createTextNode(t.text);else if(t.t===`marker`)i=this.doc.createComment(``);else{let a=e.create(this.doc,t.tag,r),o=e.childNs(t.tag,r);for(let[n,r]of Object.entries(t.attrs))e.writeAttr(a,n,r);for(let[e,n]of Object.entries(t.events))this.setHandler(a,e,n);for(let e of t.children)a.appendChild(this.build(e,n,o));i=a}return this.register(t,i,n),i}static SVG_NS=`http://www.w3.org/2000/svg`;static MATH_NS=`http://www.w3.org/1998/Math/MathML`;static create(t,n,r){return n===`svg`?t.createElementNS(e.SVG_NS,n):n===`math`?t.createElementNS(e.MATH_NS,n):r===e.SVG_NS||r===e.MATH_NS?t.createElementNS(r,n):t.createElement(n)}static childNs(t,n){return t===`svg`?e.SVG_NS:t===`math`?e.MATH_NS:t===`foreignObject`?null:n}static serverRender(e){let t=null;for(let n of e.childNodes){if(n.nodeType!==8)continue;let e=n.data;if(e===`pavlus`)t=n;else if(e===`/pavlus`&&t)return{start:t,end:n}}return null}mismatch(e){throw new Xt(e)}adopt(e,t,n,r){let i;if(e.t===`text`){if(e.text===``)return i=n.insertBefore(this.doc.createTextNode(``),t),this.register(e,i,r),t;t&&t.nodeType===3||this.mismatch(`expected text "${e.text}"`);let a=t;a.data!==e.text&&(a.data.startsWith(e.text)||this.mismatch(`text "${a.data}" is not "${e.text}"`),a.splitText(e.text.length)),i=a}else if(e.t===`marker`)t&&t.nodeType===8||this.mismatch(`expected a marker (${e.id})`),i=t;else{t&&t.nodeType===1&&t.localName===e.tag||this.mismatch(`expected <${e.tag}>`);let n=t;for(let[t,r]of Object.entries(e.events))this.setHandler(n,t,r);let a=n.firstChild;for(let t of e.children)a=this.adopt(t,a,n,r);a&&e.children.length===0&&this.slotRender(n,a)&&(a=null),a&&this.mismatch(`extra content in <${e.tag}>`),i=n}return this.register(e,i,r),i.nextSibling}slotRender(e,t){if(t.nodeType!==8||t.data!==`pavlus`)return!1;let n=e.lastChild;return n!==t&&n!==null&&n.nodeType===8&&n.data===`/pavlus`}disposeTree(e,t){let n=this.listening.get(e);if(n){for(let[t,r]of n.fns)e.removeEventListener(t,r),this.listenerCount--;this.listening.delete(e)}let r=this.ids.get(e);r!==void 0&&(t.nodes.delete(r),this.ids.delete(e)),e.childNodes.forEach(e=>this.disposeTree(e,t))}removeRange(e,t,n,r){let i=n?e:e.nextSibling,a=n?t.nextSibling:t;for(;i&&i!==a;){let e=i.nextSibling;this.disposeTree(i,r),i.parentNode?.removeChild(i),i=e}}get(e,t){let n=e.nodes.get(t);if(!n)throw Error(`pavlus/dom: unknown node id "${t}"`);return n}apply(t,n){for(let r of t)switch(r.op){case`text`:this.get(n,r.id).textContent=r.text;break;case`attr`:e.writeAttr(this.get(n,r.id),r.name,r.value);break;case`rmAttr`:e.writeAttr(this.get(n,r.id),r.name,null);break;case`handler`:this.setHandler(this.get(n,r.id),r.event,r.msg);break;case`insert`:{let e=this.get(n,r.before),t=e.parentNode,i=t.nodeType===1?t.namespaceURI:void 0;for(let a of r.nodes)t.insertBefore(this.build(a,n,i??null),e);break}case`clear`:this.removeRange(this.get(n,r.from),this.get(n,r.to),!1,n);break;case`remove`:this.removeRange(this.get(n,r.from),this.get(n,r.to),!0,n);break;case`move`:{let e=this.get(n,r.from),t=this.get(n,r.to),i=this.get(n,r.before),a=i.parentNode,o=[];for(let n=e;n&&(o.push(n),n!==t);n=n.nextSibling);for(let e of o)a.insertBefore(e,i);break}}}},Xt=class extends Error{};function Zt(e,t){let n=e;for(let e of t)n=n.childNodes[e];return n}function Qt(e){if(e.t===`text`)return document.createTextNode(e.text);let t=document.createElement(e.tag);for(let[n,r]of Object.entries(e.attrs??{}))t.setAttribute(n,r);return t.append(...e.children.map(Qt)),t}function $t(e,t){for(let n of t){if(n.op===`text`){Zt(e,n.at).textContent=n.text;continue}let t=Zt(e,n.at.slice(0,-1)),r=n.at[n.at.length-1];if(n.op===`insert`){let e=t.childNodes[r]??null;for(let r of n.nodes)t.insertBefore(Qt(r),e)}else if(n.op===`move`){let e=n.from[n.from.length-1],i=document.createDocumentFragment();for(let r=0;r<n.count;r++)i.append(t.childNodes[e]);t.insertBefore(i,t.childNodes[r]??null)}else for(let e=0;e<n.count;e++)t.removeChild(t.childNodes[r])}}function en(e,t){return e.instances.get(t)?.nodes??new Map}function tn(e,t){let n=e.querySelector(`p`),r=n.lastChild,i;function a(){i=document.createTextNode(`Outside`),n.insertBefore(i,r)}function o(e){let a=new Map(Array.from(t??[],([e,t])=>[t,e]));return{html:n.outerHTML,children:Array.from(n.childNodes,(t,n)=>({kind:t.nodeType===8?`marker`:t.nodeType===3?`Text`:`<`+t.nodeName.toLowerCase()+`>`,value:t.textContent??``,id:a.get(t),index:n,original:t===r,selected:t===e,outside:t===i}))}}return{original:r,insertOutside:a,frame:o}}function nn({views:e,prev:t,next:n,patches:r,orders:i,byId:a,byPosition:o,scenario:s}){let c=document.createElement(`div`),l=document.createElement(`div`),u=new Yt;u.mount(c,e.id,{ctx:{getState:()=>t,dispatch(){},dispatchEffect(){}}});try{l.append(...e.position.view.render(t).map(Qt));let d=en(u,c),f=tn(c,d),p=tn(l),m=[f.frame(),p.frame()];u.update(c,r.filter(e=>e.op!==`text`)),$t(l,i.filter(e=>e.op!==`text`)),s===`outside`&&(f.insertOutside(),p.insertOutside());let h=[f.frame(),p.frame()],g=a&&d.get(a.id),_=o&&Zt(l,o.at),v=[f.frame(g),p.frame(_)];a&&u.update(c,[a]),o&&$t(l,[o]);let y=[f.frame(g),p.frame(_)],b=Qt(e.position.view.render(n)[0]).lastChild.textContent;return{before:m,ready:h,located:v,after:y,verified:[f,p].map(({original:e},t)=>{let n=y[t].children.find(e=>e.original),r=t===0?g:_;return n?.value===b&&(!a||r===e)})}}finally{u.unmount(c)}}var rn=new WeakMap;function an(e){if(typeof e==`function`){if(typeof e.prototype?.dispatch==`function`)throw Error(`pavlus: ${e.name} is a class: pass an instance (new ${e.name}()), not the class`);return e}if(typeof e!=`object`||!e||typeof e.dispatch!=`function`){let t=e===null||typeof e!=`object`&&typeof e!=`function`?String(e):Object.getPrototypeOf(e)===Object.prototype?`a plain object (defineComponent is gone: write a class that extends Component)`:`an instance of ${Object.getPrototypeOf(e)?.constructor?.name??`an unknown class`}, which does not extend Component`;throw Error(`pavlus: a component is a function or an instance of a class extending Component, got ${t}`)}let t=rn.get(e);return t||rn.set(e,t=(t,n)=>e.dispatch(t,n)),t}var on=Symbol(`pavlus.owner`),sn;function cn(e,t,n,r,i){let a=sn,o={trace:i};sn=o;try{let i=e();return o.handled===!1&&!i.length&&n?.({type:`unhandled-message`,messageId:t.id,...r&&{source:r}}),i}finally{sn=a}}function ln(e){return e[on]}function un(e){if(!e[on])return e;let{[on]:t,...n}=e;return n}function dn(){let e=new AbortController,t=new Map;function n(e){let n=t.get(e);n&&(t.delete(e),n.controller.abort())}function r(e){let r=e.map(e=>e.name).join(`.`),i=t.get(r);if(i)return{scope:r,signal:i.controller.signal};let a=new AbortController,{signal:o}=a;t.set(r,{controller:a,path:e});for(let t of e)if(t.signal){if(t.signal.aborted){n(r);break}t.signal.addEventListener(`abort`,()=>n(r),{once:!0,signal:o})}return{scope:r,signal:o,created:!0}}function i(e,t,r){let i=r;for(let r=0;r<t.length;r++){let a=t[r];if(a.active&&!a.active(i)){n(e);return}r+1<t.length&&(i=a.select(i))}}function a(e){for(let[n,{path:r}]of t)i(n,r,e)}function o(e){for(let r of t.keys())(r===e||r.startsWith(e+`.`))&&n(r)}return{get size(){return t.size},signal:e.signal,acquire:r,check:i,reconcile:a,releaseScope:o,dispose(){for(let e of t.keys())n(e);e.abort()}}}function fn(e,t){return e.ctx&&!t.ctx?{...t,ctx:e.ctx}:t}function pn(e){let t=an(e.app),n=new Map;for(let t of e.plugins){if(n.has(t.name))throw Error(`pavlus: duplicate plugin "${t.name}"`);n.set(t.name,t)}let r=e.plugins.find(e=>typeof e.getState==`function`),i=e.getState??(r?()=>r.getState():()=>void 0),a=e.maxMessagesPerTick??1e4,o=dn(),s=new Map,c,l=0,u=e.onStep?.trace,d=[],f=!1,p=!1,m=!1,h={dispatch:e=>_(e),getState:i,dispatchEffect:e=>v(e),scope:``,signal:o.signal,diagnose:e.onDiagnostic};function g(t,r,a,l){let u=n.get(t.plugin);if(!u)throw Error(`pavlus: no plugin "${t.plugin}" for effect "${t.type}"`);p=!0;let d=s.get(t.plugin),f=r?o.acquire(r):{signal:o.signal,scope:``},m=f.scope,g=d?.ctx.signal?r?d.child(f.signal):d.ctx.signal:f.signal;if(g.aborted||(u.handle(t,{...h,signal:g,scope:m,messageId:a,dispatch(n){_(fn(t,n),g,e.onDiagnostic?{plugin:t.plugin,type:t.type,scope:m,messageId:a,...typeof t.id==`string`&&{id:t.id}}:void 0,l)},dispatchEffect(e){g.aborted||v(fn(t,e),r,l)}}),!o.size))return;let y=i();c===y?r&&`created`in f&&o.check(m,r,y):(c=y,o.reconcile(y))}function _(e,t,n,r){m||t?.aborted||(d.push({message:e,signal:t,source:n,cause:r}),f||b())}function v(e,t,n){m||(f?g(e,t,void 0,n):b(e,t,n))}function y(n,r,i,a){let o=u?{seq:++l,cause:a,scopes:[],visits:[{kind:`in`,path:``,message:n,state:r}]}:void 0,s=cn(()=>t(n,r),n,e.onDiagnostic,i,o),c=s.map(e=>fn(n,un(e)));o?(o.scopes=s.map(e=>ln(e)?.map(e=>e.name).join(`.`)??``),o.visits.push({kind:`out`,path:``,effects:c}),e.onStep?.(n,c,o)):e.onStep?.(n,c);try{for(let e=0;e<c.length&&!m;e++)g(c[e],ln(s[e]),n.id,o?{seq:o.seq,index:e,plugin:c[e].plugin}:void 0)}finally{o?.after?.()}}function b(e,t,r){f=!0;let l,u=()=>{let e=0;for(;p&&!m;){p=!1;let t=i();if(t===l)return;if(++e>a)throw Error(`pavlus: state notification loop`);l=t,l!==c&&o.reconcile(l),c=l;let r;for(let e of n.values()){if(m)break;try{e.onState?.(t,s.get(e.name)?.ctx??h)}catch(e){r??={error:e}}}if(r)throw r.error}};try{l=i(),o.size&&l!==c&&o.reconcile(l),c=l,e&&(g(e,t,void 0,r),u());let n=0;for(;!m&&d.length;){if(++n>a)throw Error(`pavlus: more than ${a} messages in one tick (message loop?)`);let{message:e,signal:t,source:r,cause:i}=d.shift();t?.aborted||(p=!0,y(e,l,r,i),u())}}catch(e){try{u()}catch{}throw e}finally{d.length=0,p=!1,f=!1}}for(let t of e.plugins)t.init?.(h);return e.init&&_(e.init),{dispatch:h.dispatch,perform:h.dispatchEffect,releaseScope:o.releaseScope,use(e){if(m)throw Error(`pavlus: app disposed`);let{name:t}=e;if(n.has(t))throw Error(`pavlus: duplicate plugin "${t}"`);n.set(t,e);let r=new AbortController,{signal:i}=r,a={...h,signal:i,dispatch:e=>_(e,i),dispatchEffect:e=>{i.aborted||v(e)}},o=new WeakMap;s.set(t,{ctx:a,abort:()=>r.abort(),child(e){let t=o.get(e);return t||o.set(e,t=AbortSignal.any([e,i])),t}});let c=!0,l=()=>{c&&!m&&(c=!1,n.delete(t),s.delete(t),r.abort(),e.dispose?.())};try{e.init?.(a)}catch(e){throw l(),e}return l},dispose(){if(!m){m=!0,o.dispose();for(let e of s.values())e.abort();s.clear();for(let e of[...n.values()].reverse())e.dispose?.();n.clear()}}}}var mn=e=>typeof e==`string`?e===``?[]:e.split(`.`):[...e],hn=e=>typeof e==`object`&&!!e;function X(e,t){let n=e;for(let e of mn(t)){if(!hn(n)||!(e in n))return{exists:!1,value:void 0};n=n[e]}return{exists:!0,value:n}}function gn(e,t,n){if(t.length===0)return n;let[r,...i]=t,a=hn(e)?e:/^\d+$/.test(String(r))?[]:{},o=a[r],s=gn(o,i,n);if(s===o&&r in a)return e;if(Array.isArray(a)){let e=[...a];return e[Number(r)]=s,e}return{...a,[r]:s}}function _n(e,t){if(t.length===0)return;if(!hn(e))return e;let[n,...r]=t;if(!(n in e))return e;if(r.length===0){if(Array.isArray(e))return e.filter((e,t)=>t!==Number(n));let{[n]:t,...r}=e;return r}let i=e[n],a=_n(i,r);if(a===i)return e;if(Array.isArray(e)){let t=[...e];return t[Number(n)]=a,t}return{...e,[n]:a}}function vn(e,t){let n=mn(t.path);switch(t.type){case`set`:return gn(e,n,t.value);case`remove`:return _n(e,n);case`merge`:{let r=X(e,n).value;return gn(e,n,{...hn(r)?r:{},...t.value})}}}var yn=e=>e?.onSuccess===void 0?{}:{onSuccess:e.onSuccess},bn=e=>e.length>=2&&(typeof e[0]==`string`||Array.isArray(e[0]))?[e[0],e[1],e[2]]:[``,e[0],e[1]],Z={set:((...e)=>{let[t,n,r]=bn(e);return{plugin:`store`,type:`set`,path:t,value:n,...yn(r)}}),merge:((...e)=>{let[t,n,r]=bn(e);return{plugin:`store`,type:`merge`,path:t,value:n,...yn(r)}}),remove:((e,t)=>({plugin:`store`,type:`remove`,path:e,...yn(t)})),update:((e,t)=>({plugin:`store`,type:`update`,...t?.path===void 0?{}:{path:t.path},recipe:e,...yn(t)})),undo:e=>e===void 0?{plugin:`store`,type:`undo`}:{plugin:`store`,type:`undo`,steps:e},restoreTo:e=>({plugin:`store`,type:`restoreTo`,timestamp:e})},xn=new WeakMap,Sn=(e,t)=>{let n=Object.keys(e);return n.length===Object.keys(t).length&&n.every(n=>e[n]===t[n])};function Cn(e,t,n){let r=xn.get(e);if(r&&r.base===t&&Sn(r.extra,n))return r.out;let i=typeof t==`object`&&t?{...t,...n}:{...n};return xn.set(e,{base:t,extra:n,out:i}),i}function wn(e,t={}){let n=`render`in e?e:e.view;if(!n)return typeof e.create==`function`?e:void 0;if(typeof n.create==`function`){let t=n;return{...t,create:(n,r)=>t.create({...n,o:e},r)}}if(t.key===void 0&&t.select===void 0&&t.props===void 0&&t.ns===void 0)return`render`in e?e:{...n,render:(t,r=``,i=``)=>n.render(t,r,i,e),diff:(t,r,i=``,a=``)=>n.diff(t,r,i,a,e)};let r=t.key,i=t.select??(r===void 0?e=>e:e=>e?.[r]),a=t.ns??(r===void 0?``:`${r}.`),o=e=>{let n=i(e);return t.props?Cn(t.props,n,t.props(e)):n};return{...n,render:(t,r=``,i=``,s)=>n.render(o(t),r,a,e),diff:(t,r,i=``,s=``,c)=>n.diff(o(t),o(r),i,a,e)}}function Tn(e,t){let n=an(e);return(e,r)=>t(n(e,r),e,r)}function En(e){let t=wn(e),n=Tn(e,e=>e.map(e=>e.plugin===`store`&&e.onSuccess===void 0?{...e,onSuccess:`paint`}:e));return t===void 0?n:Object.assign(n,{view:t})}function Dn(e){let{mount:t,init:n,...r}=e,i=pn(r);if(t!==void 0){let n=wn(e.app);if(!n)throw Error("pavlus: `mount` needs an `app` that is a component with a `view`");if(!r.plugins.some(e=>e.name===`dom`))throw Error("pavlus: `mount` needs the dom plugin (new DomPlugin())");let a=e.app.updateDomOnStateChange===!0;i.perform(Yt.mount(t,n,{onMounted:`mounted`,...a&&{followState:!0}}))}return n&&i.dispatch(n),i}var Q=new WeakMap,$=new WeakMap,On=e=>{if(typeof e!=`object`||!e)return!1;if(Array.isArray(e))return!0;let t=Object.getPrototypeOf(e);return t===Object.prototype||t===null},kn=e=>typeof e==`object`&&e?Q.get(e)??null:null;function An(e){e.copy===null&&(e.copy=Array.isArray(e.base)?[...e.base]:{...e.base??{}},e.parent!==null&&(An(e.parent),e.parent.copy[e.key]=jn(e)))}function jn(e){if(e.parent!==null){let t=e.parent.children.get(e.key);if(t!==void 0)return t}let t=new Proxy(e.base,Mn);return Q.set(t,e),$.has(e.base)||$.set(e.base,e),e.parent?.children.set(e.key,t),t}var Mn={get(e,t,n){let r=Q.get(n);if(r.copy!==null&&t in r.copy){let e=r.copy[t];return typeof t==`string`&&On(e)&&!kn(e)?Nn(r,t,e):e}let i=Reflect.get(e,t,n);return typeof t==`string`&&On(i)&&!kn(i)?Nn(r,t,i):i},set(e,t,n,r){let i=t,a=Q.get(r),o=a.copy!==null&&i in a.copy?a.copy[i]:Reflect.get(e,t,r);return Object.is(o,n)||(An(a),a.copy[i]=n),!0},deleteProperty(e,t){let n=t,r=$.get(e)??Q.get(e);return n in(r.copy??r.base)&&(An(r),delete r.copy[n]),!0},has(e,t){let n=$.get(e)??Q.get(e);return t in(n.copy??n.base)},ownKeys(e){let t=$.get(e)??Q.get(e);return Reflect.ownKeys(t.copy??t.base)},getOwnPropertyDescriptor(e,t){let n=$.get(e)??Q.get(e),r=Reflect.getOwnPropertyDescriptor(n.copy??n.base,t);return r&&(r.configurable=!0),r}};function Nn(e,t,n){let r=jn({base:n,parent:e,key:t,copy:null,children:new Map});return e.copy!==null&&(e.copy[t]=r),r}function Pn(e){if(e.copy===null)return e.base;let t=e.copy;for(let e of Reflect.ownKeys(t)){let n=kn(t[e]);n!==null&&(t[e]=Pn(n))}return t}function Fn(e,t){let n=[];if(e.copy!==null){let r=e.base;for(let i of Reflect.ownKeys(e.copy)){let a=e.copy[i];kn(a)?.parent!==e&&(Object.is(r[i],a)||n.push([...t,i].map(String).join(`.`)))}}for(let[r,i]of e.children){let e=Q.get(i);e.copy!==null&&n.push(...Fn(e,[...t,r]))}return n}function In(e){if(e.length===0)return``;let t=e[0].split(`.`);for(let n of e.slice(1)){let e=n.split(`.`),r=0;for(;r<t.length&&r<e.length&&t[r]===e[r];)r++;t.length=r}return t.join(`.`)}function Ln(e,t){if(!On(e))throw Error(`pavlus: produce needs an object or array state`);let n={base:e,parent:null,key:``,copy:null,children:new Map};if(t(jn(n))!==void 0)throw Error(`pavlus: a produce recipe must not return a value`);let r=Fn(n,[]);return{next:n.copy===null?e:Pn(n),changed:n.copy!==null,paths:r,root:In(r)}}var Rn=e=>typeof e==`string`?e===``?[]:e.split(`.`):[...e];function zn(e,t){let n=Rn(t.path),r=(e,t)=>({plugin:`store`,type:`set`,path:e,value:t}),i=X(e,n),a=n.length;if(!i.exists){for(a=0;a<n.length&&X(e,n.slice(0,a+1)).exists;)a++;a++}let o=n.slice(0,a-1),s=X(e,o);return a>0&&Array.isArray(s.value)&&(t.type===`remove`||!i.exists)?r(o,s.value):i.exists?r(t.path,i.value):{plugin:`store`,type:`remove`,path:n.slice(0,a)}}function Bn(e,t={}){let n=t.now??Date.now,r=t.maxHistory??1e3,i=e,a=[],o=(e,t)=>{let o=vn(i,e);return o!==i&&(t&&(a.push({timestamp:n(),effect:e,restoreEffect:zn(i,e)}),a.length>r&&a.shift()),i=o,!0)},s=()=>{let e=a.pop();return e?(o(e.restoreEffect,!1),!0):!1},c=(e,t)=>{let o=Rn(e.path??``),s=i;for(let e of o){if(!s||typeof s!=`object`||!Object.hasOwn(s,e))return!1;s=s[e]}if(o.length&&s==null)return!1;let{next:c,changed:l,root:u}=Ln(s,e.recipe);if(!l)return!1;let d=o.length?o:u;return t&&(a.push({timestamp:n(),effect:e,restoreEffect:{plugin:`store`,type:`set`,path:d,value:X(i,d).value}}),a.length>r&&a.shift()),i=o.length?vn(i,{plugin:`store`,type:`set`,path:o,value:c}):c,!0};return{name:`store`,get history(){return a},getState:()=>i,handle(e,t){switch(e.type){case`set`:case`merge`:case`remove`:case`update`:{let n=i;(e.type===`update`?c(e,!0):o(e,!0))&&e.onSuccess!==void 0&&t.dispatch({id:e.onSuccess,origin:`store`,payload:{prev:n,next:i}});return}case`undo`:for(let t=0;t<(e.steps??1)&&s();t++);return;case`restoreTo`:for(;a.length&&a[a.length-1].timestamp>e.timestamp;)s();return}}}}var Vn={now:e=>({plugin:`time`,type:`now`,replyTo:e}),setTimeout:(e,t,n,r)=>r===void 0?{plugin:`time`,type:`setTimeout`,id:e,ms:t,replyTo:n}:{plugin:`time`,type:`setTimeout`,id:e,ms:t,replyTo:n,payload:r},setInterval:(e,t,n,r)=>r===void 0?{plugin:`time`,type:`setInterval`,id:e,ms:t,replyTo:n}:{plugin:`time`,type:`setInterval`,id:e,ms:t,replyTo:n,payload:r},cancel:e=>({plugin:`time`,type:`cancel`,id:e}),cancelAll:()=>({plugin:`time`,type:`cancelAll`})};function Hn(e={}){let t=e.now??Date.now,n=e.setTimeout??((e,t)=>globalThis.setTimeout(e,t)),r=e.clearTimeout??(e=>globalThis.clearTimeout(e)),i=e.setInterval??((e,t)=>globalThis.setInterval(e,t)),a=e.clearInterval??(e=>globalThis.clearInterval(e)),o=Jt(e=>e());return{name:`time`,handle(e,s){switch(e.type){case`now`:return s.dispatch({id:e.replyTo,payload:t()});case`setTimeout`:{o.remove(s,e.id);let t=n(()=>{o.get(s,e.id)===i&&(o.remove(s,e.id),s.dispatch({id:e.replyTo,payload:e.payload}))},e.ms),i=()=>r(t);o.set(s,e.id,i);return}case`setInterval`:{o.remove(s,e.id);let t=i(()=>s.dispatch({id:e.replyTo,payload:e.payload}),e.ms);o.set(s,e.id,()=>a(t));return}case`cancel`:return o.remove(s,e.id);case`cancelAll`:o.clear(s)}},active:o.ids,dispose:o.dispose}}function Un(e,t,n,r,...i){return Wn(document.body,e,t,n,r,...i)}function Wn(e,t,n,r,i,...a){return Dn({mount:e,app:En({view:n,dispatch:(e,t)=>{if(i&&e.id===`mounted`)return[{plugin:i.name,type:`mounted`},...r(e,t)];if(e.id!==`paint`)return r(e,t);let{prev:a,next:o}=e.payload,s=Yt.update(n.diff(a,o));return i?[{plugin:i.name,type:`measure`},s,{plugin:i.name,type:`painted`,prev:a}]:[s]}}),plugins:[new Yt,Bn(t,{maxHistory:0}),Hn(),...i?[i]:[],...a]})}function Gn(e,t=1,n=!1){let r=n?e.steps.length-1:0;return{demo:e,step:r,tab:e.steps[r].tab,speed:t,playing:!1}}var Kn=e=>Vn.setTimeout(`step`,3e3/e,`tick`),qn=Vn.cancel(`step`);function Jn(e,t){let{demo:n,step:r,playing:i,speed:a}=t,o=n.steps.length-1;function s(e,t=!1){let r=Math.min(o,Math.max(0,e)),i=t&&r<o;return[Z.merge({step:r,tab:n.steps[r].tab,playing:i}),i?Kn(a):qn]}switch(e.id){case`timeline.toggle`:return i?[Z.merge({playing:!1}),qn]:s(r===o?0:r,!0);case`timeline.stop`:return i?[Z.merge({playing:!1}),qn]:[];case`timeline.speed`:{let t=Number(e.event?.value);return[Z.merge({speed:t}),...i?[Kn(t)]:[]]}case`timeline.scrub`:return s(Number(e.event?.value)-1);case`tick`:return i?s(r+1,!0):[];case`back`:return s(r-1);case`forward`:return s(r+1);case`finish`:return s(r===o?0:o);case`last`:return s(o);case`seek`:return s(Number(e.payload));case`source.select`:return[Z.merge({tab:Number(e.payload),playing:!1}),qn];default:return[]}}async function Yn(e){let t=new Map;function n({demo:n,tab:r,step:a}){let o={};for(let[s,[c,l]]of Object.entries(e.code(n,r,a))){let e=t.get(s);if(e?.source===c&&e.focus===l)o[s]=e.lines;else{let e=i(c,l);t.set(s,{source:c,focus:l,lines:e}),o[s]=e}}return o}let r=wn(e.template,{select(t){let{demo:r,step:i,tab:a,playing:o}=t,{title:s,description:c}=r.steps[i],l=r.steps.length,u=`${i+1} / ${l}`;return{...e.display(r,i),pending:t.config!==r.config,...n(t),timeline:{title:s,description:c,playing:o,count:u,total:l,position:i+1,captions:r.steps.map((e,t)=>({...e,index:t})),summary:u+` · `+s,label:o?`Pause`:i===l-1?`Replay`:`Play`},tabs:e.tabs.map((e,t)=>({name:e,index:t,selected:String(a===t)}))}}}),a=(t,n)=>{if(t.id===`ready`){let{demo:e,last:r}=t.payload;return[Z.set({...Gn(e,n.speed,r),config:e.config})]}let r=e.configure(t,n.config);return r?[qn,Z.merge({config:r,playing:!1}),{plugin:`lab`,type:`run`,config:r,last:t.id===`value`}]:Jn(t,n)},o=new AbortController,{signal:s}=o,c=[],l={name:`lab`,init({dispatch:e}){document.addEventListener(`visibilitychange`,()=>{document.hidden&&e({id:`timeline.stop`})},{signal:s}),document.addEventListener(`keydown`,t=>{let n=t.target;if(!(t.altKey||t.metaKey||t.ctrlKey||n.matches(`input,select,textarea`))){if(t.key===`ArrowRight`)e({id:`forward`});else if(t.key===`ArrowLeft`)e({id:`back`});else if(t.key===` `&&!n.closest(`a,button`))e({id:`timeline.toggle`});else return;t.preventDefault()}},{signal:s})},handle(t,{dispatch:n,getState:r}){if(t.type===`run`){let i=t.config,a=e=>{!s.aborted&&r().config===i&&n({id:`ready`,payload:{demo:e,last:t.last}})},o=e.run(i);o instanceof Promise?o.then(a):a(o);return}if(t.type===`measure`){c=Array.from(document.querySelectorAll(`.original`),e=>e.getBoundingClientRect().top);return}let{step:i,demo:a,tab:o}=r(),l=t.prev;if(l?.demo!==a||l.step!==i||l.tab!==o){for(let e of document.querySelectorAll(`[data-listing]`)){let t=e.querySelector(`.focus`);e.scrollTop=t?t.offsetTop-e.clientHeight/4:0,e.scrollLeft=0}c.length&&!matchMedia(`(prefers-reduced-motion: reduce)`).matches&&document.querySelectorAll(`.original`).forEach((e,t)=>{let n=c[t]-e.getBoundingClientRect().top;n&&e.animate([{transform:`translateY(${n}px)`},{transform:`none`}],{duration:320,easing:`ease-out`})})}},dispose(){o.abort()}};Un({...Gn(await e.run(e.initial)),config:e.initial},r,a,l)}var Xn=e=>e.children.find(e=>e.original),Zn=e=>JSON.stringify(e);function Qn(e,t){let n=e.byId,r=Zn(Xn(t.before[0]).value),i=n?Zn(n.text):r,a={edit:[`Keep the siblings in place`,`The span stays first. The text is still the second child of the paragraph, at index 1.`],same:[`Keep the siblings in place`,`The new state has the same values. Both versions keep the paragraph exactly as it was.`],insert:[`Insert the user first`,`The if block inserts Ann before the product. The product keeps its ID. Its position moves from [0, 1] to [0, 2].`],remove:[`Remove the user first`,`Clearing the if block removes Ann. The product keeps its ID. Its position moves from [0, 2] to [0, 1].`],outside:[`Insert an unexpected text node`,`Another script inserts “Outside” before the target. Neither compiler received a state change for this extra sibling.`]}[e.scenario],o=!t.verified[1];return[{title:`Mount the template`,description:`Follow the highlighted text. Pavlus registers its ID in a map. The experiment counts child nodes from zero at each level.`,tab:0},{title:`Compare the two states`,description:n?`${i.length<=24?r+` → `+i+`. `:``}Both patches carry the new text. The ID stays fixed. The path uses the position after earlier patches run.`:`Both states produce the same text. No text patch is needed.`,tab:2},{title:a[0],description:a[1],tab:3},{title:n?`Resolve the address`:`Skip the lookup`,description:n?o?`The ID still resolves to the original node. Following childNodes[0] and then childNodes[1] now reaches the outside text.`:`The DOM plugin looks up the node in its mount’s map. The other version follows childNodes from the root to the paragraph and then to the text.`:`There is no text patch, so neither version needs to find a text node.`,tab:n?4:3},{title:o?`The position reached the wrong text`:n?`Write to the original text node`:`Leave the text alone`,description:o?`The ID update reached the intended node. The positional update overwrote the outside text and left the original unchanged.`:n?`Both writes changed the original Text object in place. The check compares its identity and content with the expected result.`:`Both versions kept the same Text object and its original value. There were no text writes.`,tab:5}]}var $n=[`Template`,`render()`,`diff()`,`Patches`,`Lookup`,`DOM`];function er(e,t){return e.split(`
+`).filter(e=>t.test(e)).map(e=>e.trim()).join(`
+`)}var tr=[[`// When mounting`,er(n,/inst\.nodes\.set\(/),`// Inside get()`,er(n,/inst\.nodes\.get\(/),`// Apply the text patch`,er(n,/\.textContent = p\.text/)].join(`
+`),[`// Inside nodeAt()`,er(jt,/let node = root|node\.childNodes|return node;/),`// Apply the text patch`,er(jt,/\.textContent = o\.text/)].join(`
+`)];function nr({run:e,trace:t},n,i){let{views:a,patches:o,orders:s}=e,c=n?a.position.code:a.code,l=c.indexOf(`function diff(`),u=`name`in e.next?`name`:`productName`;switch(i){case 0:return[a.template,RegExp(`{`+u+`}`)];case 1:return[c.slice(c.indexOf(`function render(`),l).trim(),RegExp(`state\\.`+u)];case 2:return[c.slice(l),RegExp(`prev\\.`+u)];case 3:return[r(n?s:o),/"op"|^\[\]$/];case 4:return[tr[n],/nodes\.get|node\.childNodes|\.textContent =/];default:{let e=t.after[n];return[`// Before\n${t.before[n].html}\n\n// After\n${e.html}`,/^<p>/]}}}function rr(e,t,n,r,i){let a=n===0,o=Xn(r),s=i>0&&e.byId,c=s&&e.byPosition?e.byPosition.at:[0,o.index],l=a?`nodes.get("${s?s.id:o.id}")`:`root`+c.map(e=>`.childNodes[${e}]`).join(``),u=i===4,d=i>=3&&!t.verified[n],f=Xn(t.before[n]),p=r.children.map(e=>{let t=i>=3&&s?e.selected:e.original,n=a?e.id?`id "`+e.id+`"`:``:`[0, ${e.index}]`,r=e.outside?`External`:e.kind;return{key:e.original?`target`:e.outside?`extra`:e.id??e.kind+e.index,css:[`node`,e.kind===`marker`?`marker`:``,t?`target`:``,e.original?`original`:``,e.outside?`outside`:``].join(` `),name:r,label:n,value:e.kind===`marker`?`comment`:Zn(e.value)}}),m=u?d?`Wrong node`:e.byId?`✓ Same Text node`:`✓ No write`:`Original text`;return{id:a?`idTree`:`pathTree`,heading:a?`By ID`:`By position`,badge:a?`Pavlus`:`Experiment`,parent:a?`Mounted paragraph`:`root.childNodes[0]`,miss:d,rows:p,result:m,address:i>0&&!s?`No text patch`:l,change:Zn(f.value)+(u&&f.value!==o.value?` → `+Zn(o.value):``)}}function ir(e){let t=At(e.scenario,e.value),n=nn(t),r=Math.max(...[...n.before,...n.ready].map(e=>e.children.length)),i=t.scenario===`outside`?`An ID survives this insertion because the original text is still mounted. Replacing the original node would also invalidate the stored reference.`:`Use IDs when the node needs a stable address. Positions work when the renderer controls the whole subtree and counts every earlier change.`;return{config:e,run:t,trace:n,steps:Qn(t,n),height:`--rows:`+r,takeaway:i}}Yn({template:qt,initial:{scenario:`edit`,value:`Bob`},tabs:$n,run:ir,configure({id:e,event:t},n){if(e===`value`)return{...n,value:t.value};if(e===`scenario`){let e=t.value;return{scenario:e,value:e===`same`?`Ann`:[`insert`,`remove`].includes(e)?`Milk`:`Bob`}}},display({run:e,trace:t,config:n,height:r,takeaway:i,steps:a},o){return{height:r,takeaway:i,trees:[t.before,t.before,t.ready,t.located,t.after][o].map((n,r)=>rr(e,t,r,n,o)),value:n.value,disabled:n.scenario===`same`,finish:o===a.length-1?`Start over`:`Show result`}},code(e,t){return{idCode:nr(e,0,t),pathCode:nr(e,1,t)}}})})();</script>
+</body>
+</html>

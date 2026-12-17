@@ -1,6 +1,6 @@
 {
   "name": "@pavlus/client",
-  "version": "0.1.0",
+  "version": "3.0.0",
   "description": "Pure-functional framework: pure app code, effects in plugins, compiled templates",
   "license": "MIT",
   "type": "module",
@@ -8,6 +8,7 @@
   "exports": {
     ".": "./main.ts",
     "./vite": "./src/vite/mod.ts",
+    "./live": "./src/live/mod.ts",
     "./compiler": "./src/compiler/mod.ts",
     "./direct": "./src/direct/mod.ts",
     "./direct/runtime": "./src/direct/runtime.ts",
@@ -17,6 +18,8 @@
     "./plugins": "./src/plugins/mod.ts",
     "./plugins/dom": "./src/plugins/dom/mod.ts",
     "./plugins/direct": "./src/plugins/direct/mod.ts",
+    "./plugins/document": "./src/plugins/document/mod.ts",
+    "./plugins/localstorage": "./src/plugins/localstorage/mod.ts",
     "./plugins/store": "./src/plugins/store/mod.ts",
     "./plugins/http": "./src/plugins/http/mod.ts",
     "./plugins/ws": "./src/plugins/ws/mod.ts",

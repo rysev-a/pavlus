@@ -2,9 +2,9 @@ import { describe, expect, test } from "vitest";
 import type { Message } from "../../core/types.ts";
 import {
   createVideoPlugin,
-  videoEffector as video,
   type DocumentLike,
   type VideoLike,
+  videoEffector as video,
 } from "./mod.ts";
 
 function harness() {
@@ -431,4 +431,26 @@ describe("video", () => {
       true,
     );
   });
+});
+
+test("two video scopes can release the same local track ID independently", () => {
+  const { ctx } = harness();
+  const doc = fakeDoc();
+  const p = createVideoPlugin({ document: doc });
+  const elements = doc.created;
+  const left = new AbortController();
+  const right = new AbortController();
+  p.handle(video.load({ id: "track", src: "left.mp4" }), {
+    ...ctx,
+    signal: left.signal,
+  });
+  p.handle(video.load({ id: "track", src: "right.mp4" }), {
+    ...ctx,
+    signal: right.signal,
+  });
+  expect(elements.map((el) => el.src)).toEqual(["left.mp4", "right.mp4"]);
+  right.abort();
+  expect(elements.map((el) => el.src)).toEqual(["left.mp4", ""]);
+  p.dispose?.();
+  expect(elements[0].src).toBe("");
 });
