@@ -1,3 +1,16 @@
+# Pavlus 3.1.0
+
+[Try DevTools](https://alexeirysev.dev/pavlus/docs/devtools/panel.html) · [Install for Chrome or Firefox](https://alexeirysev.dev/pavlus/docs/devtools.html#install) · [Run the Inventory example](https://github.com/rysev-a/pavlus/tree/release/3.1.0/applications/causality-example)
+
+**Pavlus DevTools 2.1.0** lets you follow a single interaction across browser events, application messages, plugin effects and asynchronous replies.
+
+- In **Causality**, select a card and choose **Isolate flow**. Parallel branches fade to 30% opacity. The diagram keeps its layout, zoom and pan. Click a faded card to switch paths or press **Esc** to exit.
+- Use **Pick element** to find the effect that created or updated a DOM element and registered its listeners. Dashed links distinguish registrations from the events that fired later.
+- **State reads** shows which fields each handler accessed. **State changes** compares values before and after each effect. The development agent records these observations in development builds. Set `trackState: false` to opt out when your code relies on external object identity.
+- Plugins can pass optional input metadata to `ctx.dispatch`. The core keeps tracing separate from application messages. DOM, SVG, HTTP, WebSocket, router and timer plugins use this API.
+
+Install the updated developer build and rebuild your app with the matching agent for the new trace details. In a checkout with Node.js 24, run `npm ci` and `npm run debug:example` to try the live Inventory demo.
+
 # Pavlus 3.0.2
 
 [Try DevTools](https://alexeirysev.dev/pavlus/docs/devtools/panel.html) · [Install for Chrome or Firefox](https://alexeirysev.dev/pavlus/docs/devtools.html#install)

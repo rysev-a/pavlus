@@ -5,6 +5,7 @@
  *     node framework/debug-panel/agent/agent.test.ts
  */
 import assert from "node:assert/strict";
+import { changes } from "./state.ts";
 import type { Children, Routing } from "@pavlus/client";
 import { Component, createApp } from "@pavlus/client";
 import { createStorePlugin } from "@pavlus/client/plugins/store";
@@ -692,4 +693,261 @@ test("a direct store write never takes the previous message as its cause", () =>
     undefined,
   );
   app.dispose();
+});
+
+test("a direct effect keeps its own identity without dispatching a synthetic message", () => {
+  const { app, f } = setup();
+  app.perform({ plugin: "http", type: "request", onSuccess: "direct.loaded" });
+  const steps = f.events().filter((e) => e.type === "step");
+  assert.equal(steps.length, 2);
+  assert.equal(steps[0].direct, true);
+  assert.equal(steps[1].message.id, "direct.loaded");
+  assert.equal(steps[1].cause, steps[0].effects[0].uid);
+  assert.equal(steps[1].seq, 1);
+  app.dispose();
+});
+
+function mode<T>(name: string, run: () => T): T {
+  const old = process.env.NODE_ENV;
+  process.env.NODE_ENV = name;
+  try {
+    return run();
+  } finally {
+    if (old === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = old;
+  }
+}
+
+test("development observes actual short-circuit reads and each successive store write", () =>
+  mode("development", () => {
+    const f = fakeHost();
+    const debug = createPavlusDebug({}, f.host);
+    const store = createStorePlugin({
+      items: [{ name: "Kit" }],
+      fallback: "untitled",
+      title: "old",
+    });
+    const plugins = [store, debug.plugin];
+    debug.watch(plugins);
+    const app = createApp<ReturnType<typeof store.getState>>({
+      app: (_, s) => {
+        const first = s.items[0].name || s.fallback;
+        const write = {
+          plugin: "store",
+          type: "set",
+          path: "title",
+          value: first,
+        };
+        return [
+          write,
+          write,
+          { ...write, value: "done" },
+          { plugin: "store", type: "remove", path: "fallback" },
+        ];
+      },
+      plugins,
+      onStep: debug.onStep,
+    });
+    app.dispatch({ id: "save" });
+    const step = stepOf(f, "save");
+    assert.deepEqual(step.visits[0].reads.rows, [
+      { path: ["items"], value: "Array(1)" },
+      { path: ["items", "0"], value: "{…}" },
+      { path: ["items", "0", "name"], value: '"Kit"' },
+    ]);
+    assert.deepEqual(
+      step.effects.map((e: any) => e.changes.rows),
+      [
+        [{ path: ["title"], before: '"old"', after: '"Kit"' }],
+        [],
+        [{ path: ["title"], before: '"Kit"', after: '"done"' }],
+        [{ path: ["fallback"], before: '"untitled"', after: "(missing)" }],
+      ],
+    );
+    app.perform({
+      plugin: "store",
+      type: "set",
+      path: "extra",
+      value: undefined,
+    });
+    assert.deepEqual(stepOf(f, "app.perform").effects[0].changes.rows, [
+      { path: ["extra"], before: "(missing)", after: "undefined" },
+    ]);
+    app.dispose();
+  }));
+
+test("local reads stay on the child and writes retain the full store address", () =>
+  mode("development", () => {
+    const f = fakeHost();
+    const debug = createPavlusDebug({}, f.host);
+    const store = createStorePlugin({
+      cards: { "7": { profile: { name: "Mira" }, done: false } },
+    });
+    const plugins = [store, debug.plugin];
+    debug.watch(plugins);
+    class Root extends Component<any> {
+      children = {
+        card: {
+          each: "cards",
+          component: (_: unknown, s: any) => [
+            {
+              plugin: "store",
+              type: "set",
+              path: "done",
+              value: !!s.profile.name,
+            },
+          ],
+        },
+      };
+    }
+    const app = createApp({ app: new Root(), plugins, onStep: debug.onStep });
+    app.dispatch({ id: "card.7.save" });
+    const step = stepOf(f, "card.7.save");
+    const [parent, child] = step.visits;
+    assert.equal(child.path, "card.7");
+    assert.deepEqual(child.reads.rows.at(-1), {
+      path: ["profile", "name"],
+      value: '"Mira"',
+    });
+    assert.equal(JSON.stringify(parent.reads).includes("profile"), false);
+    assert.deepEqual(step.effects[0].changes.rows, [
+      { path: ["cards", "7", "done"], before: "false", after: "true" },
+    ]);
+    app.dispose();
+  }));
+
+test("returned references remain plain, shared, and cloneable inside plugin payloads", () =>
+  mode("development", () => {
+    const f = fakeHost();
+    const debug = createPavlusDebug({}, f.host);
+    const branch = { field: "value" };
+    const initial = { branch, date: new Date(0) };
+    const plugins = [
+      debug.plugin,
+      {
+        name: "sink",
+        handle(e: any) {
+          assert.equal(e.data[0].branch, branch);
+          assert.equal(e.data[1], initial);
+          assert.doesNotThrow(() => structuredClone(e));
+        },
+      },
+    ];
+    debug.watch(plugins);
+    const app = createApp<typeof initial>({
+      getState: () => initial,
+      app: (_, s) => {
+        assert.equal(s.branch, s.branch);
+        assert.equal(s.date.getTime(), 0);
+        return [
+          { plugin: "sink", type: "put", data: [{ branch: s.branch }, s] },
+        ];
+      },
+      plugins,
+      onStep: debug.onStep,
+    });
+    app.dispatch({ id: "post" });
+    assert.deepEqual(
+      stepOf(f, "post").visits[0].reads.rows.map((r: any) => r.path),
+      [["branch"], ["date"]],
+    );
+    app.dispose();
+  }));
+
+test("production and development opt-out keep state identity and omit all observation data", () => {
+  for (const [env, trackState] of [
+    ["production", true],
+    ["development", false],
+  ] as const)
+    mode(env, () => {
+      const f = fakeHost();
+      const debug = createPavlusDebug({ trackState }, f.host);
+      const store = createStorePlugin({ n: 1 });
+      const plugins = [store, debug.plugin];
+      debug.watch(plugins);
+      assert.equal(debug.onStep.observeHandler, undefined);
+      const app = createApp({
+        app: (_, s) => {
+          assert.equal(s, store.getState());
+          return [{ plugin: "store", type: "set", path: "n", value: 2 }];
+        },
+        plugins,
+        onStep: debug.onStep,
+      });
+      app.dispatch({ id: "write" });
+      const step = stepOf(f, "write");
+      assert.ok(!("reads" in step.visits[0]));
+      assert.ok(!("changes" in step.effects[0]));
+      app.dispose();
+    });
+});
+
+test("observations are bounded and mark incomplete reads instead of pretending to have no reads", () =>
+  mode("development", () => {
+    const f = fakeHost();
+    const debug = createPavlusDebug({}, f.host);
+    const state = {
+      list: Array.from({ length: 400 }, (_, i) => i),
+      locked: Object.freeze({ row: { name: "Ada" } }),
+    };
+    const plugins = [createStorePlugin(state), debug.plugin];
+    debug.watch(plugins);
+    const app = createApp<typeof state>({
+      app: ({ id }, s) => {
+        if (id === "locked") {
+          assert.equal(s.locked.row.name, "Ada");
+          return [];
+        }
+        return [
+          {
+            plugin: "store",
+            type: "set",
+            path: "list",
+            value: s.list.map((n) => n + 1),
+          },
+        ];
+      },
+      plugins,
+      onStep: debug.onStep,
+    });
+    app.dispatch({ id: "locked" });
+    assert.equal(stepOf(f, "locked").visits[0].reads.limited, true);
+    app.dispatch({ id: "many" });
+    const step = stepOf(f, "many");
+    const reads = step.visits[0].reads;
+    assert.equal(reads.limited, true);
+    assert.equal(reads.rows.length, 100);
+    assert.equal(reads.rows.find((row: any) => row.path[1] === "0").value, "0");
+    assert.equal(step.effects[0].changes.limited, true);
+    assert.equal(step.effects[0].changes.rows.length, 100);
+    app.dispose();
+  }));
+
+test("a late list edit skips unchanged items and reports nested additions and removals", () => {
+  let inspected = false;
+  const rows = Array.from({ length: 10000 }, () => ({ name: "Ada" }));
+  Object.defineProperty(rows[0], "detail", {
+    enumerable: true,
+    get() {
+      inspected = true;
+    },
+  });
+  const next = rows.slice();
+  next[9999] = { name: "Ben" };
+  assert.deepEqual(
+    changes({ rows, old: { id: 5 } }, { rows: next, added: { id: 6 } }),
+    {
+      rows: [
+        { path: ["rows", "9999", "name"], before: '"Ada"', after: '"Ben"' },
+        { path: ["old", "id"], before: "5", after: "(missing)" },
+        { path: ["added", "id"], before: "(missing)", after: "6" },
+      ],
+    },
+  );
+  assert.equal(inspected, false);
+  const a: any = {},
+    b: any = {};
+  a.self = a;
+  b.self = b;
+  assert.equal(changes(a, b).limited, true);
 });

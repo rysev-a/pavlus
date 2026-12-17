@@ -89,7 +89,10 @@ export function sample() {
       name: "http",
       handle(e, c) {
         pending.push(() =>
-          c.dispatch({ id: String(e.onSuccess), payload: e.body }),
+          c.dispatch(
+            { id: String(e.onSuccess), payload: e.body },
+            { type: "response", label: String(e.id), detail: { status: 200 } },
+          ),
         );
       },
     },

@@ -49,6 +49,7 @@ const paths = [
   "package.json",
   "package-lock.json",
   ...workspaces.map((w) => w + "/package.json"),
+  "applications/causality-example",
   "framework/debug-panel",
   "framework/client",
   "framework/core",

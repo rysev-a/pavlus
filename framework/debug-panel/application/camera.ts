@@ -16,27 +16,52 @@ export function createCamera(): Plugin {
   let drag: { x: number; y: number; side?: string; w: number } | null = null;
   function paint() {
     layer.style.transform = `translate(${tx}px,${ty}px) scale(${k})`;
+    layer.style.setProperty("--diagram-scale", String(k));
     canvas.style.backgroundPosition = `${tx}px ${ty}px`;
     const percent = Math.round(k * 100);
     if (ctx.getState().zoom !== percent)
       ctx.dispatch({ id: "zoomed", payload: percent });
   }
-  function fit() {
+  function fit(focus = false) {
     auto = true;
     const node = layer.querySelector("svg");
     if (!node || !canvas.clientWidth) return;
     const w = Number(node.getAttribute("width")),
       h = Number(node.getAttribute("height"));
     k = Math.max(
-      0.22,
+      ctx.getState().tab === "causality" ? 0 : 0.22,
       Math.min(
         1.25,
-        (canvas.clientWidth - 24) / w,
-        (canvas.clientHeight - inset - 12) / h,
+        Math.max(1, canvas.clientWidth - 24) / w,
+        Math.max(1, canvas.clientHeight - inset - 12) / h,
       ),
     );
     tx = (canvas.clientWidth - w * k) / 2;
     ty = inset + (canvas.clientHeight - inset - h * k) / 2;
+    // Keep a long history legible. Fit still shows the whole recording.
+    const active =
+      focus && layer.querySelector<SVGRectElement>(".cause-node.current rect");
+    const chain = ctx.getState().perspective === "why";
+    if (active && k < (chain ? 0.62 : 0.82)) {
+      k = 1;
+      const b = active.getBBox();
+      tx = Math.min(
+        12,
+        Math.max(
+          canvas.clientWidth - w - 12,
+          canvas.clientWidth / 2 - b.x - b.width / 2,
+        ),
+      );
+      if (h > canvas.clientHeight - inset - 12)
+        ty = Math.min(
+          inset + 6,
+          Math.max(
+            canvas.clientHeight - h - 6,
+            (canvas.clientHeight + inset) / 2 - b.y - b.height / 2,
+          ),
+        );
+      else ty = inset + (canvas.clientHeight - inset - h) / 2;
+    }
     paint();
   }
   function zoom(
@@ -45,7 +70,7 @@ export function createCamera(): Plugin {
     y = canvas.clientHeight / 2,
   ) {
     auto = false;
-    const scale = Math.min(3.5, Math.max(0.09, k * factor));
+    const scale = Math.min(3.5, Math.max(Math.min(k, 0.09), k * factor));
     tx = x - ((x - tx) * scale) / k;
     ty = y - ((y - ty) * scale) / k;
     k = scale;
@@ -85,7 +110,7 @@ export function createCamera(): Plugin {
       const horizontal = inset === 0 && w > h * 1.4;
       if (horizontal !== ctx.getState().horizontal)
         ctx.dispatch({ id: "orientation", payload: horizontal });
-      else if (auto) fit();
+      if (auto) fit(ctx.getState().tab === "causality");
     });
     observer.observe(canvas);
     canvas.addEventListener(
@@ -208,6 +233,31 @@ export function createCamera(): Plugin {
       switch (e.type) {
         case "listen":
           listen();
+          return;
+        case "focus":
+          cancelAnimationFrame(animation);
+          if (e.data === "reset" || (auto && e.data !== "reveal")) fit(true);
+          else {
+            // Keep manual zoom and pan on graph clicks. Reveal an offscreen
+            // selection made from the message list or inspector.
+            const rect = layer
+              .querySelector<SVGRectElement>(".cause-node.current rect")
+              ?.getBBox();
+            if (rect) {
+              const x = tx + k * (rect.x + rect.width / 2);
+              const y = ty + k * (rect.y + rect.height / 2);
+              if (
+                x < 0 ||
+                x > canvas.clientWidth ||
+                y < inset ||
+                y > canvas.clientHeight
+              ) {
+                tx += canvas.clientWidth / 2 - x;
+                ty += (canvas.clientHeight + inset) / 2 - y;
+                paint();
+              }
+            }
+          }
           return;
         case "reflow":
           auto = true;

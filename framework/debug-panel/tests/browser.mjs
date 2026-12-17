@@ -110,6 +110,42 @@ try {
   await click("Open trace");
   await (await picker).setFiles(file);
   await expectText(".status", "Offline");
+  await click("Causality");
+  await entry.nth(1).click();
+  await click("Zoom in");
+  const transform = () =>
+    panel.locator("#diagram").evaluate((el) => el.style.transform);
+  const originalView = await transform();
+  const total = await panel.locator(".cause-node").count();
+  assert.ok(total > 3);
+  await click("Isolate flow");
+  assert.equal(await entry.count(), 2);
+  assert.equal(await panel.locator(".cause-node.on-flow").count(), 3);
+  assert.equal(await panel.locator(".cause-node.off-flow").count(), total - 3);
+  assert.equal(await transform(), originalView);
+  await click("Exit isolation");
+  assert.equal(await transform(), originalView);
+  assert.equal(await panel.locator("#diagram .off-flow").count(), 0);
+  await click("Causes");
+  assert.deepEqual(
+    await panel
+      .locator(".cause-node")
+      .evaluateAll((nodes) =>
+        nodes.map((node) => node.getAttribute("aria-label")),
+      ),
+    ["Message counter.increment", "Effect store.set", "Message counter.paint"],
+  );
+  assert.equal(
+    await panel.getByRole("button", { name: "Pick element" }).count(),
+    0,
+  );
+  await click("Full graph");
+  await click("Fit diagram");
+  const exportedNodes = JSON.parse(raw).record.steps.reduce(
+    (count, step) => count + 1 + step.effects.length + Number(!!step.input),
+    0,
+  );
+  assert.equal(await panel.locator(".cause-node").count(), exportedNodes);
   await click("Time travel");
   await click("Previous");
   await page.click("button");
@@ -236,6 +272,38 @@ try {
     "board.card.7.saved",
     "board.card.7.save",
   ]);
+  await click("Open causality graph");
+  await click("Causes");
+  assert.equal(await panel.locator(".cause-node").count(), 6);
+  await click("Input http.response");
+  await expectText(".summary", "http.response");
+  await click("What next?");
+  await click("Effect dom.update");
+  await click("Show in flow");
+  await expectText(".playerInfo", "dom.update");
+  await click("Console");
+  const save = panel.locator(".entry.fx[title='http.request']").first();
+  await save.hover();
+  await panel
+    .getByRole("button", { name: "Isolate http.request", exact: true })
+    .first()
+    .click();
+  assert.deepEqual(
+    await panel
+      .locator(".cause-node.on-flow")
+      .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("aria-label"))),
+    [
+      "Message board.card.7.save",
+      "Effect http.request",
+      "Input http.response",
+      "Message board.card.7.saved",
+      "Effect store.merge",
+      "Message board.card.7.paint",
+      "Effect dom.update",
+    ],
+  );
+  assert.equal(await entry.count(), 3);
+  await click("Full graph");
   await click("Console");
   await panel.getByLabel("Filter by plugin").selectOption("http");
   assert.equal(await panel.locator(".rows .fx").count(), 2);

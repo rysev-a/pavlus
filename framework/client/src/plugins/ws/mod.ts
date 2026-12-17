@@ -86,7 +86,15 @@ export function createWsPlugin(opts: WsPluginOptions = {}): WsPlugin {
           let listeners = channels.get(topic);
           if (!listeners) channels.set(topic, (listeners = new Map()));
           const deliver = (payload: unknown) =>
-            ctx.dispatch({ id: onMessage, payload });
+            ctx.dispatch(
+              { id: onMessage, payload },
+              ctx.trace && {
+                type: "message",
+                label: topic,
+                detail: { socket: id },
+                subscription: true,
+              },
+            );
           const previous = listeners.get(signal);
           if (previous) {
             previous.deliver = deliver;
@@ -131,7 +139,11 @@ export function createWsPlugin(opts: WsPluginOptions = {}): WsPlugin {
             connection.open = true;
             for (const topic of topics.get(local)?.keys() ?? [])
               control(local, "subscribe", topic);
-            if (effect.onOpen) ctx.dispatch({ id: effect.onOpen });
+            if (effect.onOpen)
+              ctx.dispatch(
+                { id: effect.onOpen },
+                ctx.trace && { type: "open", label: id },
+              );
           };
           socket.onmessage = (ev) => {
             if (sockets.get(local) !== connection) return;
@@ -161,20 +173,30 @@ export function createWsPlugin(opts: WsPluginOptions = {}): WsPlugin {
                   subscriber.deliver(payload);
             }
             if (effect.onMessage)
-              ctx.dispatch({ id: effect.onMessage, payload: data });
+              ctx.dispatch(
+                { id: effect.onMessage, payload: data },
+                ctx.trace && { type: "message", label: id, subscription: true },
+              );
           };
           socket.onclose = (ev) => {
             if (sockets.get(local) !== connection) return;
             cleanup();
             if (effect.onClose)
-              ctx.dispatch({
-                id: effect.onClose,
-                payload: { code: ev.code, reason: ev.reason },
-              });
+              ctx.dispatch(
+                {
+                  id: effect.onClose,
+                  payload: { code: ev.code, reason: ev.reason },
+                },
+                ctx.trace && { type: "close", label: id, subscription: true },
+              );
           };
           socket.onerror = () => {
             if (sockets.get(local) !== connection) return;
-            if (effect.onError) ctx.dispatch({ id: effect.onError });
+            if (effect.onError)
+              ctx.dispatch(
+                { id: effect.onError },
+                ctx.trace && { type: "error", label: id },
+              );
           };
           return;
         }

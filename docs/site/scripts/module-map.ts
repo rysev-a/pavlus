@@ -68,7 +68,7 @@ const frames: [file: string, name: string, anchor?: string][] = [
   ],
   [core, "Perform response"],
   [api, "respond", "else conn.res.end(r.body)"],
-  [http, "Dispatch response", "ctx.dispatch(reply)"],
+  [http, "Dispatch response"],
   [core, "Client dispatch"],
   [component, "Component.dispatch"],
   [example, "loaded", 'store.set("projects",'],

@@ -1,0 +1,7 @@
+form(@submit.prevent=save)
+  small {category}
+  label(for="name") Product name
+  input#name(value=name @input=rename maxlength="35" required)
+  div.actions
+    button(type="submit") Save name
+    button.secondary(type="button" @click=cancel) Cancel

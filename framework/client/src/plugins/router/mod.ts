@@ -59,8 +59,15 @@ export function createRouterPlugin(
           const report = () => {
             const at = where();
             if (last !== undefined && sameLocation(last, at)) return;
+            const first = last === undefined;
             last = at;
-            ctx.dispatch({ id: effect.onChange, payload: at });
+            ctx.dispatch(
+              { id: effect.onChange, payload: at },
+              ctx.trace && {
+                type: first ? "location" : "popstate",
+                subscription: first ? undefined : true,
+              },
+            );
           };
           win.addEventListener("popstate", report);
           listeners.set(ctx, "popstate", () =>

@@ -14,12 +14,27 @@ import {
   type State,
 } from "./model.ts";
 import { type Wire, type Recording, stringify } from "./recording.ts";
+import { causeIndex, messageKey } from "./recording.ts";
+import { causality, flowLine, isolate, selectedCause } from "./causality.ts";
 import { graph } from "./graph.ts";
 import { present } from "./present.ts";
 import view from "./panel.pavlus";
 
 export const diagram = (s: State) =>
-  graph(current(s), timeline(s)[s.cursor], s.selected, s.folded, s.horizontal);
+  s.tab === "causality"
+    ? causality(
+        current(s),
+        selectedCause(timeline(s)[s.cursor], s.input),
+        s.perspective,
+        s.isolated,
+      )
+    : graph(
+        current(s),
+        timeline(s)[s.cursor],
+        s.selected,
+        s.folded,
+        s.horizontal,
+      );
 const io = (type: string, data?: unknown) => ({ plugin: "panel", type, data });
 const camera = (type: string, data?: unknown) => ({
   plugin: "camera",
@@ -36,6 +51,8 @@ const duration = (s: State) => 1100 / s.speed;
 const follow = (s: State, cursor: number) => ({
   ...s,
   cursor: Math.max(0, Math.min(cursor, timeline(s).length - 1)),
+  input: false,
+  inspection: undefined,
   follow: false,
   selected: null,
   why: false,
@@ -47,7 +64,12 @@ function commit(prev: State, s: State, more: Effect[] = []) {
     store.set("", s),
     DomPlugin.update(view.diff(present(prev), present(s))),
   ];
+  if (prev.picking && (!s.picking || s.tab !== prev.tab || prev.id !== s.id))
+    effects.push(bridge("cancelInspect", prev.id));
   const changed =
+    prev.input !== s.input ||
+    prev.isolated !== s.isolated ||
+    prev.perspective !== s.perspective ||
     prev.cursor !== s.cursor ||
     current(s) !== current(prev) ||
     prev.tab !== s.tab ||
@@ -58,10 +80,28 @@ function commit(prev: State, s: State, more: Effect[] = []) {
     prev.speed !== s.speed ||
     prev.cursor !== s.cursor;
   const reflow = prev.horizontal !== s.horizontal;
+  if (s.tab === "causality" && changed) {
+    effects.push(svg.update("#diagram", diagram(s)));
+    const newView =
+      prev.tab !== s.tab ||
+      prev.perspective !== s.perspective ||
+      prev.id !== s.id;
+    // Changing the highlighted line must never reset the user's viewport.
+    if (newView) effects.push(camera("focus", "reset"));
+    else if (prev.isolated === s.isolated) {
+      const sameLayout =
+        !!s.isolated ||
+        (s.perspective === "all" && current(prev) === current(s));
+      if (!sameLayout || prev.cursor !== s.cursor || prev.input !== s.input)
+        effects.push(camera("focus", sameLayout ? "reveal" : undefined));
+    }
+  }
   if (s.tab === "flow" && (changed || playback || reflow)) {
     effects.push(
       svg.update("#diagram", diagram(s)),
-      reflow ? camera("reflow") : camera("move", duration(s)),
+      reflow || prev.tab === "causality"
+        ? camera("reflow")
+        : camera("move", duration(s)),
     );
   }
   if (playback)
@@ -76,7 +116,7 @@ function commit(prev: State, s: State, more: Effect[] = []) {
 
 export function panel(m: Message, s: State): Effect[] {
   const value =
-    m.id === "node" || m.id === "foldNode"
+    m.id === "node" || m.id === "foldNode" || m.id === "causeNode"
       ? (m.payload as { path: string }).path
       : String(m.payload ?? m.event?.value ?? "");
   const r = current(s),
@@ -111,6 +151,24 @@ export function panel(m: Message, s: State): Effect[] {
       if (s.mode === "Example" || s.mode === "Offline") return [];
       const wire = m.payload as Wire;
       if (!wire || wire.source !== "__pavlus_agent__") return [];
+      if ("inspection" in wire && wire.inspection) {
+        if (wire.inspection.appId !== s.id || !s.picking) return [];
+        const info = wire.inspection.result;
+        if (!info || !Array.isArray(info.listeners))
+          return set({ picking: false }, io("noElement"));
+        const destination = info.updatedBy ?? info.createdBy;
+        const next = destination ? navigate(s, destination) : s;
+        return commit(s, {
+          ...next,
+          picking: false,
+          inspection: info,
+          drawer: "right",
+          right: true,
+          why: false,
+          follow: false,
+          playing: false,
+        });
+      }
       if ("apps" in wire) {
         if (
           !Array.isArray(wire.apps) ||
@@ -126,11 +184,18 @@ export function panel(m: Message, s: State): Effect[] {
         !wire.batch.some((e) => s.records.some((a) => a.info.id === e.appId))
       )
         return [];
-      return commit(s, ingestWire(s, wire));
+      const next = ingestWire(s, wire);
+      return commit(
+        s,
+        next,
+        s.isolated && !next.isolated
+          ? [time.setTimeout("notice", 4500, "hideNotice")]
+          : [],
+      );
     }
     case "disconnect":
       return s.mode === "Live"
-        ? set({ mode: "Disconnected", playing: false })
+        ? set({ mode: "Disconnected", playing: false, picking: false })
         : [];
     case "reset":
       return s.mode === "Live" || s.mode === "Disconnected"
@@ -171,7 +236,15 @@ export function panel(m: Message, s: State): Effect[] {
     case "hideNotice":
       return set({ notice: "" });
     case "dismiss":
-      return set({ exporting: false, notice: "", solo: false, drawer: null });
+      if (s.isolated && !s.exporting && !s.solo && !s.notice && !s.picking)
+        return panel({ id: "exitIsolation" }, s);
+      return set({
+        exporting: false,
+        notice: "",
+        solo: false,
+        drawer: null,
+        picking: false,
+      });
     case "copy": {
       const vm = present(s);
       return [
@@ -185,10 +258,110 @@ export function panel(m: Message, s: State): Effect[] {
         ),
       ];
     }
+    case "inspect":
+      if (s.mode !== "Live" || !id) return [];
+      return s.picking
+        ? set({ picking: false })
+        : set(
+            {
+              picking: true,
+              isolated: undefined,
+              inspection: undefined,
+              playing: false,
+              follow: false,
+            },
+            bridge("inspect", id),
+          );
+    case "causeNode":
+    case "linkNode": {
+      const index = r && causeIndex(r);
+      const node = index?.nodes.get(value);
+      if (!index || !node) return [];
+      const next = navigate(s, node.effect?.uid ?? messageKey(node.step));
+      // A faded card is a shortcut to its own line. Inspecting a highlighted
+      // card leaves the current continuation intact.
+      const isolated =
+        s.isolated && !flowLine(index, s.isolated).nodes.has(value)
+          ? { ...s.isolated, ...isolate(index, value) }
+          : s.isolated;
+      return commit(s, {
+        ...next,
+        isolated,
+        tab: "causality",
+        input: node.kind === "Input",
+        drawer: "right",
+        right: s.isolated ? s.right : true,
+        component: "",
+        inspection: undefined,
+      });
+    }
+    case "continueFlow": {
+      if (!r || !s.isolated) return [];
+      const index = causeIndex(r);
+      const fork = selectedCause(all[s.cursor], s.input);
+      if (index.nodes.get(value)?.parent !== fork) return [];
+      // Keep the fork selected so another branch is one choice away.
+      return set({
+        isolated: { ...s.isolated, ...isolate(index, value) },
+        expanded: [],
+      });
+    }
+    case "isolate": {
+      const target = value || selectedCause(all[s.cursor], s.input);
+      const index = r && causeIndex(r);
+      const node = index?.nodes.get(target);
+      if (!index || !node) return [];
+      const next = navigate(s, node.effect?.uid ?? messageKey(node.step));
+      const perspective = s.tab === "causality" ? s.perspective : "all";
+      const isolated = isolate(index, target);
+      if (perspective !== "all")
+        isolated.viewKey = selectedCause(all[s.cursor], s.input);
+      return commit(s, {
+        ...next,
+        input: node.kind === "Input",
+        isolated,
+        tab: "causality",
+        perspective,
+        component: "",
+        plugin: "",
+        query: s.tab === "causality" ? s.query : "",
+        picking: false,
+        drawer: null,
+        right: s.tab !== "causality" || s.right,
+      });
+    }
+    case "exitIsolation": {
+      const key = s.isolated?.viewKey;
+      const node = key && r && causeIndex(r).nodes.get(key);
+      const next = node
+        ? navigate(s, node.effect?.uid ?? messageKey(node.step))
+        : s;
+      return commit(s, {
+        ...next,
+        input: node ? node.kind === "Input" : s.input,
+        isolated: undefined,
+        drawer: null,
+      });
+    }
+    case "toggleIsolation":
+      return panel({ id: s.isolated ? "exitIsolation" : "isolate" }, s);
+    case "perspective":
+      return set({
+        isolated: undefined,
+        perspective:
+          value === "why" ? "why" : value === "next" ? "next" : "all",
+      });
+    case "openGraph":
+      return panel({ id: "tab", payload: "causality" }, s);
     case "tab":
       return set({
         tab: value,
-        drawer: value === "flow" ? null : "left",
+        isolated: undefined,
+        drawer: value === "flow" || value === "causality" ? null : "left",
+        input: false,
+        picking: false,
+        inspection: undefined,
+        perspective: "all",
         left: true,
         right: true,
         query: "",
@@ -205,6 +378,10 @@ export function panel(m: Message, s: State): Effect[] {
       return set(
         {
           id: value,
+          isolated: undefined,
+          input: false,
+          picking: false,
+          inspection: undefined,
           cursor: Math.max(0, timeline({ ...s, id: value }).length - 1),
           expanded: [],
           component: "",
@@ -290,7 +467,9 @@ export function panel(m: Message, s: State): Effect[] {
     }
     case "trace": {
       const key =
-        s.tab === "console" ? all[s.cursor]?.key : present(s).selectedLink;
+        s.tab === "console" || s.tab === "causality"
+          ? all[s.cursor]?.key
+          : present(s).selectedLink;
       const frame =
         s.tab === "application"
           ? all.findLast((f) => f.path === s.component)?.key
@@ -299,6 +478,7 @@ export function panel(m: Message, s: State): Effect[] {
       return commit(s, {
         ...next,
         tab: "flow",
+        isolated: undefined,
         drawer: null,
         component: "",
         selected: s.tab === "application" ? s.component : null,
@@ -312,6 +492,8 @@ export function panel(m: Message, s: State): Effect[] {
     case "follow":
       return set({
         ...follow(s, last),
+        isolated: undefined,
+        perspective: s.isolated ? "all" : s.perspective,
         playing: false,
         follow: true,
         drawer: null,
@@ -322,6 +504,10 @@ export function panel(m: Message, s: State): Effect[] {
           a === r ? { ...a, steps: [], io: {}, dropped: 0 } : a,
         ),
         cursor: 0,
+        isolated: undefined,
+        input: false,
+        picking: false,
+        inspection: undefined,
         selected: null,
         playing: false,
         follow: true,

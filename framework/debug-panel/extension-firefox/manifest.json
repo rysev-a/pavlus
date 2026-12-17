@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Pavlus DevTools",
-  "version": "2.0.2",
+  "version": "2.1.0",
   "description": "Trace messages through components and plugins, inspect state, and replay Pavlus recordings.",
   "browser_specific_settings": {
     "gecko": {

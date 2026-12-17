@@ -4,6 +4,8 @@ import type {
   Diagnostic,
   ReplySource,
   StepTrace,
+  HandlerVisit,
+  ObserveHandler,
 } from "./types.ts";
 
 /** One boundary in a composed handler. Only app-owned resources have lifetimes. */
@@ -23,22 +25,29 @@ interface Evaluation {
   handled?: boolean;
   trace?: StepTrace;
   path?: string;
+  observe?: ObserveHandler;
 }
 let current: Evaluation | undefined;
 
 /** Scoped to the current synchronous evaluation, even with multiple apps on a page. */
-export function traceChild(name: string, message: Message, state: unknown) {
+export function traceChild<S>(name: string, message: Message, state: S) {
   const evaluation = current;
   const visits = evaluation?.trace?.visits;
   if (!evaluation || !visits || visits.length >= 500) return;
   const parent = evaluation.path;
   const path = parent ? parent + "." + name : name;
   evaluation.path = path;
-  visits.push({ kind: "in", path, message, state });
-  return (effects: Effect[]) => {
-    visits.push({ kind: "out", path, effects });
+  const visit: HandlerVisit = { kind: "in", path, message, state };
+  visits.push(visit);
+  const handler = evaluation.observe?.(visit);
+  const finish = (effects: Effect[]) => {
+    const result = handler ? handler.finish(effects) : effects;
+    visits.push({ kind: "out", path, effects: result });
     evaluation.path = parent;
+    return result;
   };
+  finish.state = handler ? (handler.state as S) : state;
+  return finish;
 }
 
 export function scopeEffect(effect: Effect, boundary: Boundary): Effect {
@@ -60,9 +69,10 @@ export function evaluate(
   diagnose?: (event: Diagnostic) => void,
   source?: ReplySource,
   trace?: StepTrace,
+  observe?: ObserveHandler,
 ) {
   const parent = current;
-  const call: Evaluation = { trace };
+  const call: Evaluation = { trace, observe };
   current = call;
   try {
     const effects = run();

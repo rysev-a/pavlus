@@ -1606,3 +1606,223 @@ h2 {
     }
   }
 }
+
+.entryLine {
+  position: relative;
+}
+.isolateRow,
+.isolated {
+  color: var(--blue);
+  background: var(--tint);
+  border-radius: 5px;
+}
+.isolateRow {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: min(27px, 94%);
+  width: 26px;
+  opacity: 0;
+  pointer-events: none;
+}
+.entryLine:is(:hover, :focus-within) .isolateRow {
+  opacity: 1;
+  pointer-events: auto;
+}
+.entryLine:is(:hover, :focus-within):has(.isolateRow) .badge {
+  visibility: hidden;
+}
+.isolated {
+  min-width: 0;
+  height: 33px;
+  padding: 0 7px;
+}
+.isolated b {
+  flex: 1;
+  text-align: left;
+  font: 600 12px var(--mono);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.isolateRow .ico,
+.isolated .ico,
+.isolateMode .ico {
+  width: 14px;
+  height: 14px;
+}
+.flowChoice {
+  display: grid;
+  gap: 5px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.flowChoice select {
+  min-width: 0;
+  width: 100%;
+  color: var(--ink);
+  background-color: var(--wire-surface);
+  border: 1px solid var(--wire-border);
+  border-radius: 5px;
+  padding: 4px;
+  text-overflow: ellipsis;
+}
+.exitHint {
+  margin-left: auto;
+  font-size: 11px;
+}
+@media (max-height: 600px) {
+  .isolated {
+    height: 22px;
+    gap: 5px;
+  }
+}
+.causeBar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 0 8px;
+  border-top: 1px solid var(--line);
+  background: var(--wire-surface);
+  color: var(--weak);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: auto;
+}
+.causeBar button {
+  padding: 4px 8px;
+  font-weight: 600;
+  color: var(--ink);
+  border-radius: 5px;
+}
+.causeBar button:is(.chosen, :hover),
+.follow.selected {
+  color: var(--blue);
+  background: var(--tint);
+}
+.registrationKey {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 6px;
+  color: var(--wire-store);
+}
+.registrationKey:before {
+  content: "";
+  width: 19px;
+  border-top: 2px dashed currentColor;
+}
+#diagram .off-flow {
+  opacity: 0.3;
+}
+#diagram .cause-node.off-flow:is(:hover, :focus-visible) {
+  opacity: 0.8;
+}
+/* Keep the highlighted route legible when fitting a large trace. */
+#diagram .on-flow path:first-of-type {
+  stroke-width: clamp(2.5px, 1.6px / var(--diagram-scale, 1), 8px);
+}
+#diagram .cause-node.on-flow rect:first-of-type {
+  stroke: var(--blue);
+  stroke-width: clamp(2px, 1.1px / var(--diagram-scale, 1), 6px);
+}
+#diagram .cause-node.on-flow.current rect:first-of-type {
+  fill: var(--blue);
+}
+#diagram .cause-node.on-flow.current :is(text, rect + rect) {
+  fill: var(--wire-surface);
+}
+.cause-node:not(.current):is(:hover, :focus) rect:first-of-type {
+  stroke: var(--blue);
+  stroke-width: 2;
+}
+.relations small {
+  overflow-wrap: anywhere;
+}
+@container center (max-width:520px) {
+  .registrationKey,
+  .flowChoice {
+  display: grid;
+  gap: 5px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.flowChoice select {
+  min-width: 0;
+  width: 100%;
+  color: var(--ink);
+  background-color: var(--wire-surface);
+  border: 1px solid var(--wire-border);
+  border-radius: 5px;
+  padding: 4px;
+  text-overflow: ellipsis;
+}
+.exitHint {
+    display: none;
+  }
+}
+@container center (max-width:414px) {
+  .isolateMode .ico {
+    display: none;
+  }
+  .causeBar {
+    font-size: 11px;
+    gap: 0;
+    padding: 0 3px;
+  }
+  .causeBar button {
+    padding: 4px;
+  }
+}
+
+/* Per-invocation reads and individual synchronous writes in the inspector. */
+.fields {
+  max-height: 220px;
+  overflow: auto;
+  font: 12px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+.fields small, .fields .prior {
+  color: var(--weak);
+}
+.fields small {
+  font: 11.5px/1.45 system-ui, sans-serif;
+}
+.stateField {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+  gap: 8px;
+  padding: 2px 0;
+}
+.stateField b {
+  font-weight: 550;
+}
+.stateReads .stateField span, .writeLink {
+  color: var(--blue);
+}
+.writeLink {
+  padding: 0;
+  text-align: left;
+  font: 600 11.5px/1.6 var(--mono);
+  margin-right: 8px;
+}
+.writeLink:hover { text-decoration: underline }
+.writeGroup + .writeGroup {
+  margin-top: 4px;
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+}
+.stateField .to { padding-inline: .5ch }
+.stateField .nextValue { color: var(--green) }
+@media (max-height: 600px) {
+  .fields { padding: 3px 9px; font-size: 11.5px }
+}

@@ -61,6 +61,49 @@ main.wrap
       a(href="composition/index.html")
         |  composition example
       |  makes the card address visible in each ID. The framework now isolates child requests even if you leave those IDs local. I’d still test what happens when the same person clicks Save twice on one card. Aborting a request cannot undo a write the server already accepted.
+    h3#state-decisions Why did the selection disappear?
+    p
+      | In the
+      a(href="modules.html")
+        |  projects example
+      | , I can follow a click through an HTTP request to the
+      code
+        |  loaded
+      |  message and the resulting store write. The graph tells me which handler issued the write. It can’t tell me which state the handler read to make that decision.
+    p
+      | To simulate adding a project picker, I put
+      code
+        |  selectedId = 7
+      |  to the starting state and passed the same successful reply to
+      code
+        |  Projects.loaded
+      |  twice. The reply included project 7. Only the previous error differed.
+    table.t
+      thead
+        tr
+          th Error
+          th Replaced
+          th Selection
+      tbody
+        tr
+          td None
+          td
+            code projects
+          td Kept 7
+        tr
+          td Offline
+          td Whole state
+          td Lost
+    p
+      | The original example stores just projects and an optional error. Replacing everything clears the error as intended. The risk is how easily that assumption breaks when a new field arrives. Both writes use
+      code
+        |  store.set
+      | . I’d give whole-state replacement its own name so a reviewer can spot it immediately.
+    p
+      | My debugging rule is to hold the message fixed, vary one input at a time and compare the returned effects. Here the handler checked
+      code
+        |  error
+      |  and erased a selection it never read.
     h3 A renamed handler can still fail silently
     p
       | In the

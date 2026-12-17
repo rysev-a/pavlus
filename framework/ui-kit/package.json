@@ -1,7 +1,7 @@
 {
   "name": "@pavlus/ui-kit",
   "private": true,
-  "version": "3.0.2",
+  "version": "3.1.0",
   "description": "Every shadcn component as a pavlus template, in the admin-app style; published on GitHub Pages",
   "type": "module",
   "scripts": {

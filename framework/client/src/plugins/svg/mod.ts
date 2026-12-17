@@ -1,4 +1,9 @@
-import type { Message, Plugin, PluginContext } from "../../core/types.ts";
+import type {
+  EffectOrigin,
+  Message,
+  Plugin,
+  PluginContext,
+} from "../../core/types.ts";
 import {
   type CleanNode,
   cleanTree,
@@ -76,6 +81,7 @@ export interface SvgPlugin extends Plugin<SvgEffect, any> {
 interface Listener {
   fn: (ev: Event) => void;
   handler: SvgHandler;
+  origin?: EffectOrigin;
 }
 
 /** A rendered node: the clean data it was built from, and the DOM it owns. */
@@ -233,11 +239,13 @@ export function createSvgPlugin(opts: SvgPluginOptions = {}): SvgPlugin {
     for (const [ev, handler] of Object.entries(next)) {
       const have = r.listeners.get(ev);
       if (have) {
+        if (ctx.trace) have.origin = ctx.trace.origin;
         have.handler = handler; // the listener reads the latest handler
         continue;
       }
       const l: Listener = {
         handler,
+        origin: ctx.trace?.origin,
         fn: (e) => {
           const h = l.handler;
           if (h.prevent) e.preventDefault();
@@ -256,7 +264,15 @@ export function createSvgPlugin(opts: SvgPluginOptions = {}): SvgPlugin {
             msg.event!.button = (e as MouseEvent).button;
             msg.event!.buttons = (e as MouseEvent).buttons;
           }
-          ctx.dispatch(msg);
+          ctx.dispatch(
+            msg,
+            ctx.trace && {
+              type: e.type,
+              label: r.el.localName,
+              detail: { trusted: e.isTrusted },
+              subscription: l.origin ?? true,
+            },
+          );
         },
       };
       r.el.addEventListener(ev, l.fn);

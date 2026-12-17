@@ -1,7 +1,7 @@
 {
   "name": "@pavlus/server",
   "private": true,
-  "version": "3.0.2",
+  "version": "3.1.0",
   "description": "A server framework with the pavlus ideology: the application is a pure function, http, websockets, Postgres and Redis are plugins, and a request id rides on every message",
   "type": "module",
   "exports": {

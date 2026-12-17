@@ -12,6 +12,9 @@ import { test } from "node:test";
 import { sample } from "../application/sample.ts";
 import {
   ancestors,
+  causeIndex,
+  messageKey,
+  eventKey,
   exportTrace,
   importTrace,
   frames,
@@ -20,8 +23,15 @@ import {
   MAX_STEPS,
   sliceOf,
 } from "../application/recording.ts";
+import { branch, flowLine, isolate } from "../application/causality.ts";
 import { present } from "../application/present.ts";
-import { start, initial } from "../application/model.ts";
+import {
+  start,
+  initial,
+  ingestWire,
+  navigate,
+  timeline,
+} from "../application/model.ts";
 
 test("the child sees local input and output while parent effects carry the full path", () => {
   const record = sample();
@@ -225,6 +235,8 @@ test("real HTTP plugin attributes same-ID sibling replies to the initiating chil
       steps.map((s) => s.message.id),
       ["left.save", "right.save", "right.saved", "left.saved"],
     );
+    assert.deepEqual(steps[2].input?.detail, { method: "GET", status: 200 });
+    assert.equal(steps[2].input?.type, "response");
     assert.equal(steps[2].cause, steps[1].effects[0].uid);
     assert.equal(steps[3].cause, steps[0].effects[0].uid);
     assert.deepEqual(
@@ -234,4 +246,296 @@ test("real HTTP plugin attributes same-ID sibling replies to the initiating chil
   } finally {
     app.dispose();
   }
+});
+
+test("the full graph distinguishes registration, input and replies in masked recordings", () => {
+  const r = sample();
+  const [start, click, next] = r.steps;
+  click.input = {
+    plugin: "radio",
+    type: "frame",
+    label: "alerts",
+    detail: { token: "hide-this" },
+    registeredBy: start.effects[0].uid,
+  };
+  next.input = { plugin: "http", type: "response" };
+  const index = causeIndex(r);
+  assert.equal(index, causeIndex(r));
+  assert.equal(index.nodes.get(eventKey(click))?.registration, true);
+  assert.deepEqual(
+    [...branch(index, messageKey(next), "why")],
+    [
+      messageKey(next),
+      eventKey(next),
+      click.effects[0].uid,
+      messageKey(click),
+      eventKey(click),
+      start.effects[0].uid,
+      messageKey(start),
+    ],
+  );
+  assert.ok(branch(index, eventKey(click), "next").has(messageKey(next)));
+  assert.equal(
+    branch(index, eventKey(click), "next").has(messageKey(start)),
+    false,
+  );
+  assert.equal(branch(index, eventKey(click), "all").size, index.nodes.size);
+  const json = exportTrace(r, maskKeys);
+  assert.ok(!json.includes("hide-this"));
+  assert.deepEqual(
+    [...causeIndex(importTrace(json)).nodes.keys()],
+    [...index.nodes.keys()],
+  );
+  const cut = { ...r, steps: r.steps.slice(1) };
+  assert.deepEqual(
+    [...branch(causeIndex(cut), messageKey(click), "why")],
+    [messageKey(click), eventKey(click)],
+  );
+  const invalid = JSON.parse(json);
+  invalid.record.steps[0].cause = start.effects[0].uid;
+  assert.throws(() => importTrace(JSON.stringify(invalid)), /Invalid/);
+});
+
+test("dependency previews round trip offline, mask nested fields and reject malformed paths", () => {
+  const record = sample();
+  const visit = record.steps[0].visits![0];
+  assert.ok(visit.kind === "in");
+  visit.reads = {
+    rows: [
+      { path: ["account", "token"], value: "sensitive-read" },
+      { path: ["rows", "0", "display.name"], value: '"Alex"' },
+    ],
+  };
+  const effect = record.steps[0].effects[0];
+  effect.changes = {
+    rows: [
+      {
+        path: ["user", "password"],
+        before: "sensitive-old",
+        after: "sensitive-new",
+      },
+      { path: ["count"], before: "4", after: "5" },
+    ],
+    limited: true,
+  };
+  const json = exportTrace(record, maskKeys);
+  assert.doesNotMatch(json, /sensitive-/);
+  const loaded = importTrace(json);
+  const view = start(initial(), loaded, "Offline");
+  const handler = present({ ...view, cursor: 0 });
+  assert.deepEqual(
+    handler.readFields.map((f) => [f.name, f.value]),
+    [
+      ["account.token", "[redacted]"],
+      ['rows[0]["display.name"]', '"Alex"'],
+    ],
+  );
+  const cursor = frames(loaded).findIndex((f) => f.key === effect.uid);
+  const plugin = present({ ...view, cursor });
+  assert.equal(plugin.showReads, false);
+  assert.equal(plugin.stateChanges[0].limited, true);
+  assert.deepEqual(
+    plugin.stateChanges[0].fields.map((f) => [f.before, f.after]),
+    [
+      ["[redacted]", "[redacted]"],
+      ["4", "5"],
+    ],
+  );
+  const badRead = JSON.parse(json);
+  badRead.record.steps[0].visits[0].reads.rows[0].path = ["a", 1];
+  assert.throws(() => importTrace(JSON.stringify(badRead)), /Invalid/);
+  const badChange = JSON.parse(json);
+  delete badChange.record.steps[0].effects[0].changes.rows[0].before;
+  assert.throws(() => importTrace(JSON.stringify(badChange)), /Invalid/);
+});
+
+test("repeated visits to the same component display the selected invocation's own reads", () => {
+  const r = sample();
+  const step = r.steps[0];
+  step.visits = ["first", "second"].flatMap((key) => [
+    {
+      kind: "in" as const,
+      path: "card",
+      message: { id: key },
+      reads: { rows: [{ path: [key], value: "1" }] },
+    },
+    {
+      kind: "out" as const,
+      path: "card",
+      effects: [{ plugin: "store", type: "set", path: key }],
+    },
+  ]);
+  const state = start(initial(), r, "Offline");
+  for (const cursor of [2, 3]) {
+    const view = present({ ...state, cursor });
+    assert.equal(view.readFields[0].name, "second");
+  }
+});
+
+test("flow isolation includes the original inputs and registration but skips 999 parallel requests", () => {
+  const record = sample();
+  const [init, click, result] = record.steps;
+  click.input = {
+    plugin: "dom",
+    type: "click",
+    registeredBy: init.effects[0].uid,
+  };
+  const source = click.effects[0];
+  click.effects = Array.from({ length: 1000 }, (_, i) => ({
+    ...source,
+    uid: "request-" + i,
+  }));
+  const replies = click.effects.map((e, i) => ({
+    ...result,
+    seq: 100 + i,
+    cause: e.uid,
+    input: { plugin: "http", type: "response" },
+    effects: [],
+  }));
+  record.steps = [init, click, ...replies];
+  const chosen = replies[859];
+  const id = messageKey(chosen);
+  const index = causeIndex(record);
+  const pin = isolate(index, id);
+  const only = flowLine(index, pin);
+  assert.deepEqual(
+    [...only.nodes.keys()],
+    [
+      id,
+      eventKey(chosen),
+      "request-859",
+      messageKey(click),
+      eventKey(click),
+      init.effects[0].uid,
+      messageKey(init),
+    ],
+  );
+  assert.deepEqual(only.children.get(messageKey(click)), ["request-859"]);
+  assert.equal(only.nodes.get(eventKey(click))?.registration, true);
+  assert.equal(index.children.get(messageKey(click))?.length, 1000);
+  assert.equal(index.nodes.get(messageKey(click))?.parent, eventKey(click));
+  const isolated = navigate(
+    {
+      ...start(initial(), record, "Live"),
+      isolated: pin,
+      tab: "causality",
+      query: "no match",
+    },
+    id,
+  );
+  assert.deepEqual(
+    present(isolated).rows.map((r) => r.key),
+    [messageKey(init), messageKey(click), id],
+  );
+  const parent = navigate(isolated, messageKey(click));
+  const view = present(parent);
+  assert.equal(view.rows.length, 3);
+  assert.deepEqual(
+    view.continuations.filter((o) => o.selected).map((o) => o.key),
+    ["request-859"],
+  );
+  assert.equal(
+    view.boxes.find((b) => b.title === "Output")?.lines[0].value,
+    "[1]",
+  );
+  assert.equal(parent.query, "no match");
+  assert.equal(parent.follow, false);
+  const missing = flowLine(causeIndex({ ...record, steps: [chosen] }), pin);
+  assert.equal(missing.nodes.size, 2);
+  assert.equal(missing.nodes.get(eventKey(chosen))?.parent, "request-859");
+});
+
+test("isolation follows a single reply through a fork and never auto-starts a second user action", () => {
+  const r = sample();
+  const [send, other, reply] = r.steps;
+  const first = send.effects[0],
+    second = other.effects[0];
+  send.effects = [first, second];
+  reply.cause = second.uid;
+  const repeated = { ...reply, seq: 100, effects: [] };
+  const click = {
+    ...reply,
+    seq: 101,
+    cause: undefined,
+    input: { plugin: "dom", type: "click", registeredBy: first.uid },
+    effects: [],
+  };
+  r.steps = [send, repeated, reply, click];
+  const index = causeIndex(r);
+  const mid = isolate(index, messageKey(send));
+  assert.equal(mid.end, reply.effects[0].uid);
+  assert.deepEqual(
+    [...flowLine(index, mid).nodes.keys()],
+    [
+      reply.effects[0].uid,
+      messageKey(reply),
+      eventKey(reply),
+      second.uid,
+      messageKey(send),
+    ],
+  );
+  assert.equal(isolate(index, first.uid).end, first.uid);
+  assert.equal(isolate(index, eventKey(click)).end, messageKey(click));
+  const pending = causeIndex({ ...r, steps: [send] });
+  assert.equal(isolate(pending, messageKey(send)).end, first.uid);
+});
+
+test("live isolation extends the confirmed reply even when another branch becomes longer", () => {
+  const r = sample();
+  const [send, other, reply, paint, late, otherPaint] = r.steps;
+  send.effects = [send.effects[0], other.effects[0]];
+  r.steps = [send];
+  const pin = isolate(causeIndex(r), messageKey(send));
+  const state = navigate(
+    { ...start(initial(), r, "Live"), tab: "causality", isolated: pin },
+    pin.anchor,
+  );
+  const arrive = (s: typeof state, batch: typeof r.steps) =>
+    ingestWire(s, { source: "__pavlus_agent__", batch });
+  const first = arrive(state, [reply]);
+  assert.equal(first.isolated?.end, reply.effects[0].uid);
+  const parallel = arrive(first, [late, otherPaint]);
+  assert.equal(parallel.isolated?.end, first.isolated?.end);
+  const final = arrive(parallel, [paint]);
+  assert.equal(final.isolated?.end, paint.effects[0].uid);
+  assert.deepEqual(
+    present(final).rows.map((r) => r.key),
+    [send, reply, paint].map(messageKey),
+  );
+});
+
+test("isolation stays pinned during live traffic and expires on eviction", () => {
+  const r = sample();
+  const focus = messageKey(r.steps[4]);
+  const pinned = navigate(
+    {
+      ...start(initial(), r, "Live"),
+      tab: "causality",
+      isolated: isolate(causeIndex(r), focus),
+    },
+    focus,
+  );
+  const extra = Array.from({ length: MAX_STEPS }, (_, i) => ({
+    ...r.steps[0],
+    seq: 100 + i,
+    effects: [],
+    visits: [],
+    message: { id: "noise" },
+  }));
+  const next = ingestWire(pinned, {
+    source: "__pavlus_agent__",
+    batch: extra.slice(0, 30),
+  });
+  assert.equal(timeline(next)[next.cursor].key, focus);
+  assert.equal(
+    present(next).rows.some((row) => row.title === "noise"),
+    false,
+  );
+  const expired = ingestWire(next, {
+    source: "__pavlus_agent__",
+    batch: extra.slice(30),
+  });
+  assert.equal(expired.isolated, undefined);
+  assert.equal(expired.follow, true);
+  assert.match(expired.notice, /left the recording/);
 });

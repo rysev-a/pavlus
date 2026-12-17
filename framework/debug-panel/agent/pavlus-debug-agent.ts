@@ -46,8 +46,19 @@ import type {
   PluginContext,
   Routing,
   StepTrace,
+  EffectOrigin,
+  EffectObserver,
+  ObserveHandler,
+  EventOrigin,
 } from "@pavlus/client";
 import { routeName } from "@pavlus/client";
+import {
+  changes,
+  createStateTracker,
+  type Change,
+  type Observations,
+  type Read,
+} from "./state.ts";
 import type {
   HistoryEntry,
   StoreChange,
@@ -125,6 +136,7 @@ export interface DebugIO {
 
 export interface DebugEffectRec {
   uid: string;
+  changes?: Observations<Change>;
   scope?: string;
   time: number;
   plugin: string;
@@ -161,8 +173,24 @@ export interface DebugMessageInfo {
   event?: unknown;
 }
 
+export type DebugInput = Omit<EventOrigin, "registeredBy"> & {
+  registeredBy?: string;
+};
+export type Inspection = {
+  label: string;
+  createdBy?: string;
+  updatedBy?: string;
+  listeners: { type: string; message: string; registeredBy?: string }[];
+};
+
 export type Visit =
-  | { kind: "in"; path: string; message: DebugMessageInfo; state?: unknown }
+  | {
+      kind: "in";
+      path: string;
+      message: DebugMessageInfo;
+      state?: unknown;
+      reads?: Observations<Read>;
+    }
   | { kind: "out"; path: string; effects: Effect[] };
 export type AgentEvent =
   | {
@@ -173,6 +201,8 @@ export type AgentEvent =
       message: DebugMessageInfo;
       /** Exact dispatching effect, independent of user-defined request IDs. */
       cause?: string;
+      input?: DebugInput;
+      direct?: boolean;
       visits?: Visit[];
       /** The plugin that dispatched the message; absent = the page. */
       from?: string;
@@ -236,6 +266,7 @@ export interface HelloMsg {
 export interface BatchMsg {
   source: typeof SOURCE_AGENT;
   batch: AgentEvent[];
+  inspection?: { appId: string; result: Inspection | null };
 }
 
 const SOURCE_AGENT = "__pavlus_agent__";
@@ -260,6 +291,11 @@ export interface PavlusDebug {
   /** Pass as `createApp`'s `onStep`. */
   onStep: ((message: Message, effects: Effect[], trace?: StepTrace) => void) & {
     trace: true;
+    observeHandler?: ObserveHandler;
+    direct: (
+      effect: Effect,
+      observer?: EffectObserver,
+    ) => EffectOrigin | undefined;
   };
   /**
    * Call before `createApp` with the same plugin array: wraps every plugin's
@@ -292,12 +328,19 @@ export function createPavlusDebug(
   opts: {
     name?: string;
     app?: ComponentLike<any>;
+    /** Opt out for handlers relying on external object identity. Development only. */
+    trackState?: boolean;
     /** Events batch for this long before crossing postMessage; `0` streams
      * each change as it happens (realtime timeline in the panel). */
     flushMs?: number;
   } = {},
   host: DebugHost = globalThis as unknown as DebugHost,
 ): PavlusDebug {
+  const dev =
+    (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV ??
+    (typeof process !== "undefined" && process.env.NODE_ENV === "development");
+  const tracker =
+    dev && opts.trackState !== false ? createStateTracker() : undefined;
   const base = opts.name ?? "app";
   const n = usedNames.get(base) ?? 0;
   usedNames.set(base, n + 1);
@@ -493,6 +536,37 @@ export function createPavlusDebug(
     return entry;
   };
 
+  const uidOf = (origin?: EffectOrigin) =>
+    origin && `${appId}:${origin.seq}:${origin.index}`;
+  // Direct plugin work (such as the initial view mount) has no application
+  // message. Use a separate range so normal message numbers never change.
+  let directSeq = 0;
+  function direct(
+    effect: Effect,
+    observer?: EffectObserver,
+  ): EffectOrigin | undefined {
+    if (disposed || applyingControl || handlingStep) return;
+    const origin = { seq: --directSeq, index: 0, plugin: effect.plugin };
+    const time = wall();
+    lastMsgId = null;
+    const step: AgentEvent = {
+      type: "step",
+      appId,
+      seq: origin.seq,
+      time,
+      direct: true,
+      message: { id: "app.perform" },
+      effects: [effectRec(uidOf(origin)!, time, effect)],
+    };
+    if (observer && tracker) {
+      observer.afterEffect = (_, before, after) => {
+        step.effects[0].changes = changes(before, after);
+        push(step);
+      };
+    } else push(step);
+    return origin;
+  }
+
   const onStep = (
     message: Message,
     effects: Effect[],
@@ -520,6 +594,7 @@ export function createPavlusDebug(
           path,
           message: info,
           state: valueOf(visit.state),
+          ...(tracker && { reads: tracker.reads.get(visit) }),
         });
         if (ioIn.size >= MAX_IO_PATHS && !ioIn.has(path)) continue;
         let inputs = ioIn.get(path);
@@ -552,7 +627,8 @@ export function createPavlusDebug(
     }
     if (!received.size) received.add("");
     const origin = trace?.cause;
-    const cause = origin && `${appId}:${origin.seq}:${origin.index}`;
+    const cause = uidOf(origin);
+    const input = trace?.event;
     const recs = effects.map((e, i) => {
       const rec = effectRec(`${appId}:${seq}:${i}`, time, e);
       rec.scope = trace?.scopes[i] ?? "";
@@ -567,7 +643,14 @@ export function createPavlusDebug(
       seq,
       time,
       message: messageInfo(message),
-      from: origin?.plugin,
+      from: input?.plugin ?? origin?.plugin,
+      ...(input && {
+        input: {
+          ...input,
+          detail: input.detail && { ...input.detail },
+          registeredBy: uidOf(input.registeredBy),
+        },
+      }),
       cause,
       effects: recs,
       visits,
@@ -576,7 +659,9 @@ export function createPavlusDebug(
     const finish = () => {
       handlingStep = false;
       push(step);
-      if (origin?.plugin === "http" && cause) {
+      // Explicit replies from any plugin can report latency. Keep support
+      // for earlier HTTP adapters which dispatched just the message.
+      if (origin && cause && (input || origin.plugin === "http")) {
         const prior = events.findLast(
           (e) => e.type === "step" && e.seq === origin.seq,
         );
@@ -584,6 +669,10 @@ export function createPavlusDebug(
           push({ type: "wait", appId, uid: cause, ms: ms(time - prior.time) });
       }
     };
+    if (trace && tracker)
+      trace.afterEffect = (index, before, after) => {
+        recs[index].changes = changes(before, after);
+      };
     if (trace) trace.after = finish;
     else finish();
   };
@@ -933,6 +1022,72 @@ export function createPavlusDebug(
     host.postMessage(hello, "*");
   };
 
+  // A one-shot, local picker. No node, text, URL or native event crosses
+  // the bridge. Only the plugin that owns the element can describe it.
+  type ElementInspector = {
+    inspectElement?(element: Element):
+      | {
+          label: string;
+          createdBy?: EffectOrigin;
+          updatedBy?: EffectOrigin;
+          listeners: {
+            type: string;
+            message: string;
+            registeredBy?: EffectOrigin;
+          }[];
+        }
+      | undefined;
+  };
+  const inspectors: ElementInspector[] = [];
+  let stopPicking: (() => void) | undefined;
+  function pick() {
+    stopPicking?.();
+    if (typeof document === "undefined") return;
+    const finish = (result: Inspection | null) => {
+      stopPicking?.();
+      host.postMessage(
+        {
+          source: SOURCE_AGENT,
+          batch: [],
+          inspection: { appId, result },
+        } satisfies BatchMsg,
+        "*",
+      );
+    };
+    const key = (ev: KeyboardEvent) => {
+      if (ev.key === "Escape") finish(null);
+    };
+    const click = (ev: MouseEvent) => {
+      if (!(ev.target instanceof Element)) return;
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      for (const p of inspectors) {
+        const info = p.inspectElement?.(ev.target);
+        if (!info) continue;
+        finish({
+          label: info.label,
+          createdBy: uidOf(info.createdBy),
+          updatedBy: uidOf(info.updatedBy),
+          listeners: info.listeners.map((l) => ({
+            ...l,
+            registeredBy: uidOf(l.registeredBy),
+          })),
+        });
+        return;
+      }
+      finish(null);
+    };
+    const timer = setTimeout(() => finish(null), 15000);
+    document.addEventListener("click", click, true);
+    document.addEventListener("keydown", key, true);
+    stopPicking = () => {
+      clearTimeout(timer);
+      document.removeEventListener("click", click, true);
+      document.removeEventListener("keydown", key, true);
+      stopPicking = undefined;
+    };
+  }
+  cleanup.push(() => stopPicking?.());
   const command = (ev: { data?: unknown }) => {
     if (disposed) return;
     const d = ev.data as
@@ -948,6 +1103,12 @@ export function createPavlusDebug(
     // `hello` is answered by every agent; commands target one app.
     if (d.cmd !== "hello" && d.appId !== undefined && d.appId !== appId) return;
     switch (d.cmd) {
+      case "inspect":
+        if (d.appId === appId) pick();
+        break;
+      case "cancelInspect":
+        stopPicking?.();
+        break;
       case "hello":
         sendHello();
         break;
@@ -1008,6 +1169,8 @@ export function createPavlusDebug(
     for (const p of plugins) {
       if (p === debugPlugin) continue;
       pluginNames.push(p.name);
+      if (typeof (p as ElementInspector).inspectElement === "function")
+        inspectors.push(p as ElementInspector);
       if (p.name === "store") store = p as StorePlugin<any>;
       const original = p.handle;
       p.handle = (effect: any, c: any): void => {
@@ -1046,7 +1209,11 @@ export function createPavlusDebug(
 
   return {
     plugin: debugPlugin,
-    onStep: Object.assign(onStep, { trace: true as const }),
+    onStep: Object.assign(onStep, {
+      trace: true as const,
+      direct,
+      observeHandler: tracker?.observeHandler,
+    }),
     watch,
     agent: {
       id: appId,

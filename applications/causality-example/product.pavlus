@@ -1,0 +1,9 @@
+div.product
+  small Product 007
+  h2 {name}
+  p.stock {stock} in stock
+  div.actions
+    button#edit(@click=edit) Edit product
+    if connected
+      button#restock.secondary(@click=restock) Add stock
+  p.status(role="status") {status}

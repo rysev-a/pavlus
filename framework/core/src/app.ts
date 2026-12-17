@@ -19,6 +19,10 @@ import type {
   ReplySource,
   StepTrace,
   EffectOrigin,
+  EffectObserver,
+  ObserveHandler,
+  EventOrigin,
+  TraceInput,
   StatefulPlugin,
 } from "./types.ts";
 
@@ -47,7 +51,15 @@ export interface CreateAppOptions<S> {
     message: Message,
     effects: Effect[],
     trace?: StepTrace,
-  ) => void) & { trace?: boolean };
+  ) => void) & {
+    trace?: boolean;
+    observeHandler?: ObserveHandler;
+    /** Let a recorder assign an origin to app.perform outside an app call. */
+    direct?: (
+      effect: Effect,
+      observer: EffectObserver,
+    ) => EffectOrigin | undefined;
+  };
 }
 
 export interface App {
@@ -111,16 +123,37 @@ export function createApp<S = unknown>(opts: CreateAppOptions<S>): App {
   let observed: S;
   let sequence = 0;
   const tracing = opts.onStep?.trace;
+  // A state observer may attach new listeners. Only attribute its batch
+  // to a writer when the built-in provider received one unambiguous effect.
+  let writer: EffectOrigin | undefined | null;
   const queue: {
     message: Message;
     signal?: AbortSignal;
     source?: ReplySource;
     cause?: EffectOrigin;
+    event?: EventOrigin;
   }[] = [];
   let running = false;
   let pendingStateCheck = false;
   let disposed = false;
 
+  // Plugin input is diagnostic metadata only. The same queue, lifecycle,
+  // context propagation and application message are used with tracing off.
+  function inputOrigin(
+    plugin: string,
+    input?: TraceInput,
+    effect?: EffectOrigin,
+  ): EventOrigin | undefined {
+    if (!tracing || !input) return;
+    const { subscription, type, label, detail } = input;
+    return {
+      type,
+      ...(label !== undefined && { label }),
+      ...(detail && { detail: { ...detail } }),
+      plugin,
+      registeredBy: subscription === true ? effect : subscription,
+    };
+  }
   const ctx: PluginContext<S> = {
     dispatch: (message) => dispatch(message),
     getState,
@@ -135,6 +168,7 @@ export function createApp<S = unknown>(opts: CreateAppOptions<S>): App {
     path?: Boundary[],
     messageId?: string,
     cause?: EffectOrigin,
+    observer?: EffectObserver,
   ): void {
     const plugin = byName.get(effect.plugin);
     if (!plugin) {
@@ -154,12 +188,19 @@ export function createApp<S = unknown>(opts: CreateAppOptions<S>): App {
         : registration.ctx.signal
       : lifetime.signal;
     if (signal.aborted) return;
-    plugin.handle(effect, {
+    if (tracing && !cause && messageId === undefined) {
+      observer = {};
+      cause = opts.onStep?.direct?.(effect, observer);
+    }
+    if (tracing && !opts.getState && plugin === stateful)
+      writer = writer === undefined ? (cause ?? null) : null;
+    const context: PluginContext<S> = {
       ...ctx,
       signal,
       scope,
       messageId,
-      dispatch(reply) {
+      trace: tracing ? { origin: cause } : undefined,
+      dispatch(reply, input) {
         dispatch(
           withContext(effect, reply),
           signal,
@@ -172,13 +213,24 @@ export function createApp<S = unknown>(opts: CreateAppOptions<S>): App {
                 ...(typeof effect.id === "string" && { id: effect.id }),
               }
             : undefined,
-          cause,
+          input?.subscription ? undefined : cause,
+          inputOrigin(effect.plugin, input, cause),
         );
       },
       dispatchEffect(child) {
         if (!signal.aborted) perform(withContext(effect, child), path, cause);
       },
-    });
+    };
+    // Measure exactly one returned effect, including synchronous delegation.
+    // Replies run later, in their own message, even on a synchronous plugin.
+    if (observer?.afterEffect && cause) {
+      const before = getState();
+      try {
+        plugin.handle(effect, context);
+      } finally {
+        observer.afterEffect(cause.index, before, getState());
+      }
+    } else plugin.handle(effect, context);
     // A batch can remove and then re-enter the same address. Retire the
     // old lifetime before the next effect registers work there.
     if (!scopes.size) return;
@@ -197,9 +249,10 @@ export function createApp<S = unknown>(opts: CreateAppOptions<S>): App {
     signal?: AbortSignal,
     source?: ReplySource,
     cause?: EffectOrigin,
+    event?: EventOrigin,
   ): void {
     if (disposed || signal?.aborted) return;
-    queue.push({ message, signal, source, cause });
+    queue.push({ message, signal, source, cause, event });
     if (!running) drain();
   }
 
@@ -219,21 +272,31 @@ export function createApp<S = unknown>(opts: CreateAppOptions<S>): App {
     state: S,
     source?: ReplySource,
     cause?: EffectOrigin,
+    event?: EventOrigin,
   ): void {
     const trace: StepTrace | undefined = tracing
       ? {
           seq: ++sequence,
+          event,
           cause,
           scopes: [],
           visits: [{ kind: "in", path: "", message: msg, state }],
         }
       : undefined;
+    const observe = trace && opts.onStep?.observeHandler;
+    const root = trace?.visits[0];
+    const handler = root?.kind === "in" && observe?.(root);
     const produced = evaluate(
-      () => app(msg, state),
+      () => {
+        if (!handler) return app(msg, state);
+        const result = app(msg, handler.state as S);
+        return handler.finish(result);
+      },
       msg,
       opts.onDiagnostic,
       source,
       trace,
+      observe,
     );
     const effects = produced.map((e) => withContext(msg, plain(e)));
     if (trace) {
@@ -256,6 +319,7 @@ export function createApp<S = unknown>(opts: CreateAppOptions<S>): App {
           trace
             ? { seq: trace.seq, index: i, plugin: effects[i].plugin }
             : undefined,
+          trace,
         );
       }
     } finally {
@@ -278,6 +342,8 @@ export function createApp<S = unknown>(opts: CreateAppOptions<S>): App {
       let rounds = 0;
       while (pendingStateCheck && !disposed) {
         pendingStateCheck = false;
+        const origin = writer ?? undefined;
+        writer = undefined;
         const next = getState();
         if (next === state) return;
         if (++rounds > limit)
@@ -289,7 +355,15 @@ export function createApp<S = unknown>(opts: CreateAppOptions<S>): App {
         for (const plugin of byName.values()) {
           if (disposed) break;
           try {
-            plugin.onState?.(next, registrations.get(plugin.name)?.ctx ?? ctx);
+            if (plugin.onState) {
+              const base = registrations.get(plugin.name)?.ctx ?? ctx;
+              plugin.onState(
+                next,
+                tracing
+                  ? pluginContext(plugin.name, base.signal!, origin)
+                  : base,
+              );
+            }
           } catch (error) {
             failure ??= { error };
           }
@@ -314,10 +388,10 @@ export function createApp<S = unknown>(opts: CreateAppOptions<S>): App {
             `pavlus: more than ${limit} messages in one tick (message loop?)`,
           );
         }
-        const { message, signal, source, cause } = queue.shift()!;
+        const { message, signal, source, cause, event } = queue.shift()!;
         if (signal?.aborted) continue;
         pendingStateCheck = true;
-        processMessage(message, state, source, cause);
+        processMessage(message, state, source, cause, event);
         notify();
       }
     } catch (error) {
@@ -330,12 +404,36 @@ export function createApp<S = unknown>(opts: CreateAppOptions<S>): App {
       throw error;
     } finally {
       queue.length = 0;
+      writer = undefined;
       pendingStateCheck = false;
       running = false;
     }
   }
 
-  for (const p of opts.plugins) p.init?.(ctx);
+  function pluginContext(
+    name: string,
+    signal: AbortSignal,
+    origin?: EffectOrigin,
+  ): PluginContext<S> {
+    return {
+      ...ctx,
+      signal,
+      trace: tracing ? { origin } : undefined,
+      dispatch: (message, input) =>
+        dispatch(
+          message,
+          signal,
+          undefined,
+          input?.subscription ? undefined : origin,
+          inputOrigin(name, input, origin),
+        ),
+      dispatchEffect: (effect) => {
+        if (!signal.aborted) perform(effect);
+      },
+    };
+  }
+  for (const p of opts.plugins)
+    p.init?.(tracing ? pluginContext(p.name, scopes.signal) : ctx);
   if (opts.init) dispatch(opts.init);
 
   return {
@@ -350,14 +448,7 @@ export function createApp<S = unknown>(opts: CreateAppOptions<S>): App {
       byName.set(name, plugin);
       const controller = new AbortController();
       const { signal } = controller;
-      const registration: PluginContext<S> = {
-        ...ctx,
-        signal,
-        dispatch: (message) => dispatch(message, signal),
-        dispatchEffect: (effect) => {
-          if (!signal.aborted) perform(effect);
-        },
-      };
+      const registration = pluginContext(name, signal);
       const children = new WeakMap<AbortSignal, AbortSignal>();
       registrations.set(name, {
         ctx: registration,

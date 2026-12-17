@@ -1,6 +1,7 @@
 import { scopedResources } from "../scoped.ts";
 import type {
   Effect,
+  EffectOrigin,
   Message,
   Plugin,
   PluginContext,
@@ -117,6 +118,7 @@ interface Listening {
   /** Latest message per event type; the DOM listener reads it on every event. */
   msgs: Map<string, EventMsg>;
   fns: Map<string, EventListener>;
+  origins?: Map<string, EffectOrigin>;
 }
 
 interface Instance {
@@ -165,6 +167,37 @@ export class DomPlugin implements Plugin<DomEffect, any> {
   private readonly listening = new WeakMap<Node, Listening>();
   private readonly ids = new WeakMap<Node, string>();
   private listenerCount = 0;
+  private tracked?: WeakMap<
+    Node,
+    { id: number; createdBy?: EffectOrigin; updatedBy?: EffectOrigin }
+  >;
+  private serial = 0;
+
+  // Identities survive list moves, and disappear with their nodes. Never
+  // retain nodes, event objects or application payloads in the recording.
+  private describe(el: Element) {
+    const tag = el.localName || "element";
+    const id = this.tracked?.get(el)?.id;
+    return (
+      (el.id ? tag + "#" + el.id.slice(0, 100) : tag) + (id ? " · " + id : "")
+    );
+  }
+
+  inspectElement(el: Element) {
+    const node = this.tracked?.get(el);
+    if (!node) return;
+    const handlers = this.listening.get(el);
+    return {
+      label: this.describe(el),
+      createdBy: node.createdBy,
+      updatedBy: node.updatedBy,
+      listeners: Array.from(handlers?.msgs ?? [], ([type, message]) => ({
+        type,
+        message: message.id,
+        registeredBy: handlers?.origins?.get(type),
+      })),
+    };
+  }
   private ctx: PluginContext<any> | undefined;
   /* --- sensors (watch / wheel / drag): one of each, the latest wins --- */
   private readonly resources = scopedResources<() => void>((off) => off());
@@ -339,7 +372,8 @@ export class DomPlugin implements Plugin<DomEffect, any> {
     if (server) {
       try {
         let cursor: Node | null = server.start.nextSibling;
-        for (const v of nodes) cursor = this.adopt(v, cursor, container, inst);
+        for (const v of nodes)
+          cursor = this.adopt(v, cursor, container, inst, ctx?.trace?.origin);
         if (cursor !== server.end)
           this.mismatch("extra content after the render");
         this.instances.set(container, inst);
@@ -357,7 +391,8 @@ export class DomPlugin implements Plugin<DomEffect, any> {
       }
     }
     container.appendChild(inst.start);
-    for (const v of nodes) container.appendChild(this.build(v, inst));
+    for (const v of nodes)
+      container.appendChild(this.build(v, inst, null, ctx?.trace?.origin));
     container.appendChild(inst.end);
     this.instances.set(container, inst);
     if (options.onMounted) ctx?.dispatch({ id: options.onMounted });
@@ -379,7 +414,11 @@ export class DomPlugin implements Plugin<DomEffect, any> {
    * exactly one. Throws when there is nothing (or not exactly one) to apply
    * them to.
    */
-  update(target: string | Element | undefined, patches: Patch[]): void {
+  update(
+    target: string | Element | undefined,
+    patches: Patch[],
+    origin?: EffectOrigin,
+  ): void {
     let inst: Instance | undefined;
     if (target === undefined) {
       if (this.instances.size !== 1) {
@@ -395,7 +434,7 @@ export class DomPlugin implements Plugin<DomEffect, any> {
     }
     if (!inst)
       throw new Error(`pavlus/dom: nothing mounted at "${String(target)}"`);
-    this.apply(patches, inst);
+    this.apply(patches, inst, origin);
   }
 
   /** Focuses the first element matching `target`. */
@@ -422,6 +461,7 @@ export class DomPlugin implements Plugin<DomEffect, any> {
 
   init(ctx: PluginContext<any>) {
     this.ctx = ctx;
+    if (ctx.trace) this.tracked = new WeakMap();
     // Firefox starts a drag only when it has data: give every drag some
     if (!this.doc) return;
     const dragstart = (e: Event): void => {
@@ -461,7 +501,7 @@ export class DomPlugin implements Plugin<DomEffect, any> {
       case "unmount":
         return this.unmount(effect.target);
       case "update":
-        return this.update(effect.target, effect.patches);
+        return this.update(effect.target, effect.patches, ctx.trace?.origin);
       case "focus":
         return this.focus(effect.target);
       case "blur":
@@ -483,6 +523,7 @@ export class DomPlugin implements Plugin<DomEffect, any> {
     this.offPointer?.();
     this.cancelPointer = undefined;
     this.ctx = undefined;
+    this.tracked = undefined;
   }
 
   /**
@@ -492,11 +533,11 @@ export class DomPlugin implements Plugin<DomEffect, any> {
    * The patches come from the view's own `diff` of what it was last painted
    * with against the new state, addressed to the mount's own nodes.
    */
-  onState(next: unknown): void {
+  onState(next: unknown, ctx?: PluginContext): void {
     for (const inst of [...this.instances.values()]) {
       if (!inst.follow) continue;
       if (typeof inst.view.diff !== "function") continue; // a direct view
-      this.apply(inst.view.diff(inst.state, next), inst);
+      this.apply(inst.view.diff(inst.state, next), inst, ctx?.trace?.origin);
       inst.state = next;
     }
   }
@@ -519,8 +560,16 @@ export class DomPlugin implements Plugin<DomEffect, any> {
       const size = { w: Math.round(r.width), h: Math.round(r.height) };
       const key = `${size.w}x${size.h}`;
       if (key === last || size.w === 0 || size.h === 0) return;
+      const first = !last;
       last = key;
-      ctx.dispatch({ id: effect.onSuccess, payload: size });
+      ctx.dispatch(
+        { id: effect.onSuccess, payload: size },
+        ctx.trace && {
+          type: first ? "measure" : "resize",
+          label: this.describe(el),
+          subscription: first ? undefined : true,
+        },
+      );
     };
     tell();
     // the box changes when the element does, and when the window does
@@ -550,18 +599,25 @@ export class DomPlugin implements Plugin<DomEffect, any> {
       // the page does not scroll (or zoom) for a wheel over the element
       w.preventDefault();
       const r = el.getBoundingClientRect();
-      ctx.dispatch({
-        id: effect.onSuccess,
-        payload: {
-          dx: w.deltaX,
-          dy: w.deltaY,
-          x: w.clientX - r.left,
-          y: w.clientY - r.top,
-          w: r.width,
-          h: r.height,
-          zoom: w.shiftKey || w.ctrlKey || w.metaKey,
+      ctx.dispatch(
+        {
+          id: effect.onSuccess,
+          payload: {
+            dx: w.deltaX,
+            dy: w.deltaY,
+            x: w.clientX - r.left,
+            y: w.clientY - r.top,
+            w: r.width,
+            h: r.height,
+            zoom: w.shiftKey || w.ctrlKey || w.metaKey,
+          },
         },
-      });
+        ctx.trace && {
+          type: "wheel",
+          label: this.describe(el),
+          subscription: true,
+        },
+      );
     };
     doc.addEventListener("wheel", fn, { passive: false, capture: true });
     // two fingers on the element are a pinch: the same message, as a wheel that
@@ -597,19 +653,26 @@ export class DomPlugin implements Plugin<DomEffect, any> {
         const r = el.getBoundingClientRect();
         // zoom about where the fingers were; the fingers moving together carry the
         // board with them (`mx`, `my`: how far the middle of them went)
-        ctx.dispatch({
-          id: effect.onSuccess,
-          payload: {
-            dy: -Math.log(now / gap) / 0.0018,
-            x: (mid ?? at).x - r.left,
-            y: (mid ?? at).y - r.top,
-            mx: at.x - (mid ?? at).x,
-            my: at.y - (mid ?? at).y,
-            w: r.width,
-            h: r.height,
-            zoom: true,
+        ctx.dispatch(
+          {
+            id: effect.onSuccess,
+            payload: {
+              dy: -Math.log(now / gap) / 0.0018,
+              x: (mid ?? at).x - r.left,
+              y: (mid ?? at).y - r.top,
+              mx: at.x - (mid ?? at).x,
+              my: at.y - (mid ?? at).y,
+              w: r.width,
+              h: r.height,
+              zoom: true,
+            },
           },
-        });
+          ctx.trace && {
+            type: "pinch",
+            label: this.describe(el),
+            subscription: true,
+          },
+        );
       }
       gap = now;
       mid = at;
@@ -653,27 +716,34 @@ export class DomPlugin implements Plugin<DomEffect, any> {
       const box = effect.rel
         ? doc.querySelector(effect.rel)?.getBoundingClientRect()
         : undefined;
-      ctx.dispatch({
-        id: effect.onSuccess,
-        payload: {
-          x: at.clientX,
-          y: at.clientY,
-          done,
-          ...(cancel ? { cancel: true } : {}),
-          over: over ?? null,
-          ...(box
-            ? {
-                rx: at.clientX - box.left,
-                ry: at.clientY - box.top,
-                inside:
-                  at.clientX >= box.left &&
-                  at.clientX <= box.right &&
-                  at.clientY >= box.top &&
-                  at.clientY <= box.bottom,
-              }
-            : {}),
+      ctx.dispatch(
+        {
+          id: effect.onSuccess,
+          payload: {
+            x: at.clientX,
+            y: at.clientY,
+            done,
+            ...(cancel ? { cancel: true } : {}),
+            over: over ?? null,
+            ...(box
+              ? {
+                  rx: at.clientX - box.left,
+                  ry: at.clientY - box.top,
+                  inside:
+                    at.clientX >= box.left &&
+                    at.clientX <= box.right &&
+                    at.clientY >= box.top &&
+                    at.clientY <= box.bottom,
+                }
+              : {}),
+          },
         },
-      });
+        ctx.trace && {
+          type: cancel ? "pointercancel" : done ? "pointerup" : "pointermove",
+          label: effect.rel,
+          subscription: true,
+        },
+      );
     };
     // a second finger (a pinch) is not the pointer that is followed
     let last: { clientX: number; clientY: number } | undefined;
@@ -756,34 +826,68 @@ export class DomPlugin implements Plugin<DomEffect, any> {
     return info;
   }
 
-  private setHandler(el: Element, event: string, msg: EventMsg): void {
+  private setHandler(
+    el: Element,
+    event: string,
+    msg: EventMsg,
+    origin?: EffectOrigin,
+  ): void {
     let l = this.listening.get(el);
     if (!l) this.listening.set(el, (l = { msgs: new Map(), fns: new Map() }));
     l.msgs.set(event, msg);
+    if (origin) (l.origins ??= new Map()).set(event, origin);
+    else l.origins?.delete(event);
     if (l.fns.has(event)) return; // listener reads the latest message
     const fn: EventListener = (ev) => {
       const m = l!.msgs.get(event)!;
       if (m.prevent) ev.preventDefault();
       if (m.stop) ev.stopPropagation();
-      this.ctx?.dispatch({
-        id: m.id,
-        payload: m.payload,
-        event: DomPlugin.snapshot(ev),
-      });
+      this.ctx?.dispatch(
+        {
+          id: m.id,
+          payload: m.payload,
+          event: DomPlugin.snapshot(ev),
+        },
+        this.ctx.trace && {
+          type: ev.type,
+          label: this.describe(el),
+          subscription: l!.origins?.get(event) ?? true,
+          detail: {
+            target: this.describe(
+              ev.target && "localName" in ev.target
+                ? (ev.target as Element)
+                : el,
+            ),
+            listener: this.describe(el),
+            trusted: ev.isTrusted,
+          },
+        },
+      );
     };
     l.fns.set(event, fn);
     el.addEventListener(event, fn);
     this.listenerCount++;
   }
 
-  private register(v: VNode, node: Node, inst: Instance): void {
+  private register(
+    v: VNode,
+    node: Node,
+    inst: Instance,
+    origin?: EffectOrigin,
+  ): void {
+    this.tracked?.set(node, { id: ++this.serial, createdBy: origin });
     if (v.id !== undefined) {
       inst.nodes.set(v.id, node);
       this.ids.set(node, v.id);
     }
   }
 
-  private build(v: VNode, inst: Instance, ns: string | null = null): Node {
+  private build(
+    v: VNode,
+    inst: Instance,
+    ns: string | null,
+    origin?: EffectOrigin,
+  ): Node {
     let node: Node;
     if (v.t === "text") node = this.doc.createTextNode(v.text);
     else if (v.t === "marker") node = this.doc.createComment("");
@@ -793,11 +897,12 @@ export class DomPlugin implements Plugin<DomEffect, any> {
       for (const [k, val] of Object.entries(v.attrs))
         DomPlugin.writeAttr(el, k, val);
       for (const [ev, msg] of Object.entries(v.events))
-        this.setHandler(el, ev, msg);
-      for (const c of v.children) el.appendChild(this.build(c, inst, childNs));
+        this.setHandler(el, ev, msg, origin);
+      for (const c of v.children)
+        el.appendChild(this.build(c, inst, childNs, origin));
       node = el;
     }
-    this.register(v, node, inst);
+    this.register(v, node, inst, origin);
     return node;
   }
 
@@ -865,12 +970,13 @@ export class DomPlugin implements Plugin<DomEffect, any> {
     node: Node | null,
     parent: Node,
     inst: Instance,
+    origin?: EffectOrigin,
   ): Node | null {
     let adopted: Node;
     if (v.t === "text") {
       if (v.text === "") {
         adopted = parent.insertBefore(this.doc.createTextNode(""), node);
-        this.register(v, adopted, inst);
+        this.register(v, adopted, inst, origin);
         return node;
       }
       if (!node || node.nodeType !== 3)
@@ -891,15 +997,16 @@ export class DomPlugin implements Plugin<DomEffect, any> {
         this.mismatch(`expected <${v.tag}>`);
       const el = node as Element;
       for (const [ev, msg] of Object.entries(v.events))
-        this.setHandler(el, ev, msg);
+        this.setHandler(el, ev, msg, origin);
       let child: Node | null = el.firstChild;
-      for (const cv of v.children) child = this.adopt(cv, child, el, inst);
+      for (const cv of v.children)
+        child = this.adopt(cv, child, el, inst, origin);
       if (child && v.children.length === 0 && this.slotRender(el, child))
         child = null;
       if (child) this.mismatch(`extra content in <${v.tag}>`);
       adopted = el;
     }
-    this.register(v, adopted, inst);
+    this.register(v, adopted, inst, origin);
     return adopted.nextSibling;
   }
 
@@ -922,6 +1029,7 @@ export class DomPlugin implements Plugin<DomEffect, any> {
 
   /** Detaches listeners and forgets ids for a node and everything below it. */
   private disposeTree(node: Node, inst: Instance): void {
+    this.tracked?.delete(node);
     const l = this.listening.get(node);
     if (l) {
       for (const [ev, fn] of l.fns) {
@@ -961,8 +1069,18 @@ export class DomPlugin implements Plugin<DomEffect, any> {
   }
 
   /** Applies patches a component computed, to the mount they belong to. */
-  private apply(patches: Patch[], inst: Instance): void {
+  private apply(patches: Patch[], inst: Instance, origin?: EffectOrigin): void {
     for (const p of patches) {
+      if (this.tracked) {
+        const node = this.get(
+          inst,
+          "id" in p ? p.id : "from" in p ? p.from : p.before,
+        );
+        const changed =
+          "id" in p && node.nodeType === 1 ? node : node.parentNode;
+        const record = changed && this.tracked.get(changed);
+        if (record) record.updatedBy = origin;
+      }
       switch (p.op) {
         case "text":
           this.get(inst, p.id).textContent = p.text;
@@ -974,7 +1092,12 @@ export class DomPlugin implements Plugin<DomEffect, any> {
           DomPlugin.writeAttr(this.get(inst, p.id) as Element, p.name, null);
           break;
         case "handler":
-          this.setHandler(this.get(inst, p.id) as Element, p.event, p.msg);
+          this.setHandler(
+            this.get(inst, p.id) as Element,
+            p.event,
+            p.msg,
+            origin,
+          );
           break;
         case "insert": {
           const ref = this.get(inst, p.before);
@@ -986,7 +1109,7 @@ export class DomPlugin implements Plugin<DomEffect, any> {
               ? (parent as Element).namespaceURI
               : undefined;
           for (const v of p.nodes)
-            parent.insertBefore(this.build(v, inst, ns ?? null), ref);
+            parent.insertBefore(this.build(v, inst, ns ?? null, origin), ref);
           break;
         }
         case "clear":

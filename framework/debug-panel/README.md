@@ -10,6 +10,45 @@ In Chrome or Firefox, dock developer tools at the bottom of the browser and sele
 
 Drag either divider to change the space for the canvas. The two pane buttons hide the message list or inspector. Use **Fit diagram** to restore automatic sizing after zooming or panning.
 
+## Follow an interaction
+
+Run `npm run debug:example` and open [Inventory](http://127.0.0.1:5226/). The example hosts the real panel in a bottom dock. It works with no extension installed.
+
+1. Choose **Edit product**, then select `editor.mounted` and **Causes**. The solid arrows trace the click through the HTTP request, response and editor mount. The dashed arrow shows which effect installed the click handler.
+2. Select `dom.click` to compare the event target with the listening element. Choose **What next?** to see both focus and the timer. **Full graph** shows all retained interactions, including unrelated input.
+3. Choose **Add stock**, then inspect `stockChanged`. The frame came through a WebSocket subscription. A send that happened just before the frame does not establish a causal link.
+4. Choose **Pick element** in a live session, then click a Pavlus DOM element on the page. The picker consumes that click. Follow the links to its creation, last tracked update or current event handlers. Escape cancels the picker. It also expires after 15 seconds.
+
+Drag the background to pan, scroll to zoom, or use **Fit diagram**. **Show in flow** opens the component view of the selected call. Offline recordings retain the graph. The agent and panel have bounded histories, so the first visible link may refer to an effect outside the recording.
+
+### Isolate one flow
+
+Select an input, message or effect in **Causality** and choose **Isolate flow**. You can also use the isolate icon on a message row or a Console effect. The graph keeps its layout, zoom and pan. The highlighted line connects earlier inputs and listener registrations to the selected call and its final reply or effect. Other cards and connections fade to 30% opacity. The message list and inspector focus on the highlighted line.
+
+At a fork, the panel follows the longest recorded reply path. Recording order breaks ties. Click any faded card to highlight its flow, or select the fork and use **Continue with** in the inspector to choose another branch. A listener registration can explain an earlier click. Following a later independent click requires choosing that input explicitly.
+
+Live recording continues in the background. New replies extend the line while parallel activity stays dimmed. Press **Esc** or click the **×** beside the isolated call to restore the previous view and search. If the selected call leaves the recording buffer, the panel resumes following new calls.
+
+### Instrument a plugin
+
+Only the plugin describes the source. Keep using the context passed to `handle` when the result arrives asynchronously. The core assigns the plugin name, message sequence and effect index. The optional second argument to `dispatch` is visible to an enabled trace observer and stays out of application messages.
+
+~~~ts
+// One reply to this effect. The core retains the exact originating effect.
+ctx.dispatch({ id: "loaded", payload: result }, {
+  type: "response", label: requestId, detail: { status: 200 },
+})
+
+// A stream can deliver many unrelated inputs on the same subscription.
+ctx.dispatch({ id: "changed", payload: frame }, {
+  type: "message", label: topic, subscription: true,
+})
+~~~
+
+When a plugin delegates callbacks to a long-lived listener, save `ctx.trace?.origin` alongside that listener and pass the saved origin as `subscription` on delivery. Replace it when rebinding, and discard it when removing the listener. A normal `ctx.dispatch(message)` still records the effect-to-message link.
+
+Use short labels and scalar metadata. Leave credentials, text content and native objects out of the metadata. Ordinary application payloads and event values can still contain private data. Review the export before sharing it.
+
 ## Try a recording
 
 Run `npm run debug:preview` from the workspace root and open [the example](http://127.0.0.1:5218/panel.html). The same panel runs in a browser tab or in the extension.
@@ -44,11 +83,24 @@ Pass `debug.onStep` directly. Its opt-in trace flag asks the core to record each
 
 Keep the agent in development builds. It exposes application values and store controls to the inspected page via `window.postMessage`. If the panel is waiting, reload the page after installing the extension, then select **Rescan**. You can check `globalThis.__pavlusDebug` in the page console.
 
+## Inspect state dependencies
+
+Run `npm run debug:example`, choose **Edit product**, then select `loaded` in **Details**. The handler reads `name`. Its first effect writes `draft` and `category`. Select the second effect, `dom.mount`, to see that the application state stayed the same. Change the name and select `save`. The handler reads `draft` and only consults the old name if the trimmed draft is empty.
+
+- **State reads** lists properties accessed during the synchronous handler call. Each root and namespaced child invocation has a separate list relative to the state it received. Selecting the child slice can itself read properties in the parent. Helpers called inside the same handler share that list. A read alone does not establish why a branch was taken.
+- **State changes** compares immutable snapshots immediately before and after each returned effect or direct `app.perform`. The paths are relative to the store root. Synchronous delegated work is included in the dispatching effect. A queued reply gets its own step. A plugin that mutates an existing object in place can hide a change.
+- A development agent enables this automatically with Vite's `import.meta.env.DEV` or Node's `NODE_ENV=development`. Omit the agent entirely from a production entry point. Production builds and older recordings have no dependency sections. Reading a trace offline requires no instrumentation.
+
+The agent uses temporary proxies for plain objects and arrays. It restores ordinary state references returned inside plain effect data before plugins receive them. Code that compares a proxy with an external object by identity, clones a proxy inside a handler or captures a proxy in a callback can behave differently. Pass `trackState: false` to `createPavlusDebug` to disable these observations while retaining the message graph.
+
+The inspector previews up to 100 fields per handler or effect, 24 levels and 180 characters per string. It skips unchanged references, limits work on large or cyclic structures and flags partial results. Treat frozen nested values, class instances, symbol properties and aliases as opaque or partial. Review exports before sharing. The export mask also covers the paths of reads and both values in changes.
+
 ## Explore the panel
 
 | View | What you can do |
 | --- | --- |
 | Flow | Pan, zoom, fit, fold branches and enter fullscreen. Blue shows messages moving down the tree. Green shows effects returning through parents to plugins. Click any node to inspect it. |
+| Causality | Trace inputs, messages and replies. Select **Isolate flow** to highlight one path, or **Pick element** to find the effects behind a DOM element. |
 | Console | Filter messages and effects by text, component or plugin. Compare synchronous handler duration with HTTP round-trip time. Select **Show in flow** to locate the same call on the canvas. |
 | Store | Inspect the current state or a component's keyed slice and review store history. |
 | Time travel | Compare values around a recorded message. **In Live mode, choosing a history entry or using Undo and Redo changes the actual app store.** A redo can trigger the original success handler. This cannot undo network requests or other external work. |

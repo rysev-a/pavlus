@@ -1,5 +1,11 @@
 import { expect, it } from "vitest";
-import { createApp, type Effect, type Message } from "./mod.ts";
+import {
+  createApp,
+  type Effect,
+  type Message,
+  type PluginContext,
+  type StepTrace,
+} from "./mod.ts";
 
 it("keeps request context separate when the app reuses an effect", () => {
   const query = { plugin: "pg", type: "query" };
@@ -194,4 +200,135 @@ it("delivers a direct write made by an observer before processing replies", () =
   app.perform(increment);
   expect(seen).toEqual(["state@1", "state@2", "check@2"]);
   app.dispose();
+});
+
+it("links plugin inputs without adding tracing fields or guessing by message name", () => {
+  const traces: StepTrace[] = [];
+  const outputs: Message[] = [];
+  const handlers: PluginContext[] = [];
+  const effect = Object.freeze({ plugin: "radio", type: "listen" });
+  const reply = Object.freeze({ id: "same" });
+  const app = createApp({
+    init: { id: "init" },
+    app(message: Message) {
+      outputs.push(message);
+      return message.id === "init" ? [effect, effect] : [];
+    },
+    plugins: [
+      {
+        name: "radio",
+        handle(_, ctx) {
+          handlers.push(ctx);
+        },
+      },
+    ],
+    onStep: Object.assign(
+      (_m: Message, _effects: Effect[], trace?: StepTrace) =>
+        traces.push(trace!),
+      { trace: true },
+    ),
+  });
+  handlers[1].dispatch(reply, { type: "frame", subscription: true });
+  handlers[0].dispatch(reply, { type: "ack" });
+  handlers[1].dispatch(reply, { type: "frame", subscription: true });
+  expect(traces.map((t) => t.seq)).toEqual([1, 2, 3, 4]);
+  expect(traces[1].cause).toBeUndefined();
+  expect(traces[1].event).toEqual({
+    plugin: "radio",
+    type: "frame",
+    registeredBy: { plugin: "radio", seq: 1, index: 1 },
+  });
+  expect(traces[2].cause).toEqual({ plugin: "radio", seq: 1, index: 0 });
+  expect(traces[3].event).toEqual(traces[1].event);
+  expect(outputs.slice(1)).toEqual([reply, reply, reply]);
+  expect(Object.keys(effect)).toEqual(["plugin", "type"]);
+  app.dispose();
+  handlers[0].dispatch(reply, { type: "late" });
+  expect(outputs).toHaveLength(4);
+});
+
+it("does not enable tracing for ordinary steps", () => {
+  const seen: Message[] = [];
+  const app = createApp({
+    app: (m: Message) => {
+      seen.push(m);
+      return m.id === "start" ? [{ plugin: "stream", type: "read" }] : [];
+    },
+    plugins: [
+      {
+        name: "stream",
+        handle(_e, c) {
+          expect(c.trace).toBeUndefined();
+          c.dispatch({ id: "read" }, { type: "frame", subscription: true });
+        },
+      },
+    ],
+    onStep: (_m, _e, t) => expect(t).toBeUndefined(),
+  });
+  app.dispatch({ id: "start", ctx: { request: "7" } });
+  expect(seen[1]).toEqual({ id: "read", ctx: { request: "7" } });
+  app.dispose();
+});
+
+it("observes each effect by position before draining synchronous replies, even on failure", () => {
+  const events: unknown[] = [];
+  let value = 0;
+  const repeated = { plugin: "counter", type: "inc" };
+  const observer = Object.assign(
+    (msg: Message, _effects: Effect[], step?: StepTrace) => {
+      events.push(msg.id);
+      step!.afterEffect = (index, before, after) =>
+        events.push([index, before, after]);
+    },
+    { trace: true },
+  );
+  const app = createApp<number>({
+    getState: () => value,
+    app: ({ id }) =>
+      id === "run"
+        ? [repeated, repeated]
+        : id === "fail"
+          ? [{ plugin: "counter", type: "throw" }]
+          : [],
+    plugins: [
+      {
+        name: "counter",
+        handle(effect, ctx) {
+          ++value;
+          if (effect.type === "throw") throw Error("failed after write");
+          ctx.dispatch({ id: "reply" });
+        },
+      },
+    ],
+    onStep: observer,
+  });
+  app.dispatch({ id: "run" });
+  expect(events).toEqual(["run", [0, 0, 1], [1, 1, 2], "reply", "reply"]);
+  expect(() => app.dispatch({ id: "fail" })).toThrow("failed after write");
+  expect(events.slice(-2)).toEqual(["fail", [0, 2, 3]]);
+  app.dispose();
+});
+
+it("keeps normal trace observers free of state instrumentation unless requested", () => {
+  const state = { title: "original" };
+  let snapshots = 0;
+  const run = (trace: boolean) => {
+    snapshots = 0;
+    const app = createApp<typeof state>({
+      getState() {
+        ++snapshots;
+        return state;
+      },
+      app(_, input) {
+        expect(input).toBe(state);
+        return [{ plugin: "test", type: "ping" }];
+      },
+      plugins: [{ name: "test", handle() {} }],
+      onStep: Object.assign(() => {}, { trace }),
+    });
+    app.dispatch({ id: "start" });
+    app.dispose();
+    return snapshots;
+  };
+  expect(run(true)).toBe(run(false));
 });

@@ -105,7 +105,19 @@ export function createHttpPlugin(opts: HttpPluginOptions = {}): HttpPlugin {
         groups.remove(ctx, effect.id);
       // A reply may remove this child or cancel the rest of the queue.
       try {
-        ctx.dispatch(reply);
+        ctx.dispatch(
+          reply,
+          ctx.trace && {
+            type: "response",
+            label: effect.id,
+            detail: {
+              method: effect.method ?? "GET",
+              status:
+                (reply.payload as { status?: number }).status ??
+                "network error",
+            },
+          },
+        );
       } finally {
         if (!group.active.size) {
           const next = group.waiting.shift();

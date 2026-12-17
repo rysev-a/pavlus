@@ -1,11 +1,25 @@
+import { isolate, type Isolation, type Perspective } from "./causality.ts";
+import type { Inspection } from "../agent/pavlus-debug-agent.ts";
 import type { Recording, Wire, Frame } from "./recording.ts";
-import { frames, ingest, maskKeys, MAX_STEPS } from "./recording.ts";
+import {
+  causeIndex,
+  frames,
+  ingest,
+  maskKeys,
+  messageKey,
+  MAX_STEPS,
+} from "./recording.ts";
 
 export type State = {
   records: Recording[];
   id: string;
   mode: "Live" | "Example" | "Offline" | "Connecting" | "Disconnected";
   tab: string;
+  perspective: Perspective;
+  isolated?: Isolation;
+  input: boolean;
+  picking: boolean;
+  inspection?: Inspection;
   cursor: number;
   speed: number;
   playing: boolean;
@@ -37,6 +51,9 @@ export function initial(horizontal = false): State {
     id: "",
     mode: "Connecting",
     tab: "flow",
+    perspective: "all",
+    input: false,
+    picking: false,
     cursor: 0,
     speed: 1,
     playing: false,
@@ -81,13 +98,48 @@ export function ingestWire(s: State, wire: Wire, mode: State["mode"] = "Live") {
   if (!r) return next;
   next.id = r.info.id;
   const all = timeline(next);
-  const follow = s.follow && s.tab === "flow" && !s.playing;
-  next.cursor = follow
-    ? Math.max(0, all.length - 1)
-    : Math.max(
-        0,
-        all.findIndex((f) => f.key === previous?.key),
-      );
+  let fallback: string | undefined;
+  let fallbackInput = false;
+  if (s.isolated) {
+    const index = causeIndex(r);
+    const { anchor, end } = s.isolated;
+    const node = index.nodes.get(anchor);
+    if (!node) {
+      next.isolated = undefined;
+      next.notice = "The isolated call left the recording.";
+      next.follow = true;
+    } else {
+      fallback = node.effect?.uid ?? messageKey(node.step);
+      fallbackInput = node.kind === "Input";
+      // Keep replies already on the line. Until one arrives, a terminal
+      // effect is provisional unless the developer selected it explicitly.
+      const tip = index.nodes.get(end);
+      const start =
+        tip?.effect && end !== anchor && previous?.key !== end
+          ? messageKey(tip.step)
+          : (tip?.key ?? anchor);
+      const extended = isolate(index, anchor, start);
+      const { viewKey } = s.isolated;
+      if (viewKey && !index.nodes.has(viewKey))
+        next.isolated = { ...extended, viewKey: anchor };
+      else if (extended.end !== end)
+        next.isolated = { ...s.isolated, end: extended.end };
+    }
+  }
+  const follow =
+    next.follow && (s.tab === "flow" || s.tab === "causality") && !s.playing;
+  const previousIndex = follow
+    ? all.length - 1
+    : all.findIndex((f) => f.key === previous?.key);
+  next.cursor = Math.max(
+    0,
+    previousIndex < 0 && next.isolated
+      ? all.findIndex((f) => f.key === fallback)
+      : previousIndex,
+  );
+  if (previousIndex < 0) next.input = fallbackInput;
+  else if (follow || previous?.step.seq !== all[next.cursor]?.step.seq)
+    next.input = false;
   if (s.change !== null && s.tab === "travel" && mode === "Live")
     next.change = null;
   return next;
@@ -101,6 +153,8 @@ export function navigate(s: State, key: string) {
     : {
         ...s,
         cursor: idx,
+        input: false,
+        inspection: undefined,
         playing: false,
         follow: false,
         selected: null,

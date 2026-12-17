@@ -1,22 +1,36 @@
 import { current, timeline, type State } from "./model.ts";
 import {
   ancestors,
+  causeIndex,
+  eventKey,
+  messageKey as first,
   clip,
   line,
   matchesPath,
   sliceOf,
   stringify,
   type Recording,
+  type CauseIndex,
   type Frame,
   type Step,
 } from "./recording.ts";
 import { display, pluginName } from "./graph.ts";
+import { flowLine, selectedCause } from "./causality.ts";
 
 const time = (n: number) =>
   Math.abs(n) <= 8.64e15 ? new Date(n).toISOString().slice(11, 23) : "–";
 const icon = (name: string) => "ico " + name;
+const fieldName = (path: string[]) =>
+  path
+    .map((key, i) =>
+      /^[$a-zA-Z_][$a-zA-Z_0-9]*$/.test(key)
+        ? (i ? "." : "") + key
+        : "[" + (/^(0|[1-9]\d*)$/.test(key) ? key : JSON.stringify(key)) + "]",
+    )
+    .join("") || "State root";
 const tabs = [
   ["flow", "Flow"],
+  ["causality", "Causality"],
   ["console", "Console"],
   ["store", "Store"],
   ["travel", "Time travel"],
@@ -38,6 +52,7 @@ type Row = {
   timestamp?: string;
   icon: string;
   full: string;
+  isolateLabel: string;
   active: boolean;
   badge: string;
   pending: boolean;
@@ -58,12 +73,13 @@ const makeRow = (
   meta,
   icon: icon(glyph),
   full: name,
+  isolateLabel: "Isolate " + name,
   active,
   badge,
   pending,
   fx,
 });
-const first = (step: Step) => step.seq + (step.visits?.length ? "/v0" : "/m");
+
 const ms = (n?: number) =>
   n === undefined ? "" : Math.round(n * 10) / 10 + " ms";
 
@@ -154,12 +170,46 @@ function ioOf(r: Recording, p: string) {
   };
 }
 
+function branchChoices(
+  index: CauseIndex,
+  visible: CauseIndex["nodes"],
+  key: string,
+) {
+  const keys = index.children.get(key) ?? [];
+  if (!keys.length || (keys.length === 1 && visible.has(keys[0]))) return [];
+  const nodes = keys.map((k) => index.nodes.get(k)!);
+  const disambiguate = new Set(nodes.map((n) => n.title)).size < nodes.length;
+  return nodes.map((node, i) => {
+    const detail = node.effect
+      ? disambiguate && (node.effect.scope || node.effect.summary)
+      : "#" +
+        node.step.seq +
+        (node.kind === "Input" ? " " + node.step.message.id : "");
+    return {
+      key: node.key,
+      selected: visible.has(node.key),
+      label:
+        i + 1 + " · " + node.title + (detail ? " · " + clip(detail, 60) : ""),
+    };
+  });
+}
+
 export function present(s: State) {
   const r = current(s);
   const all = timeline(s),
     f = all[s.cursor],
     step = f?.step;
   const fx = f?.index === undefined ? undefined : step?.effects[f.index];
+  const causal = s.tab === "causality";
+  const index = causal && s.isolated && r ? causeIndex(r) : undefined;
+  const isolated =
+    index && s.isolated ? flowLine(index, s.isolated).nodes : undefined;
+  const anchor = s.isolated && isolated?.get(s.isolated.anchor);
+  const continuations =
+    index && isolated
+      ? branchChoices(index, isolated, selectedCause(f, s.input))
+      : [];
+  const hasFork = continuations.length > 0;
   const flow = s.tab === "flow",
     application = s.tab === "application",
     consolePage = s.tab === "console",
@@ -187,17 +237,20 @@ export function present(s: State) {
     : undefined;
   const preview = s.mode !== "Live" && s.change !== null;
   const snapshot = preview ? selectedLink?.after : r?.state;
-  const q = s.query.trim().toLowerCase();
+  const q = isolated ? "" : s.query.trim().toLowerCase();
   const accepts = (...args: unknown[]) =>
     !q || args.join(" ").toLowerCase().includes(q);
   const visible = (st: Step) =>
     !p || st.comps?.some((key) => matchesPath(key, p));
   if (!storePage) {
     for (const st of steps) {
+      if (isolated && !isolated.has(first(st))) continue;
       if (!visible(st)) continue;
       const matched = accepts(
         st.message.id,
         st.from,
+        st.input?.type,
+        st.input?.label,
         q ? stringify(st.message.payload) : "",
       );
       const isCurrent = step?.seq === st.seq;
@@ -205,10 +258,13 @@ export function present(s: State) {
       const row = makeRow(
         first(st),
         st.message.id,
-        pluginName(sender) + "  ·  " + time(st.time),
+        pluginName(sender) +
+          (st.input ? "." + st.input.type : "") +
+          "  ·  " +
+          time(st.time),
         sender === "http" ? "http" : sender === "store" ? "store" : "message",
         !!isCurrent && (!consolePage || !fx),
-        String(st.effects.length),
+        isolated ? "#" + st.seq : String(st.effects.length),
       );
       row.timestamp = time(st.time);
       if (matched && (!s.plugin || s.plugin === sender)) rows.push(row);
@@ -308,16 +364,91 @@ export function present(s: State) {
     ? (selEffect?.type ?? "Available plugin")
     : path || "Application";
   const chain = step && r ? ancestors(r, step) : [];
-  const inEvent = step?.visits?.find((v) => v.kind === "in" && v.path === path);
-  const outEvent = step?.visits?.find(
-    (v) => v.kind === "out" && v.path === path,
-  );
+  // A parent may send two different messages to the same child in one turn.
+  const visits = step?.visits ?? [];
+  const selected = f?.visit?.path === path ? visits.indexOf(f.visit) : -1;
+  const inEvent = (
+    selected < 0 ? visits : visits.slice(0, selected + 1).reverse()
+  ).find((v) => v.kind === "in" && v.path === path);
+  const outEvent = visits
+    .slice(Math.max(selected, 0))
+    .find((v) => v.kind === "out" && v.path === path);
   const input = inEvent?.kind === "in" ? inEvent : undefined;
   const output = outEvent?.kind === "out" ? outEvent.effects : undefined;
-  const details = s.why && !application && !storePage;
+  const inspection = causal ? s.inspection : undefined;
+  const showState =
+    !inspection && !application && !storePage && !(causal && s.input);
+  const reads = showState && !plugin && input?.reads;
+  const changes = showState
+    ? (step?.effects ?? []).flatMap((effect, index) => {
+        if (
+          !effect.changes ||
+          (isolated && !isolated.has(effect.uid)) ||
+          (plugin
+            ? isPlugin
+              ? effect.plugin !== plugin
+              : effect !== fx
+            : !matchesPath(effect.scope ?? "", path))
+        )
+          return [];
+        const { rows, limited } = effect.changes;
+        return [
+          {
+            uid: effect.uid,
+            label: index + 1 + " · " + line(effect),
+            link: !plugin || isPlugin,
+            unchanged: !rows.length && !limited,
+            limited: !!limited,
+            fields: rows.map((row, key) => ({
+              ...row,
+              key,
+              name: fieldName(row.path),
+              same: row.before === row.after && row.after !== "[redacted]",
+            })),
+          },
+        ];
+      })
+    : [];
+  const details = s.why && !application && !storePage && !inspection;
+  const relations: { key: string; label: string; target: string }[] = [];
+  const related = (label: string, key?: string) => {
+    if (!key || !r) return;
+    const dest = causeIndex(r).nodes.get(key);
+    if (dest && isolated && !isolated.has(key)) return;
+    relations.push({
+      key: dest ? key : "",
+      label,
+      target: dest
+        ? dest.title + " · " + dest.step.message.id
+        : "Outside recording",
+    });
+  };
+  const entry = chain.at(-1)?.step ?? step;
+  const source = entry?.input;
+  const origin = entry?.cause
+    ? "Earlier cause outside recording"
+    : source
+      ? [source.plugin + "." + source.type, source.label]
+          .filter(Boolean)
+          .join(" · ")
+      : "Start of observed chain";
   let pageTitle = step?.message.id ?? "Message";
   if (r) {
-    if (storePage) {
+    if (inspection) {
+      title = inspection.label;
+      kind = "Element";
+      subtitle = "Selected on the inspected page";
+      related("Created by", inspection.createdBy);
+      related("Updated by", inspection.updatedBy);
+      for (const l of inspection.listeners)
+        related(l.type + " → " + l.message, l.registeredBy);
+      add(
+        "Event handlers",
+        inspection.listeners.map((l) => ({ type: l.type, message: l.message })),
+        "input",
+        3,
+      );
+    } else if (storePage) {
       pageTitle = s.tab === "store" ? "Store snapshot" : "Time travel";
       title = past?.path || "State root";
       kind = target >= history.length ? "Redoable" : "Store change";
@@ -361,7 +492,17 @@ export function present(s: State) {
         center(fx ? "Effect" : "Message", fx ?? step.message);
         if (!fx) center("Effects", step.effects);
       }
-      if (plugin) {
+      if (causal && s.input && step?.input) {
+        const input = step.input;
+        kind = "Input";
+        title = input.plugin + "." + input.type;
+        subtitle = input.label || "External input";
+        related("Registered by", input.registeredBy);
+        related("Triggered by", step.cause);
+        related("Dispatched", first(step));
+        add("Source", { label: input.label, ...input.detail }, "context", 3);
+        add("Message", step.message, "message", 3);
+      } else if (plugin) {
         const writes = step?.effects.filter((e) => e.plugin === plugin) ?? [];
         add(
           "Effect",
@@ -382,13 +523,25 @@ export function present(s: State) {
           add(
             "Replies",
             steps
-              .filter((x) => x.cause === selEffect.uid)
+              .filter(
+                (x) =>
+                  x.cause === selEffect.uid &&
+                  (!isolated || isolated.has(first(x))),
+              )
               .map((x) => x.message),
             "output",
             3,
           );
         }
       } else {
+        if (causal && step) {
+          title = step.message.id;
+          kind = step.direct ? "Direct" : "Message";
+          subtitle = path || "Application";
+          if (step.input) related("Triggered by", eventKey(step));
+          else related("Triggered by", step.cause);
+          related("Registered by", step.input?.registeredBy);
+        }
         add(
           "Input",
           input?.message ??
@@ -402,9 +555,15 @@ export function present(s: State) {
           "context",
           2,
         );
-        add("Output", output ?? (!path ? step?.effects : []), "output", 3);
+        const effects = isolated
+          ? step?.effects
+              .filter((e) => isolated.has(e.uid))
+              .map((e) => ({ plugin: e.plugin, type: e.type, ...e.detail }))
+          : (output ?? (!path ? step?.effects : []));
+        add("Output", effects, "output", 3);
       }
-      if (step?.after !== undefined) add("State after", step.after, "store");
+      if (!isolated && step?.after !== undefined)
+        add("State after", step.after, "store");
     }
   }
   const last = Math.max(0, all.length - 1);
@@ -415,10 +574,47 @@ export function present(s: State) {
     application,
     consolePage,
     storePage,
-    notFlow: !flow,
+    causal,
+    chart: flow || causal,
+    notFlow: !flow && !causal,
+    modes: [
+      ["all", "Full graph"],
+      ["why", "Causes"],
+      ["next", "What next?"],
+    ].map(([id, label]) => ({
+      id,
+      label,
+      active: !isolated && s.perspective === id,
+    })),
+    isolation: !!isolated,
+    canClear: !isolated,
+    isolatedName: anchor?.title ?? "",
+    hasFork,
+    continuations,
+    chooseInput: hasFork && !continuations.some((c) => c.selected),
+    canIsolate: !isolated && !storePage && !application,
+    hasStep: !!step,
+    pickLabel: s.picking ? "Cancel" : "Pick element",
+    relations: relations.map((link, index) => ({
+      ...link,
+      index,
+      missing: !link.key,
+    })),
+    hasRelations: !!relations.length && !details,
+    graphLink: !causal && !!step && (flow || consolePage),
+    inputLink: entry?.input && entry ? eventKey(entry) : "",
+    registration:
+      source?.registeredBy && r && causeIndex(r).nodes.has(source.registeredBy)
+        ? source.registeredBy
+        : "",
+    missingRegistration: !!(
+      source?.registeredBy &&
+      r &&
+      !causeIndex(r).nodes.has(source.registeredBy)
+    ),
     empty: !r,
     live: s.mode === "Live",
-    pausedLive: s.mode === "Live" && !s.follow && flow,
+    pausedLive: s.mode === "Live" && !s.follow && (flow || causal),
     showLeft: s.drawer === "left",
     showRight: s.drawer === "right",
     status: s.mode,
@@ -448,7 +644,7 @@ export function present(s: State) {
       ...c,
       title: c.path || "All components",
     })),
-    showFilter: !flow && components.length > 1,
+    showFilter: !flow && !causal && components.length > 1,
     plugins: ["", "page", ...(r?.info.plugins ?? [])].map((id) => ({
       id,
       name: id ? pluginName(id) : "All plugins",
@@ -456,8 +652,8 @@ export function present(s: State) {
     })),
     changes: history.length,
     count: rows.length,
-    rows: rows.slice(-s.limit),
-    more: rows.length > s.limit,
+    rows: isolated ? rows : rows.slice(-s.limit),
+    more: !isolated && rows.length > s.limit,
     noRows: !rows.length,
     noMatches: storePage ? "No changes yet" : "No matching messages",
     dropped: r?.dropped ? `${r.dropped} earlier events omitted` : "",
@@ -490,13 +686,28 @@ export function present(s: State) {
     links,
     noLinks: !links.length,
     showLinks: application && !["info", "io"].includes(s.appView),
-    timing: flow || consolePage ? ms(selEffect?.wait ?? selEffect?.dur) : "",
+    timing:
+      flow || consolePage || causal
+        ? ms(selEffect?.wait ?? selEffect?.dur)
+        : "",
     kind,
     title,
     subtitle,
+    showReads: !!reads,
+    readFields: reads
+      ? reads.rows.map((row, key) => ({
+          key,
+          name: fieldName(row.path),
+          value: row.value,
+        }))
+      : [],
+    noReads: !!reads && !reads.rows.length && !reads.limited,
+    readsLimited: !!reads && !!reads.limited,
+    showChanges: changes.length > 0,
+    stateChanges: changes,
     boxes,
     centerBoxes,
-    showWhy: !!step && !application && !storePage,
+    showWhy: !!step && !application && !storePage && !inspection,
     why: details,
     details: !details,
     chain: chain.map(({ step, effect }) => ({
@@ -504,12 +715,10 @@ export function present(s: State) {
       title: step.message.id,
       meta: line(effect) + " · " + (effect.scope || "root"),
     })),
-    origin: (chain.at(-1)?.step ?? step)?.cause
-      ? "Earlier cause outside recording"
-      : "Start of observed chain",
+    origin,
     canFollow: !!(
       application ||
-      (consolePage && step) ||
+      ((consolePage || causal) && step && !inspection) ||
       (storePage && selectedLink)
     ),
     selectedLink: selectedLink ? first(selectedLink) : undefined,

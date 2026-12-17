@@ -1,5 +1,7 @@
 const icons = {
   logo: "M2 6l10-4 10 4-10 5Z M2 11l10 5 10-5 M2 16l10 5 10-5",
+  causality: "M3 9h6v6H3z M15 3h6v6h-6z M15 15h6v6h-6z M9 12h3M15 6h-3v12h3",
+  isolate: "M2 9h6v6H2z M16 9h6v6h-6z M8 12h8 M5 5h14 M5 19h14",
   flow: "M8 3h8v6H8z M12 9v4 M5 16v-3h14v3 M2 16h6v5H2z M16 16h6v5h-6z",
   console: "M3 4h18v16H3z M6 9l3 3-3 3 M12 15h5",
   store: "M4 5c0-4 16-4 16 0s-16 4-16 0v14c0 4 16 4 16 0V5 M4 12c0 4 16 4 16 0",
@@ -12,6 +14,7 @@ const icons = {
   download: "M12 3v12 M7 10l5 5 5-5 M3 15v5h18v-5",
   searchIcon: "M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0 M15 15l6 6",
   clear: "M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M6 18 18 6",
+  close: "M6 6l12 12M18 6 6 18",
   side: "M3 4h18v16H3z M9 4v16",
   inspect: "M3 4h18v16H3z M15 4v16",
   full: "M3 9V3h6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6",

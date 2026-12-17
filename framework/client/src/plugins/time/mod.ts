@@ -58,7 +58,14 @@ export function createTimePlugin(opts: TimePluginOptions = {}): TimePlugin {
           const h = st(() => {
             if (timers.get(ctx, effect.id) !== stop) return;
             timers.remove(ctx, effect.id);
-            ctx.dispatch({ id: effect.replyTo, payload: effect.payload });
+            ctx.dispatch(
+              { id: effect.replyTo, payload: effect.payload },
+              ctx.trace && {
+                type: "timeout",
+                label: effect.id,
+                detail: { ms: effect.ms },
+              },
+            );
           }, effect.ms);
           const stop = () => ct(h);
           timers.set(ctx, effect.id, stop);
@@ -67,7 +74,16 @@ export function createTimePlugin(opts: TimePluginOptions = {}): TimePlugin {
         case "setInterval": {
           timers.remove(ctx, effect.id);
           const h = si(
-            () => ctx.dispatch({ id: effect.replyTo, payload: effect.payload }),
+            () =>
+              ctx.dispatch(
+                { id: effect.replyTo, payload: effect.payload },
+                ctx.trace && {
+                  type: "tick",
+                  label: effect.id,
+                  detail: { ms: effect.ms },
+                  subscription: true,
+                },
+              ),
             effect.ms,
           );
           timers.set(ctx, effect.id, () => ci(h));

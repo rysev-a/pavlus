@@ -88,19 +88,80 @@ export function frames(r: Recording) {
   }
   return all;
 }
-/** Traverse effect identifiers, never request names or the order replies arrived. */
+export const messageKey = (step: Step) =>
+  step.seq + (step.visits?.length ? "/v0" : "/m");
+export const eventKey = (step: Step) => step.seq + "/input";
+export type CauseNode = {
+  key: string;
+  kind: "Input" | "Message" | "Effect" | "Direct";
+  title: string;
+  step: Step;
+  effect?: Step["effects"][number];
+  parent?: string;
+  registration?: boolean;
+};
+export type CauseIndex = {
+  nodes: Map<string, CauseNode>;
+  children: Map<string, string[]>;
+};
+const indexes = new WeakMap<Recording, CauseIndex>();
+function addStep(index: CauseIndex, step: Step, shared?: CauseIndex) {
+  function put(node: CauseNode) {
+    index.nodes.set(node.key, node);
+    if (node.parent) {
+      const siblings = index.children.get(node.parent);
+      if (!siblings) index.children.set(node.parent, [node.key]);
+      else if (shared?.children.get(node.parent) === siblings)
+        index.children.set(node.parent, [...siblings, node.key]);
+      else siblings.push(node.key);
+    }
+  }
+  const input = step.input;
+  if (input)
+    put({
+      key: eventKey(step),
+      kind: "Input",
+      title: input.plugin + "." + input.type,
+      step,
+      parent: input.registeredBy ?? step.cause,
+      registration: !!input.registeredBy,
+    });
+  const key = messageKey(step);
+  put({
+    key,
+    kind: step.direct ? "Direct" : "Message",
+    title: step.message.id,
+    step,
+    parent: input ? eventKey(step) : step.cause,
+  });
+  for (const effect of step.effects)
+    put({
+      key: effect.uid,
+      kind: "Effect",
+      title: line(effect),
+      step,
+      effect,
+      parent: key,
+    });
+}
+/** Index each immutable recording once. IDs resolve even for repeated, out-of-order replies. */
+export function causeIndex(r: Recording): CauseIndex {
+  let index = indexes.get(r);
+  if (!index) {
+    index = { nodes: new Map(), children: new Map() };
+    for (const step of r.steps) addStep(index, step);
+    indexes.set(r, index);
+  }
+  return index;
+}
 export function ancestors(r: Recording, step: Step) {
-  const byEffect = new Map(
-    r.steps.flatMap((s) =>
-      s.effects.map((e) => [e.uid, { step: s, effect: e }] as const),
-    ),
-  );
+  const { nodes } = causeIndex(r);
   const chain = [];
   const seen = new Set<number>([step.seq]);
   while (step.cause) {
-    const link = byEffect.get(step.cause);
-    if (!link || seen.has(link.step.seq)) break;
-    chain.push(link);
+    const link = nodes.get(step.cause);
+    if (!link?.effect || seen.has(link.step.seq)) break;
+    chain.push({ step: link.step, effect: link.effect });
     step = link.step;
     seen.add(step.seq);
   }
@@ -176,6 +237,21 @@ function append(
     r.dropped += r.steps.length - MAX_STEPS;
     r.steps = r.steps.slice(-MAX_STEPS);
   }
+  const previous = indexes.get(record);
+  // Copy on write. State snapshots and timing updates can replace earlier
+  // steps. Rebuild lazily after replacement or ring-buffer eviction.
+  if (previous && record.steps.every((step, i) => r.steps[i] === step)) {
+    if (r.steps.length === record.steps.length) indexes.set(r, previous);
+    else {
+      const next = {
+        nodes: new Map(previous.nodes),
+        children: new Map(previous.children),
+      };
+      for (let i = record.steps.length; i < r.steps.length; i++)
+        addStep(next, r.steps[i], previous);
+      indexes.set(r, next);
+    }
+  }
   return r;
 }
 
@@ -219,6 +295,8 @@ export function exportTrace(record: Recording, keys: string) {
       .filter(Boolean),
   );
   const mask = (key: string) => fields.has(key.toLowerCase());
+  const hidden = (path: string[]) =>
+    path.some(mask) || path.join(".").split(/[.,]/).some(mask);
   // Mask application data separately so fields like "id" and "name" can
   // be hidden without damaging message routes, paths or effect identifiers.
   const redact = (value: unknown): unknown => {
@@ -256,10 +334,25 @@ export function exportTrace(record: Recording, keys: string) {
     steps: record.steps.map((s) => ({
       ...s,
       message: message(s.message),
+      input: s.input && {
+        ...s.input,
+        detail: redact(s.input.detail),
+        label: mask("label") ? "[redacted]" : s.input.label,
+      },
       after: redact(s.after),
       visits: s.visits?.map((v) =>
         v.kind === "in"
-          ? { ...v, state: redact(v.state), message: message(v.message) }
+          ? {
+              ...v,
+              state: redact(v.state),
+              message: message(v.message),
+              reads: v.reads && {
+                ...v.reads,
+                rows: v.reads.rows.map((row) =>
+                  hidden(row.path) ? { ...row, value: "[redacted]" } : row,
+                ),
+              },
+            }
           : {
               ...v,
               effects: v.effects.map((e) => ({
@@ -272,6 +365,14 @@ export function exportTrace(record: Recording, keys: string) {
       // Summaries can contain stringified copies of the original request.
       effects: s.effects.map((e) => ({
         ...e,
+        changes: e.changes && {
+          ...e.changes,
+          rows: e.changes.rows.map((row) =>
+            hidden(row.path)
+              ? { ...row, before: "[redacted]", after: "[redacted]" }
+              : row,
+          ),
+        },
         detail: redact(e.detail),
         summary: line(e),
       })),
@@ -291,6 +392,21 @@ export function importTrace(text: string): Recording {
   const r: Recording = obj?.record;
   const strings = (a: unknown) =>
     Array.isArray(a) && a.every((x) => typeof x === "string");
+  const observations = (o: unknown, fields: string[]) => {
+    if (o === undefined) return true;
+    const report = o as { rows: unknown[]; limited?: boolean };
+    return (
+      Array.isArray(report?.rows) &&
+      report.rows.length <= 100 &&
+      (report.limited === undefined || typeof report.limited === "boolean") &&
+      report.rows.every((item) => {
+        const row = item as Record<string, unknown>;
+        return (
+          strings(row?.path) && fields.every((k) => typeof row[k] === "string")
+        );
+      })
+    );
+  };
   const dict = (v: unknown) =>
     v === undefined ||
     (!!v &&
@@ -327,6 +443,14 @@ export function importTrace(text: string): Recording {
       (s) =>
         s?.appId === r.info.id &&
         (s.from === undefined || typeof s.from === "string") &&
+        (s.cause === undefined || typeof s.cause === "string") &&
+        (s.input === undefined ||
+          (typeof s.input?.plugin === "string" &&
+            typeof s.input.type === "string" &&
+            (s.input.label === undefined ||
+              typeof s.input.label === "string") &&
+            (s.input.registeredBy === undefined ||
+              typeof s.input.registeredBy === "string"))) &&
         Number.isSafeInteger(s?.seq) &&
         Number.isFinite(s.time) &&
         typeof s.message?.id === "string" &&
@@ -337,6 +461,7 @@ export function importTrace(text: string): Recording {
             effect(e) &&
             typeof e.uid === "string" &&
             typeof e.summary === "string" &&
+            observations(e.changes, ["before", "after"]) &&
             (e.scope === undefined || typeof e.scope === "string"),
         ) &&
         (s.visits === undefined ||
@@ -345,7 +470,8 @@ export function importTrace(text: string): Recording {
               (v) =>
                 typeof v?.path === "string" &&
                 (v.kind === "in"
-                  ? typeof v.message?.id === "string"
+                  ? typeof v.message?.id === "string" &&
+                    observations(v.reads, ["value"])
                   : v.kind === "out" &&
                     Array.isArray(v.effects) &&
                     v.effects.every(effect)),
@@ -353,5 +479,23 @@ export function importTrace(text: string): Recording {
     )
   )
     throw Error(invalid);
+  // Graph keys must be distinct and point backwards. Missing effects are
+  // legitimate when the beginning of a recording has been evicted.
+  const seen = new Set<string>();
+  const allKeys = new Set(r.steps.flatMap((s) => s.effects.map((e) => e.uid)));
+  for (const step of r.steps) {
+    for (const parent of [step.cause, step.input?.registeredBy])
+      if (parent && allKeys.has(parent) && !seen.has(parent))
+        throw Error(invalid);
+    for (const effect of step.effects) {
+      if (
+        !effect.uid ||
+        seen.has(effect.uid) ||
+        /^-?\d+\/(input|v\d+|m)$/.test(effect.uid)
+      )
+        throw Error(invalid);
+      seen.add(effect.uid);
+    }
+  }
   return { ...r, io: {} };
 }

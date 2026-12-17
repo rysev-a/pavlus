@@ -893,9 +893,9 @@ export function namespace<S = any, C = any>(
       const finish = traceChild(instance, inner, childState);
       let local: Effect[] | undefined;
       try {
-        local = h(inner, childState);
+        local = h(inner, finish ? finish.state : childState);
       } finally {
-        finish?.(local ?? []);
+        if (finish) local = finish(local ?? []);
       }
       const out = local.map((effect) =>
         scopeEffect(

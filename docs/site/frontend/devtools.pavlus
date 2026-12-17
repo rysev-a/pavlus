@@ -1,6 +1,6 @@
 main.wrap.portal
   div.portal-intro
-    span.part-badge Developer tools · 2.0.2
+    span.part-badge Developer tools · 2.1.0
     h1 Pavlus DevTools
     p Inspect each component’s input, local state and output. Follow a reply back to the exact effect that started it, even when two requests finish out of order.
     div.cta-row
@@ -16,11 +16,11 @@ main.wrap.portal
     article
       h3 Chrome
       p Download and extract the ZIP. Open chrome://extensions, enable Developer mode, choose Load unpacked and select the extracted folder.
-      a.cta(href="https://github.com/rysev-a/pavlus/releases/download/release/3.0.2/pavlus-devtools-chrome.zip") Download for Chrome ↓
+      a.cta(href="https://github.com/rysev-a/pavlus/releases/download/release/3.1.0/pavlus-devtools-chrome.zip") Download for Chrome ↓
     article
       h3 Firefox
       p Download and extract the ZIP. Open about:debugging#/runtime/this-firefox, choose Load Temporary Add-on and select manifest.json. The installation lasts until Firefox quits.
-      a.cta(href="https://github.com/rysev-a/pavlus/releases/download/release/3.0.2/pavlus-devtools-firefox.zip") Download for Firefox ↓
+      a.cta(href="https://github.com/rysev-a/pavlus/releases/download/release/3.1.0/pavlus-devtools-firefox.zip") Download for Firefox ↓
   h2#check Check your installation
   p Open the Pavlus tab in browser developer tools on this page. Select Increment to connect a small counter to the extension. Look for counter.increment and its store.set effect. Try undo in the panel and watch the count here.
   div.cta-row
@@ -31,6 +31,12 @@ main.wrap.portal
   pre
     code {setup}
   p Reload the inspected page, open the Pavlus tab in browser developer tools and select a message. Choose Why? to trace its cause. Live undo and redo affect the running store. Offline playback reads a recording.
+  h2#causality Trace one interaction
+  p Open Causality, select a message or effect and choose Isolate flow. The highlighted path follows earlier inputs and later replies. Parallel branches fade while the diagram keeps its layout and zoom. Click a faded card to change paths, or press Esc to exit.
+  p In a live session, choose Pick element and click an element on the page. Follow its links to the effect that created or updated it or registered a listener. Dashed arrows show listener registrations.
+  h2#dependencies Inspect state dependencies
+  p With the local development build, run npm run debug:example and choose Edit product. Select loaded in the panel. Under Details, State reads shows the name the handler used. State changes shows the draft and category written by store.merge. The next effect mounts the editor and leaves the store unchanged.
+  p Each component sees local field names. Changes use the full store path. The agent observes reads in development using proxies on plain objects and arrays. Set trackState to false if your handler depends on object identity outside the store.
   a(href="https://github.com/rysev-a/pavlus/blob/main/framework/debug-panel/README.md") Read the setup and troubleshooting guide ↗
   h2#privacy Privacy and permissions
   p The extension runs a content script on web pages so an opted-in Pavlus app can communicate with its local panel. The script forwards tagged debug messages. The panel processes application state, messages, effects, timings and store history locally. It sends no analytics or recordings to an external service.

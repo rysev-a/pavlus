@@ -56,14 +56,31 @@ export type Diagnostic =
       messageId?: string;
     };
 
+/** Serializable source of an external input. Registration is a separate
+ * relationship from a reply to the effect that installed a listener. */
+export interface TraceInput {
+  type: string;
+  label?: string;
+  detail?: Record<string, string | number | boolean>;
+  /** true uses the current effect. Use an explicit origin for delegated callbacks. */
+  subscription?: true | EffectOrigin;
+}
+
+export interface EventOrigin extends Omit<TraceInput, "subscription"> {
+  plugin: string;
+  registeredBy?: EffectOrigin;
+}
+
 export interface PluginContext<S = unknown> {
+  /** Available only with tracing enabled. Never copied onto application data. */
+  readonly trace?: { readonly origin?: EffectOrigin };
   /** Local resource lifetime. Shared plugins should partition resources by signal. */
   readonly signal?: AbortSignal;
   readonly scope?: string;
   readonly messageId?: string;
   readonly diagnose?: (event: Diagnostic) => void;
   /** Feed a message back into the application. Safe to call from anywhere. */
-  dispatch(message: Message): void;
+  dispatch(message: Message, input?: TraceInput): void;
   /** Current application state (from the store plugin). */
   getState(): S;
   /**
@@ -108,14 +125,28 @@ export interface EffectOrigin {
   index: number;
   plugin: string;
 }
-export interface StepTrace {
+export interface HandlerVisit {
+  kind: "in";
+  path: string;
+  message: Message;
+  state: unknown;
+}
+
+/** Optional instrumentation supplied by a development observer. The core
+ * never constructs a proxy or knows how to inspect application state. */
+export type ObserveHandler = (visit: HandlerVisit) => {
+  state: unknown;
+  finish(effects: Effect[]): Effect[];
+};
+export interface EffectObserver {
+  afterEffect?: (index: number, before: unknown, after: unknown) => void;
+}
+export interface StepTrace extends EffectObserver {
   seq: number;
   cause?: EffectOrigin;
+  event?: EventOrigin;
   scopes: string[];
   /** Observer hook after the last plugin returned, before the next queued message. */
   after?: () => void;
-  visits: (
-    | { kind: "in"; path: string; message: Message; state: unknown }
-    | { kind: "out"; path: string; effects: Effect[] }
-  )[];
+  visits: (HandlerVisit | { kind: "out"; path: string; effects: Effect[] })[];
 }

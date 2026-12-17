@@ -26,28 +26,24 @@ export function createBridge(): Plugin {
     retry = 0,
     probe = 0,
     done = false;
+  // Same-origin local example hosts the real panel in a bottom dock.
+  const embedded =
+    !runtime && window.parent !== window && location.search === "?embed";
   function send(cmd: string, appId?: string, steps?: number) {
-    port?.postMessage({ source: "__pavlus_panel__", cmd, appId, steps });
+    const data = { source: "__pavlus_panel__", cmd, appId, steps };
+    if (embedded) window.parent.postMessage(data, location.origin);
+    else port?.postMessage(data);
   }
   function hello() {
     clearTimeout(probe);
-    if (!port) return;
+    if (!port && !embedded) return;
     send("hello");
     probe = window.setTimeout(hello, 1500);
   }
   function connect() {
     if (done || !runtime || !tabId) return;
     port = runtime.connect({ name: "pavlus@" + tabId });
-    port.onMessage.addListener((data) => {
-      if (data?.__pavlusNav) {
-        ctx.dispatch({ id: "reset" });
-        hello();
-        return;
-      }
-      if (data?.source !== "__pavlus_agent__") return;
-      if ("apps" in data) clearTimeout(probe);
-      ctx.dispatch({ id: "wire", payload: data });
-    });
+    port.onMessage.addListener(receive);
     port.onDisconnect.addListener(() => {
       port = undefined;
       if (done) return;
@@ -55,6 +51,20 @@ export function createBridge(): Plugin {
       retry = window.setTimeout(connect, 900);
     });
     hello();
+  }
+  function receive(data: Wire & { __pavlusNav?: boolean }) {
+    if (data?.__pavlusNav) {
+      ctx.dispatch({ id: "reset" });
+      hello();
+      return;
+    }
+    if (data?.source !== "__pavlus_agent__") return;
+    if ("apps" in data) clearTimeout(probe);
+    ctx.dispatch({ id: "wire", payload: data });
+  }
+  function fromParent(e: MessageEvent) {
+    if (e.origin === location.origin && e.source === window.parent)
+      receive(e.data);
   }
   return {
     name: "bridge",
@@ -64,12 +74,22 @@ export function createBridge(): Plugin {
     handle(e) {
       switch (e.type) {
         case "connect":
+          if (embedded) {
+            window.addEventListener("message", fromParent);
+            ctx.dispatch({ id: "tab", payload: "causality" });
+            hello();
+            return;
+          }
           if (!runtime || !tabId) ctx.dispatch({ id: "demo" });
           else connect();
           return;
         case "hello":
-          if (port) hello();
+          if (port || embedded) hello();
           else if (!runtime || !tabId) ctx.dispatch({ id: "demo" });
+          return;
+        case "inspect":
+        case "cancelInspect":
+          send(e.type, String(e.appId));
           return;
         case "undo":
         case "redo":
@@ -81,6 +101,7 @@ export function createBridge(): Plugin {
     },
     dispose() {
       done = true;
+      window.removeEventListener("message", fromParent);
       clearTimeout(retry);
       clearTimeout(probe);
       port?.disconnect();
@@ -94,13 +115,16 @@ export function createPanelIO(): Plugin {
     handle(effect, c) {
       const notify = (payload: string) => c.dispatch({ id: "notice", payload });
       switch (effect.type) {
+        case "noElement":
+          notify("No tracked element selected");
+          return;
         case "demo":
           c.dispatch({ id: "example", payload: (example ??= sample()) });
           return;
         case "reveal": {
-          const row = document.querySelector<HTMLElement>(".rows .chosen");
-          if (row && row.parentElement) {
-            const pane = row.parentElement;
+          const pane = document.querySelector<HTMLElement>(".rows");
+          const row = pane?.querySelector<HTMLElement>(".chosen");
+          if (row && pane) {
             const { top, bottom } = row.getBoundingClientRect();
             const bounds = pane.getBoundingClientRect();
             if (top < bounds.top || bottom > bounds.bottom)

@@ -72,12 +72,19 @@ div.workspace(class:solo=solo class:hideLeft=hideLeft class:hideRight=hideRight)
             div.sideTitle
               strong {listTitle}
               span.count {count}
-              button.square.push(title="Clear recording" aria-label="Clear recording" @click=clear)
-                i.ico.clear
+              if canClear
+                button.square.push(title="Clear recording" aria-label="Clear recording" @click=clear)
+                  i.ico.clear
             div.filters
-              label.search
-                i.ico.searchIcon
-                input(placeholder="Filter messages" aria-label="Filter messages" value=query @input=search)
+              if isolation
+                button.isolated(@click=exitIsolation title="Exit isolation (Esc)" aria-label="Exit isolation")
+                  i.ico.isolate
+                  b {isolatedName}
+                  i.ico.close
+              else
+                label.search
+                  i.ico.searchIcon
+                  input(placeholder="Filter messages" aria-label="Filter messages" value=query @input=search)
               if consolePage
                 select(aria-label="Filter by plugin" @change=pluginFilter)
                   for opt in plugins key opt.id
@@ -88,15 +95,19 @@ div.workspace(class:solo=solo class:hideLeft=hideLeft class:hideRight=hideRight)
               option(selected=x.active value=x.path) {x.title}
         div.scroll.rows
           for row in rows key row.key
-            button.entry(class:chosen=row.active class:pending=row.pending class:fx=row.fx @click=choose(row.key) title=row.full)
-              i(class=row.icon)
-              span.rowText
-                b {row.title}
-                small(title=row.meta) {row.meta}
-                if row.timestamp
-                  small.timestamp(title=row.meta) {row.timestamp}
-              if row.badge
-                span.badge {row.badge}
+            div.entryLine
+              button.entry(class:chosen=row.active class:pending=row.pending class:fx=row.fx @click=choose(row.key) title=row.full)
+                i(class=row.icon)
+                span.rowText
+                  b {row.title}
+                  small(title=row.meta) {row.meta}
+                  if row.timestamp
+                    small.timestamp(title=row.meta) {row.timestamp}
+                if row.badge
+                  span.badge {row.badge}
+              if canIsolate
+                button.isolateRow(@click=isolate(row.key) aria-label=row.isolateLabel title="Isolate the flow through this call")
+                  i.ico.isolate
           if noRows
             p.muted {noMatches}
           if more
@@ -105,17 +116,22 @@ div.workspace(class:solo=solo class:hideLeft=hideLeft class:hideRight=hideRight)
           div.capped {dropped}
     div.divider.leftBar(data-resize="left")
     main.center
-      if flow
+      if chart
         div.chartHeader
           button.square(@click=left title="Toggle messages" aria-label="Toggle messages")
             i.ico.side
-          strong.flowLabel Message flow
-          span.legend.capture
-            i
-            | Capture
-          span.legend.bubble
-            i
-            | Bubble
+          if causal
+            strong.flowLabel Causality
+            if live
+              button.follow(@click=inspect class:selected=picking) {pickLabel}
+          else
+            strong.flowLabel Message flow
+            span.legend.capture
+              i
+              | Capture
+            span.legend.bubble
+              i
+              | Bubble
           if pausedLive
             button.follow(@click=follow title="Follow new messages") Follow live
           div.tools
@@ -133,23 +149,39 @@ div.workspace(class:solo=solo class:hideLeft=hideLeft class:hideRight=hideRight)
             i.ico.inspect
       div#canvas(class:hidden=notFlow)
         div#diagram
-      if flow
-        div.player
-          div.playerInfo
-            span.phase(class:green=returning) {phase}
-            strong(title=action) {action}
-            span.counter {counter}
-          div.transport
-            button.square(title="Previous step" aria-label="Previous step" @click=prev disabled=atStart)
-              i.ico.prev
-            button.play(aria-label=playTitle title=playTitle @click=play disabled=noSteps)
-              i.ico(class:triangle=paused class:pause=playing)
-            button.square(title="Next step" aria-label="Next step" @click=next disabled=atEnd)
-              i.ico.next
-            input.scrub(type="range" min="0" max=last value=cursor aria-label="Flow step" style=progress @input=seek disabled=noSteps)
-            select.speed(aria-label="Playback speed" @change=speed)
-              for v in rates key v.rate
-                option(value=v.rate selected=v.selected) {v.name}
+      if chart
+        if causal
+          div.causeBar
+            if picking
+              span Click an element on the page · Esc cancels
+            else
+              for option in modes key option.id
+                button(class:chosen=option.active @click=perspective(option.id)) {option.label}
+              if hasStep
+                button.isolateMode(class:chosen=isolation @click=toggleIsolation aria-pressed=isolation title="Follow one flow through the selected call. Esc to exit.")
+                  i.ico.isolate
+                  | Isolate flow
+              if isolation
+                span.exitHint Esc to exit
+              else
+                span.registrationKey Registered by
+        else
+            div.player
+              div.playerInfo
+                span.phase(class:green=returning) {phase}
+                strong(title=action) {action}
+                span.counter {counter}
+              div.transport
+                button.square(title="Previous step" aria-label="Previous step" @click=prev disabled=atStart)
+                  i.ico.prev
+                button.play(aria-label=playTitle title=playTitle @click=play disabled=noSteps)
+                  i.ico(class:triangle=paused class:pause=playing)
+                button.square(title="Next step" aria-label="Next step" @click=next disabled=atEnd)
+                  i.ico.next
+                input.scrub(type="range" min="0" max=last value=cursor aria-label="Flow step" style=progress @input=seek disabled=noSteps)
+                select.speed(aria-label="Playback speed" @change=speed)
+                  for v in rates key v.rate
+                    option(value=v.rate selected=v.selected) {v.name}
       else
         div.chartHeader
           button.square(@click=left title="Toggle list")
@@ -208,8 +240,68 @@ div.workspace(class:solo=solo class:hideLeft=hideLeft class:hideRight=hideRight)
               button(@click=jump(link.key))
                 b {link.title}
                 small {link.meta}
-            p.muted {origin}
+            if inputLink
+              button(@click=linkNode(inputLink)) {origin}
+            else
+              p.muted {origin}
+            if registration
+              button(@click=linkNode(registration)) Show registration
+            if missingRegistration
+              p.muted Registration outside recording
+          if graphLink
+            button.trace(@click=openGraph) Open causality graph
         else
+          if hasFork
+            label.flowChoice
+              span Continue with
+              select(aria-label="Continue with" @change=continueFlow)
+                if chooseInput
+                  option(disabled selected) Choose an input
+                for choice in continuations key choice.key
+                  option(value=choice.key selected=choice.selected) {choice.label}
+          if hasRelations
+            div.chain.relations
+              for rel in relations key rel.index
+                button(@click=linkNode(rel.key) disabled=rel.missing)
+                  b {rel.label}
+                  small {rel.target}
+          if showReads
+            section.block.stateReads
+              div.boxHead
+                i.ico.input
+                strong State reads
+              div.fields
+                for field in readFields key field.key
+                  div.stateField
+                    b {field.name}
+                    span {field.value}
+                if noReads
+                  small No fields read
+                if readsLimited
+                  small Partial view of state reads
+          if showChanges
+            section.block.stateChanges
+              div.boxHead
+                i.ico.output
+                strong State changes
+              div.fields
+                for change in stateChanges key change.uid
+                  div.writeGroup
+                    if change.link
+                      button.writeLink(@click=jump(change.uid)) {change.label}
+                    if change.unchanged
+                      small Unchanged
+                    for field in change.fields key field.key
+                      div.stateField
+                        b {field.name}
+                        span
+                          span.prior {field.before}
+                          span.to →
+                          span.nextValue {field.after}
+                          if field.same
+                            small  (same preview)
+                    if change.limited
+                      small Partial view of changes
           for box in boxes key box.key
             section.block
               div.boxHead
