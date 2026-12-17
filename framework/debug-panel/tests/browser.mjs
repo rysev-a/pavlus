@@ -128,8 +128,94 @@ try {
   await expectText(".status", "Example");
   await expectText(".summary", "Card 7");
   assert.equal(await panel.locator("#diagram .node").count(), 8);
+  // Chrome and Firefox can resize the extension at any point in a trace.
+  // Verify the visible controls and graph, not just the responsive styles.
+  const dock = async (width, height) => {
+    await panel.setViewportSize({ width, height });
+    // Let ResizeObserver refit even when both sizes use the same orientation.
+    await panel.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        ),
+    );
+    await panel.waitForFunction(() => {
+      const svg = document.querySelector("#diagram svg");
+      return svg.clientWidth > svg.clientHeight * 2;
+    });
+    const dimensions = await panel.evaluate(() => {
+      const bounds = (selector) =>
+        document.querySelector(selector).getBoundingClientRect();
+      const within = (a, b) =>
+        a.left >= b.left &&
+        a.right <= b.right &&
+        a.top >= b.top &&
+        a.bottom <= b.bottom;
+      const canvas = bounds("#canvas");
+      const rows = bounds(".rows");
+      const graph = Array.from(
+        document.querySelectorAll("#diagram .node"),
+        (node) => node.getBoundingClientRect(),
+      );
+      return {
+        canvasHeight: canvas.height,
+        toolbar: bounds(".tools").bottom <= canvas.top,
+        preview: graph.every((box) => within(box, canvas)),
+        visibleRows: [...document.querySelectorAll(".rows .entry")].filter(
+          (row) => within(row.getBoundingClientRect(), rows),
+        ).length,
+        clipped: [
+          ...document.querySelectorAll(
+            ".top,.layout,.chartHeader,.player,.transport,.messageTools",
+          ),
+        ].some((el) => el.scrollWidth > el.clientWidth + 1),
+        scale: parseInt(document.querySelector(".scale").textContent, 10),
+        right: bounds(".inspector").width,
+      };
+    });
+    assert.ok(dimensions.canvasHeight >= height - 95);
+    assert.ok(
+      dimensions.toolbar && dimensions.preview && !dimensions.clipped,
+      JSON.stringify(dimensions),
+    );
+    assert.ok(
+      dimensions.visibleRows >= Math.min(6, Math.floor((height - 95) / 23)),
+    );
+    assert.ok(dimensions.scale >= 65);
+    assert.ok(dimensions.right > 0);
+  };
+  const fullPanel = panel.viewportSize();
+  const original = await panel.locator(".scrub").inputValue();
+  await dock(1280, 320);
+  await expectText(".inspected", "Card 7");
+  await panel
+    .locator(".inspector .code")
+    .first()
+    .getByText("Wireframes", { exact: false })
+    .waitFor();
   await click("Next step");
   await expectText(".phase", "Bubble");
+  await dock(1024, 240);
+  await expectText(".phase", "Bubble");
+  assert.equal(
+    Number(await panel.locator(".scrub").inputValue()),
+    Number(original) + 1,
+  );
+  await panel.locator("#diagram .node").filter({ hasText: "Card 8" }).click();
+  await expectText(".inspected", "Card 8");
+  await click("Toggle inspector");
+  await panel.locator(".inspector").waitFor({ state: "hidden" });
+  await click("Toggle inspector");
+  await panel.setViewportSize(fullPanel);
+  await panel.waitForFunction(() => {
+    const svg = document.querySelector("#diagram svg");
+    return svg.clientWidth < 2 * svg.clientHeight;
+  });
+  await expectText(".summary", "Card 8");
+  await expectText(".phase", "Bubble");
+  console.log(
+    "ok - bottom dock reflow, message rows, inspector, node selection and cursor",
+  );
   await click("Previous step");
   await expectText(".phase", "Capture");
   await panel.getByLabel("Playback speed").selectOption("4");

@@ -4,6 +4,12 @@ Follow one message through an application, see how parents transform child effec
 
 [Try the interactive example](https://alexeirysev.dev/pavlus/docs/devtools/panel.html) · [Download and test the extension](https://alexeirysev.dev/pavlus/docs/devtools.html#install) · [Build and package](PUBLISHING.md)
 
+## Debug in a bottom dock
+
+In Chrome or Firefox, dock developer tools at the bottom of the browser and select **Pavlus**. At 600 pixels of panel height or less, the panel uses single-line message rows and a compact toolbar. Wide canvases place plugins on the left and expand components to the right. Messages enter the tree and effects return toward the plugins. A tall canvas shows the same trace from top to bottom.
+
+Drag either divider to change the space for the canvas. The two pane buttons hide the message list or inspector. Use **Fit diagram** to restore automatic sizing after zooming or panning.
+
 ## Try a recording
 
 Run `npm run debug:preview` from the workspace root and open [the example](http://127.0.0.1:5218/panel.html). The same panel runs in a browser tab or in the extension.

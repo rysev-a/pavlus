@@ -1,3 +1,11 @@
+# Pavlus 3.0.1
+
+[Try DevTools](https://alexeirysev.dev/pavlus/docs/devtools/panel.html) · [Install for Chrome or Firefox](https://alexeirysev.dev/pavlus/docs/devtools.html#install)
+
+DevTools 2.0.1 fits a bottom dock. Wide, shallow panels show the component tree from left to right, with compact message rows and playback controls. Resize the dock during a trace to keep your selected component, inspector and playback position. The graph also follows the browser’s dark theme.
+
+The example at 1280 × 320 now shows all six messages and fits the graph at 92% zoom, up from 22%. The agent and application APIs are unchanged.
+
 # Pavlus 3.0.0
 
 [Start here](https://alexeirysev.dev/pavlus/) · [Framework map](https://alexeirysev.dev/pavlus/docs/#framework) · [Interactive trace](https://alexeirysev.dev/pavlus/docs/modules.html)

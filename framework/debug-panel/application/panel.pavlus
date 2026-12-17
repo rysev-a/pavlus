@@ -33,7 +33,7 @@ div.workspace(class:solo=solo class:hideLeft=hideLeft class:hideRight=hideRight)
         button.ui-button.ui-button-outline(@click=open) Open trace
       pre {guide}
   div.layout(class:hidden=empty class:showLeft=showLeft class:showRight=showRight)
-    aside.sidebar
+    aside.sidebar(aria-label=listTitle)
       div.appMenu
         i.ico.module
         select(aria-label="Application" @change=selectApp)
@@ -68,19 +68,20 @@ div.workspace(class:solo=solo class:hideLeft=hideLeft class:hideRight=hideRight)
               else
                 | Redo
         else
-          div.sideTitle
-            strong {listTitle}
-            span.count {count}
-            button.square.push(title="Clear recording" aria-label="Clear recording" @click=clear)
-              i.ico.clear
-          div.filters
-            label.search
-              i.ico.searchIcon
-              input(placeholder="Filter messages" aria-label="Filter messages" value=query @input=search)
-            if consolePage
-              select(aria-label="Filter by plugin" @change=pluginFilter)
-                for opt in plugins key opt.id
-                  option(selected=opt.selected value=opt.id) {opt.name}
+          div.messageTools
+            div.sideTitle
+              strong {listTitle}
+              span.count {count}
+              button.square.push(title="Clear recording" aria-label="Clear recording" @click=clear)
+                i.ico.clear
+            div.filters
+              label.search
+                i.ico.searchIcon
+                input(placeholder="Filter messages" aria-label="Filter messages" value=query @input=search)
+              if consolePage
+                select(aria-label="Filter by plugin" @change=pluginFilter)
+                  for opt in plugins key opt.id
+                    option(selected=opt.selected value=opt.id) {opt.name}
         if showFilter
           select.pathFilter(aria-label="Filter by component" @change=pick)
             for x in components key x.path
@@ -91,7 +92,9 @@ div.workspace(class:solo=solo class:hideLeft=hideLeft class:hideRight=hideRight)
               i(class=row.icon)
               span.rowText
                 b {row.title}
-                small {row.meta}
+                small(title=row.meta) {row.meta}
+                if row.timestamp
+                  small.timestamp(title=row.meta) {row.timestamp}
               if row.badge
                 span.badge {row.badge}
           if noRows
@@ -106,7 +109,7 @@ div.workspace(class:solo=solo class:hideLeft=hideLeft class:hideRight=hideRight)
         div.chartHeader
           button.square(@click=left title="Toggle messages" aria-label="Toggle messages")
             i.ico.side
-          strong Message flow
+          strong.flowLabel Message flow
           span.legend.capture
             i
             | Capture
@@ -115,26 +118,26 @@ div.workspace(class:solo=solo class:hideLeft=hideLeft class:hideRight=hideRight)
             | Bubble
           if pausedLive
             button.follow(@click=follow title="Follow new messages") Follow live
+          div.tools
+            button.square(@click=zoomOut aria-label="Zoom out")
+              i.ico.minus
+            button.scale(@click=fit title="Fit diagram") {zoom}
+            button.square(@click=zoomIn aria-label="Zoom in")
+              i.ico.plus
+            span.separator
+            button.square(@click=fit title="Fit diagram" aria-label="Fit diagram")
+              i.ico.fit
+            button.square(@click=fullscreen title="Fullscreen canvas" aria-label="Fullscreen canvas")
+              i.ico.full
           button.square.push(@click=right title="Toggle inspector" aria-label="Toggle inspector")
             i.ico.inspect
       div#canvas(class:hidden=notFlow)
         div#diagram
-        div.tools
-          button.square(@click=zoomOut aria-label="Zoom out")
-            i.ico.minus
-          button.scale(@click=fit title="Fit diagram") {zoom}
-          button.square(@click=zoomIn aria-label="Zoom in")
-            i.ico.plus
-          span.separator
-          button.square(@click=fit title="Fit diagram" aria-label="Fit diagram")
-            i.ico.fit
-          button.square(@click=fullscreen title="Fullscreen canvas" aria-label="Fullscreen canvas")
-            i.ico.full
       if flow
         div.player
           div.playerInfo
             span.phase(class:green=returning) {phase}
-            strong {action}
+            strong(title=action) {action}
             span.counter {counter}
           div.transport
             button.square(title="Previous step" aria-label="Previous step" @click=prev disabled=atStart)
@@ -182,17 +185,19 @@ div.workspace(class:solo=solo class:hideLeft=hideLeft class:hideRight=hideRight)
                       span.prop {l.name}
                       span(class=l.kind) {l.value}
     div.divider.rightBar(data-resize="right")
-    aside.inspector
+    aside.inspector(aria-label="Inspector")
       div.chartHeader
         i.ico.inspect
-        strong Inspector
+        strong.inspectorLabel Inspector
+        strong.inspected(title=subtitle) {title}
+        span.legend.inspected {kind}
         if timing
           span.timing {timing}
       div.scroll
         div.summary
           span.eyebrow {kind}
-          h2 {title}
-          small {subtitle}
+          h2(title=title) {title}
+          small(title=subtitle) {subtitle}
         if showWhy
           div.switcher
             button(class:selected=details @click=details) Details

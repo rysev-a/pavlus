@@ -1,25 +1,26 @@
 main.wrap.portal
   div.portal-intro
-    span.part-badge Developer tools · 2.0
+    span.part-badge Developer tools · 2.0.1
     h1 Pavlus DevTools
     p Inspect each component’s input, local state and output. Follow a reply back to the exact effect that started it, even when two requests finish out of order.
     div.cta-row
       a.cta.primary(href="devtools/panel.html") Try the interactive example →
       a.cta(href="#install") Install locally
       a.cta(href="https://github.com/rysev-a/pavlus/tree/main/framework/debug-panel") View source ↗
+  p Dock developer tools at the bottom of your browser. The graph runs left to right in a wide, shallow panel. Drag the dividers to give the trace or the inspector more room.
   a.screen(href="devtools/panel.html")
-    img(src="devtools/preview.png" width="1280" height="800" loading="eager" alt="A card save traced from the project board through the HTTP plugin in Pavlus DevTools")
+    img(src="devtools/dock.png" width="1280" height="320" loading="eager" alt="A card save traced from the project board through the HTTP plugin in Pavlus DevTools")
   h2#install Install a developer build
   p These downloads are public ZIP files. Only the browser profile where you load a build will run it. The builds below require manual installation.
   div.install-grid
     article
       h3 Chrome
       p Download and extract the ZIP. Open chrome://extensions, enable Developer mode, choose Load unpacked and select the extracted folder.
-      a.cta(href="https://github.com/rysev-a/pavlus/releases/download/release/3.0.0/pavlus-devtools-chrome.zip") Download for Chrome ↓
+      a.cta(href="https://github.com/rysev-a/pavlus/releases/download/release/3.0.1/pavlus-devtools-chrome.zip") Download for Chrome ↓
     article
       h3 Firefox
       p Download and extract the ZIP. Open about:debugging#/runtime/this-firefox, choose Load Temporary Add-on and select manifest.json. The installation lasts until Firefox quits.
-      a.cta(href="https://github.com/rysev-a/pavlus/releases/download/release/3.0.0/pavlus-devtools-firefox.zip") Download for Firefox ↓
+      a.cta(href="https://github.com/rysev-a/pavlus/releases/download/release/3.0.1/pavlus-devtools-firefox.zip") Download for Firefox ↓
   h2#check Check your installation
   p Open the Pavlus tab in browser developer tools on this page. Select Increment to connect a small counter to the extension. Look for counter.increment and its store.set effect. Try undo in the panel and watch the count here.
   div.cta-row

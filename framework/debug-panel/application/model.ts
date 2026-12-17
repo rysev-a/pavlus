@@ -19,6 +19,7 @@ export type State = {
   left: boolean;
   right: boolean;
   solo: boolean;
+  horizontal: boolean;
   zoom: number;
   query: string;
   plugin: string;
@@ -30,7 +31,7 @@ export type State = {
   exporting: boolean;
   notice: string;
 };
-export function initial(): State {
+export function initial(horizontal = false): State {
   return {
     records: [],
     id: "",
@@ -49,6 +50,7 @@ export function initial(): State {
     left: true,
     right: true,
     solo: false,
+    horizontal,
     zoom: 100,
     query: "",
     plugin: "",
@@ -108,7 +110,7 @@ export function navigate(s: State, key: string) {
 }
 export function start(s: State, record: Recording, mode: State["mode"]) {
   const next = {
-    ...initial(),
+    ...initial(s.horizontal),
     records: [record],
     id: record.info.id,
     mode,

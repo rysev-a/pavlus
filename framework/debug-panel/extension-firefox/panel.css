@@ -267,6 +267,15 @@ h1, h2, h3, h4, p { margin: 0; }
   --tint: #edf3ff;
   --green: #087d68;
   --back: #f7f9fc;
+  --wire-surface: #fff;
+  --wire-rail: #f1f5fc;
+  --wire-muted: #a6b6ce;
+  --wire-used: #9fb6f6;
+  --wire-border: #cdd8e9;
+  --wire-return: #f1fffb;
+  --wire-green: #07886c;
+  --wire-time: #c75712;
+  --wire-store: #8450d4;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font:
     13px -apple-system,
@@ -478,7 +487,14 @@ button.play:hover {
 }
 .layout {
   display: grid;
-  grid-template-columns: var(--left) 1px minmax(0, 1fr) 1px var(--right);
+  --left-pane: min(var(--resize-left, var(--left)), max(165px, 50vw - 130px));
+  --right-pane: min(
+    var(--resize-right, var(--right)),
+    max(165px, 50vw - 130px)
+  );
+  grid-template-columns: var(--left-pane) 1px minmax(0, 1fr) 1px var(
+      --right-pane
+    );
   flex: 1;
   min-height: 0;
 }
@@ -613,10 +629,10 @@ button.play:hover {
   width: 16px;
 }
 .entry > .store {
-  color: #8450cb;
+  color: var(--wire-store);
 }
 .entry > .http {
-  color: #07876c;
+  color: var(--wire-green);
 }
 .rowText {
   min-width: 0;
@@ -644,6 +660,9 @@ small,
 .dialog p {
   font-size: 12px;
   color: var(--weak);
+}
+.rowText .timestamp {
+  display: none;
 }
 .rowText small {
   font-size: 11.5px;
@@ -682,7 +701,17 @@ small,
   padding: 12px;
   line-height: 1.55;
 }
+.inspected {
+  display: none;
+}
+.center {
+  container: center / inline-size;
+}
+.sidebar {
+  container: sidebar / inline-size;
+}
 .chartHeader {
+  position: relative;
   background: white;
   font-size: 14px;
   gap: 10px;
@@ -708,6 +737,7 @@ small,
   background: #079a7d;
 }
 #canvas {
+  --inset: 42;
   flex: 1;
   position: relative;
   overflow: hidden;
@@ -737,7 +767,8 @@ small,
 }
 .tools {
   position: absolute;
-  top: 13px;
+  top: calc(100% + 13px);
+  z-index: 1;
   right: 14px;
   gap: 2px;
   padding: 3px;
@@ -1030,14 +1061,19 @@ h2 {
   display: none;
 }
 .hideLeft .layout {
-  grid-template-columns: minmax(0, 1fr) 1px var(--right);
+  grid-template-columns: minmax(0, 1fr) 1px var(--right-pane);
 }
 .hideRight .layout {
-  grid-template-columns: var(--left) 1px minmax(0, 1fr);
+  grid-template-columns: var(--left-pane) 1px minmax(0, 1fr);
 }
 .solo .layout,
 .hideRight.hideLeft .layout {
   grid-template-columns: minmax(0, 1fr);
+}
+.welcome,
+.dialog {
+  overflow: auto;
+  max-height: 100%;
 }
 .welcome,
 .dialog {
@@ -1184,29 +1220,6 @@ h2 {
     padding: 0 6px;
   }
 }
-@media (max-height: 500px) {
-  .player {
-    padding: 6px 10px;
-    gap: 3px;
-  }
-  .chartHeader,
-  .appMenu {
-    height: 36px;
-  }
-  .top {
-    height: 38px;
-  }
-  .tools {
-    top: 6px;
-  }
-  .tools button {
-    height: 24px;
-  }
-  .play {
-    height: 29px;
-    width: 29px;
-  }
-}
 .follow {
   color: var(--blue);
   font-weight: 600;
@@ -1260,11 +1273,7 @@ h2 {
     overflow: auto;
   }
 }
-@media (max-width: 700px) and (max-height: 500px) {
-  .workspace .layout {
-    --bar: 36px;
-  }
-}
+
 @media (max-width: 480px) {
   .workspace .top {
     padding: 0 5px;
@@ -1295,6 +1304,16 @@ h2 {
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
+    --wire-surface: #1c2b43;
+    --wire-rail: #132034;
+    --wire-muted: #637795;
+    --wire-used: #506faa;
+    --wire-border: #3b5174;
+    --wire-return: #103c3e;
+    --wire-green: #48d6b8;
+    --wire-store: #c7a2ff;
+    --wire-time: #fbb474;
+    --green: #48d6b8;
     --ink: #d8e6ff;
     --weak: #a2b3cd;
     --line: #33445f;
@@ -1358,6 +1377,20 @@ h2 {
   button.ui-button:not(.ui-button-outline) {
     background: #2855d9;
   }
+  .green,
+  .timing,
+  .status.live,
+  .entry.fx.chosen {
+    color: var(--wire-green);
+    background: var(--wire-return);
+    border-color: #245e61;
+  }
+  .boxHead .context {
+    color: var(--wire-store);
+  }
+  .boxHead .output {
+    color: var(--wire-green);
+  }
   .prop {
     color: #93b9ff;
   }
@@ -1370,6 +1403,466 @@ h2 {
   }
   .object {
     color: #b8c5db;
+  }
+}
+
+/* A bottom dock needs the height for trace rows and the drawing itself. */
+@media (max-height: 600px) {
+  .workspace {
+    font-size: 12px;
+  }
+  .workspace .layout {
+    --bar: 28px;
+  }
+  .workspace .top {
+    height: 29px;
+    justify-content: flex-start;
+    padding: 0 6px;
+    background: var(--back);
+    gap: 6px;
+  }
+  .brand {
+    font-size: 12px;
+    letter-spacing: 0;
+    padding: 0 9px 0 2px;
+    border-right: 1px solid var(--line);
+    gap: 2px;
+  }
+  .brand span {
+    display: none;
+  }
+  .brand .ico.logo {
+    width: 16px;
+    height: 16px;
+  }
+  .actions {
+    margin-left: auto;
+    gap: 1px;
+  }
+  .actions .status {
+    font-size: 11px;
+    padding: 2px 6px;
+    background: none;
+    color: var(--weak);
+  }
+  .status.live {
+    color: var(--green);
+  }
+  .tabs {
+    gap: 0;
+  }
+  .tab {
+    padding: 0 9px;
+    gap: 5px;
+    font-weight: 500;
+  }
+  .tab.selected:after,
+  .switcher .selected:after {
+    left: 4px;
+    right: 4px;
+    height: 2px;
+  }
+  .ico,
+  .boxHead .ico,
+  .entry > .ico,
+  .appMenu .ico {
+    width: 14px;
+    height: 14px;
+  }
+  .square,
+  .tools .square,
+  .actions .square,
+  .sideTitle .square {
+    width: 23px;
+    height: 23px;
+    border-radius: 4px;
+  }
+  .chartHeader,
+  .appMenu,
+  .sideTitle {
+    font-size: 12px;
+    height: var(--bar);
+    min-height: var(--bar);
+    padding: 0 7px;
+    gap: 6px;
+  }
+  .appMenu select {
+    font-size: 12px;
+    padding: 1px 3px;
+    background: transparent;
+  }
+  .chartHeader strong,
+  .sideTitle strong,
+  .appMenu select {
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  .sideTitle {
+    background: var(--back);
+  }
+  .messageTools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 0 3px;
+    border-bottom: 1px solid var(--line);
+  }
+  .messageTools .sideTitle {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 0 0 0 4px;
+    gap: 2px;
+    background: none;
+  }
+  .messageTools strong {
+    display: none;
+  }
+  .filters {
+    display: contents;
+  }
+  .filters > select {
+    grid-column: 1/-1;
+    margin-bottom: 3px;
+  }
+  .pathFilter {
+    margin: 2px 3px 4px;
+  }
+  .filters > select,
+  .pathFilter,
+  .search input {
+    font-size: 12px;
+    height: 22px;
+    border-radius: 4px;
+    padding-block: 0;
+    font-weight: 400;
+  }
+  .search .ico {
+    left: 6px;
+    width: 13px;
+  }
+  .search input {
+    padding-left: 23px;
+  }
+  .count,
+  .badge {
+    font-size: 10px;
+    min-width: 16px;
+    line-height: 15px;
+    padding: 0 3px;
+    border-radius: 3px;
+  }
+  .rows,
+  .tree {
+    padding: 0;
+  }
+  .entry,
+  .treeRow {
+    margin: 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    padding: 0 7px;
+    gap: 5px;
+    height: 23px;
+  }
+  .entry.chosen,
+  .treeRow.chosen {
+    box-shadow: inset 2px 0 var(--blue);
+  }
+  .entry.fx {
+    padding-left: 20px;
+  }
+  .rowText {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .rowText b,
+  .linkList span,
+  .chain b,
+  .playerInfo strong {
+    font: 500 11.5px/1.35 var(--mono);
+    letter-spacing: -0.15px;
+  }
+  .rowText b {
+    flex-shrink: 0;
+    max-width: 100%;
+  }
+  .rowText small {
+    text-align: right;
+    font-size: 10.5px;
+    margin-left: auto;
+  }
+  .treeRow button {
+    padding: 1px 3px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .historyControls {
+    padding: 2px 4px;
+    gap: 3px;
+  }
+  .historyControls button {
+    height: 23px;
+    border-radius: 4px;
+    font-size: 11.5px;
+  }
+  .muted,
+  .capped {
+    margin: 0;
+    font-size: 11px;
+    padding: 4px;
+  }
+  #canvas {
+    --inset: 0;
+    background-size: 14px 14px;
+  }
+  .tools {
+    position: static;
+    margin-left: auto;
+    box-shadow: none;
+    background: transparent;
+    gap: 0;
+    padding: 0;
+    border: none;
+  }
+  .tools + .push {
+    margin-left: 0;
+  }
+  .scale {
+    height: 22px;
+    width: 38px;
+    font-size: 11px;
+  }
+  .legend {
+    gap: 4px;
+  }
+  .follow {
+    font-size: 11px;
+    padding: 3px;
+  }
+  .player {
+    grid-template-columns: minmax(0, auto) minmax(50%, 1fr);
+    height: 32px;
+    align-items: center;
+    padding: 0 7px;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .playerInfo,
+  .transport {
+    gap: 3px;
+  }
+  .playerInfo {
+    gap: 6px;
+  }
+  .playerInfo strong {
+    flex: 1;
+  }
+  .counter,
+  .timing,
+  .phase {
+    font-size: 11px;
+  }
+  .phase,
+  .timing {
+    padding: 2px 4px;
+    border-radius: 3px;
+  }
+  .speed {
+    border: none;
+    font-size: 11px;
+    padding: 1px 0;
+    height: 22px;
+  }
+  .scrub {
+    height: 4px;
+    margin: 0 6px;
+  }
+  .scrub::-webkit-slider-thumb {
+    width: 11px;
+    height: 11px;
+    border-width: 1px;
+  }
+  .play {
+    height: 22px;
+    width: 22px;
+  }
+  .play .ico {
+    width: 13px;
+    height: 13px;
+  }
+  .inspectorLabel,
+  .inspector .summary {
+    display: none;
+  }
+  .inspected {
+    display: block;
+  }
+  .inspector .chartHeader > .ico {
+    color: var(--blue);
+  }
+  .inspector .chartHeader > span.legend {
+    color: var(--weak);
+    font-size: 11px;
+  }
+  .switcher {
+    gap: 2px;
+    padding: 0 4px;
+    min-height: 25px;
+    height: 25px;
+    flex-shrink: 0;
+  }
+  .switcher button {
+    padding: 0 7px;
+    font-size: 11.5px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .block {
+    padding: 0;
+  }
+  .boxHead {
+    font-size: 11.5px;
+    gap: 5px;
+    margin: 0;
+    padding: 0 5px 0 9px;
+    background: var(--back);
+    height: 23px;
+  }
+  .boxHead strong {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .code,
+  .dataView .code {
+    font: 11.5px/1.45 var(--mono);
+    padding: 3px 5px;
+    gap: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+    max-height: none;
+  }
+  .codeLine {
+    line-height: inherit;
+  }
+  .chain,
+  .linkList {
+    padding: 0;
+  }
+  .chain button,
+  .linkList button {
+    padding: 4px 8px;
+    gap: 3px;
+    border-radius: 0;
+    margin: 0;
+    border-width: 0 0 1px;
+  }
+  .chain small,
+  .linkList small {
+    font-size: 11px;
+  }
+  .trace {
+    margin: 4px;
+    padding: 3px;
+  }
+  .dialog,
+  .welcome {
+    padding: 10px 14px;
+    font-size: 12px;
+  }
+  .dialog {
+    max-height: 98vh;
+    border-radius: 6px;
+  }
+  .welcome h1,
+  .dialog h2 {
+    margin: 0;
+    font-size: 16px;
+  }
+  .welcome p,
+  .dialog p,
+  .welcome pre {
+    margin: 5px 0;
+    line-height: 1.35;
+  }
+  .welcome pre {
+    padding: 6px;
+    font-size: 11px;
+  }
+  .welcome > i {
+    display: none;
+  }
+  .welcome button,
+  .dialog button {
+    font-size: 12px;
+    height: 26px;
+  }
+  .dialog textarea {
+    height: 52px;
+    margin: 4px 0;
+  }
+  .notice {
+    top: 32px;
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 4px;
+  }
+
+  @container sidebar (min-width: 244px) and (max-width: 319px) {
+    .rowText small:has(+ .timestamp) {
+      display: none;
+    }
+    .rowText .timestamp {
+      display: block;
+    }
+  }
+  @container sidebar (max-width: 243px) {
+    .rowText small {
+      display: none;
+    }
+  }
+  @container center (max-width: 505px) {
+    .chartHeader span.legend {
+      display: none;
+    }
+    .player {
+      grid-template-columns: minmax(0, 1fr) minmax(166px, 1fr);
+    }
+    .playerInfo {
+      gap: 4px;
+    }
+    .phase {
+      font-size: 10px;
+    }
+  }
+  @container center (max-width: 414px) {
+    .player {
+      grid-template-columns: 1fr;
+      height: 50px;
+      gap: 1px;
+      padding: 2px 6px;
+    }
+    .flowLabel {
+      display: none;
+    }
+    .chartHeader {
+      gap: 2px;
+      padding: 0 3px;
+    }
+    .follow {
+      font-size: 10px;
+    }
+  }
+  @container center (max-width: 290px) {
+    .tools .separator,
+    .tools [aria-label="Fit diagram"] {
+      display: none;
+    }
   }
 }
 .ico.logo{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M2%206l10-4%2010%204-10%205Z%20M2%2011l10%205%2010-5%20M2%2016l10%205%2010-5%22%20stroke%3D%22black%22%20stroke-width%3D%222.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E")}

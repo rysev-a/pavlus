@@ -98,6 +98,7 @@ const previews = new Map([
   ["devtools/panel.css", "text/css"],
   ["devtools/panel.js", "text/javascript"],
   ["devtools/preview.png", "image/png"],
+  ["devtools/dock.png", "image/png"],
 ]);
 const previewFile = (name) =>
   readFileSync(new URL("../../docs/site/" + name, import.meta.url));

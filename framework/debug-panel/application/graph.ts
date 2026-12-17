@@ -19,15 +19,15 @@ const glyphs: Record<string, string> = {
   time: "M2 12a10 10 0 1 0 20 0 10 10 0 0 0-20 0 M12 6v6l4 2",
   plugin: "M8 3v6m8-6v6M5 9h14v2a7 7 0 0 1-14 0zM12 18v4",
 };
-const blue = "#2958df",
-  teal = "#07886c",
-  gray = "#a6b6ce",
-  ink = "#172a48";
+const blue = "var(--blue)",
+  teal = "var(--wire-green)",
+  gray = "var(--wire-muted)",
+  ink = "var(--ink)";
 const colors: Record<string, string> = {
-  dom: "#087f79",
-  http: "#2563dd",
-  store: "#8450d4",
-  time: "#c75712",
+  dom: "var(--wire-green)",
+  http: "var(--blue)",
+  store: "var(--wire-store)",
+  time: "var(--wire-time)",
 };
 export const pluginName = (id: string) =>
   ["http", "dom", "ws", "svg"].includes(id)
@@ -45,6 +45,10 @@ export function display(r: Recording, p: string) {
     : r.info.tags?.[p] || pluginName(key);
 }
 type Point = { x: number; y: number };
+function horizontalWire(from: Point, to: Point) {
+  const bend = (to.x - from.x) * 0.63;
+  return `M${from.x} ${from.y}C${from.x + bend} ${from.y} ${to.x - bend} ${to.y} ${to.x} ${to.y}`;
+}
 const label = (
   x: number,
   y: number,
@@ -76,6 +80,7 @@ export function graph(
   f: Frame | undefined,
   selected: string | null,
   folded: string[],
+  horizontal = false,
 ) {
   if (!r) return root({ width: 1, height: 1 });
   const groups = new Set(r.info.eachGroups ?? []);
@@ -108,17 +113,37 @@ export function graph(
     ]),
   ];
   const cols = Math.max(1, ...Array.from(levels.values(), (a) => a.length));
-  const width = Math.max(544, cols * 182 + 72, plugins.length * 143 + 94);
+  // On wide canvases plugins sit next to the root, with one column per
+  // component depth. Keep the same keys, interactions and animation paths.
+  const halfWidth = horizontal ? 74 : 84;
+  const halfHeight = horizontal ? 24 : 32;
+  const rail = plugins.length ? 174 : 0;
+  const railHeight = plugins.length * 38 + 28;
+  const pitch = 2 * halfWidth + 42;
   const bottom = levels.size * 123 + 58;
-  const height = bottom + (plugins.length ? 99 : 0);
+  const width = horizontal
+    ? rail + 2 * halfWidth + 24 + (levels.size - 1) * pitch
+    : Math.max(544, cols * 182 + 72, plugins.length * 143 + 94);
+  const height = horizontal
+    ? Math.max(cols * 66, railHeight)
+    : bottom + (plugins.length ? 99 : 0);
   const positions = new Map<string, Point>();
   for (const [depth, row] of levels) {
     row.forEach((p, i) =>
-      positions.set(p, {
-        x:
-          width / 2 + (i - (row.length - 1) / 2) * (row.length < 3 ? 214 : 182),
-        y: 58 + depth * 123,
-      }),
+      positions.set(
+        p,
+        horizontal
+          ? {
+              x: rail + halfWidth + 12 + depth * pitch,
+              y: height / 2 + (i - (row.length - 1) / 2) * 66,
+            }
+          : {
+              x:
+                width / 2 +
+                (i - (row.length - 1) / 2) * (row.length < 3 ? 214 : 182),
+              y: 58 + depth * 123,
+            },
+      ),
     );
   }
   const lines: SvgNode[] = [],
@@ -175,11 +200,15 @@ export function graph(
     const txt = bubble && result ? result.plugin + "." + result.type : local;
     const kids = children.get(p)?.length ?? 0;
     if (p) {
-      const a = { x: up.x, y: up.y + 32 },
-        b = { x, y: y - 32 };
+      const a = horizontal
+        ? { x: up.x + halfWidth, y: up.y }
+        : { x: up.x, y: up.y + halfHeight };
+      const b = horizontal ? { x: x - halfWidth, y } : { x, y: y - halfHeight };
       const [from, to] = bubble ? [b, a] : [a, b];
       const mid = (from.y + to.y) / 2;
-      const d = `M${from.x} ${from.y}C${from.x} ${mid + 14 * (bubble ? -1 : 1)} ${to.x} ${mid - 14 * (bubble ? -1 : 1)} ${to.x} ${to.y}`;
+      const d = horizontal
+        ? horizontalWire(from, to)
+        : `M${from.x} ${from.y}C${from.x} ${mid + 14 * (bubble ? -1 : 1)} ${to.x} ${mid - 14 * (bubble ? -1 : 1)} ${to.y} ${to.x} ${to.y}`;
       const isEdge =
         f?.phase === "Capture"
           ? current === p
@@ -188,119 +217,186 @@ export function graph(
             visited &&
             outgoing?.kind === "out" &&
             outgoing.effects.length;
-      wire(d, to, bubble ? -90 : 90, visited, !!isEdge);
+      wire(
+        d,
+        to,
+        horizontal ? (bubble ? 180 : 0) : bubble ? -90 : 90,
+        visited,
+        !!isEdge,
+      );
     }
-    const stroke = active ? accent : visited ? "#9fb6f6" : "#cdd8e9";
+    const stroke = active
+      ? accent
+      : visited
+        ? "var(--wire-used)"
+        : "var(--wire-border)";
+    const bounds = {
+      x: x - halfWidth,
+      y: y - halfHeight,
+      width: 2 * halfWidth,
+      height: 2 * halfHeight,
+      rx: horizontal ? 7 : 11,
+    };
+    const labelX = bounds.x + (horizontal ? 36 : 55);
     nodes.push(
       g(
         { key: "node:" + p, class: "node", ...action("node", p) },
         title({}, p || r.info.name),
         active &&
           rect({
-            x: x - 89,
-            y: y - 37,
-            width: 178,
-            height: 74,
-            rx: 16,
+            x: bounds.x - 4,
+            y: bounds.y - 4,
+            width: bounds.width + 8,
+            height: bounds.height + 8,
+            rx: bounds.rx + 4,
             fill: accent,
             opacity: 0.11,
           }),
+        rect({ ...bounds, y: bounds.y + 2, fill: "#162647", opacity: 0.055 }),
         rect({
-          x: x - 84,
-          y: y - 30,
-          width: 168,
-          height: 64,
-          rx: 11,
-          fill: "#162647",
-          opacity: 0.055,
-        }),
-        rect({
-          x: x - 84,
-          y: y - 32,
-          width: 168,
-          height: 64,
-          rx: 11,
-          fill: active ? (bubble ? "#f1fffb" : "#f2f6ff") : "#fff",
+          ...bounds,
+          fill: active
+            ? bubble
+              ? "var(--wire-return)"
+              : "var(--tint)"
+            : "var(--wire-surface)",
           stroke,
           "stroke-width": active ? 2 : 1.35,
         }),
-        rect({
-          x: x - 71,
-          y: y - 16,
-          width: 32,
-          height: 32,
-          rx: 8,
-          fill: visited ? "#e8efff" : "#eff3f9",
-        }),
-        icon(x - 65, y - 10, p ? "module" : "app", visited ? blue : "#71829e"),
-        label(x - 29, y - 4, clip(display(r, p), 14), 14.5, ink, 700),
+        !horizontal &&
+          rect({
+            x: x - 71,
+            y: y - 16,
+            width: 32,
+            height: 32,
+            rx: 8,
+            fill: visited ? "var(--tint)" : "var(--back)",
+          }),
+        icon(
+          bounds.x + (horizontal ? 9 : 19),
+          y - 10,
+          p ? "module" : "app",
+          visited ? blue : "var(--weak)",
+        ),
+        label(labelX, y - 4, clip(display(r, p), 14), 14.5, ink, 700),
         label(
-          x - 29,
-          y + 14,
+          labelX,
+          y + 13,
           clip(txt || (p ? "Component" : "Application"), 18),
-          11.5,
-          visited ? accent : "#667895",
+          12,
+          visited ? accent : "var(--weak)",
           500,
         ),
-        active && circle({ cx: x + 71, cy: y - 19, r: 3.5, fill: accent }),
+        active &&
+          circle({
+            cx: x + halfWidth - 10,
+            cy: bounds.y + 9,
+            r: 3,
+            fill: accent,
+          }),
       ),
     );
-    if (kids)
+    if (kids) {
+      const fx = horizontal ? x + halfWidth - 1 : x;
+      const fy = horizontal ? y : y + 31;
       nodes.push(
         g(
           { key: "fold:" + p, ...action("foldNode", p) },
           title({}, folded.includes(p) ? "Expand" : "Collapse"),
-          circle({ cx: x, cy: y + 31, r: 9, fill: "white", stroke: "#b3c5e0" }),
+          circle({
+            cx: fx,
+            cy: fy,
+            r: 9,
+            fill: "var(--wire-surface)",
+            stroke: "var(--wire-muted)",
+          }),
           path({
             d:
-              `M${x - 4} ${y + 31}h8` +
-              (folded.includes(p) ? ` M${x} ${y + 27}v8` : ""),
+              `M${fx - 4} ${fy}h8` +
+              (folded.includes(p) ? ` M${fx} ${fy - 4}v8` : ""),
             stroke: blue,
             "stroke-width": 1.5,
           }),
         ),
       );
+    }
   }
   if (plugins.length) {
     const total = plugins.length * 143 + 16;
-    const x0 = width / 2 - total / 2;
+    const frame = horizontal
+      ? { x: 2, y: (height - railHeight) / 2, width: 132, height: railHeight }
+      : { x: (width - total) / 2, y: bottom - 36, width: total, height: 108 };
     lines.push(
       rect({
-        x: x0,
-        y: bottom - 36,
-        width: total,
-        height: 108,
+        ...frame,
         rx: 14,
-        fill: "#f1f5fc",
-        stroke: "#c9d6ec",
+        fill: "var(--wire-rail)",
+        stroke: "var(--wire-border)",
         "stroke-dasharray": "5 4",
       }),
     );
-    nodes.push(label(x0 + 17, bottom - 13, "PLUGINS", 11, "#627594", 700));
+    nodes.push(
+      label(
+        frame.x + 17,
+        frame.y + (horizontal ? 19 : 23),
+        "PLUGINS",
+        11,
+        "var(--weak)",
+        700,
+      ),
+    );
     for (const [i, name] of plugins.entries()) {
-      const x = x0 + 79 + i * 143;
-      const color = colors[name] ?? "#566a88";
+      const x = horizontal ? frame.x + 66 : frame.x + 79 + i * 143;
+      const y = horizontal ? frame.y + 24 + i * 38 : bottom;
+      const pluginWidth = horizontal ? 114 : 128;
+      const pluginHeight = horizontal ? 32 : 46;
+      const middle = y + pluginHeight / 2;
+      const color = colors[name] ?? "var(--weak)";
       const effect = f?.step.effects.find((e) => e.plugin === name);
       const sending = f?.step.from === name;
       const hot =
         selected !== null
           ? selected === "@" + name
           : activePlugin?.plugin === name;
-      if (sending) {
-        const d = `M${x} ${bottom} V${bottom - 7} Q${x} ${bottom - 46} ${x - 35} ${bottom - 46} H33 Q16 ${bottom - 46} 16 ${bottom - 63} V${top.y + 17} Q16 ${top.y} 33 ${top.y} H${top.x - 84}`;
-        wire(
-          d,
-          { x: top.x - 84, y: top.y },
-          0,
-          true,
-          !!(f?.phase === "Capture" && !current),
-          blue,
-        );
-      }
-      if (effect) {
-        const end = { x: x + 23, y: bottom };
-        const d = `M${top.x + 84} ${top.y} H${width - 33} Q${width - 16} ${top.y} ${width - 16} ${top.y + 17} V${bottom - 79} Q${width - 16} ${bottom - 62} ${width - 33} ${bottom - 62} H${end.x + 27} Q${end.x} ${bottom - 62} ${end.x} ${bottom - 36} V${bottom}`;
-        wire(d, end, 90, true, activePlugin?.plugin === name, teal);
+      if (horizontal) {
+        const input = { x: top.x - halfWidth, y: top.y - 9 };
+        const output = { x: top.x - halfWidth, y: top.y + 9 };
+        const edge = { x: x + pluginWidth / 2, y: middle };
+        if (sending)
+          wire(
+            horizontalWire(edge, input),
+            input,
+            0,
+            true,
+            !!(f?.phase === "Capture" && !current),
+            blue,
+          );
+        if (effect)
+          wire(
+            horizontalWire(output, edge),
+            edge,
+            180,
+            true,
+            activePlugin?.plugin === name,
+            teal,
+          );
+      } else {
+        if (sending) {
+          const d = `M${x} ${bottom} V${bottom - 7} Q${x} ${bottom - 46} ${x - 35} ${bottom - 46} H33 Q16 ${bottom - 46} 16 ${bottom - 63} V${top.y + 17} Q16 ${top.y} 33 ${top.y} H${top.x - 84}`;
+          wire(
+            d,
+            { x: top.x - 84, y: top.y },
+            0,
+            true,
+            !!(f?.phase === "Capture" && !current),
+            blue,
+          );
+        }
+        if (effect) {
+          const end = { x: x + 23, y: bottom };
+          const d = `M${top.x + 84} ${top.y} H${width - 33} Q${width - 16} ${top.y} ${width - 16} ${top.y + 17} V${bottom - 79} Q${width - 16} ${bottom - 62} ${width - 33} ${bottom - 62} H${end.x + 27} Q${end.x} ${bottom - 62} ${end.x} ${bottom - 36} V${bottom}`;
+          wire(d, end, 90, true, activePlugin?.plugin === name, teal);
+        }
       }
       nodes.push(
         g(
@@ -310,19 +406,31 @@ export function graph(
             ...action("node", "@" + name),
           },
           rect({
-            x: x - 64,
-            y: bottom,
-            width: 128,
-            height: 46,
+            x: x - pluginWidth / 2,
+            y,
+            width: pluginWidth,
+            height: pluginHeight,
             rx: 9,
-            stroke: hot ? color : "#d4deed",
+            stroke: hot ? color : "var(--wire-border)",
             "stroke-width": hot ? 2 : 1,
-            fill: "#fff",
+            fill: "var(--wire-surface)",
           }),
-          icon(x - 51, bottom + 13, name, color),
-          label(x - 23, bottom + 28, clip(pluginName(name), 10), 14, ink, 650),
+          icon(x - pluginWidth / 2 + 10, middle - 10, name, color),
+          label(
+            x - pluginWidth / 2 + 37,
+            middle + 5,
+            clip(pluginName(name), 10),
+            14,
+            ink,
+            650,
+          ),
           (hot || sending || effect) &&
-            circle({ cx: x + 51, cy: bottom + 12, r: 3, fill: color }),
+            circle({
+              cx: x + pluginWidth / 2 - 9,
+              cy: y + 9,
+              r: 3,
+              fill: color,
+            }),
         ),
       );
     }

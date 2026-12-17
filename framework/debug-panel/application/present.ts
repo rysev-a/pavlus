@@ -35,6 +35,7 @@ type Row = {
   key: string;
   title: string;
   meta: string;
+  timestamp?: string;
   icon: string;
   full: string;
   active: boolean;
@@ -209,6 +210,7 @@ export function present(s: State) {
         !!isCurrent && (!consolePage || !fx),
         String(st.effects.length),
       );
+      row.timestamp = time(st.time);
       if (matched && (!s.plugin || s.plugin === sender)) rows.push(row);
       if (application && s.appView === "messages") links.push(row);
       if (consolePage || (application && s.appView === "effects"))
@@ -249,6 +251,7 @@ export function present(s: State) {
         i === history.length - 1 ? "Now" : "",
         i >= history.length,
       );
+      if (h) row.timestamp = time(h.time);
       if (storePage) rows.push(row);
       else links.push(row);
     });

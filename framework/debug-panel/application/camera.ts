@@ -10,6 +10,7 @@ export function createCamera(): Plugin {
     ty = 0,
     k = 1,
     auto = true,
+    inset = 0,
     animation = 0;
   let observer: ResizeObserver;
   let drag: { x: number; y: number; side?: string; w: number } | null = null;
@@ -31,11 +32,11 @@ export function createCamera(): Plugin {
       Math.min(
         1.25,
         (canvas.clientWidth - 24) / w,
-        (canvas.clientHeight - 58) / h,
+        (canvas.clientHeight - inset - 12) / h,
       ),
     );
     tx = (canvas.clientWidth - w * k) / 2;
-    ty = 42 + (canvas.clientHeight - 42 - h * k) / 2;
+    ty = inset + (canvas.clientHeight - inset - h * k) / 2;
     paint();
   }
   function zoom(
@@ -57,7 +58,8 @@ export function createCamera(): Plugin {
     const path = layer.querySelector<SVGPathElement>("#motionPath");
     if (!dot) return;
     dot.style.opacity = "0";
-    if (!path || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!ms || !path || matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
     const start = performance.now(),
       length = path.getTotalLength();
     const frame = (now: number) => {
@@ -75,7 +77,15 @@ export function createCamera(): Plugin {
     workspace = document.querySelector(".workspace")!;
     layer = document.querySelector("#diagram")!;
     observer = new ResizeObserver(() => {
-      if (auto) fit();
+      const { clientWidth: w, clientHeight: h } = canvas;
+      if (!w || !h) return;
+      // In a short panel the tools move into the header, leaving the full
+      // canvas for the drawing. A narrow or tall canvas keeps the tree vertical.
+      inset = Number(getComputedStyle(canvas).getPropertyValue("--inset"));
+      const horizontal = inset === 0 && w > h * 1.4;
+      if (horizontal !== ctx.getState().horizontal)
+        ctx.dispatch({ id: "orientation", payload: horizontal });
+      else if (auto) fit();
     });
     observer.observe(canvas);
     canvas.addEventListener(
@@ -121,7 +131,7 @@ export function createCamera(): Plugin {
             innerWidth * 0.42,
             Math.max(165, drag.w + dx * (drag.side === "left" ? 1 : -1)),
           );
-          workspace.style.setProperty("--" + drag.side, width + "px");
+          workspace.style.setProperty("--resize-" + drag.side, width + "px");
         } else {
           auto = false;
           tx += dx;
@@ -198,6 +208,10 @@ export function createCamera(): Plugin {
       switch (e.type) {
         case "listen":
           listen();
+          return;
+        case "reflow":
+          auto = true;
+          move(0);
           return;
         case "move":
           move(Number(e.data));

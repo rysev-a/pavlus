@@ -19,7 +19,7 @@ import { present } from "./present.ts";
 import view from "./panel.pavlus";
 
 export const diagram = (s: State) =>
-  graph(current(s), timeline(s)[s.cursor], s.selected, s.folded);
+  graph(current(s), timeline(s)[s.cursor], s.selected, s.folded, s.horizontal);
 const io = (type: string, data?: unknown) => ({ plugin: "panel", type, data });
 const camera = (type: string, data?: unknown) => ({
   plugin: "camera",
@@ -57,10 +57,11 @@ function commit(prev: State, s: State, more: Effect[] = []) {
     prev.playing !== s.playing ||
     prev.speed !== s.speed ||
     prev.cursor !== s.cursor;
-  if (s.tab === "flow" && (changed || playback)) {
+  const reflow = prev.horizontal !== s.horizontal;
+  if (s.tab === "flow" && (changed || playback || reflow)) {
     effects.push(
       svg.update("#diagram", diagram(s)),
-      camera("move", duration(s)),
+      reflow ? camera("reflow") : camera("move", duration(s)),
     );
   }
   if (playback)
@@ -133,10 +134,12 @@ export function panel(m: Message, s: State): Effect[] {
         : [];
     case "reset":
       return s.mode === "Live" || s.mode === "Disconnected"
-        ? commit(s, initial())
+        ? commit(s, initial(s.horizontal))
         : [];
     case "rescan":
-      return commit(s, { ...initial(), mask: s.mask }, [bridge("hello")]);
+      return commit(s, { ...initial(s.horizontal), mask: s.mask }, [
+        bridge("hello"),
+      ]);
     case "demo":
       return [io("demo")];
     case "open":
@@ -233,6 +236,8 @@ export function panel(m: Message, s: State): Effect[] {
     case "zoomOut":
     case "fit":
       return [camera(m.id)];
+    case "orientation":
+      return set({ horizontal: !!m.payload });
     case "zoomed":
       return s.zoom === Number(value) ? [] : set({ zoom: Number(value) });
     case "fullscreen":
