@@ -14,6 +14,8 @@ export interface Boundary {
   select(state: any): unknown;
   active?(state: any): boolean;
   signal?: AbortSignal;
+  /** Immutable field that controls lifetime. Omit for arbitrary predicates. */
+  branch?: { key: string; collection: boolean };
 }
 
 const owner = Symbol("pavlus.owner");
@@ -26,6 +28,7 @@ interface Evaluation {
   trace?: StepTrace;
   path?: string;
   observe?: ObserveHandler;
+  plugins?: ReadonlyMap<string, { replies?: readonly string[] }>;
 }
 let current: Evaluation | undefined;
 
@@ -63,6 +66,11 @@ export function markHandled(handled: boolean): void {
   if (current) current.handled ||= handled;
 }
 
+/** Resolve against the current app, including late plugins. */
+export function declaredReplies(name: string) {
+  return current?.plugins?.get(name)?.replies;
+}
+
 export function evaluate(
   run: () => Effect[],
   message: Message,
@@ -70,9 +78,10 @@ export function evaluate(
   source?: ReplySource,
   trace?: StepTrace,
   observe?: ObserveHandler,
+  plugins?: Evaluation["plugins"],
 ) {
   const parent = current;
-  const call: Evaluation = { trace, observe };
+  const call: Evaluation = { trace, observe, plugins };
   current = call;
   try {
     const effects = run();
@@ -100,15 +109,38 @@ export function plain(effect: Owned): Effect {
 
 export function createScopes() {
   const root = new AbortController();
+  type Group = { id: string; keys: string[]; names: Set<string> };
   const live = new Map<
     string,
-    { controller: AbortController; path: Boundary[] }
+    { controller: AbortController; path: Boundary[]; group: Group }
   >();
+
+  // Index scopes once at acquisition. A write to a sibling field must
+  // not iterate all the rows in a structurally shared collection.
+  const groups = new Map<string, Group>();
+  function groupFor(path: Boundary[]) {
+    const keys: string[] = [];
+    // Predicates can depend on any field, even outside the selected slice.
+    if (path.every((boundary) => boundary.branch)) {
+      for (const boundary of path) {
+        const { key, collection } = boundary.branch!;
+        keys.push(key);
+        if (collection) break;
+      }
+    }
+    const id = JSON.stringify(keys);
+    let group = groups.get(id);
+    if (!group) groups.set(id, (group = { id, keys, names: new Set() }));
+    return group;
+  }
 
   function release(name: string) {
     const scope = live.get(name);
     if (!scope) return;
     live.delete(name);
+    const { group } = scope;
+    group.names.delete(name);
+    if (!group.names.size) groups.delete(group.id);
     scope.controller.abort();
   }
 
@@ -118,7 +150,9 @@ export function createScopes() {
     if (existing) return { scope: name, signal: existing.controller.signal };
     const controller = new AbortController();
     const { signal } = controller;
-    live.set(name, { controller, path });
+    const group = groupFor(path);
+    group.names.add(name);
+    live.set(name, { controller, path, group });
     for (const boundary of path) {
       if (!boundary.signal) continue;
       if (boundary.signal.aborted) {
@@ -145,8 +179,25 @@ export function createScopes() {
     }
   }
 
-  function reconcile(state: unknown) {
-    for (const [name, { path }] of live) check(name, path, state);
+  function unchanged(keys: string[], previous: any, next: any) {
+    for (const key of keys) {
+      previous = previous?.[key];
+      next = next?.[key];
+      if (Object.is(previous, next)) return true;
+      if (previous == null || next == null) return false;
+    }
+    return false;
+  }
+
+  function reconcile(previous: unknown, state: unknown, created?: string) {
+    for (const { keys, names } of groups.values()) {
+      if (unchanged(keys, previous, state)) {
+        if (created && names.has(created))
+          check(created, live.get(created)!.path, state);
+        continue;
+      }
+      for (const name of names) check(name, live.get(name)!.path, state);
+    }
   }
 
   function releaseScope(prefix: string) {

@@ -1,0 +1,36 @@
+.pv-tasks {
+  width: min(100%, 360px);
+  color: #142b4c;
+  font: 14px system-ui;
+}
+.pv-tasks header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.pv-tasks h3 {
+  margin: 0 0 6px;
+  font-size: 17px;
+  letter-spacing: -0.4px;
+}
+.pv-tasks p {
+  margin: 0;
+  color: #627899;
+  font-size: 13px;
+}
+.pv-tasks .pv-meter {
+  width: 55px;
+  height: 55px;
+}
+.pv-tasks .pv-meter strong {
+  font-size: 12px;
+}
+.pv-tasks .task {
+  padding: 10px 0;
+  border-top: 1px solid #e6ebf4;
+}
+.pv-tasks .complete span {
+  text-decoration: line-through;
+  color: #7184a1;
+}

@@ -45,32 +45,43 @@ export function createApp<S = unknown>(opts: CreateAppOptions<S>): App {
   // (the original order: init plugins, mount, then dispatch `init`)
   const { mount, init, ...rest } = opts;
   const app = createCoreApp<S>(rest);
-  if (mount !== undefined) {
-    const view = viewOf(opts.app as Parameters<typeof viewOf>[0]);
-    if (!view) {
-      throw new Error(
-        "pavlus: `mount` needs an `app` that is a component with a `view`",
+  try {
+    if (mount !== undefined) {
+      const view = viewOf(opts.app as Parameters<typeof viewOf>[0]);
+      if (!view) {
+        throw new Error(
+          "pavlus: `mount` needs an `app` that is a component with a `view`",
+        );
+      }
+      if (!rest.plugins.some((p) => p.name === "dom")) {
+        throw new Error(
+          "pavlus: `mount` needs the dom plugin (new DomPlugin())",
+        );
+      }
+      // A direct view (built by `create`, no `diff`) cannot compute paint
+      // effects, so its component opts into the plugin repainting on state
+      // changes instead.
+      const followState =
+        (
+          opts.app as Parameters<typeof viewOf>[0] & {
+            updateDomOnStateChange?: boolean;
+          }
+        ).updateDomOnStateChange === true;
+      app.perform(
+        DomPlugin.mount(mount, view, {
+          onMounted: "mounted",
+          ...(followState && { followState: true }),
+        }),
       );
     }
-    if (!rest.plugins.some((p) => p.name === "dom")) {
-      throw new Error("pavlus: `mount` needs the dom plugin (new DomPlugin())");
+    if (init) app.dispatch(init);
+    return app;
+  } catch (error) {
+    try {
+      app.dispose();
+    } catch {
+      /* Preserve the mount or init error. */
     }
-    // A direct view (built by `create`, no `diff`) cannot compute paint
-    // effects, so its component opts into the plugin repainting on state
-    // changes instead.
-    const followState =
-      (
-        opts.app as Parameters<typeof viewOf>[0] & {
-          updateDomOnStateChange?: boolean;
-        }
-      ).updateDomOnStateChange === true;
-    app.perform(
-      DomPlugin.mount(mount, view, {
-        onMounted: "mounted",
-        ...(followState && { followState: true }),
-      }),
-    );
+    throw error;
   }
-  if (init) app.dispatch(init);
-  return app;
 }

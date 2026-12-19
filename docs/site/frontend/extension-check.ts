@@ -1,3 +1,4 @@
+import "./trace-map.ts";
 import {
   Component,
   createApp,
@@ -24,13 +25,24 @@ class Example extends Component<State> {
   };
 }
 
-// Only the sample counter opts into inspection, on the user's first click.
+// Opt the counter into inspection when the user increments or opens its dock.
 function connect(output: HTMLOutputElement) {
   const display: Plugin<Effect, State> = {
     name: "counterDisplay",
     handle() {},
     onState(state) {
+      if (output.value === String(state.counter.count)) return;
       output.value = String(state.counter.count);
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document
+          .querySelectorAll(".counter-arrow")
+          .forEach((arrow, index) =>
+            arrow.animate(
+              [{ backgroundPosition: "100% 0" }, { backgroundPosition: "0 0" }],
+              { duration: 420, delay: index * 210 },
+            ),
+          );
+      }
     },
   };
   const root = new Example();
@@ -49,6 +61,53 @@ document.querySelector("#increment")!.addEventListener("click", () => {
   app ??= connect(output);
   app.dispatch({ id: "counter.increment" });
 });
+
+const dock = document.querySelector<HTMLDetailsElement>("#counter-dock")!;
+const frame = document.querySelector<HTMLIFrameElement>("#counter-panel")!;
+if (location.origin === "null") {
+  dock.hidden = true;
+} else {
+  dock.addEventListener("toggle", () => {
+    if (!dock.open || frame.hasAttribute("src")) return;
+    app ??= connect(output);
+    // The embedded panel sends commands to its parent. Forward only
+    // events from the local agent to this same-origin frame.
+    window.addEventListener("message", (e) => {
+      if (
+        e.source === window &&
+        e.origin === location.origin &&
+        e.data?.source === "__pavlus_agent__"
+      )
+        frame.contentWindow?.postMessage(e.data, location.origin);
+    });
+    frame.src = "devtools/panel.html?embed";
+  });
+}
+
+const links = Array.from(
+  document.querySelectorAll<HTMLAnchorElement>("#tools-menu a"),
+);
+const headings = links.map((link) => document.querySelector(link.hash)!);
+let active = -1;
+function markSection() {
+  const index = Math.max(
+    0,
+    headings.findLastIndex(
+      (heading) => heading.getBoundingClientRect().top <= 115,
+    ),
+  );
+  if (active === index) return;
+  links[active]?.removeAttribute("aria-current");
+  links[index].setAttribute("aria-current", "location");
+  const menu = links[index].parentElement!;
+  const bounds = menu.getBoundingClientRect();
+  const link = links[index].getBoundingClientRect();
+  if (link.top < bounds.top || link.bottom > bounds.bottom)
+    menu.scrollTop += link.top - bounds.top - bounds.height / 2;
+  active = index;
+}
+window.addEventListener("scroll", markSection, { passive: true });
+markSection();
 
 // The link also works as a bookmark and falls back to the installation card
 // if the page is opened with scripts disabled.

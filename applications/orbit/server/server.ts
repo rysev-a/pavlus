@@ -1,19 +1,29 @@
 import { readdir, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
-import type { Effect, Message } from "@pavlus/core";
+import type { CreateAppOptions, Effect, Message } from "@pavlus/core";
 import {
   createHttpServerPlugin,
   createServerApp,
+  type ServerPlugin,
   createWsServerPlugin,
   httpEffector as http,
 } from "@pavlus/server";
-import { connect } from "./database.ts";
+import { connect, type Query } from "./database.ts";
 import { iconCSS } from "./icons.ts";
-import { livePlugin } from "./live.ts";
+import { livePlugin, type LiveTrace } from "./live.ts";
 import { audio } from "./music.ts";
 
-export async function start(url: string, port = 0) {
+interface DevelopmentTrace extends LiveTrace {
+  onStep: CreateAppOptions<unknown>["onStep"];
+  plugin(plugin: ServerPlugin): ServerPlugin;
+  query(run: Query): Query;
+}
+
+export async function start(url: string, port = 0, debug?: DevelopmentTrace) {
+  if (debug && process.env.NODE_ENV !== "development")
+    throw Error("Orbit tracing is development only");
+  const dist = debug ? "dist/debug/" : "dist/";
   const assets = new Map<string, Effect>();
   const zipped = new Map<string, Effect>();
   const root = new URL("../", import.meta.url);
@@ -32,11 +42,11 @@ export async function start(url: string, port = 0) {
       }),
     );
   };
-  for (const name of await readdir(new URL("dist/", root)))
+  for (const name of await readdir(new URL(dist, root)))
     if (name.endsWith(".js"))
       add(
         "/" + name,
-        await readFile(new URL("dist/" + name, root)),
+        await readFile(new URL(dist + name, root)),
         "text/javascript",
       );
   add(
@@ -136,9 +146,15 @@ export async function start(url: string, port = 0) {
       return [{ plugin: "live", type: "receive", message: m }];
     return [];
   }
+  const query = debug ? debug.query(database.query) : database.query;
+  const live = livePlugin(query, debug);
   const server = createServerApp({
     app,
-    plugins: [socket, ws, livePlugin(database.query)],
+    onStep: debug?.onStep,
+    plugins: [
+      socket,
+      ...(debug ? [debug.plugin(ws), debug.plugin(live)] : [ws, live]),
+    ],
   });
   const address = await socket.listening();
   return {

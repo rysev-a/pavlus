@@ -4,6 +4,18 @@ Follow one message through an application, see how parents transform child effec
 
 [Try the interactive example](https://alexeirysev.dev/pavlus/docs/devtools/panel.html) · [Download and test the extension](https://alexeirysev.dev/pavlus/docs/devtools.html#install) · [Build and package](PUBLISHING.md)
 
+## Follow an action across the stack
+
+[Orbit’s two-user example](../../applications/orbit/README.md#trace-two-users-in-pavlus-devtools) serves the same Causality panel as the extension. Open the private link in the terminal. **Jump to action** finds a handler among page loads and background work. Select a query to inspect the SQL operation and parameter count. Select its PostgreSQL reply to inspect elapsed time and affected rows. **Causes** includes every contributing read when a render joins parallel queries.
+
+The [development entry](../../applications/orbit/debug/start.ts) connects three pieces.
+
+- [The server observer](fullstack/server.ts) attaches to `createServerApp` through `onStep`. Wrap the Live and WebSocket plugins with `trace.plugin`. Instrument local database adapters with `trace.query` when they invoke the PostgreSQL plugin directly. Ordinary effects returned through the core already have an origin.
+- [The browser observer](fullstack/browser.ts) is passed to `startLive` only in the [debug entry](../../applications/orbit/debug/runtime.ts). Each WebSocket connection has separate identifiers in both directions. A shared refresh records its contributing writes. Tab numbers identify connections and can change on reconnect.
+- [The panel host](fullstack/panel.ts) listens on a separate loopback port. Its private URL grants read access to the most recent 1,500 steps and new events. The inspected Orbit pages receive only their own application frames and local correlation numbers. The panel also relays the recording to the Pavlus extension when you inspect the private page.
+
+The collector and panel require `NODE_ENV=development`. Keep message and effect names free of sensitive data. This recording retains structural metadata, optional approved table names, timings and counts. Form values, raw SQL, parameter values, cookies, HTML and result rows stay out of the recording. The transport adapter targets Pavlus Live JSON frames and reserves `__pv` and `__pavlus` for development.
+
 ## Debug in a bottom dock
 
 In Chrome or Firefox, dock developer tools at the bottom of the browser and select **Pavlus**. At 600 pixels of panel height or less, the panel uses single-line message rows and a compact toolbar. Wide canvases place plugins on the left and expand components to the right. Messages enter the tree and effects return toward the plugins. A tall canvas shows the same trace from top to bottom.
@@ -28,6 +40,22 @@ Select an input, message or effect in **Causality** and choose **Isolate flow**.
 At a fork, the panel follows the longest recorded reply path. Recording order breaks ties. Click any faded card to highlight its flow, or select the fork and use **Continue with** in the inspector to choose another branch. A listener registration can explain an earlier click. Following a later independent click requires choosing that input explicitly.
 
 Live recording continues in the background. New replies extend the line while parallel activity stays dimmed. Press **Esc** or click the **×** beside the isolated call to restore the previous view and search. If the selected call leaves the recording buffer, the panel resumes following new calls.
+
+### Generate a regression test
+
+In an isolated flow, choose **Generate test**. Check the suggested module path
+relative to the destination test file, the export name and whether the export
+is a class or a function or instance. Choose **Download test** and save the
+file in a Vitest project that can import the handler and its templates.
+
+The test calls the handler at the isolation anchor with the local message and
+state. It compares all the effects from that invocation before parent
+transformations. It does not execute plugins or replay the other messages.
+Function-valued effects are checked with `expect.any(Function)`. Test the
+recipe's behavior separately. The generator needs a complete, unambiguous
+invocation and serializable inputs. It rejects truncated snapshots and
+direct plugin calls. Redaction uses the trace export field list. Review data,
+URLs, imports and any masked values before running or sharing the test.
 
 ### Instrument a plugin
 
@@ -94,6 +122,14 @@ Run `npm run debug:example`, choose **Edit product**, then select `loaded` in **
 The agent uses temporary proxies for plain objects and arrays. It restores ordinary state references returned inside plain effect data before plugins receive them. Code that compares a proxy with an external object by identity, clones a proxy inside a handler or captures a proxy in a callback can behave differently. Pass `trackState: false` to `createPavlusDebug` to disable these observations while retaining the message graph.
 
 The inspector previews up to 100 fields per handler or effect, 24 levels and 180 characters per string. It skips unchanged references, limits work on large or cyclic structures and flags partial results. Treat frozen nested values, class instances, symbol properties and aliases as opaque or partial. Review exports before sharing. The export mask also covers the paths of reads and both values in changes.
+
+### Find the write behind a value
+
+Click an underlined field in **State reads** to highlight the flow that supplied its value. The link uses the last recorded change **before** the selected handler ran. A handler that increments a counter therefore points back to the previous increment. In **State changes**, clicking the field selects the effect that made that particular change. You can also follow linked values in **Store**, **Time travel** and the state snapshots.
+
+**Write history** shows the store path, message and change. **Previous write** and **Next write** step through recorded changes to that path, including multiple effects from the same message. These buttons leave the application state alone. Press **Esc** to exit isolation.
+
+The panel builds the history from development observations in the recording. It follows actual child slices, including keyed rows, and uses the latest edit inside an object for a read of that object. Derived state with no known store path, an incomplete diff or a DevTools undo may leave a field without a verified writer. A missing link can also mean the value was present at startup or its last write has left the recording.
 
 ## Explore the panel
 

@@ -1,0 +1,58 @@
+{
+  "size": 1000,
+  "warmups": 10,
+  "runs": 40,
+  "browser": "Chromium 159.0.8154.6",
+  "cpu": "Apple M4",
+  "platform": "darwin arm64",
+  "frameworks": [
+    {
+      "name": "Angular",
+      "version": "22.3.4",
+      "insert": 0.507,
+      "edit": 0.04,
+      "move": 0.045,
+      "clear": 0.135
+    },
+    {
+      "name": "Pavlus",
+      "version": "3.1.0",
+      "insert": 1.06,
+      "edit": 0.045,
+      "move": 0.1,
+      "clear": 1.12
+    },
+    {
+      "name": "React",
+      "version": "19.3.1",
+      "insert": 1.025,
+      "edit": 0.085,
+      "move": 0.978,
+      "clear": 0.305
+    },
+    {
+      "name": "Solid",
+      "version": "1.9.21",
+      "insert": 1.667,
+      "edit": 0.785,
+      "move": 1.03,
+      "clear": 0.222
+    },
+    {
+      "name": "Svelte",
+      "version": "5.61.1",
+      "insert": 0.668,
+      "edit": 0.07,
+      "move": 0.095,
+      "clear": 0.133
+    },
+    {
+      "name": "Vue",
+      "version": "3.5.48",
+      "insert": 0.23,
+      "edit": 0.07,
+      "move": 0.115,
+      "clear": 0.093
+    }
+  ]
+}

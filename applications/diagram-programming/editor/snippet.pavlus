@@ -1,0 +1,3 @@
+// Inline tokens include the original line breaks for copying.
+for token in tokens key token.i
+  span(class="k-tok k-tok-{token.c}") {token.t}

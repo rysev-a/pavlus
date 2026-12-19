@@ -2,9 +2,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { bundle } from "./bundle.ts";
 
-import { hlPavlus, hlTs } from "./highlight.ts";
+import { highlighted } from "./highlight.ts";
 import { chrome } from "./page.ts";
-import { esc } from "./svg.ts";
 
 const repo = "https://github.com/rysev-a/pavlus";
 const directory = "docs/site/examples/reading-list";
@@ -13,7 +12,7 @@ const read = (file: string) =>
   readFileSync(join(example, file), "utf8").trimEnd();
 const setup = `git clone ${repo}.git
 cd pavlus
-npm install
+npm ci
 cd ${directory}
 npx vite`;
 
@@ -23,7 +22,7 @@ function intro() {
     <div class="learn-head">
       <div><div class="eyebrow">Frontend · Introduction</div>
       <h1>How Pavlus works</h1>
-      <p>Pavlus is a TypeScript framework. A handler is a function that takes a message and the current state. It returns instructions called effects. Plugins carry them out.</p>
+      <p>In the Pavlus TypeScript client, a handler is a function that takes a message and the current state. It returns instructions called effects. Plugins carry them out.</p>
       <code class="signature">app(<b>message</b>, <b>state</b>) → <b>effects[]</b></code></div>
       <a class="cta primary" href="guide.html">Build a reading list →</a>
     </div>
@@ -70,7 +69,7 @@ const lessons: Lesson[] = [
       ["main.ts", /openBook\(target/],
       ["start.ts", /app: book|createStorePlugin\(garden/],
     ],
-    extra: `<p>Already in the repository? Start with <code>npm install</code> at its root. Open the URL Vite prints. The <b>One book</b>, <b>Shelf</b> and <b>HTTP</b> links match the examples in this guide.</p>
+    extra: `<p>Already in the repository? Start with <code>npm ci</code> at its root. Open the URL Vite prints. The <b>One book</b>, <b>Shelf</b> and <b>HTTP</b> links match the examples in this guide.</p>
     <h3>How the app starts</h3><p><code>main.ts</code> finds the empty <code>#app</code> element and passes it to <code>openBook</code> in <code>start.ts</code>. There, <code>createApp</code> connects the book’s view and handler to two plugins. The store holds the initial book. The DOM plugin draws it inside <code>#app</code>. The optional <code>onStep</code> observer powers the trace in this guide.</p>`,
   },
   {
@@ -144,7 +143,7 @@ const lessons: Lesson[] = [
       ["shelf.ts", /namespace</],
     ],
     extra: `<p>Run <code>npx vitest run</code> from the reading-list directory. Add a test for a book with <code>read: true</code>. Its next effect should set <code>read</code> to <code>false</code>.</p>
-      <h3>Where to go next</h3><div class="next-links"><a href="compiler/details/index.html">Compiler diagrams →</a><a href="frontend.html">How rows update →</a><a href="composition/index.html">Capture and bubbling →</a><a href="modules.html">Browser to PostgreSQL →</a></div>`,
+      <h3>Where to go next</h3><div class="next-links"><a href="compiler/details/index.html">Compiler diagrams →</a><a href="compiler/lists/index.html">How rows update →</a><a href="composition/index.html">Capture and bubbling →</a><a href="modules.html">Browser to PostgreSQL →</a></div>`,
   },
 ];
 
@@ -153,13 +152,8 @@ function source([name, focus]: Lesson["files"][number]) {
     name === "Terminal"
       ? setup
       : read(name === "books.json" ? "public/books.json" : name);
-  const syntax = name.endsWith(".pavlus")
-    ? hlPavlus
-    : name === "index.html" || name === "Terminal"
-      ? esc
-      : hlTs;
   const lines = text.split("\n");
-  const code = syntax(text)
+  const code = highlighted(name, text)
     .split("\n")
     .map(
       (line, i) =>
@@ -181,11 +175,14 @@ function guide() {
     <div class="learn-head">
       <div><div class="eyebrow">Frontend · Hands-on guide</div><h1>Build a reading list</h1>
       <p>Start with one book. Add a shelf, fetch more books and test the behavior.</p></div>
-      <div class="next-links"><a class="back" href="intro.html">← How Pavlus works</a><a class="back" href="routing.html">Practice routing →</a></div>
+      <div class="next-links"><a class="back" href="guides.html">← Quick start</a><a class="back" href="composition/index.html">Composition →</a></div>
     </div>
     <div class="course">
       <select aria-label="Choose a lesson" id="chapter-select">${lessons.map(({ id, label }, i) => `<option value="${id}">${i + 1} / ${lessons.length} · ${label}</option>`).join("")}</select>
-      <nav class="lessons" aria-label="Guide chapters">${lessons.map(({ id, label }, i) => `<a href="#${id}"><span>0${i + 1}</span>${label}</a>`).join("")}</nav>
+      <nav class="lessons doc-tree" aria-label="Guide chapters">
+        <div class="group">Reading list</div>
+        ${lessons.map(({ id, label }) => `<a class="item" href="#${id}">${label}</a>`).join("")}
+      </nav>
       <div class="chapter">
         <div class="lesson-body">${lessons
           .map(
@@ -204,7 +201,7 @@ function guide() {
           <div class="canvas"><div id="app"></div><label id="failure" hidden><input type="checkbox" id="fail"> Fail next request</label></div>
           <details id="history"></details>
         </aside>
-        <div class="pager"><a id="prev" href="intro.html">← Intro</a><a class="cta primary" id="next" href="#template">Next →</a></div>
+        <div class="pager"><a id="prev" href="guides.html">← Quick start</a><a class="cta primary" id="next" href="#template">Next →</a></div>
       </div>
     </div>
   </main>`;
@@ -224,7 +221,7 @@ function routing() {
       <div><div class="eyebrow">Frontend · Routing</div>
       <h1>Practice URL routing</h1>
       <p>The guide owns the first part of the URL. Edit the rest to choose a book, open its notes and change what you see.</p></div>
-      <a class="back" href="guide.html#children">← Compose a shelf</a>
+      <a class="back" href="composition/index.html">← Composition</a>
     </div>
     <section class="lab practice">
       <div class="task">
@@ -264,6 +261,7 @@ function routing() {
       </section>
       <div id="route-source">${editor(files)}</div>
     </div>
+    <div class="cta-row"><a class="cta primary" href="backend.html">Build a book API →</a></div>
   </main>`;
 }
 

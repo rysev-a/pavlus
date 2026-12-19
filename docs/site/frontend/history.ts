@@ -1,9 +1,10 @@
 import { type Effect, type Message, viewOf } from "@pavlus/client";
 import { storeEffector as store } from "@pavlus/client/plugins/store";
 import { mountComponent } from "../shared/mount.ts";
+import { listing } from "../scripts/highlight.ts";
 import template from "./history.pavlus";
 
-type Entry = { id: number; label: string; json: string };
+type Entry = { id: number; label: string; tokens: ReturnType<typeof listing> };
 type State = { entries: Entry[] };
 export function messageHistory(root: Element) {
   const view = viewOf(template, {
@@ -24,7 +25,7 @@ export function messageHistory(root: Element) {
       const entry = {
         id: (entries[0]?.id ?? 0) + 1,
         label: message.id + " → " + (actions || "[]"),
-        json: JSON.stringify(msg.payload, null, 2),
+        tokens: listing("JSON", JSON.stringify(msg.payload, null, 2)),
       };
       return [store.set("entries", [entry, ...entries.slice(0, 23)])];
     },

@@ -1,5 +1,0 @@
-footer.ui-shell-footer
-  p.k-footer
-    a(href="https://github.com/rysev-a/pavlus/tree/main/framework/ui-kit" target="_blank" rel="noreferrer") Pavlus UI kit
-    if current
-      a(href=sourceUrl target="_blank" rel="noreferrer") Source of this page

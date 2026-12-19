@@ -26,32 +26,14 @@ p { margin: 8px 0 14px; }
 .hero .lead { font-size: 18px; color: var(--muted); max-width: 860px; }
 #why .flow { white-space: pre; background: var(--code-bg); color: var(--code-text); font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; line-height: 1.5; padding: 18px 22px; border-radius: 12px; margin: 22px 0 0; overflow-x: auto; }
 .layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 36px; align-items: start; }
-aside.menu { position: sticky; top: 64px; max-height: calc(100vh - 76px); overflow: auto; font-size: 13.5px; padding: 4px 0 30px; }
-.menu .group { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); margin: 18px 0 4px; }
-.menu .group:first-child { margin-top: 0; }
-.menu .topics .group { color: var(--accent); }
-.menu .group a { color: var(--accent); }
-.menu a.item { display: block; padding: 3px 0 3px 14px; margin-left: 2px; border-left: 2px solid var(--border); color: var(--ink); }
-.menu a.item:hover { color: var(--accent); border-left-color: var(--accent); text-decoration: none; }
 @media (max-width: 1080px) {
-  .layout { grid-template-columns: minmax(0,1fr); gap: 0; }
-  aside.menu { position: sticky; top: 52px; z-index: 9; display: flex; align-items: baseline; gap: 4px 16px; max-height: none; white-space: nowrap; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); padding: 10px 16px; margin: 0 0 10px; box-shadow: 0 6px 18px rgba(31,36,48,0.06); }
-  .menu .group, .menu a.item { white-space: nowrap; }
-  .menu .topics { display: flex; gap: 16px; }
-  .menu .topics .group { display: none; }
-  .menu .group { margin: 0 2px 0 0; }
-  .menu a.item { display: inline-block; padding: 0; margin: 0; border-left: 0; }
-  section[id], h3[id] { scroll-margin-top: 116px; }
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
-section[id], h3[id] { scroll-margin-top: 64px; }
 .content { min-width:0; overflow-wrap:anywhere; }
 @media (max-width:710px) {
   .wrap { padding:0 14px; }
-  aside.menu { top:0; }
-  .menu .topics { gap: 12px; font-size: 13px; }
   h1 { font-size:32px; }
   h2 { font-size:23px; }
-  .article { overflow-wrap:anywhere; }
   table.t { display:block; overflow-x:auto; }
 }
 .part { margin: 56px 0 0; padding: 34px 0 6px; border-top: 2px solid var(--border); }
@@ -70,18 +52,6 @@ figcaption { font-size: 12.5px; color: var(--muted); padding: 8px 4px 0; }
 .codecard pre { margin: 0; padding: 13px 14px; background: var(--code-bg); color: var(--code-text); font: 12px/1.55 ui-monospace, Menlo, Consolas, monospace; overflow: auto; max-height: 420px; }
 .codecard pre.scroll { max-height: 560px; }
 .codecard .tiny { font-size: 11.5px; color: var(--muted); margin: 8px 12px; }
-.tk-kw { color: #c792ea; }
-.tk-str { color: #9ece6a; }
-.tk-num { color: #f78c6c; }
-.tk-com { color: #64748b; font-style: italic; }
-.tk-fn { color: #82aaff; }
-.tk-type { color: #e5c07b; }
-.tk-tag { color: #82aaff; font-weight: 600; }
-.tk-attr { color: #e5c07b; }
-.tk-evt { color: #c792ea; }
-.tk-expr { color: #f07178; }
-.tk-key { color: #82aaff; }
-.tk-punc { color: #8b9bb4; }
 pre code.hl { display: block; }
 pre code.hl .line { display: block; min-height: 1.55em; counter-increment: ln; }
 pre code.hl .line::before { content: counter(ln); display: inline-block; width: 3ch; margin-right: 14px; text-align: right; color: #52607a; user-select: none; }
@@ -203,95 +173,47 @@ rect[data-node="server"].on { stroke: #16a34a; }
     scroll-margin-top: 116px;
   }
 }
-.article {
-  max-width: 920px;
-  margin: 32px auto 70px;
-}
-.article h2 {
-  margin-top: 42px;
-}
-.article p,
-.article li {
-  font-size: 16px;
-}
-.article :not(pre) > code {
-  background: #eaf0fb;
-  padding: 1px 4px;
-  overflow-wrap: anywhere;
-  border-radius: 4px;
-}
-.article table {
-  border-collapse: collapse;
-  display: block;
-  overflow: auto;
-  background: white;
-}
-.article th,
-.article td {
-  text-align: left;
-  vertical-align: top;
-  border: 1px solid #dbe3f1;
-  padding: 9px 13px;
-  min-width: 116px;
-}
-.article th {
-  background: #edf3ff;
-}
-.article pre {
-  white-space: pre;
-  overflow: auto;
-  background: #101d31;
-  color: #f0f5ff;
-  padding: 18px;
-  border-radius: 10px;
-}
-.article .cta-row {
-  margin: 18px 0;
-}
 
 footer.site nav {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 20px;
 }
-header.site {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background: #fff;
-}
 header.site,
 nav.section-links {
   color: #152747;
   border-bottom: 1px solid #d6e0ee;
+  background: #fff;
   font:
-    500 14px / 1.35 -apple-system,
+    500 14px/1.35 -apple-system,
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
+}
+header.site {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  flex: none;
+  min-width: 0;
 }
 header.site .site-row,
 header.site nav,
 nav.section-links {
   display: flex;
   align-items: center;
-  min-height: 0;
   gap: 4px;
+  min-width: 0;
 }
 header.site .site-row {
   max-width: 1280px;
+  min-height: 58px;
   margin: auto;
-  padding: 9px clamp(12px, 2.4vw, 28px);
-  gap: clamp(10px, 2.4vw, 32px);
-}
-header.site nav,
-nav.section-links {
-  flex-wrap: wrap;
+  padding: 8px clamp(12px, 2.4vw, 28px);
+  gap: clamp(10px, 2vw, 28px);
 }
 header.site nav {
   flex: 1;
-  justify-content: flex-start;
-  font-size: inherit;
 }
 header.site a,
 nav.section-links :is(a, button) {
@@ -304,9 +226,11 @@ nav.section-links :is(a, button) {
   padding: 7px 10px;
 }
 header.site a:hover,
+header.site button:hover,
 nav.section-links :is(a, button):hover {
   color: #153fb0;
   background: #f2f6ff;
+  text-decoration: none;
 }
 header.site nav a.on,
 nav.section-links :is(a.on, button[aria-pressed="true"]) {
@@ -323,15 +247,47 @@ header.site a.brand {
   font-weight: 800;
   padding: 0;
 }
-nav.section-links {
+header.site #site-links a:last-child {
+  margin-left: auto;
+}
+header.site .section-row {
   background: #f6f9ff;
   border-top: 1px solid #e2e8f4;
+}
+header.site button.lab-toggle {
   justify-content: center;
+  min-height: 0;
+  align-self: stretch;
+  margin-left: -5px;
+  padding-inline: 5px;
+  color: #405577;
+}
+header.site button.lab-toggle:hover {
+  background: #e1ebff;
+}
+header.site #compiler-labs {
+  display: none;
+  width: 184px;
+  max-height: calc(100dvh - 112px);
+  overflow: auto;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 6px;
+  background: white;
+  border: 1px solid #d6e0ee;
+  border-radius: 12px;
+  box-shadow: 0 8px 26px #142b5220;
+}
+header.site #compiler-labs:popover-open {
+  display: grid;
+}
+nav.section-links {
+  background: #f6f9ff;
+  justify-content: safe center;
   padding: 5px;
   font-size: 13px;
-}
-header.site nav.section-links {
-  border-bottom: 0;
+  flex-wrap: wrap;
 }
 nav.section-links button {
   display: inline-flex;
@@ -343,6 +299,36 @@ nav.section-links button {
 nav.section-links :is(a, button) {
   padding: 4px 10px;
 }
+header.site nav.section-links {
+  max-width: 1280px;
+  margin: auto;
+  padding: 6px clamp(12px, 2.4vw, 28px);
+  justify-content: flex-start;
+  border: none;
+  font-size: inherit;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  scrollbar-width: none;
+}
+header.site nav.section-links.more-left {
+  --start: transparent;
+}
+header.site nav.section-links.more-right {
+  --end: transparent;
+}
+header.site nav.section-links:is(.more-left, .more-right) {
+  mask-image: linear-gradient(
+    to right,
+    var(--start, black),
+    black 18px,
+    black calc(100% - 18px),
+    var(--end, black)
+  );
+}
+header.site .section-links a:focus-visible,
+header.site .lab-toggle:focus-visible {
+  outline-offset: -2px;
+}
 body.fullstage {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
@@ -353,10 +339,24 @@ body.fullstage {
   min-width: 0;
   min-height: 0;
 }
+@media (max-width: 990px) {
+  header.site nav.section-links {
+    font-size: 13px;
+    gap: 1px;
+  }
+}
 @media (max-width: 840px) {
+  header.site nav.section-links {
+    padding: 5px 12px;
+    gap: 0;
+  }
+  header.site .section-links a {
+    padding-inline: 5px;
+  }
   header.site .site-row {
     gap: 10px;
-    padding: 8px 12px;
+    padding: 7px 12px;
+    min-height: 50px;
   }
   header.site nav,
   nav.section-links {
@@ -364,100 +364,88 @@ body.fullstage {
     gap: 2px;
   }
   header.site .site-row nav a {
-    padding: 6px;
+    padding: 7px;
   }
 }
-@media (max-width: 710px) {
-  header.site {
-    position: relative;
+@media (min-width: 620px) and (max-width: 780px) {
+  header.site nav.section-links {
+    font-size: 12px;
   }
+}
+@media (max-width: 619px) {
   header.site .site-row {
-    display: block;
+    padding: 6px 9px;
+    gap: 7px;
   }
-  header.site a.brand {
-    display: flex;
-    width: fit-content;
-    margin: 0 auto 5px;
+  header.site nav.section-links {
+    padding-inline: 9px;
   }
-  header.site nav {
-    justify-content: center;
-    line-height: 1.15;
+  header.site #site-links {
+    justify-content: space-between;
+    font-size: 12px;
+    gap: 0;
+  }
+  header.site #site-links a {
+    padding-inline: 4px;
+    margin-left: 0;
   }
   nav.section-links :is(a, button) {
     padding: 5px;
     font-size: 12px;
   }
-  .fullstage header.site .site-row {
-    display: flex;
+  header.site .section-links a {
+    font-size: 13px;
   }
-  .fullstage header.site a.brand {
+}
+header.site .section-group {
+  flex: none;
+  border-left: 1px solid #cbd7ec;
+  margin-left: 6px;
+  padding: 3px 4px 3px 14px;
+  color: #576e93;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+header.site .section-links .lab-toggle {
+  margin-right: 6px;
+}
+header.site .lab-toggle + a {
+  position: relative;
+  margin-left: 6px;
+}
+header.site .lab-toggle + a::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  inset-block: 4px;
+  border-left: 1px solid #cbd7ec;
+}
+@media (max-width: 430px) {
+  header.site a.brand {
     font-size: 0;
     gap: 0;
-    margin: 0;
-  }
-  .fullstage header.site nav {
-    flex-wrap: nowrap;
-    overflow: auto;
-    justify-content: flex-start;
-    scrollbar-width: thin;
-  }
-  .fullstage header.site,
-  .fullstage .site-row,
-  .fullstage nav {
-    min-width: 0;
   }
 }
-@media (max-height: 520px) {
-  .fullstage header.site {
-    display: flex;
-    align-items: center;
+@media (max-width: 355px) {
+  header.site #site-links {
+    font-size: 11px;
   }
-  .fullstage header.site .site-row {
-    padding: 4px 8px;
-    margin: 0;
-  }
-  .fullstage header.site .site-row nav {
-    display: none;
-  }
-  .fullstage header.site .section-links {
-    flex-wrap: nowrap;
-    overflow: auto;
-    justify-content: flex-start;
+  header.site #site-links a {
+    padding-inline: 3px;
   }
 }
-
-header.site .site-row {
-  min-height: 58px;
-}
-header.site .site-row nav a:last-child {
-  margin-left: auto;
-}
-header.site .site-row nav a.on {
-  color: #1e4dc6;
-  background: #edf3ff;
-}
-header.site nav.section-links {
-  justify-content: safe center;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  padding: 6px 12px;
-  scrollbar-width: thin;
-}
-header.site .section-links a.on {
-  background: #dfebff;
-}
-@media (max-width: 710px) {
-  header.site .site-row nav a:last-child {
-    margin-left: 0;
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
   }
-  header.site .site-row nav {
-    gap: 1px;
+  header.site {
+    view-transition-name: pavlus-header;
   }
-  header.site .site-row nav a {
-    padding: 6px 5px;
-  }
-  header.site .site-row {
-    min-height: 0;
+  ::view-transition-group(root),
+  ::view-transition-group(pavlus-header) {
+    animation-duration: 120ms;
   }
 }
 .dark header.site,
@@ -755,12 +743,17 @@ h2,
   padding: 0;
   margin: 0 0 10px;
 }
-aside.menu {
-  top: 110px;
-  max-height: calc(100vh - 112px);
-}
 html {
-  scroll-padding-top: 108px;
+  --docs-offset: 116px;
+  scroll-padding-top: var(--docs-offset);
+}
+html:not(:has(.section-row)) {
+  --docs-offset: 74px;
+}
+@media (max-width: 840px) {
+  html:has(.section-row) {
+    --docs-offset: 100px;
+  }
 }
 @media (max-width: 940px) {
   .hero {
@@ -791,12 +784,6 @@ html {
   }
   .benefits p {
     font-size: 14px;
-  }
-}
-@media (max-width: 820px) {
-  aside.menu {
-    max-height: none;
-    top: auto;
   }
 }
 @media (max-width: 710px) {
@@ -837,9 +824,6 @@ html {
   .portal {
     padding-top: 30px;
   }
-  html {
-    scroll-padding-top: 12px;
-  }
   .directory article {
     gap: 14px;
   }
@@ -847,7 +831,6 @@ html {
 
 .migration {
   margin: 40px 0;
-  scroll-margin-top: 120px;
 }
 .migration .part-badge {
   margin-bottom: 8px;
@@ -855,17 +838,6 @@ html {
 .migration h2 {
   margin-top: 0;
 }
-header.site ~ .wrap .layout aside.menu {
-  top: 116px;
-  max-height: calc(100vh - 136px);
-}
-@media (max-width: 900px) {
-  header.site ~ .wrap .layout aside.menu {
-    position: static;
-    max-height: none;
-  }
-}
-
 .portal button.cta {
   cursor: pointer;
   font-family: inherit;
@@ -879,12 +851,300 @@ header.site ~ .wrap .layout aside.menu {
     monospace;
 }
 
+/* Shared reference and guide outlines. */
+.menu.doc-tree,
+.lessons.doc-tree {
+  position: sticky;
+  top: var(--docs-offset);
+  max-height: calc(100dvh - var(--docs-offset) - 16px);
+  margin-top: 40px;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding-bottom: 20px;
+}
+.doc-tree .group {
+  color: #506786;
+  font-size: 11px;
+  font-weight: 720;
+  line-height: 1.6;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 20px 0 5px;
+}
+.doc-tree .group:first-child {
+  margin-top: 0;
+}
+.doc-tree a.item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 8px 5px 14px;
+  margin-left: 2px;
+  border-left: 2px solid #dce5f2;
+  color: #263d60;
+  font-size: 14px;
+  line-height: 1.45;
+  letter-spacing: normal;
+  text-decoration: none;
+}
+.doc-tree a.item:hover {
+  background: #f5f8ff;
+  color: #1649cd;
+  border-color: #9ab8fe;
+}
+.doc-tree
+  a.item:is(
+    [aria-current="page"],
+    [aria-current="step"],
+    [aria-current="location"]
+  ) {
+  border-color: #2958dd;
+  color: #194dc5;
+  background: #edf3ff;
+  font-weight: 650;
+}
+@media (max-width: 1080px) {
+  .menu.doc-tree {
+    display: flex;
+    position: static;
+    align-items: center;
+    max-height: none;
+    white-space: nowrap;
+    margin: 14px 0 0;
+    padding: 0 0 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .menu.doc-tree .group {
+    margin: 0 12px;
+  }
+  .menu.doc-tree a.item {
+    padding: 6px 9px;
+    border-left: 0;
+    border-radius: 6px;
+  }
+}
+
+/* The landing directory follows the same order as the primary navigation. */
+.site-map {
+  margin: 0 0 56px;
+}
+.site-map-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #f6f9ff, #fff 140px);
+}
+.site-map-grid section {
+  padding: clamp(16px, 2vw, 30px);
+}
+.site-map-grid section + section {
+  border-inline-start: 1px solid var(--border);
+}
+.site-map h3 {
+  font-size: 19px;
+  line-height: 1.4;
+  letter-spacing: -0.025em;
+  margin: 0 0 10px;
+}
+.site-map a {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 500;
+  color: #405777;
+  margin-inline: -9px;
+  padding: 8px 9px;
+  border-radius: 7px;
+}
+.site-map svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: #8297b6;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.site-map a:is(:hover, :focus-visible) {
+  color: #174acc;
+  background: #e8f0ff;
+  text-decoration: none;
+}
+.site-map a:is(:hover, :focus-visible) svg {
+  stroke: currentColor;
+}
+@media (max-width: 920px) {
+  .site-map-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .site-map-grid section:nth-child(odd) {
+    border-inline-start: 0;
+  }
+  .site-map-grid section:nth-child(n + 3) {
+    border-top: 1px solid var(--border);
+  }
+}
+@media (max-width: 520px) {
+  .site-map-grid {
+    grid-template-columns: 1fr;
+  }
+  .site-map-grid section + section {
+    border-inline-start: 0;
+    border-top: 1px solid var(--border);
+  }
+}
+
+.wrap h1:not(.hero h1),
+.learn h1,
+.orbit-reader h1,
+.rust-intro h1 {
+  font-size: clamp(30px, 3.5vw, 40px);
+  line-height: 1.15;
+  color: var(--ink);
+  letter-spacing: -0.036em;
+}
+
+/* One palette for source, live snippets and the component library. */
+:root {
+  --code-bg: var(--syntax-bg);
+  --code-text: var(--syntax-ink);
+  --syntax-bg: #102139;
+  --syntax-ink: #e3edff;
+  --syntax-keyword: #dbb5ff;
+  --syntax-string: #8be8c0;
+  --syntax-number: #ffc286;
+  --syntax-name: #8eccff;
+  --syntax-type: #ffd597;
+  --syntax-expression: #a7dcff;
+  --syntax-muted: #9fb3d0;
+  --syntax-font: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.render-result,
+.fileCard:not(.active) {
+  --syntax-keyword: #71409d;
+  --syntax-string: #006a57;
+  --syntax-number: #97460a;
+  --syntax-name: #164eb3;
+  --syntax-type: #87450b;
+  --syntax-expression: #254ea1;
+  --syntax-muted: #526886;
+}
+.tk-kw,
+.tk-evt,
+.k-tok-keyword,
+.k-tok-event {
+  color: var(--syntax-keyword);
+}
+.tk-str,
+.k-tok-string {
+  color: var(--syntax-string);
+}
+.tk-num,
+.k-tok-number {
+  color: var(--syntax-number);
+}
+.tk-com,
+.k-tok-comment {
+  color: var(--syntax-muted);
+  font-style: italic;
+}
+.tk-tag,
+.tk-key,
+.tk-fn,
+.k-tok-tag,
+.k-tok-prop {
+  color: var(--syntax-name);
+}
+.tk-type,
+.tk-attr,
+.k-tok-type,
+.k-tok-attr {
+  color: var(--syntax-type);
+}
+.tk-expr,
+.k-tok-expr {
+  color: var(--syntax-expression);
+}
+.tk-punc {
+  color: var(--syntax-muted);
+}
+pre code.hl .line::before {
+  color: var(--syntax-muted);
+  opacity: 1;
+}
+.codecard pre,
+.portal .codecard pre,
+.workshop #offline pre {
+  font: 13px/1.6 var(--syntax-font);
+  color: var(--syntax-ink);
+  background: var(--syntax-bg);
+  tab-size: 2;
+}
+.portal .codecard pre {
+  border-radius: 0;
+}
+.workshop #offline pre {
+  padding: 14px;
+  white-space: pre-wrap;
+  border-radius: 10px;
+}
+
+/* The editors keep a dark source panel across workspace themes. */
+.k-template .fs-code,
+.k-template .vb-code {
+  color: var(--syntax-ink);
+  background: var(--syntax-bg);
+}
+
 </style>
 </head>
 <body>
-<header class="site"><div class="site-row"><a aria-label="Pavlus home" class="brand" href="index.html"><svg width="23" height="24" viewBox="0 0 24 24" fill="#2958dd" aria-hidden="true"><path d="M0 5 12 0l12 5-12 5zM0 8l12 5 12-5v4l-12 5-12-5zM0 15l12 5 12-5v4l-12 5-12-5z"></path></svg>Pavlus</a><nav aria-label="Pavlus"><a href="docs.html" aria-current="page" class="on">Docs</a><a href="../ui-kit">UI kit</a><a href="devtools.html">DevTools</a><a href="https://github.com/rysev-a/pavlus">GitHub ↗</a></nav></div><nav aria-label="Documentation sections" class="section-links"><a href="docs.html">Overview</a><a href="intro.html">Intro</a><a href="guide.html">Reading list</a><a href="routing.html">Routing</a><a href="frontend.html">Keyed rows</a><a href="composition/index.html">Composition</a><a href="compiler/index.html">Compiler</a><a href="server.html">Node.js</a><a href="rust.html">Rust + Wasm</a><a href="modules.html">Data flow</a></nav></header>
-<main class="wrap"><section class="page-head"><span class="part-badge">About</span><h1>How Pavlus fits together</h1><p class="lead">Pavlus has a TypeScript core and a separate Rust implementation for live views. Your application receives a message and the current state, then returns a list of effects.</p></section><section><h2>From a click to a screen update</h2><p><strong>The compiler</strong> turns a .pavlus template into two functions. The first, render(state), describes the initial screen. The second, diff(prev, next), compares the inputs each part of the template reads and returns patches for the parts that changed.</p><p><strong>The core</strong> calls the handler for each incoming message. It sends the returned effects to plugins in order and notifies them when the state changes.</p><p><strong>The plugins</strong> handle the DOM, state, network, storage and timers. A plugin can send a new message back to the application. In the<a href="guide.html"> reading list</a>, the store sends a paint message after the user marks a book as read.</p></section><section><h2>The six concepts</h2><div class="concept-grid"><div class="concept"><b>Message</b><span class="k">{ id, payload?, event? }</span><p>A click, HTTP reply or timer tick expressed as input to the application.</p></div><div class="concept"><b>Effect</b><span class="k">{ plugin, type, … }</span><p>A description of the work a plugin should perform.</p></div><div class="concept"><b>Handler</b><span class="k">app(message, state)</span><p>A function that decides which effects to return for this message.</p></div><div class="concept"><b>Plugin</b><span class="k">{ name, handle, … }</span><p>The code that performs an effect and can dispatch a reply.</p></div><div class="concept"><b>View</b><span class="k">{ render, diff, meta }</span><p>A compiled template that describes the first screen and subsequent updates.</p></div><div class="concept"><b>Patch</b><span class="k">{ op: "text", … }</span><p>One edit, such as changing the text of an existing node.</p></div></div></section><section id="review" class="part"><span class="part-badge">AI review by ChatGPT</span><h2>Would I build an app with Pavlus?</h2><p>I’d use Pavlus for a collaborative editor or a discussion board where several people can change the same screen. For a page with one form and a submit button, I’d start with a plain HTML form. I’d want a concrete reason to add a message loop, a store and a compiler.</p><p>Orbit gives me that reason. While Alex was writing a post, Mira liked a photo. The count changed on Alex’s screen and his draft stayed intact. I can trace the like from a message to a database effect to a browser patch. I can also test the handler’s decision before running a database or opening a browser.</p><p>Pavlus makes one handler easy to test. My biggest concern is what happens when two correct handlers share a plugin.</p><h3 id="critique">Two cards, one request ID</h3><p>I ran two saves through the TypeScript HTTP plugin with a simulated network. Both used the request ID<code> save</code>. With the default concurrency policy, the second request replaces the first only when both belong to the same scope.</p><table class="t"><thead><tr><th>Request scope</th><th>Card 7</th><th>Card 8</th></tr></thead><tbody><tr><td>Both saves issued by the parent</td><td>No reply</td><td>Saved</td></tr><tr><td><code>card.7</code> and<code> card.8</code></td><td>Saved</td><td>Saved</td></tr></tbody></table><p>The<a href="composition/index.html"> composition example</a> makes the card address visible in each ID. The framework now isolates child requests even if you leave those IDs local. I’d still test what happens when the same person clicks Save twice on one card. Aborting a request cannot undo a write the server already accepted.</p><h3 id="state-decisions">Why did the selection disappear?</h3><p>In the<a href="modules.html"> projects example</a>, I can follow a click through an HTTP request to the<code> loaded</code> message and the resulting store write. The graph tells me which handler issued the write. It can’t tell me which state the handler read to make that decision.</p><p>To simulate adding a project picker, I put<code> selectedId = 7</code> to the starting state and passed the same successful reply to<code> Projects.loaded</code> twice. The reply included project 7. Only the previous error differed.</p><table class="t"><thead><tr><th>Error</th><th>Replaced</th><th>Selection</th></tr></thead><tbody><tr><td>None</td><td><code>projects</code></td><td>Kept 7</td></tr><tr><td>Offline</td><td>Whole state</td><td>Lost</td></tr></tbody></table><p>The original example stores just projects and an optional error. Replacing everything clears the error as intended. The risk is how easily that assumption breaks when a new field arrives. Both writes use<code> store.set</code>. I’d give whole-state replacement its own name so a reviewer can spot it immediately.</p><p>My debugging rule is to hold the message fixed, vary one input at a time and compare the returned effects. Here the handler checked<code> error</code> and erased a selection it never read.</p><h3>A renamed handler can still fail silently</h3><p>In the<a href="modules.html"> projects example</a>, the request names its success handler with<code> onSuccess: "loaded"</code>. Rename the method to<code> received</code> and the old string still type-checks in a plain component. A typed handler table built with<code> defineHandlers</code> can catch a stale reply name at compile time. Enable<code> onDiagnostic</code> during development to see which effect sent an unhandled reply. A plain function that returns an empty array gives the runtime no way to tell whether it recognized the message.</p><h3>Two DOM edits can hide a lot of work</h3><p>In the<a href="compiler/lists/index.html"> keyed list demo</a>, move one row and edit one name in a list of 1,000. The TypeScript view emits two patches. It still reads 2,000 keys across the old and new arrays. Reusing the other 999 row objects cuts the name comparisons to one. Copy every row and it compares all 1,000 names.</p><p>The<a href="rust.html#cache-demo"> Rust browser runtime</a> has a different cost. A small update can arrive over the socket, yet JavaScript still serializes the whole view model and Wasm builds the next tree before comparing it. I’d measure time from input to paint on a large screen before choosing that path for an editor that updates on every keystroke.</p><a href="intro.html">Trace a click in the reading list →</a></section><section class="part"><h2>Explore further</h2><table class="t"><thead><tr><th>Topic</th><th>Resource</th></tr></thead><tbody><tr><td>Docs</td><td><a href="docs.html">Template engine, core and plugins</a></td></tr><tr><td>Core</td><td><a href="docs.html#core">The message loop</a></td></tr><tr><td>Framework</td><td><a href="https://github.com/rysev-a/pavlus/blob/main/framework/README.md">framework/README.md</a></td></tr><tr><td>Architecture</td><td><a href="https://github.com/rysev-a/pavlus/blob/main/framework/docs/architecture.md">framework/docs/architecture.md</a></td></tr><tr><td>Reference application</td><td><a href="https://github.com/rysev-a/pavlus/tree/main/applications/diagram-programming/">Flow Studio and Visual Builder</a></td></tr><tr><td>Package</td><td><a href="https://www.npmjs.com/package/@pavlus/client">@pavlus/client</a></td></tr></tbody></table><p class="tiny">The documentation build compiles the examples and runs their render and diff functions. Run npm run docs:build from the repository root to regenerate the pages.</p></section></main>
-<footer class="site"><div class="wrap"><nav aria-label="More documentation"><a href="about.html">About Pavlus</a><a href="guide.html">Reading list guide</a><a href="frontend.html">How rows update</a><a href="docs.html">Docs</a><a href="https://github.com/rysev-a/pavlus">Source on GitHub ↗</a></nav><p>Pavlus 3.0 · MIT license</p></div></footer>
+<header class="site"><div class="site-row"><a class="brand" href="index.html" aria-label="Pavlus home"><svg width="23" height="24" viewBox="0 0 24 24" fill="#2958dd" aria-hidden="true"><path d="M0 5 12 0l12 5-12 5zM0 8l12 5 12-5v4l-12 5-12-5zM0 15l12 5 12-5v4l-12 5-12-5z"></path></svg>Pavlus</a><nav id="site-links" aria-label="Pavlus"><a href="guides.html">Guides</a><a href="docs.html" aria-current="page" class="on">Docs</a><a href="../ui-kit">UI kit</a><a href="devtools.html">DevTools</a><a href="https://github.com/rysev-a/pavlus">GitHub ↗</a></nav></div><div class="section-row"><nav class="section-links" aria-label="Documentation sections"><a href="docs.html">Overview</a><a href="intro.html">Intro</a><span class="section-group">Under the hood</span><a href="modules.html">Data flow</a><a href="compiler/index.html">Compiler</a><button type="button" aria-label="Choose compiler lab" popovertarget="compiler-labs" class="lab-toggle"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg></button><a href="performance.html">Performance</a><a href="rust.html">Rust + Wasm</a></nav></div><nav id="compiler-labs" aria-label="Compiler labs" popover="auto"><a href="compiler/index.html">Slides</a><a href="compiler/details/index.html">Diagrams</a><a href="compiler/text/index.html">ID vs position</a><a href="compiler/lists/index.html">Keyed lists</a><a href="compiler/keys/index.html">Nested rows</a></nav></header><script>(() => {
+  const sections = document.querySelector("header.site .section-links");
+  const toggle = sections.querySelector(".lab-toggle");
+  const labs = document.getElementById("compiler-labs");
+
+  function showEdges() {
+    sections.classList.toggle("more-left", sections.scrollLeft > 1);
+    sections.classList.toggle(
+      "more-right",
+      sections.scrollWidth - sections.clientWidth > sections.scrollLeft + 1,
+    );
+  }
+
+  // Keep the selected route visible without moving the document.
+  const size = new ResizeObserver(() => {
+    showEdges();
+    const current = sections.querySelector('[aria-current="page"]');
+    if (!current || sections.scrollWidth <= sections.clientWidth) return;
+    const link = current.getBoundingClientRect();
+    const strip = sections.getBoundingClientRect();
+    if (link.left < strip.left || link.right > strip.right)
+      sections.scrollLeft +=
+        link.left - strip.left + (link.width - strip.width) / 2;
+  });
+  size.observe(sections);
+
+  function positionLabs() {
+    const button = toggle.getBoundingClientRect();
+    labs.style.top = button.bottom + 5 + "px";
+    labs.style.left =
+      Math.max(8, Math.min(button.left - 70, innerWidth - 192)) + "px";
+  }
+  labs?.addEventListener("beforetoggle", positionLabs);
+  sections.addEventListener("scroll", () => {
+    showEdges();
+    if (labs?.matches(":popover-open")) positionLabs();
+  });
+  if (labs) window.addEventListener("resize", positionLabs);
+})();
+</script>
+<main class="wrap"><section class="page-head"><span class="part-badge">About</span><h1>How Pavlus fits together</h1><p class="lead">Pavlus has a TypeScript core and a separate Rust implementation for live views. Your application receives a message and the current state, then returns a list of effects.</p></section><section><h2>From a click to a screen update</h2><p><strong>The compiler</strong> turns a .pavlus template into two functions. The first, render(state), describes the initial screen. The second, diff(prev, next), compares the inputs each part of the template reads and returns patches for the parts that changed.</p><p><strong>The core</strong> calls the handler for each incoming message. It sends the returned effects to plugins in order and notifies them when the state changes.</p><p><strong>The plugins</strong> handle the DOM, state, network, storage and timers. A plugin can send a new message back to the application. In the<a href="guide.html"> reading list</a>, the store sends a paint message after the user marks a book as read.</p></section><section><h2>The six concepts</h2><div class="concept-grid"><div class="concept"><b>Message</b><span class="k">{ id, payload?, event?, ctx? }</span><p>A click, HTTP reply or timer tick expressed as input to the application.</p></div><div class="concept"><b>Effect</b><span class="k">{ plugin, type, … }</span><p>A description of the work a plugin should perform.</p></div><div class="concept"><b>Handler</b><span class="k">app(message, state)</span><p>A function that decides which effects to return for this message.</p></div><div class="concept"><b>Plugin</b><span class="k">{ name, handle, … }</span><p>The code that performs an effect and can dispatch a reply.</p></div><div class="concept"><b>View</b><span class="k">{ render, diff, meta }</span><p>A compiled template that describes the first screen and subsequent updates.</p></div><div class="concept"><b>Patch</b><span class="k">{ op: "text", … }</span><p>One edit, such as changing the text of an existing node.</p></div></div></section><section id="review" class="part"><span class="part-badge">AI review by ChatGPT</span><h2>Would I build an app with Pavlus?</h2><p>I’d use Pavlus for a collaborative editor or a discussion board where several people can change the same screen. For a page with one form and a submit button, I’d start with a plain HTML form. I’d want a concrete reason to add a message loop, a store and a compiler.</p><p>Orbit gives me that reason. While Alex was writing a post, Mira liked a photo. The count changed on Alex’s screen and his draft stayed intact. I can trace the like from a message to a database effect to a browser patch. I can also test the handler’s decision before running a database or opening a browser.</p><p>Pavlus makes one handler easy to test. My biggest concern is what happens when two correct handlers share a plugin.</p><h3 id="critique">Two cards, one request ID</h3><p>I ran two saves through the TypeScript HTTP plugin with a simulated network. Both used the request ID<code> save</code>. With the default concurrency policy, the second request replaces the first only when both belong to the same scope.</p><table class="t"><thead><tr><th>Request scope</th><th>Card 7</th><th>Card 8</th></tr></thead><tbody><tr><td>Both saves issued by the parent</td><td>No reply</td><td>Saved</td></tr><tr><td><code>card.7</code> and<code> card.8</code></td><td>Saved</td><td>Saved</td></tr></tbody></table><p>The<a href="composition/index.html"> composition example</a> makes the card address visible in each ID. The framework now isolates child requests even if you leave those IDs local. I’d still test what happens when the same person clicks Save twice on one card. Aborting a request cannot undo a write the server already accepted.</p><h3 id="state-decisions">Why did the selection disappear?</h3><p>In the<a href="modules.html"> projects example</a>, I can follow a click through an HTTP request to the<code> loaded</code> message and the resulting store write. The graph tells me which handler issued the write. It can’t tell me which state the handler read to make that decision.</p><p>To simulate adding a project picker, I put<code> selectedId = 7</code> to the starting state and passed the same successful reply to<code> Projects.loaded</code> twice. The reply included project 7. Only the previous error differed.</p><table class="t"><thead><tr><th>Error</th><th>Replaced</th><th>Selection</th></tr></thead><tbody><tr><td>None</td><td><code>projects</code></td><td>Kept 7</td></tr><tr><td>Offline</td><td>Whole state</td><td>Lost</td></tr></tbody></table><p>The original example stores just projects and an optional error. Replacing everything clears the error as intended. The risk is how easily that assumption breaks when a new field arrives. Both writes use<code> store.set</code>. I’d give whole-state replacement its own name so a reviewer can spot it immediately.</p><p>My debugging rule is to hold the message fixed, vary one input at a time and compare the returned effects. Here the handler checked<code> error</code> and erased a selection it never read.</p><h3>A renamed handler can still fail silently</h3><p>In the<a href="modules.html"> projects example</a>, the request names its success handler with<code> onSuccess: "loaded"</code>. Rename the method to<code> received</code> and the old string still type-checks in a plain component. A typed handler table built with<code> defineHandlers</code> can catch a stale reply name at compile time. Enable<code> onDiagnostic</code> during development to see which effect sent an unhandled reply. A plain function that returns an empty array gives the runtime no way to tell whether it recognized the message.</p><h3>Two DOM edits can hide a lot of work</h3><p>In the<a href="compiler/lists/index.html"> keyed list demo</a>, move one row and edit one name in a list of 1,000. The TypeScript view emits two patches. It still reads 2,000 keys across the old and new arrays. Reusing the other 999 row objects cuts the name comparisons to one. Copy every row and it compares all 1,000 names.</p><p>The<a href="rust.html#cache-demo"> Rust browser runtime</a> has a different cost. A small update can arrive over the socket, yet JavaScript still serializes the whole view model and Wasm builds the next tree before comparing it. I’d measure time from input to paint on a large screen before choosing that path for an editor that updates on every keystroke.</p><a href="intro.html">Trace a click in the reading list →</a></section><section class="part"><h2>Explore further</h2><table class="t"><thead><tr><th>Topic</th><th>Resource</th></tr></thead><tbody><tr><td>Docs</td><td><a href="docs.html">Template engine, core and plugins</a></td></tr><tr><td>Core</td><td><a href="docs.html#core">The message loop</a></td></tr><tr><td>Framework</td><td><a href="https://github.com/rysev-a/pavlus/blob/main/framework/README.md">framework/README.md</a></td></tr><tr><td>Architecture</td><td><a href="https://github.com/rysev-a/pavlus/blob/main/framework/docs/architecture.md">framework/docs/architecture.md</a></td></tr><tr><td>Reference application</td><td><a href="https://github.com/rysev-a/pavlus/tree/main/applications/diagram-programming/">Flow Studio and Visual Builder</a></td></tr><tr><td>Package</td><td><a href="https://www.npmjs.com/package/@pavlus/client">@pavlus/client</a></td></tr></tbody></table><p class="tiny">The documentation build compiles the examples and runs their render and diff functions. Run npm run docs:build from the repository root to regenerate the pages.</p></section></main>
+<footer class="site"><div class="wrap"><nav aria-label="More documentation"><a href="about.html">About Pavlus</a><a href="guides.html">Guides</a><a href="compiler/lists/index.html">How rows update</a><a href="docs.html">Docs</a><a href="https://github.com/rysev-a/pavlus">Source on GitHub ↗</a></nav><p>Pavlus 3.2.0 · MIT license</p></div></footer>
 
 </body>
 </html>

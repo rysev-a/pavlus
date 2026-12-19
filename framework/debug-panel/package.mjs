@@ -39,7 +39,7 @@ for (const [browser, folder] of [
   ]);
 }
 
-// Include every workspace manifest for npm ci. Only the client, core and kit styles
+// Include every workspace manifest for npm ci. Only the client, core and local panel styles
 // participate in the browser bundle. Leave example databases and personal files out.
 const { workspaces } = JSON.parse(
   readFileSync(join(root, "package.json"), "utf8"),
@@ -53,7 +53,6 @@ const paths = [
   "framework/debug-panel",
   "framework/client",
   "framework/core",
-  "framework/ui-kit/src/styles.css",
 ];
 const source = execFileSync("git", ["ls-files", "-z", "--", ...paths], {
   cwd: root,

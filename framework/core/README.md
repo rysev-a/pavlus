@@ -32,6 +32,21 @@ replies. The core carries `message.ctx` through effects, delegated effects and
 replies. An explicit context on any of them takes precedence.
 See the [dispatch tests](./src/app.test.ts) for examples.
 
+## Plugin lifetime
+
+Startup calls synchronous `init` hooks in registration order. Messages and direct
+effects issued during initialization wait until the entire plugin list has
+started. The frontend mounts the view after core startup. Use `mounted` for work
+that needs the document.
+
+If initialization throws, the core discards the queued work, aborts the
+signals and disposes started plugins in reverse order, including the plugin
+that failed. The original error reaches the caller. A failed frontend mount
+also disposes the app. A normal `dispose()` attempts every cleanup exactly once
+and reports multiple failures as an `AggregateError`. A plugin that starts
+asynchronous work should honor its context signal. The core does not await
+promises returned from `init`.
+
 ## Starting a plugin later
 
 After an asynchronous module import resolves, `const remove = app.use(plugin)`

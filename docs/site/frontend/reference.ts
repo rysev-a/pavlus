@@ -1,31 +1,31 @@
 import { viewOf } from "@pavlus/client";
 import { storeEffector as store } from "@pavlus/client/plugins/store";
 import { timeEffector as time } from "@pavlus/client/plugins/time";
+import { listing } from "../scripts/highlight.ts";
 import type { FlowStep } from "../scripts/diagrams.ts";
 import type { DemoPatchGroup } from "../scripts/page.ts";
 import { mountComponent } from "../shared/mount.ts";
+import { sectionRouter } from "./section-router.ts";
 import { animation } from "./animation.ts";
 import flow from "./flow.pavlus";
 import patches from "./patches.pavlus";
 
-function tokens(json: string) {
-  const pattern =
-    /("(?:\\.|[^"\\])*"|true|false|null|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/g;
-  const parts = json.split(pattern);
-  return parts
-    .map((text, index) => {
-      const kind = !(index % 2)
-        ? ""
-        : text.startsWith('"')
-          ? /^\s*:/.test(parts[index + 1])
-            ? "tk-key"
-            : "tk-str"
-          : /^-?\d/.test(text)
-            ? "tk-num"
-            : "tk-kw";
-      return { text, index, kind };
-    })
-    .filter((t) => t.text);
+const outline = document.getElementById("menu");
+if (outline) {
+  const links = outline.querySelectorAll<HTMLAnchorElement>('a[href^="#"]');
+  sectionRouter((hash) => {
+    for (const link of links) {
+      if (link.hash === hash) {
+        link.setAttribute("aria-current", "location");
+        const bounds = outline.getBoundingClientRect();
+        const item = link.getBoundingClientRect();
+        if (item.top < bounds.top || item.bottom > bounds.bottom)
+          outline.scrollTop += item.top - bounds.top - bounds.height / 2;
+        if (item.left < bounds.left || item.right > bounds.right)
+          outline.scrollLeft += item.left - bounds.left - bounds.width / 2;
+      } else link.removeAttribute("aria-current");
+    }
+  });
 }
 
 const data: Record<string, DemoPatchGroup[]> = JSON.parse(
@@ -46,7 +46,7 @@ for (const el of document.querySelectorAll<HTMLElement>("[data-example]")) {
         example,
         choices,
         label: steps[step].label,
-        tokens: tokens(steps[step].json),
+        tokens: listing("JSON", steps[step].json),
       };
     },
   });

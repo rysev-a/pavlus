@@ -74,6 +74,7 @@ for (const [, title, reset, body] of cards) {
   check(!seen.has(key), `duplicate excerpt anchor ${key} (${title})`);
   seen.add(key);
   const lines = excerptLines(body);
+  check(lines.some((line) => line.trim()), `Empty source example: ${title}`);
   while (lines.length > 0 && lines[lines.length - 1] === "") lines.pop();
   const src = readFileSync(join(repo, file), "utf8").split("\n");
   const slice = src.slice(start - 1, start - 1 + lines.length);

@@ -1,0 +1,70 @@
+.pv-settings {
+  width: 100%;
+  container-type: inline-size;
+  font: 14px system-ui;
+  background: white;
+}
+.settings-grid {
+  display: grid;
+  grid-template-columns: 232px 1fr;
+  min-height: 340px;
+}
+.pv-settings nav {
+  background: #152e58;
+  padding: 32px 22px;
+}
+.pv-settings h2 {
+  font-size: 20px;
+  letter-spacing: -0.7px;
+  color: white;
+  margin: 0 10px 24px;
+}
+.pv-settings nav button {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 9px;
+  color: #cad9f6;
+  cursor: pointer;
+  background: transparent;
+  text-align: left;
+  padding: 11px 14px;
+  font: 550 14px system-ui;
+  margin-bottom: 4px;
+}
+.pv-settings nav button:hover {
+  background: #234171;
+}
+.pv-settings nav button[aria-pressed="true"] {
+  background: #325997;
+  color: white;
+}
+.settings-panel {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  min-width: 0;
+}
+@container (max-width:650px) {
+  .settings-grid {
+    grid-template-columns: 100%;
+  }
+  .pv-settings nav {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 16px 9px 10px;
+  }
+  .pv-settings h2 {
+    width: 100%;
+    margin-bottom: 14px;
+  }
+  .pv-settings nav button {
+    width: auto;
+    padding: 8px;
+    font-size: 12px;
+  }
+  .settings-panel {
+    padding: 18px 12px;
+    min-height: 274px;
+  }
+}

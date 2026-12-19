@@ -17,6 +17,45 @@ Open [Stockroom](http://127.0.0.1:5199/) or the [performance report](http://127.
 
 This example is for local development. It has no login, tenant boundary or deployment configuration.
 
+## Check the templates
+
+Run `npm run typecheck -w stockroom` to regenerate the two template declarations
+and check their bindings with TypeScript. Vite also updates each declaration
+when it compiles the corresponding view. The [inventory contract](frontend/app.contract.ts)
+uses the result of `display`. The [editor contract](frontend/editor.contract.ts)
+uses `draft` and includes the two messages handled by the parent.
+
+[Inventory](frontend/app.ts) implements the generated `Handlers<Row, State>`.
+Its Add button sends a bare click and each product sends `edit(row.id)`.
+Binding the ID keeps the handler stable when a row's name changes. The
+[editor](frontend/editor.ts) derives the `field` message from the template, so
+TypeScript checks both `input` for quantity and `change` for movement direction.
+
+## Find the write behind a quantity
+
+Open [Stockroom with the local DevTools panel](http://127.0.0.1:5199/debug.html). The development server loads the panel from the workspace. Run `npm run debug:build` after editing DevTools and refresh the page.
+
+1. Pick a product, select **Dispatch** and change **Quantity** twice. Set the last quantity higher than the stock on hand, enter a reason and click **Save adjustment**. The editor rejects the adjustment before it reaches the API.
+2. In **Flow**, select `editor.save`, then click the **Editor** node. Click `quantity` under **State reads**.
+3. Follow the highlighted input through `editor.field` and `store.update`. Use **Previous write** and **Next write** to compare the edits. The quantity in the form stays the same.
+
+Choose **Generate test** while the write is isolated. Select the `Editor` class
+and set the module path to `../frontend/editor.ts` when saving into `tests/`.
+Run `npm test -w stockroom` to replay the handler.
+
+With the development server running, run `node applications/stockroom/tests/devtools.mjs`
+from the workspace root. This Chromium check blocks inventory writes, downloads
+two isolated tests for `editor.field` and `editor.save`, runs them in a temporary
+directory, checks their types and removes the fixtures.
+
+## Trace a stock adjustment
+
+Open [Stockroom with DevTools](http://127.0.0.1:5199/?debug) and select **Pavlus** in your browser's developer tools. Only the development server enables the agent with `?debug`. The agent keeps up to 50 store changes and exposes local state to the page.
+
+1. Search for `keyboard`. Follow `search` through the timer to `applySearch`, then inspect the HTTP response that triggers `listed`.
+2. Select a product, choose **Receive**, enter a quantity and a reason, then click **Save adjustment**. This writes to the local PostgreSQL database.
+3. Select `editor.saved` and choose **Isolate flow**. Follow the submit event through `editor.save`, the HTTP request and the parent handler that refreshes the list. Open **Movements** to see the saved entry. DevTools undo only affects browser state.
+
 ## Read the code
 
 | File | What to follow |

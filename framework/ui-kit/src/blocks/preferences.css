@@ -1,0 +1,26 @@
+.pv-preferences {
+  width: min(100%, 360px);
+  font: 14px system-ui;
+  color: #1b3052;
+}
+.pv-preferences h3 {
+  margin: 0 0 12px;
+  font-size: 17px;
+  letter-spacing: -0.4px;
+}
+.pv-preferences .pv-switch {
+  width: 100%;
+  border-top: 1px solid #e3ebf5;
+  padding: 13px 0;
+  font-weight: 540;
+}
+.pv-preferences .volume,
+.pv-preferences p {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 6px 0;
+  height: 40px;
+  color: #617694;
+  font-size: 13px;
+}

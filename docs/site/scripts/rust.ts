@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { bundle } from "./bundle.ts";
 import { asset, render } from "./components.ts";
+import { listing } from "./highlight.ts";
 import { chrome } from "./page.ts";
 
 const suite = "applications/wasm-suite/";
@@ -325,11 +326,7 @@ if (!Object.hasOwn(loaders, name))
   plugin: "gallery",
   type: "paint"
 })`,
-        source: source(
-          live,
-          "visit !== active",
-          'app.perform({ plugin: name, type: "paint"',
-        ),
+        source: source(live, "visit !== active", "app.perform(paint)"),
       },
     ],
   },
@@ -360,32 +357,47 @@ export async function rustPage() {
     active: "rust",
     body:
       render("rust", {
-        binding: source(
-          suite + "views/templates/thread.pavlus",
-          "@click=vote(r.id)",
-        ).code,
-        session: source(
-          runtime + "session.js",
-          "const { dispatch, use }",
-          "  });",
-        ).code,
-        child: readFileSync(
-          resolve(
-            import.meta.dirname,
-            "../../..",
-            suite + "browser/preview.js",
-          ),
-          "utf8",
-        ).trim(),
-        handler: readFileSync(
-          resolve(import.meta.dirname, "../../..", suite + "browser/thread.js"),
-          "utf8",
-        ).trim(),
-        loader:
+        binding: listing(
+          "thread.pavlus",
+          source(suite + "views/templates/thread.pavlus", "@click=vote(r.id)")
+            .code,
+        ),
+        session: listing(
+          "session.js",
+          source(runtime + "session.js", "const { dispatch, use }", "  });")
+            .code,
+        ),
+        child: listing(
+          "preview.js",
+          readFileSync(
+            resolve(
+              import.meta.dirname,
+              "../../..",
+              suite + "browser/preview.js",
+            ),
+            "utf8",
+          ).trim(),
+        ),
+        handler: listing(
+          "thread.js",
+          readFileSync(
+            resolve(
+              import.meta.dirname,
+              "../../..",
+              suite + "browser/thread.js",
+            ),
+            "utf8",
+          ).trim(),
+        ),
+        loader: listing(
+          "main.ts",
           'import { startLive } from "@pavlus/client/live"\n\nstartLive({ gallery: () => import("./gallery.ts") })',
+        ),
         activation: '"plugins": ["gallery"]',
-        command:
+        command: listing(
+          "Terminal",
           "rustup target add wasm32-unknown-unknown\nPAVLUS_DELIVERY=websocket ./applications/wasm-suite/run.sh",
+        ),
       }).replace(
         '<div id="app"></div>',
         () => '<div id="app">' + guide.html + "</div>",

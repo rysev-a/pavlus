@@ -1,0 +1,33 @@
+.pv-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  font: 620 12px system-ui;
+}
+.pv-badges span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 20px;
+  padding: 6px 10px;
+}
+.pv-badges span::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.pv-badges .live {
+  color: #087356;
+  background: #dcf7ed;
+}
+.pv-badges .review {
+  color: #9a5206;
+  background: #ffefcf;
+}
+.pv-badges .draft {
+  color: #5d6380;
+  background: #e8eaf4;
+}

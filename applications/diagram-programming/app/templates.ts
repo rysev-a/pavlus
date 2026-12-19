@@ -1,14 +1,14 @@
 // What a new project starts from: the two documents, the diagram and the interface
 // (wired to it: the interface is the front desk of that diagram's backend).
-import { demoOf as flowDemo } from "../../../framework/ui-kit/src/templates/flow-studio/demos.ts";
+import { demoOf as flowDemo } from "../editor/templates/flow-studio/demos.ts";
 import {
   emptyModel as emptyFlow,
   projectText as flowText,
-} from "../../../framework/ui-kit/src/templates/flow-studio/model.ts";
-import { coffeeUi } from "../../../framework/ui-kit/src/templates/visual-builder/demo-coffee.ts";
-import { usersUi } from "../../../framework/ui-kit/src/templates/visual-builder/demo-users.ts";
-import { projectText as uiText } from "../../../framework/ui-kit/src/templates/visual-builder/io.ts";
-import { emptyModel as emptyUi } from "../../../framework/ui-kit/src/templates/visual-builder/model.ts";
+} from "../editor/templates/flow-studio/model.ts";
+import { coffeeUi } from "../editor/templates/visual-builder/demo-coffee.ts";
+import { usersUi } from "../editor/templates/visual-builder/demo-users.ts";
+import { projectText as uiText } from "../editor/templates/visual-builder/io.ts";
+import { emptyModel as emptyUi } from "../editor/templates/visual-builder/model.ts";
 
 export type TemplateId = "blank" | "users" | "coffee";
 

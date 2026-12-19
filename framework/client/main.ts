@@ -37,8 +37,15 @@ export {
   viewOf,
   withLogging,
 } from "./src/component/mod.ts";
+export type {
+  TextValue,
+  DomMessage,
+  Click,
+  Input,
+  Change,
+} from "./src/template/contracts.ts";
 export type { App, CreateAppOptions } from "./src/core/mod.ts";
-export { createApp, defineHandlers } from "./src/core/mod.ts";
+export { createApp, defineHandlers, definePlugin } from "./src/core/mod.ts";
 export type {
   MessageOf,
   EffectOf,
@@ -77,3 +84,24 @@ export type {
 } from "./src/runtime/vnode.ts";
 export { toHtml } from "./src/runtime/vnode.ts";
 export { renderToString, reviveState, serializeState } from "./src/ssr/mod.ts";
+
+/** Template events are messages. Check only their first argument, before dispatch. */
+export type TemplateTargets<
+  H,
+  Table = import("@pavlus/core").HandlerTable<H>,
+> = {
+  [
+    K in keyof Table & string as K extends
+      "dispatch" | "view" | "children" | "routing" | `_${string}`
+      ? never
+      : Table[K] extends (...args: any[]) => unknown
+        ? K extends `${infer Prefix}.*`
+          ? `${Prefix}.${string}`
+          : K extends "*"
+            ? string
+            : K
+        : never
+  ]: Table[K] extends (...args: infer A) => unknown
+    ? (message: A extends [] ? unknown : A[0]) => void
+    : never;
+};

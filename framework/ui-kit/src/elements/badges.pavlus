@@ -1,0 +1,4 @@
+div.pv-badges(aria-label=text.statuses)
+  span.live {text.live}
+  span.review {text.review}
+  span.draft {text.draft}

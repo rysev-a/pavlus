@@ -113,4 +113,5 @@ function diff(prev, next, idSuffix = "", messagePrefix = "", env) {
 }
 
 export { render, diff, meta };
-export default { render, diff, meta };
+export const template = { render, diff, meta };
+export default template;

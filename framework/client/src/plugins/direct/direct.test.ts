@@ -1116,7 +1116,9 @@ describe("swapping the plugin in an app", () => {
       "p {a}",
       "/x/a.pavlus",
     )!;
-    expect(vdom.code).toContain("export default { render, diff, meta };");
+    expect(vdom.code).toContain(
+      "export const template = { render, diff, meta };\nexport default template;",
+    );
   });
 });
 

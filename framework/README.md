@@ -12,7 +12,7 @@ A handler receives a message and the current state. It returns a list of effects
 | [client](client) | `@pavlus/client` | [Components](client/src/component/mod.ts), [template compiler](client/src/compiler), [runtime](client/src/runtime), [browser plugins](client/src/plugins) and [Vite](client/src/vite) |
 | [server](server) | `@pavlus/server` | Node.js [routing](server/src/routing.ts), request context and [HTTP, database and socket plugins](server/src/plugins) |
 | [rust](rust/README.md) | Cargo workspace | [Compiler](rust/compiler), [native and Wasm runtime](rust/runtime), [module delivery](rust/live) and [fixture tests](rust/fixtures) |
-| [ui-kit](ui-kit/README.md) | `@pavlus/ui-kit` | Browse [examples](ui-kit/src/pages), [blocks](ui-kit/src/blocks), templates and themes |
+| [ui-kit](ui-kit/README.md) | `@pavlus/ui-kit` | Browse [elements](ui-kit/src/elements), [blocks](ui-kit/src/blocks) and [templates](ui-kit/src/templates) |
 | [debug-panel](debug-panel/README.md) | Pavlus DevTools | Connect the [development agent](debug-panel/agent) and inspect components in Chrome or Firefox |
 | [editors](editors) | Editor tooling | Zed support and the tree-sitter grammar |
 | [docs](docs) | Implementation notes | [Architecture](docs/architecture.md), [plugins](docs/plugins), [routing](docs/routing.md) and [tested examples](docs/core-and-frontend.md) |

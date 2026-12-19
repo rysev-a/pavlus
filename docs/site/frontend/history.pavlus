@@ -5,4 +5,6 @@ div#events
   for entry in entries key entry.id
     details
       summary {entry.label}
-      pre {entry.json}
+      pre
+        for token in entry.tokens key token.index
+          span(class=token.kind) {token.text}

@@ -1,3 +1,4 @@
+import { generateTest, testDraft } from "./generate.ts";
 import type { Effect, Message } from "@pavlus/client";
 import { DomPlugin } from "@pavlus/client/plugins/dom";
 import { svgEffector as svg } from "@pavlus/client/plugins/svg";
@@ -15,6 +16,7 @@ import {
 } from "./model.ts";
 import { type Wire, type Recording, stringify } from "./recording.ts";
 import { causeIndex, messageKey } from "./recording.ts";
+import { writeHistory, type WriteTarget } from "./writes.ts";
 import { causality, flowLine, isolate, selectedCause } from "./causality.ts";
 import { graph } from "./graph.ts";
 import { present } from "./present.ts";
@@ -220,6 +222,32 @@ export function panel(m: Message, s: State): Effect[] {
         ),
         [camera("fit")],
       );
+    case "generateTest":
+    case "downloadTest": {
+      if (!r || !s.isolated) return [];
+      try {
+        if (m.id === "generateTest")
+          return set({ testDraft: testDraft(r, s.isolated), playing: false });
+        if (!s.testDraft) return [];
+        const file = generateTest(r, s.testDraft, s.mask);
+        return set({ testDraft: undefined }, io("saveTest", file));
+      } catch (error) {
+        return panel({ id: "notice", payload: (error as Error).message }, s);
+      }
+    }
+    case "testModule":
+    case "testSymbol":
+    case "testKind": {
+      const field =
+        m.id === "testModule"
+          ? "module"
+          : m.id === "testSymbol"
+            ? "symbol"
+            : "kind";
+      return s.testDraft
+        ? set({ testDraft: { ...s.testDraft, [field]: value } })
+        : [];
+    }
     case "exportDialog":
       return set({ exporting: true, playing: false });
     case "mask":
@@ -236,10 +264,18 @@ export function panel(m: Message, s: State): Effect[] {
     case "hideNotice":
       return set({ notice: "" });
     case "dismiss":
-      if (s.isolated && !s.exporting && !s.solo && !s.notice && !s.picking)
+      if (
+        s.isolated &&
+        !s.testDraft &&
+        !s.exporting &&
+        !s.solo &&
+        !s.notice &&
+        !s.picking
+      )
         return panel({ id: "exitIsolation" }, s);
       return set({
         exporting: false,
+        testDraft: undefined,
         notice: "",
         solo: false,
         drawer: null,
@@ -282,7 +318,7 @@ export function panel(m: Message, s: State): Effect[] {
       // card leaves the current continuation intact.
       const isolated =
         s.isolated && !flowLine(index, s.isolated).nodes.has(value)
-          ? { ...s.isolated, ...isolate(index, value) }
+          ? { viewKey: s.isolated.viewKey, ...isolate(index, value) }
           : s.isolated;
       return commit(s, {
         ...next,
@@ -299,36 +335,49 @@ export function panel(m: Message, s: State): Effect[] {
       if (!r || !s.isolated) return [];
       const index = causeIndex(r);
       const fork = selectedCause(all[s.cursor], s.input);
-      if (index.nodes.get(value)?.parent !== fork) return [];
+      if (!index.children.get(fork)?.includes(value)) return [];
       // Keep the fork selected so another branch is one choice away.
       return set({
-        isolated: { ...s.isolated, ...isolate(index, value) },
+        isolated: { viewKey: s.isolated.viewKey, ...isolate(index, value) },
         expanded: [],
       });
     }
+    case "traceWrite":
     case "isolate": {
-      const target = value || selectedCause(all[s.cursor], s.input);
+      const field =
+        m.id === "traceWrite" ? (m.payload as WriteTarget) : undefined;
+      const target =
+        field?.uid ?? (value || selectedCause(all[s.cursor], s.input));
       const index = r && causeIndex(r);
       const node = index?.nodes.get(target);
-      if (!index || !node) return [];
+      if (!r || !index || !node) return [];
+      if (field && !writeHistory(r, field.path).some((w) => w.uid === target))
+        return [];
       const next = navigate(s, node.effect?.uid ?? messageKey(node.step));
-      const perspective = s.tab === "causality" ? s.perspective : "all";
+      // The writer can belong to a different interaction, outside Causes.
+      const perspective =
+        !field && s.tab === "causality" ? s.perspective : "all";
       const isolated = isolate(index, target);
+      if (field) isolated.field = field.path;
       if (perspective !== "all")
         isolated.viewKey = selectedCause(all[s.cursor], s.input);
-      return commit(s, {
-        ...next,
-        input: node.kind === "Input",
-        isolated,
-        tab: "causality",
-        perspective,
-        component: "",
-        plugin: "",
-        query: s.tab === "causality" ? s.query : "",
-        picking: false,
-        drawer: null,
-        right: s.tab !== "causality" || s.right,
-      });
+      return commit(
+        s,
+        {
+          ...next,
+          input: node.kind === "Input",
+          isolated,
+          tab: "causality",
+          perspective,
+          component: "",
+          plugin: "",
+          query: s.tab === "causality" ? s.query : "",
+          picking: false,
+          drawer: null,
+          right: !!field || s.tab !== "causality" || s.right,
+        },
+        field ? [camera("focus", "reveal"), io("showWriter")] : [],
+      );
     }
     case "exitIsolation": {
       const key = s.isolated?.viewKey;
@@ -449,6 +498,8 @@ export function panel(m: Message, s: State): Effect[] {
         expanded: [],
       });
     case "expand":
+      if (typeof m.payload === "object" && m.payload)
+        return panel({ id: "traceWrite", payload: m.payload }, s);
       return set({ expanded: toggle(s.expanded, value) });
     case "more":
       return set({ limit: s.limit + 200 });

@@ -52,3 +52,8 @@ export function defineHandlers<M, S, E extends Effect>(
   };
   return run as TypedHandler<M, S, E>;
 }
+
+/** Recover the local handler names and payloads from a defineHandlers function. */
+export type HandlerTable<T> = T extends { readonly [contract]: infer H }
+  ? H
+  : T;

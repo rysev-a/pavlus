@@ -1,4 +1,4 @@
-# Pavlus DevTools 2.1.0
+# Pavlus DevTools 2.2.0
 
 ## Build and verify
 
@@ -9,7 +9,7 @@ npm ci
 npm run debug:build
 ~~~
 
-Vite compiles [the panel](application) using the local client compiler, core and UI kit CSS. [build.mjs](build.mjs) writes `extension/panel.js` and `panel.css`. [sync-firefox.mjs](sync-firefox.mjs) copies the shared files into `extension-firefox`. The manifests select a Chrome service worker or a Firefox background page. The icons are committed PNGs. The extension includes all executable code.
+Vite compiles [the panel](application) using the local client compiler, core and [panel controls](application/controls.css). [build.mjs](build.mjs) writes `extension/panel.js` and `panel.css`. [sync-firefox.mjs](sync-firefox.mjs) copies the shared files into `extension-firefox`. The manifests select a Chrome service worker or a Firefox background page. The icons are committed PNGs. The extension includes all executable code.
 
 In a Git checkout, stage new files before packaging. Use `npx playwright install chromium` for tests and media generation. The optional `node framework/debug-panel/store-media.mjs` rebuilds the icons and promotional tile. Run `npm run debug:test` and `npm run debug:package` with the system zip and unzip tools. Verify with `cd output/devtools && shasum -a 256 -c SHA256SUMS`.
 

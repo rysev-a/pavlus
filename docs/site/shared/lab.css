@@ -319,18 +319,6 @@ h2 {
   background: #203e69;
   box-shadow: inset 3px 0 #83b3ff;
 }
-.line .word {
-  color: #d8afff;
-}
-.line .string {
-  color: #94ead0;
-}
-.line .number {
-  color: #ffce90;
-}
-.line .note {
-  color: #95aac7;
-}
 section > header,
 figure > header {
   padding: 15px 20px;

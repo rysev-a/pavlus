@@ -98,6 +98,7 @@ export type CauseNode = {
   step: Step;
   effect?: Step["effects"][number];
   parent?: string;
+  parents?: string[];
   registration?: boolean;
 };
 export type CauseIndex = {
@@ -108,11 +109,12 @@ const indexes = new WeakMap<Recording, CauseIndex>();
 function addStep(index: CauseIndex, step: Step, shared?: CauseIndex) {
   function put(node: CauseNode) {
     index.nodes.set(node.key, node);
-    if (node.parent) {
-      const siblings = index.children.get(node.parent);
-      if (!siblings) index.children.set(node.parent, [node.key]);
-      else if (shared?.children.get(node.parent) === siblings)
-        index.children.set(node.parent, [...siblings, node.key]);
+    for (const parent of new Set([node.parent, ...(node.parents ?? [])])) {
+      if (!parent) continue;
+      const siblings = index.children.get(parent);
+      if (!siblings) index.children.set(parent, [node.key]);
+      else if (shared?.children.get(parent) === siblings)
+        index.children.set(parent, [...siblings, node.key]);
       else siblings.push(node.key);
     }
   }
@@ -133,6 +135,7 @@ function addStep(index: CauseIndex, step: Step, shared?: CauseIndex) {
     title: step.message.id,
     step,
     parent: input ? eventKey(step) : step.cause,
+    parents: step.causes,
   });
   for (const effect of step.effects)
     put({
@@ -160,8 +163,8 @@ export function ancestors(r: Recording, step: Step) {
   const seen = new Set<number>([step.seq]);
   while (step.cause) {
     const link = nodes.get(step.cause);
-    if (!link?.effect || seen.has(link.step.seq)) break;
-    chain.push({ step: link.step, effect: link.effect });
+    if (!link || seen.has(link.step.seq)) break;
+    chain.push(link);
     step = link.step;
     seen.add(step.seq);
   }
@@ -174,11 +177,13 @@ function append(
   replay = false,
 ): Recording {
   const r = { ...record, steps: [...record.steps] };
+  const plugins = r.info.fullstack && new Set(r.info.plugins);
   for (const e of events) {
     if (e.appId !== record.info.id) continue;
     switch (e.type) {
       case "step":
         r.steps.push(e);
+        if (plugins) for (const effect of e.effects) plugins.add(effect.plugin);
         break;
       case "wait": {
         const idx = r.steps.findLastIndex((s) =>
@@ -201,6 +206,8 @@ function append(
           r.steps[r.steps.length - 1] = { ...last, after: e.state };
         if (!replay) {
           r.state = e.truncated ? "(snapshot too large)" : e.state;
+          if (e.stateEpoch !== undefined && e.stateEpoch !== r.info.stateEpoch)
+            r.info = { ...r.info, stateEpoch: e.stateEpoch };
           if (e.components)
             r.info = {
               ...r.info,
@@ -233,6 +240,8 @@ function append(
         break;
     }
   }
+  if (plugins && plugins.size !== r.info.plugins.length)
+    r.info = { ...r.info, plugins: [...plugins] };
   if (r.steps.length > MAX_STEPS) {
     r.dropped += r.steps.length - MAX_STEPS;
     r.steps = r.steps.slice(-MAX_STEPS);
@@ -344,12 +353,17 @@ export function exportTrace(record: Recording, keys: string) {
         v.kind === "in"
           ? {
               ...v,
-              state: redact(v.state),
+              state:
+                v.reads?.base && hidden(v.reads.base)
+                  ? "[redacted]"
+                  : redact(v.state),
               message: message(v.message),
               reads: v.reads && {
                 ...v.reads,
                 rows: v.reads.rows.map((row) =>
-                  hidden(row.path) ? { ...row, value: "[redacted]" } : row,
+                  hidden([...(v.reads?.base ?? []), ...row.path])
+                    ? { ...row, value: "[redacted]" }
+                    : row,
                 ),
               },
             }
@@ -392,6 +406,9 @@ export function importTrace(text: string): Recording {
   const r: Recording = obj?.record;
   const strings = (a: unknown) =>
     Array.isArray(a) && a.every((x) => typeof x === "string");
+  const epoch = (n: unknown) =>
+    n === undefined ||
+    (typeof n === "number" && Number.isSafeInteger(n) && n >= 0);
   const observations = (o: unknown, fields: string[]) => {
     if (o === undefined) return true;
     const report = o as { rows: unknown[]; limited?: boolean };
@@ -402,7 +419,9 @@ export function importTrace(text: string): Recording {
       report.rows.every((item) => {
         const row = item as Record<string, unknown>;
         return (
-          strings(row?.path) && fields.every((k) => typeof row[k] === "string")
+          strings(row?.path) &&
+          (row.path as string[]).length <= 24 &&
+          fields.every((k) => typeof row[k] === "string")
         );
       })
     );
@@ -419,6 +438,8 @@ export function importTrace(text: string): Recording {
     obj.version !== 1 ||
     typeof r?.info?.id !== "string" ||
     typeof r.info.name !== "string" ||
+    (r.info.fullstack !== undefined && typeof r.info.fullstack !== "boolean") ||
+    !epoch(r.info.stateEpoch) ||
     (r.info.eachGroups !== undefined && !strings(r.info.eachGroups)) ||
     !strings(r.info.plugins) ||
     !strings(r.info.components) ||
@@ -442,7 +463,12 @@ export function importTrace(text: string): Recording {
     !r.steps.every(
       (s) =>
         s?.appId === r.info.id &&
+        epoch(s.stateEpoch) &&
         (s.from === undefined || typeof s.from === "string") &&
+        (s.note === undefined || typeof s.note === "string") &&
+        (s.runtime === undefined || typeof s.runtime === "string") &&
+        (s.causes === undefined ||
+          (strings(s.causes) && s.causes.length <= 1500)) &&
         (s.cause === undefined || typeof s.cause === "string") &&
         (s.input === undefined ||
           (typeof s.input?.plugin === "string" &&
@@ -471,6 +497,7 @@ export function importTrace(text: string): Recording {
                 typeof v?.path === "string" &&
                 (v.kind === "in"
                   ? typeof v.message?.id === "string" &&
+                    (v.reads?.base === undefined || strings(v.reads.base)) &&
                     observations(v.reads, ["value"])
                   : v.kind === "out" &&
                     Array.isArray(v.effects) &&
@@ -484,9 +511,19 @@ export function importTrace(text: string): Recording {
   const seen = new Set<string>();
   const allKeys = new Set(r.steps.flatMap((s) => s.effects.map((e) => e.uid)));
   for (const step of r.steps) {
-    for (const parent of [step.cause, step.input?.registeredBy])
+    allKeys.add(messageKey(step));
+    if (step.input) allKeys.add(eventKey(step));
+  }
+  for (const step of r.steps) {
+    for (const parent of [
+      step.cause,
+      step.input?.registeredBy,
+      ...(step.causes ?? []),
+    ])
       if (parent && allKeys.has(parent) && !seen.has(parent))
         throw Error(invalid);
+    seen.add(messageKey(step));
+    if (step.input) seen.add(eventKey(step));
     for (const effect of step.effects) {
       if (
         !effect.uid ||

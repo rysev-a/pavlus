@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { join, resolve } from "node:path";
 import { createServer } from "vite";
+import { workshop } from "./workshop-server.ts";
 
 const site = resolve(import.meta.dirname, "..");
 const build = () =>
@@ -13,7 +14,29 @@ build();
 // Reuse the production host's route handling, including the routing exercise.
 const server = await createServer({
   root: resolve(site, "../../framework/ui-kit"),
-  server: { port: 5198, strictPort: true },
+  server: {
+    port: 5198,
+    strictPort: true,
+    fs: {
+      deny: [
+        ".env",
+        ".env.*",
+        "*.{crt,pem}",
+        "**/.git/**",
+        "**/output/orbit-workshop*/**",
+      ],
+    },
+  },
+  plugins: [
+    {
+      name: "orbit-workshop",
+      configureServer(vite) {
+        const lab = workshop();
+        vite.middlewares.use("/__orbit", lab.handle);
+        vite.httpServer?.once("close", lab.detach);
+      },
+    },
+  ],
 });
 const inputs = [
   "frontend",
@@ -28,7 +51,16 @@ const inputs = [
 ].map((dir) => join(site, dir));
 // The Rust walkthrough also embeds source excerpts from both live clients.
 for (const path of [
-  "framework/docs/frontend-guide.md",
+  "package.json",
+  "framework/core/src",
+  "framework/debug-panel/extension/manifest.json",
+  "framework/debug-panel/README.md",
+  "framework/debug-panel/application",
+  "docs/site/devtools/inventory.json",
+  "docs/site/devtools/orbit.json",
+  "framework/client/src/plugins",
+  "docs/benchmarks/results.json",
+  "applications/flow-example/backend",
   "framework/client/src/live/mod.ts",
   "applications/wasm-suite/server/src",
   "framework/rust/live",
@@ -36,7 +68,12 @@ for (const path of [
   "framework/rust/runtime/src",
   "applications/wasm-suite/browser",
   "applications/wasm-suite/views/templates",
+  "applications/orbit/debug/runtime.ts",
   "applications/orbit/server",
+  "applications/orbit/views",
+  "applications/orbit/tests",
+  "applications/orbit/compose.yaml",
+  "framework/client/src/live/patch.ts",
 ])
   inputs.push(resolve(site, "../..", path));
 let pending: ReturnType<typeof setTimeout>;

@@ -14,12 +14,20 @@
 import {
   asset,
   header,
-  learningPath,
+  siteOverview,
+  version,
   render,
   directory,
 } from "./components.ts";
 import type { FlowStep } from "./diagrams.ts";
-import { codeLines, gutterStart, hlPavlus, hlTs } from "./highlight.ts";
+import {
+  codeLines,
+  gutterStart,
+  highlighted,
+  hlPavlus,
+  hlTs,
+} from "./highlight.ts";
+import { compilerFigure } from "./compiler-figure.ts";
 import type { Compiled } from "./run.ts";
 import { esc, type Svg } from "./svg.ts";
 
@@ -38,8 +46,9 @@ export interface Excerpt {
 }
 
 export interface DocsInput {
-  pipeline: string;
-  examples: { c: Compiled; svg: string }[];
+  server: { routes: string; handler: string };
+  pipeline: Compiled;
+  examples: Compiled[];
   /** The static pure-concept diagram — it stays on the docs page. */
   pureConcept: string;
   /** The interactive flow walkthrough — the same one as on the start page. */
@@ -81,6 +90,7 @@ export interface DocsInput {
 }
 
 export interface StartInput {
+  callCount: number;
   overview: string;
   /** pureConceptFlowSvg() output. */
   flowSvg: string;
@@ -100,7 +110,7 @@ interface PreOpts {
   from?: number;
 }
 
-function pre(title: string, code: string, opts: PreOpts = {}): string {
+export function pre(title: string, code: string, opts: PreOpts = {}): string {
   const cls = opts.cls ? ` ${opts.cls}` : "";
   let body: string;
   if (opts.lang) {
@@ -108,7 +118,7 @@ function pre(title: string, code: string, opts: PreOpts = {}): string {
     const from = opts.from ?? 1;
     body = `<code class="hl" style="${gutterStart(from)}">${codeLines(html)}</code>`;
   } else {
-    body = `<code>${esc2(code)}</code>`;
+    body = `<code>${highlighted(title, code)}</code>`;
   }
   return `<div class="codecard${cls}"><div class="codecard-title">${esc2(title)}</div><pre>${body}</pre></div>`;
 }
@@ -116,13 +126,6 @@ function pre(title: string, code: string, opts: PreOpts = {}): string {
 function figure(svg: Svg | string, caption?: string): string {
   const body = typeof svg === "string" ? svg : svg.toString();
   return `<figure class="diagram">${body}${caption ? `<figcaption>${esc2(caption)}</figcaption>` : ""}</figure>`;
-}
-
-function stepsUi(exId: string, c: Compiled): string {
-  const notes = c.ex.notes.map((n) => `<li>${n}</li>`).join("");
-  return `
-  <div data-example="${esc2(exId)}"></div>
-  <ul class="notes">${notes}</ul>`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -138,10 +141,14 @@ export function chrome(opts: {
     | "guide"
     | "docs"
     | "about"
-    | "frontend"
+    | "guides"
+    | "backend"
+    | "performance"
     | "routing"
     | "rust"
-    | "server"
+    | "orbit"
+    | "orbit-guide"
+    | "workshop"
     | "devtools";
   body: string;
   css?: string;
@@ -175,32 +182,14 @@ p { margin: 8px 0 14px; }
 .hero .lead { font-size: 18px; color: var(--muted); max-width: 860px; }
 #why .flow { white-space: pre; background: var(--code-bg); color: var(--code-text); font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; line-height: 1.5; padding: 18px 22px; border-radius: 12px; margin: 22px 0 0; overflow-x: auto; }
 .layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 36px; align-items: start; }
-aside.menu { position: sticky; top: 64px; max-height: calc(100vh - 76px); overflow: auto; font-size: 13.5px; padding: 4px 0 30px; }
-.menu .group { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); margin: 18px 0 4px; }
-.menu .group:first-child { margin-top: 0; }
-.menu .topics .group { color: var(--accent); }
-.menu .group a { color: var(--accent); }
-.menu a.item { display: block; padding: 3px 0 3px 14px; margin-left: 2px; border-left: 2px solid var(--border); color: var(--ink); }
-.menu a.item:hover { color: var(--accent); border-left-color: var(--accent); text-decoration: none; }
 @media (max-width: 1080px) {
-  .layout { grid-template-columns: minmax(0,1fr); gap: 0; }
-  aside.menu { position: sticky; top: 52px; z-index: 9; display: flex; align-items: baseline; gap: 4px 16px; max-height: none; white-space: nowrap; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); padding: 10px 16px; margin: 0 0 10px; box-shadow: 0 6px 18px rgba(31,36,48,0.06); }
-  .menu .group, .menu a.item { white-space: nowrap; }
-  .menu .topics { display: flex; gap: 16px; }
-  .menu .topics .group { display: none; }
-  .menu .group { margin: 0 2px 0 0; }
-  .menu a.item { display: inline-block; padding: 0; margin: 0; border-left: 0; }
-  section[id], h3[id] { scroll-margin-top: 116px; }
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
-section[id], h3[id] { scroll-margin-top: 64px; }
 .content { min-width:0; overflow-wrap:anywhere; }
 @media (max-width:710px) {
   .wrap { padding:0 14px; }
-  aside.menu { top:0; }
-  .menu .topics { gap: 12px; font-size: 13px; }
   h1 { font-size:32px; }
   h2 { font-size:23px; }
-  .article { overflow-wrap:anywhere; }
   table.t { display:block; overflow-x:auto; }
 }
 .part { margin: 56px 0 0; padding: 34px 0 6px; border-top: 2px solid var(--border); }
@@ -219,18 +208,6 @@ figcaption { font-size: 12.5px; color: var(--muted); padding: 8px 4px 0; }
 .codecard pre { margin: 0; padding: 13px 14px; background: var(--code-bg); color: var(--code-text); font: 12px/1.55 ui-monospace, Menlo, Consolas, monospace; overflow: auto; max-height: 420px; }
 .codecard pre.scroll { max-height: 560px; }
 .codecard .tiny { font-size: 11.5px; color: var(--muted); margin: 8px 12px; }
-.tk-kw { color: #c792ea; }
-.tk-str { color: #9ece6a; }
-.tk-num { color: #f78c6c; }
-.tk-com { color: #64748b; font-style: italic; }
-.tk-fn { color: #82aaff; }
-.tk-type { color: #e5c07b; }
-.tk-tag { color: #82aaff; font-weight: 600; }
-.tk-attr { color: #e5c07b; }
-.tk-evt { color: #c792ea; }
-.tk-expr { color: #f07178; }
-.tk-key { color: #82aaff; }
-.tk-punc { color: #8b9bb4; }
 pre code.hl { display: block; }
 pre code.hl .line { display: block; min-height: 1.55em; counter-increment: ln; }
 pre code.hl .line::before { content: counter(ln); display: inline-block; width: 3ch; margin-right: 14px; text-align: right; color: #52607a; user-select: none; }
@@ -287,12 +264,13 @@ ${opts.css?.trimEnd() ?? ""}
 ${asset("path.css")}
 ${asset("navigation.css")}
 ${asset("public.css")}
+${asset("syntax.css")}
 </style>
 </head>
 <body>
 ${header(opts.active === "home" ? "index.html" : opts.active + ".html")}
 ${opts.body}
-${render("footer")}
+${render("footer", { version })}
 ${opts.scripts ?? ""}
 </body>
 </html>`;
@@ -347,7 +325,6 @@ export function randomPlugin(): Plugin<RandomEffect> {
 
 const SAMPLE_USAGE = `import { Component, createApp, type Message } from "@pavlus/client";
 import { createStorePlugin, storeEffector as store } from "@pavlus/client/plugins/store";
-import { DomPlugin } from "@pavlus/client/plugins/dom";
 import { randomInt, randomPlugin } from "./random-plugin";
 
 class Dice extends Component<{ dice: number }> {
@@ -359,11 +336,11 @@ class Dice extends Component<{ dice: number }> {
   }
 }
 
-createApp({
+const dice = createApp({
   app: new Dice(),
-  plugins: [createStorePlugin({ dice: 0 }), randomPlugin(), new DomPlugin()],
-  mount: "#app",
-});`;
+  plugins: [createStorePlugin({ dice: 0 }), randomPlugin()],
+});
+dice.dispatch({ id: "roll" });`;
 
 const SAMPLE_PERSIST = `// wrap a built-in: same name / handle / getState, plus persistence on every change
 function persistedStore(initial: Record<string, unknown>) {
@@ -377,10 +354,7 @@ function persistedStore(initial: Record<string, unknown>) {
 }
 
 const saved = JSON.parse(localStorage.getItem("app-state") ?? "null");
-createApp({
-  app: new App(),
-  plugins: [persistedStore(saved ?? { theme: "dark" }), new DomPlugin()],
-});`;
+const plugins = [persistedStore(saved ?? { theme: "dark" })];`;
 
 // the last line contains a template literal, so its backtick and \${ are escaped
 const SAMPLE_TEST = `// no framework instance needed — a fake context is three functions
@@ -401,43 +375,20 @@ if (value < 1 || value > 6) throw new Error(\`out of range: \${value}\`);`;
 export function renderDocsPage(input: DocsInput, client: string): string {
   // examples
   const exampleSections = input.examples
-    .map(({ c, svg }, idx) => {
-      const id = c.ex.id;
-      const stateJson = JSON.stringify(c.ex.state, null, 2);
-      return `
-<section class="example" id="${esc2(id)}">
+    .map(
+      (c, idx) => `
+<section class="example" id="${esc2(c.ex.id)}">
   <div class="sec-head"><span class="part-badge">part I · example ${idx + 1}</span><h2>${esc2(c.ex.title)}</h2></div>
   <p class="intro">${c.ex.intro}</p>
-  ${figure(svg)}
-  <h3>The three views of one template</h3>
-  <div class="grid2">
-    <div class="stack">
-      ${pre("1 · the pavlus template", c.ex.template, { lang: "pavlus" })}
-      ${pre("2 · middle data — AST + dependencies", c.astListing)}
-    </div>
-    <div class="codecard"><div class="codecard-title">3 · target functions — the full module</div>
-      <pre class="scroll"><code class="hl" style="${gutterStart(1)}">${codeLines(hlTs(c.code))}</code></pre>
-      <p class="tiny">compiled by the real compiler from the template on the left — readable on purpose</p>
-    </div>
-  </div>
-  <h3>The real run</h3>
-  <div class="grid3">
-    ${pre("state (the input)", stateJson)}
-    ${pre("render(state) → vnodes", c.vnodesTree)}
-    <div class="codecard"><div class="codecard-title">the browser gets this HTML</div>
-      <pre><code>${esc2(c.html)}</code></pre>
-      <p class="tiny">DOM plugin <code>build(vnodes)</code> — plain data becomes nodes; events stay data until a listener is attached</p>
-    </div>
-  </div>
-  <h3>diff(prev, next) → patches, step by step</h3>
-  ${stepsUi(id, c)}
-</section>`;
-    })
+  ${compilerFigure(c)}
+  <ul class="notes">${c.ex.notes.map((n) => `<li>${n}</li>`).join("")}</ul>
+</section>`,
+    )
     .join("\n");
 
   // users demo patch tabs
   const groups = Object.fromEntries(
-    input.examples.map(({ c }) => [
+    [input.pipeline, ...input.examples].map((c) => [
       c.ex.id,
       c.steps.map(({ label, json }) => ({ label, json })),
     ]),
@@ -450,31 +401,34 @@ export function renderDocsPage(input: DocsInput, client: string): string {
   const body = `<div class="wrap">
 
 <div class="layout">
-<aside class="menu" id="menu">
+<aside class="menu doc-tree" id="menu" aria-label="Documentation overview">
   <div class="group">On this page</div>
-  <a class="item" href="#learn">Frontend guide</a>
   <a class="item" href="#framework">Framework map</a>
+  <a class="item" href="#server">Node.js server</a>
   <a class="item" href="#migration">Upgrading to 3.0</a>
-  <div class="group">Compiler labs</div>
+  <div class="group">Under the hood</div>
+  <a class="item" href="modules.html">Data flow</a>
   <a class="item" href="compiler/details/index.html">Compiler diagrams</a>
   <a class="item" href="compiler/text/index.html">ID vs position</a>
   <a class="item" href="compiler/lists/index.html">Keyed lists</a>
   <a class="item" href="compiler/keys/index.html">Nested rows</a>
-  <div class="group"><a href="#part1">Template engine</a></div>
+  <div class="group">Template engine</div>
+  <a class="item" href="#part1">Compiler pipeline</a>
   <a class="item" href="#text">Variables</a>
   <a class="item" href="#attributes">Attributes</a>
   <a class="item" href="#events">Events</a>
   <a class="item" href="#if">Conditions</a>
   <a class="item" href="#for">List rendering</a>
   <a class="item" href="#components">Components and routing</a>
-  <div class="group"><a href="#core">Core</a></div>
+  <div class="group">Core</div>
   <a class="item" href="#core">Message loop</a>
   <a class="item" href="#core-source">Source walkthrough</a>
   <a class="item" href="#core-counter">Counter example</a>
   <a class="item" href="#core-users">User list example</a>
   <a class="item" href="#purity">Purity</a>
   <a class="item" href="#glossary">Glossary</a>
-  <div class="group"><a href="#plugins">Plugins</a></div>
+  <div class="group">Plugins</div>
+  <a class="item" href="#plugins">Plugin interface</a>
   <a class="item" href="#plugin-dom">DOM</a>
   <a class="item" href="#plugin-http">HTTP</a>
   <a class="item" href="#plugin-store">Store</a>
@@ -487,13 +441,23 @@ export function renderDocsPage(input: DocsInput, client: string): string {
 <main class="content">
 
 <section class="page-head">
-  <span class="part-badge">Pavlus 3.0</span>
+  <span class="part-badge">Pavlus ${version}</span>
   <h1>Documentation</h1>
-  <p>New to Pavlus? Start with a <a href="intro.html">single click</a>. Already building? Jump to the <a href="#framework">framework map</a> or <a href="devtools.html">debug a message</a>.</p>
-  <h2 id="learn">Frontend guide</h2>
-  <p>Start with one click, then build a reading list and see how the compiler and plugins update the page.</p>
-  ${learningPath()}
+  <p id="learn">Pavlus handlers take a message and the current state and return effects. Plugins carry out those effects and can send new messages. <a href="intro.html">Follow a click</a> or <a href="guides.html">start building</a>.</p>
   ${directory()}
+  <section id="server" class="example">
+    <span class="part-badge">@pavlus/server</span>
+    <h2>A request in Node.js</h2>
+    <p>The HTTP plugin matches <code>GET /projects</code> to <code>projects.list</code>. Pavlus carries the request context through the query so the reply goes back to the right browser.</p>
+    <div class="stack">
+      ${pre("backend/routes.ts", input.server.routes, { lang: "ts" })}
+      ${pre("backend/projects.ts", input.server.handler, { lang: "ts" })}
+    </div>
+    <p>The PostgreSQL plugin sends <code>projects.listed</code> with the rows or <code>projects.failed</code> on error. The handler replies with JSON and status 200 or 503.</p>
+    <p>With Docker running, start the <a href="${REPO}/tree/main/applications/flow-example">example</a> from the repository root. Open the printed URL and select <b>Load projects</b>.</p>
+    ${pre("Terminal", "npm ci\nnpm run dev -w flow-example")}
+    <p id="orbit"><a href="modules.html">Trace the request</a> · <a href="backend.html">Try a smaller API</a> · <a href="orbit-guide.html">Build Orbit</a> · <a href="rust.html">Explore Rust and Wasm</a></p>
+  </section>
   <section id="migration" class="migration">
     <span class="part-badge">Upgrading from 2.x</span>
     <h2>Child state in 3.0</h2>
@@ -507,14 +471,12 @@ export function renderDocsPage(input: DocsInput, client: string): string {
 
 <section class="part" id="part1">
   <span class="part-badge">part I</span>
-  <h2>Templates: from .pavlus to two pure functions</h2>
-  <p>A template is an indented tree (pug/slim style). The Vite plugin compiles it on import:
-  <code>parser.parse()</code> turns lines into an AST, <code>analyze.nodeDeps()</code> records which
-  state roots every subtree reads, and <code>codegen.generate()</code> emits a readable module with
-  <code>render</code> and <code>diff</code>. Because the compiler knows each node's dependencies,
-  <code>diff</code> skips every subtree whose inputs did not change (<code>===</code> checks) —
-  that is the whole trick, and each example below shows it on the real generated code.</p>
-  ${figure(input.pipeline)}
+  <h2>From a template to two pure functions</h2>
+  <p>When you import a <code>.pavlus</code> file, the Vite plugin calls <code>parser.parse()</code> to turn indentation into a tree.
+  <code>analyze.nodeDeps()</code> records what each node reads. The compiler uses those dependencies to skip unchanged branches.</p>
+  <p>Try renaming Lin, moving the row or keeping the same state. Compare the HTML from <code>render</code> with the patches from <code>diff</code>.</p>
+  ${compilerFigure(input.pipeline)}
+  <a href="compiler/details/index.html">Step through the compiler →</a>
 </section>
 
 ${exampleSections}
@@ -560,30 +522,27 @@ ${exampleSections}
     input.excerpts.embedValue.code,
     { lang: "pavlus", from: input.excerpts.embedValue.from },
   )}
-  <p class="intro"><strong>Slots</strong> — passing content <em>into</em> a child — are planned,
-  not built yet: the roadmap has the parent handing the child its own <code>render</code> /
-  <code>diff</code> closures, placed by a <code>slot</code> node in the child's template. Until
-  then, composition is props down and messages up. See
-  <a href="${REPO}/blob/main/framework/docs/child-views.md">framework/docs/child-views.md</a>.</p>
+  <p class="intro">During capture, the parent passes a local message and state slice to its child.
+  As the effects bubble back, the parent can add a store path, DOM address or reply prefix.
+  <a href="composition/index.html">Follow a card save through both directions</a> or
+  <a href="${REPO}/blob/main/framework/docs/child-views.md">read the child view contract</a>.</p>
 </section>
 
 <section class="part" id="core">
   <span class="part-badge">part II · core</span>
-  <h2>Core: an application that is a function</h2>
-  <p class="intro">The compiler gives you pure views; the architecture makes the whole application pure.
-  Your handlers never touch the DOM, the network, the clock or randomness: they get a message and the state,
-  and return an array of effects — plain data. The core feeds effects to plugins in order; the store plugin
-  replaces the state immutably and answers a write with the states around it — <code>{ prev, next }</code>,
-  exactly what a view <code>diff</code> takes, so a handler paints by returning
-  <code>DomPlugin.update(patches)</code>. When the state identity changes, every plugin gets
-  <code>onState(next)</code>.
-  Purity is a documented contract, not a runtime police: the framework simply gives you nowhere dirty to go.</p>
+  <h2>How the core runs an application</h2>
+  <p class="intro">Write a handler as a pure function of the message and current state. Return an array of
+  effects and let plugins handle browser events, network requests and store writes. The core runs the
+  effects in order. When the state reference changes, it calls each plugin’s optional <code>onState</code> hook.
+  A successful change with <code>onSuccess: "paint"</code> also queues a message with both snapshots so the handler
+  can call <code>view.diff(prev, next)</code>.</p>
 
-  <h3>The whole system</h3>
+  <h3>Messages and effects</h3>
   ${figure(input.pureConcept, "Messages flow in (blue), effects flow out (violet), state flows green, DOM work amber, network cyan. The application island never talks to the browser directly — ever.")}
 
-  <h3 id="core-live">The same system, alive</h3>
-  <p class="intro">The walkthrough below is the same diagram as a story: press play (or step through with prev / next — the controls live under the diagram) and watch one admin session — open the start page, load the users, edit one row, remove another. The toy browser is drawn into the diagram itself: it stays in sync with every step, its store devtools count every commit, and the dots inside them mark the steps — green where the store commits, click any dot to jump — and the server under it flashes green each time the browser — and only the browser — talks to it.</p>
+  <h3 id="core-live">Trace a user session</h3>
+  <p class="intro">Play the session to see a user load the list, edit a row and remove another.
+  Green dots mark store writes. Select any dot to jump to that point in the session.</p>
   ${flowvizStage(input.flowSvg)}
 
   <h3 id="core-source">From a message to its effects</h3>
@@ -599,42 +558,41 @@ ${exampleSections}
     },
   )}
 
-  <h3 id="core-counter">Simple: one click, one tick</h3>
-  <p>A counter. One real message — a click — produces one effect; the store replaces the state; the DOM plugin
-  diffs and patches exactly one text node. The patch in the diagram is the real output of the compiled
-  template's <code>diff</code>, run by this build.</p>
+  <h3 id="core-counter">Update a counter</h3>
+  <p>Clicking Increment sends <code>inc</code>. The store writes the new count and sends
+  <code>paint</code>. The handler calls the compiled view’s <code>diff</code> and the DOM plugin
+  applies the resulting text patch. The diagram shows the patch generated by this template.</p>
   ${figure(input.counter.svg)}
   <div class="grid2">
     ${pre("counter.pavlus", input.counter.template, { lang: "pavlus" })}
-    ${pre("the whole app", input.counter.app, { lang: "ts" })}
+    ${pre("counter.ts", input.counter.app, { lang: "ts" })}
   </div>
-  <pre class="patches"><code>${hlTs(input.counter.patches.json)}</code></pre>
+  <pre class="patches"><code>${highlighted("JSON", input.counter.patches.json)}</code></pre>
 
-  <h3 id="core-users">Complex: from the init message to the browser</h3>
-  <p>The users app starts with <code>mounted</code> — the first message, dispatched once the view is in the
-  DOM. The handler returns a store effect and an HTTP effect; the http plugin fetches; the reply comes back as
-  another message; two more store effects flip the branch, and the DOM plugin re-renders. Then a click closes
-  the loop. Three ticks, no callbacks — just messages and data.</p>
+  <h3 id="core-users">Load a list and remove a user</h3>
+  <p>On <code>mounted</code> the app sets the loading flag and requests <code>/api/users</code>.
+  The HTTP plugin sends <code>loaded</code> with the response or <code>failed</code> on error.
+  Each handler updates the store and asks for a paint. Clicking Clara’s row removes it locally
+  while Ann and Bob keep their existing DOM nodes.</p>
   ${figure(input.users.svg)}
   <div class="grid2">
     ${pre("users.pavlus", input.users.template, { lang: "pavlus" })}
-    ${pre("the whole app", input.users.app, { lang: "ts" })}
+    ${pre("users.ts", input.users.app, { lang: "ts" })}
   </div>
   ${usersPatchesBlock}
 
   <h3 id="purity">The purity contract</h3>
   <ul class="pure-list">
-    <li>Handlers are pure: no <code>Date.now()</code>, <code>Math.random()</code>, <code>fetch</code>, DOM, logs. Same message + same state ⇒ same effects.</li>
-    <li>Effects and patches are plain data; plugins are the only interpreters.</li>
-    <li>State is immutable (the store does it); <code>diff</code> trusts <code>===</code>.</li>
-    <li>Keep component instances free of mutable fields — the same instance handles every message.</li>
-    <li>Need the time? <code>time.now()</code>. Need random? A plugin. The app describes, plugins do.</li>
+    <li>Keep handlers deterministic. Give them the same message and state and expect equivalent effects.</li>
+    <li>Ask a plugin to read the clock, fetch data or update the DOM.</li>
+    <li>Preserve unchanged references so the compiled view can skip work.</li>
+    <li>Store changing values in the store. A component instance can handle many messages.</li>
   </ul>
 
   <h3 id="glossary">Glossary</h3>
   <table class="t">
     <tr><th>Term</th><th>Meaning</th></tr>
-    <tr><td><b>Message</b></td><td>Input of the app: <code>{ id, payload?, event? }</code>. Plain data.</td></tr>
+    <tr><td><b>Message</b></td><td>Input of the app: <code>{ id, payload?, event?, ctx? }</code>. Plain data.</td></tr>
     <tr><td><b>Effect</b></td><td>Output of the app: <code>{ plugin, type, … }</code>. A request for a plugin to act.</td></tr>
     <tr><td><b>Effector</b></td><td>A plugin's typed effect builder: <code>store.set(…)</code>, <code>http.request(…)</code>.</td></tr>
     <tr><td><b>Plugin</b></td><td>Owns side effects and its own state; turns the outside world into messages.</td></tr>
@@ -644,22 +602,22 @@ ${exampleSections}
     <tr><td><b>VNode</b></td><td>What <code>render</code> returns: <code>el</code>, <code>text</code> or <code>marker</code> nodes with ids where patched.</td></tr>
     <tr><td><b>Patch</b></td><td>What <code>diff</code> returns: one of eight DOM operations as data.</td></tr>
     <tr><td><b>Marker</b></td><td>An empty comment node delimiting an <code>if</code>, <code>for</code> or embed block.</td></tr>
-    <tr><td><b>Guard</b></td><td>The <code>prev.x !== next.x</code> check the compiler emits so unchanged subtrees cost nothing.</td></tr>
+    <tr><td><b>Guard</b></td><td>The <code>prev.x !== next.x</code> check the compiler emits to skip unchanged subtrees.</td></tr>
   </table>
 </section>
 
 <section class="part" id="plugins">
   <span class="part-badge">part III · plugins</span>
-  <h2>Plugins: the interpreters of effect data</h2>
-  <p class="intro">Every effect names its plugin, and the core routes it by that name — <code>byName.get(effect.plugin)</code>; an effect for an unknown plugin throws. The first plugin with <code>getState()</code> is the state source, plugin names must be unique, and <code>mount</code> needs a plugin named <code>dom</code>. The six built-ins cover DOM, state, network, logs, time and sockets — and writing your own is a small interface.</p>
+  <h2>How plugins handle effects</h2>
+  <p class="intro">Each effect names the plugin that handles it. Register plugins once in
+  <code>createApp</code>. For example, an HTTP plugin can load the data, a store plugin can keep
+  it and a DOM plugin can apply the view’s patches.</p>
 
   <h3 id="plugin-store">The store plugin: state as data</h3>
-  <p>State lives in one plugin — the first one with <code>getState()</code>. Handlers never mutate it;
-  they return <code>set</code> / <code>merge</code> / <code>remove</code> effects. Updates are pure functions
-  with <strong>structural sharing</strong>: untouched branches keep their object identity, which is exactly
-  what <code>diff</code>'s <code>===</code> checks need. Every change is recorded with its inverse
-  (<code>restoreEffect</code>), so <code>undo</code> and time travel need no snapshots. No-op writes return
-  the same state — and trigger no re-render.</p>
+  <p>Use <code>set</code>, <code>merge</code>, <code>remove</code> or <code>update</code>
+  to change state. Unchanged branches keep their references, so the compiled view can skip them.
+  The store records inverse effects for undo, keeping up to 1,000 changes by default.
+  Configure this limit with <code>maxHistory</code>. A write that changes nothing skips the success message.</p>
   <table class="t">
     <tr><th>Effect</th><th>What it does</th></tr>
     <tr><td><code>store.set(path, value)</code></td><td>Sets the value at <code>path</code>, creating missing parents.</td></tr>
@@ -670,7 +628,7 @@ ${exampleSections}
     <tr><td><code>store.restoreTo(ts)</code></td><td>Undoes everything recorded after <code>ts</code> (time travel).</td></tr>
   </table>
   ${pre(
-    "the pure state transition — framework/client/src/plugins/store/mod.ts",
+    "Applying a scoped update — framework/client/src/plugins/store/mod.ts",
     input.excerpts.storeApply.code,
     {
       lang: "ts",
@@ -743,12 +701,10 @@ ${exampleSections}
       from: input.excerpts.domApply.from,
     },
   )}
-  <p class="intro">Nothing repaints on its own. A store write that changed anything answers with the
-  states around it, and the component that cares — usually through a handler named <code>paint</code> —
-  diffs its own view and returns the patches as an <code>update</code> effect. A child embedded with
-  <code>+Child#name</code> knows nothing of its surroundings: it returns patches with ids relative to
-  itself, and every boundary it bubbles through scopes them — the node ids get the embed's segment in
-  front, the event messages the instance name — so by the root they address the one mount.</p>
+  <p class="intro">To repaint after a store write, set <code>onSuccess</code> to a handler name.
+  That handler receives <code>{ prev, next }</code> and returns <code>DomPlugin.update(view.diff(prev, next))</code>.
+  Embedded children produce patches relative to their own views. Each parent adds the child’s address
+  as those patches travel up to the root.</p>
   ${pre(
     "a write answers its states — framework/client/src/plugins/store/mod.ts",
     input.excerpts.storeAnswer.code,
@@ -783,12 +739,10 @@ ${exampleSections}
   )}
 
   <h3 id="plugin-time">The time plugin: the clock is a plugin too</h3>
-  <p><code>time.now()</code> replies with the current time as a message; <code>setTimeout</code> and
-  <code>setInterval</code> are effects keyed by id — starting a timer with a running id replaces it,
-  <code>cancel</code> / <code>cancelAll</code> stop them. The clock itself is injectable
-  (<code>now</code>, <code>setTimeout</code>, …), so the same pure handlers run deterministically
-  in tests. No <code>Date.now()</code> in application code — that is the purity contract, kept
-  honest by giving time an address.</p>
+  <p><code>time.now("clockRead")</code> returns an effect. The time plugin sends
+  <code>clockRead</code> with the current time in milliseconds. Use <code>setTimeout</code> for a delay
+  or <code>setInterval</code> for repeated work. Starting another timer with the same ID in the
+  same scope replaces it. Use <code>cancel</code> for one timer or <code>cancelAll</code> for the scope.</p>
   ${pre(
     "the time effects — framework/client/src/plugins/time/mod.ts",
     input.excerpts.timeType.code,
@@ -816,20 +770,25 @@ ${exampleSections}
   )}
 
   <h3 id="plugin-custom">Your own plugin</h3>
-  <p class="intro">A plugin is one object: a <code>name</code> and <code>handle(effect, ctx)</code> — with optional <code>init</code>, <code>onState</code> and <code>dispose</code> if you need them. Everything inside a plugin is allowed to be dirty; that is the plugin's whole job. The two types involved:</p>
+  <p class="intro">Give the plugin a <code>name</code> and a <code>handle(effect, ctx)</code> method.
+  Use <code>init</code> to acquire resources, <code>onState</code> to observe updates and
+  <code>dispose</code> to release resources.</p>
   <div class="grid2">
     ${pre(
-      "Plugin — framework/client/src/core/types.ts",
+      "Plugin — framework/core/src/types.ts",
       input.excerpts.pluginType.code,
       { lang: "ts", from: input.excerpts.pluginType.from },
     )}
     ${pre(
-      "PluginContext — framework/client/src/core/types.ts",
+      "PluginContext — framework/core/src/types.ts",
       input.excerpts.pluginCtx.code,
       { lang: "ts", from: input.excerpts.pluginCtx.from },
     )}
   </div>
-  <p class="intro">The rules the core enforces (from <code>framework/client/src/core/mod.ts</code>): effects route to plugins <strong>by name</strong> — an effect whose <code>plugin</code> matches nothing throws <code>pavlus: no plugin "…"</code>; duplicate plugin names throw at <code>createApp()</code>; the <strong>first</strong> plugin with <code>getState()</code> is the state source (that is the store's seat); <code>mount</code> requires a plugin named <code>dom</code>; and <code>ctx.dispatch()</code> feeds a message back into the loop while <code>ctx.dispatchEffect()</code> applies an effect directly (for devtools and tests).</p>
+  <p class="intro">Plugin names must be unique. The core rejects effects sent to an unknown
+  plugin. Supply <code>getState</code> explicitly or let the core use the first plugin that
+  provides it. Inside a plugin, <code>ctx.dispatch()</code> sends a message to the app
+  and <code>ctx.dispatchEffect()</code> runs an effect directly.</p>
   ${pre(
     "a minimal custom plugin — sample code, not sliced from the repo",
     SAMPLE_RANDOM,
@@ -863,6 +822,7 @@ ${exampleSections}
     description:
       "pavlus documentation: the template engine, the core message loop, and every plugin — generated from the real compiler output.",
     active: "docs",
+    css: asset("compiler-figure.css"),
     body,
     scripts:
       `<script type="application/json" id="steps-data">${dataJson}</script>` +
@@ -882,16 +842,12 @@ export function renderStartPage(input: StartInput, client: string): string {
   const body = `<div class="wrap">
 
 <style>
-  .lessons-intro { margin-bottom:40px }
   .review-quote { margin:40px 0 0; padding-left:clamp(16px, 3vw, 32px); border-left:4px solid var(--accent) }
   .review-quote blockquote { margin:0; max-width:68ch; font-size:clamp(19px, 2vw, 24px); line-height:1.45; letter-spacing:-0.015em; text-wrap:balance }
   .review-quote figcaption { display:flex; flex-wrap:wrap; gap:4px 18px; padding:12px 0 0; font-size:14px }
 </style>
-${render("hero", { image: "data:image/svg+xml;base64," + input.overview })}
-<section class="lessons-intro">
-  <h2>Frontend guide</h2>
-  ${learningPath()}
-</section>
+${render("hero", { version, callCount: input.callCount, releaseUrl: `${REPO}/releases/tag/release/${version}`, image: "data:image/svg+xml;base64," + input.overview })}
+${siteOverview()}
 <section class="demo">
   <h2 id="flow-demo">Interactive application demo</h2>
   ${flowvizStage(input.flowSvg)}
@@ -934,7 +890,7 @@ export function renderAboutPage(): string {
   const concepts = [
     [
       "Message",
-      "{ id, payload?, event? }",
+      "{ id, payload?, event?, ctx? }",
       "A click, HTTP reply or timer tick expressed as input to the application.",
     ],
     [

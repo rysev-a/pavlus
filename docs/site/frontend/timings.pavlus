@@ -1,0 +1,22 @@
+div.results
+  table
+    caption
+      b Median time in milliseconds
+      span Shorter bars are faster. Each column has its own scale.
+    thead
+      tr
+        th(scope="col") Framework
+        th(scope="col") Insert
+        th(scope="col") Edit
+        th(scope="col") Move
+        th(scope="col") Clear
+    tbody
+      for framework in frameworks key framework.name
+        tr
+          th(scope="row")
+            | {framework.name}
+            small {framework.version}
+          for timing in framework.timings key timing.key
+            td
+              | {timing.value}
+              meter(min="0" max=timing.max value=timing.value aria-hidden="true")

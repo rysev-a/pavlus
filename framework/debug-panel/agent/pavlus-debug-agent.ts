@@ -57,7 +57,7 @@ import {
   createStateTracker,
   type Change,
   type Observations,
-  type Read,
+  type StateReads,
 } from "./state.ts";
 import type {
   HistoryEntry,
@@ -85,6 +85,9 @@ export interface DebugAppInfo {
   /** Plugin names, in registration order. */
   plugins: string[];
   hasStore: boolean;
+  fullstack?: boolean;
+  /** Development only. Panel undo/redo starts a new history of observed writes. */
+  stateEpoch?: number;
   /**
    * The app's components as dotted paths (`"users"`, `"users.editor"`),
    * walked from the `app` option's `children` / `routing`. Empty when the
@@ -189,7 +192,7 @@ export type Visit =
       path: string;
       message: DebugMessageInfo;
       state?: unknown;
-      reads?: Observations<Read>;
+      reads?: StateReads;
     }
   | { kind: "out"; path: string; effects: Effect[] };
 export type AgentEvent =
@@ -201,8 +204,14 @@ export type AgentEvent =
       message: DebugMessageInfo;
       /** Exact dispatching effect, independent of user-defined request IDs. */
       cause?: string;
+      /** Additional dependencies when asynchronous work joins. */
+      causes?: string[];
+      /** Optional origin label for a shared full-stack recording. */
+      runtime?: string;
+      note?: string;
       input?: DebugInput;
       direct?: boolean;
+      stateEpoch?: number;
       visits?: Visit[];
       /** The plugin that dispatched the message; absent = the page. */
       from?: string;
@@ -212,6 +221,7 @@ export type AgentEvent =
     }
   | {
       type: "state";
+      stateEpoch?: number;
       seq?: number;
       appId: string;
       time: number;
@@ -559,6 +569,7 @@ export function createPavlusDebug(
       effects: [effectRec(uidOf(origin)!, time, effect)],
     };
     if (observer && tracker) {
+      step.stateEpoch = tracker.epoch;
       observer.afterEffect = (_, before, after) => {
         step.effects[0].changes = changes(before, after);
         push(step);
@@ -669,10 +680,12 @@ export function createPavlusDebug(
           push({ type: "wait", appId, uid: cause, ms: ms(time - prior.time) });
       }
     };
-    if (trace && tracker)
+    if (trace && tracker) {
+      step.stateEpoch = tracker.epoch;
       trace.afterEffect = (index, before, after) => {
         recs[index].changes = changes(before, after);
       };
+    }
     if (trace) trace.after = finish;
     else finish();
   };
@@ -726,6 +739,11 @@ export function createPavlusDebug(
       state: snap,
       truncated,
     };
+    if (tracker) {
+      // These controls intentionally bypass direct() and have no graph node.
+      if (applyingControl) tracker.epoch++;
+      ev.stateEpoch = tracker.epoch;
+    }
     // the live instances of `each` children come and go with the state —
     // ship the component list when it changed, so the panel's tree follows
     const comps = componentsOf(state);
@@ -994,6 +1012,7 @@ export function createPavlusDebug(
         name,
         plugins: [...pluginNames],
         hasStore: !!store,
+        ...(tracker && { stateEpoch: tracker.epoch }),
         components: comps.components,
         ...(Object.keys(comps.tags).length ? { tags: comps.tags } : {}),
         ...(Object.keys(comps.compKeys).length

@@ -121,6 +121,12 @@ export function createPanelIO(): Plugin {
         case "demo":
           c.dispatch({ id: "example", payload: (example ??= sample()) });
           return;
+        case "showWriter": {
+          const pane =
+            document.querySelector<HTMLElement>(".inspector .scroll");
+          if (pane) pane.scrollTop = 0;
+          return;
+        }
         case "reveal": {
           const pane = document.querySelector<HTMLElement>(".rows");
           const row = pane?.querySelector<HTMLElement>(".chosen");
@@ -157,14 +163,18 @@ export function createPanelIO(): Plugin {
           picker.click();
           return;
         }
+        case "saveTest":
         case "save": {
-          const { record, keys } = effect.data as {
-            record: ReturnType<typeof sample>;
-            keys: string;
-          };
           try {
-            const blob = new Blob([exportTrace(record, keys)], {
-              type: "application/json",
+            const { record, keys, source, filename } = effect.data as {
+              record: ReturnType<typeof sample>;
+              keys: string;
+              source: string;
+              filename: string;
+            };
+            const test = effect.type === "saveTest";
+            const blob = new Blob([test ? source : exportTrace(record, keys)], {
+              type: test ? "text/plain" : "application/json",
             });
             if (blob.size > 32 * 1024 * 1024)
               throw Error(
@@ -172,9 +182,10 @@ export function createPanelIO(): Plugin {
               );
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
-            a.download =
-              record.info.name.replace(/[^a-z0-9_-]+/gi, "-") +
-              ".pavlus-trace.json";
+            a.download = test
+              ? filename
+              : record.info.name.replace(/[^a-z0-9_-]+/gi, "-") +
+                ".pavlus-trace.json";
             a.href = url;
             a.click();
             setTimeout(() => URL.revokeObjectURL(url), 2000);

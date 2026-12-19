@@ -231,3 +231,48 @@ test("a reply cannot revive a child removed by an external state provider", asyn
   expect(seen).toEqual(["card.7.save"]);
   app.dispose();
 });
+
+test("an unrelated immutable write skips 10,000 live rows, deletion still aborts the removed row", () => {
+  let reads = 0;
+  const rows = Object.fromEntries(
+    Array.from({ length: 10000 }, (_, i) => [i, {}]),
+  );
+  const cards = new Proxy(rows, {
+    get(target, key) {
+      reads++;
+      return Reflect.get(target, key);
+    },
+  });
+  const signals: AbortSignal[] = [];
+  const state = createStorePlugin({ board: { cards, title: "" } });
+  const app = createApp({
+    app: namespace(
+      "board",
+      namespace("card", () => [{ plugin: "hold", type: "watch" }], {
+        each: "cards",
+      }),
+      { key: "board" },
+    ),
+    plugins: [
+      state,
+      {
+        name: "hold",
+        handle(_, ctx) {
+          signals.push(ctx.signal!);
+        },
+      },
+    ],
+  });
+  for (let i = 0; i < 10000; i++)
+    app.dispatch({ id: "board.card." + i + ".watch" });
+  expect(signals).toHaveLength(10000);
+  reads = 0;
+  app.perform(store.set("board.title", "other"));
+  expect(reads).toBe(0);
+  const next = { ...rows };
+  delete next[123];
+  app.perform(store.set("board.cards", next));
+  expect(signals[123].aborted).toBe(true);
+  expect(signals[124].aborted).toBe(false);
+  app.dispose();
+});

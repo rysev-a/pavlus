@@ -1,0 +1,12 @@
+import Check from "../elements/checkbox.pavlus"
+import Meter from "../elements/progress.pavlus"
+
+section.pv-tasks
+  header
+    div
+      h3 {text.title}
+      p {summary}
+    +Meter#meter(text=meter percent=percent)
+  for task in tasks key task.id
+    div.task(class:complete=task.done)
+      +Check#task(key=task.id ...task text=task)

@@ -63,6 +63,9 @@ async function workflow(origin: string) {
     await online(a);
     assert.deepEqual(frames[0]?.blocks, [], "SSR should be adopted");
     assert.deepEqual(loaded, ["/live.js"]);
+    assert(!("__pv" in frames[0]), "Normal Orbit frames have no trace markers");
+    const js = await (await fetch(origin + "/live.js")).text();
+    assert(!js.includes("__pavlus"), "Normal builds omit the trace transport");
     const draft = a.getByLabel("Write a post");
     await draft.fill("Keep my draft");
     const node = await a.locator("article").first().elementHandle();

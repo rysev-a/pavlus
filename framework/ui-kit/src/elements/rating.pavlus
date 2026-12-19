@@ -1,0 +1,5 @@
+div.pv-rating(role="group" aria-label=text.stars)
+  for star in stars key star.n
+    button(type="button" aria-label=star.label aria-pressed=star.chosen class:filled=star.filled @click=rate(star.n))
+      svg(viewBox="0 0 24 24" aria-hidden="true")
+        path(d="m12 2.5 3.1 6.2 6.9 1-5 4.9 1.2 6.8-6.2-3.2-6.2 3.2L7 14.6 2 9.7l6.9-1Z")

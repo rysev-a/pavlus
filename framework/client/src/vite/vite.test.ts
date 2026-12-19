@@ -17,7 +17,9 @@ test("compiles .pavlus files, ignores others, reports template errors with the f
     ).toBeNull();
   }
   const out = plugin.transform.call(ctx, "p hi", "/a/page.pavlus?x=1");
-  expect(out?.code).toContain("export default { render, diff, meta }");
+  expect(out?.code).toContain(
+    "export const template = { render, diff, meta };\nexport default template",
+  );
   // "no source map": Vite must not invent one that maps the code onto itself
   expect(out?.map).toEqual({ mappings: "" });
   expect(() => plugin.transform.call(ctx, "p {a +}", "/a/page.pavlus")).toThrow(

@@ -382,3 +382,21 @@ describe("message context", () => {
     expect(seen[seen.length - 1]).toEqual({ rid: "other" });
   });
 });
+
+test("failed mounting and a failing initial message both dispose the frontend plugins", () => {
+  const dispose = vi.fn();
+  const plugin = { name: "probe", handle() {}, dispose };
+  expect(() =>
+    createApp({ plugins: [plugin], app: () => [], mount: "#missing" }),
+  ).toThrow(/mount/);
+  expect(() =>
+    createApp({
+      plugins: [plugin],
+      app: () => {
+        throw Error("start");
+      },
+      init: { id: "init" },
+    }),
+  ).toThrow("start");
+  expect(dispose).toHaveBeenCalledTimes(2);
+});

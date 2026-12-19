@@ -1,4 +1,4 @@
-import { createApp, type Message } from "@pavlus/core";
+import { createApp, definePlugin, type Message } from "@pavlus/core";
 import { expect, test } from "vitest";
 import { audioEffector as audio } from "../plugins/audio/mod.ts";
 import { canvasEffector as canvas } from "../plugins/canvas/mod.ts";
@@ -98,4 +98,81 @@ test("interleaved timers retain their own context through a store write and repl
     ["redraw", "a"],
   ]);
   app.dispose();
+});
+
+test("plugin reply fields follow the installed instance across nested children and late removal", () => {
+  const effects: unknown[] = [];
+  const received: string[] = [];
+  const app = namespace(
+    "board",
+    namespace(
+      "file",
+      (m) => {
+        received.push(m.id);
+        return m.id === "send"
+          ? [
+              {
+                plugin: "upload",
+                type: "send",
+                id: "local",
+                onProgress: "progress",
+                onChange: "literal",
+              },
+            ]
+          : [];
+      },
+      { each: "files" },
+    ),
+    { key: "board" },
+  );
+  const state = { board: { files: { 7: {} } } };
+  const root = createApp({ app, plugins: [], getState: () => state });
+  const upload = definePlugin({
+    name: "upload",
+    replies: ["onProgress"],
+    handle(e, ctx) {
+      effects.push(e);
+      ctx.dispatch({ id: String(e.onProgress) });
+    },
+  });
+  const remove = root.use(upload);
+  root.dispatch({ id: "board.file.7.send" });
+  expect(received).toEqual(["send", "progress"]);
+  expect(effects[0]).toMatchObject({
+    id: "local",
+    onProgress: "board.file.7.progress",
+    onChange: "literal",
+  });
+  const other = createApp({
+    app,
+    getState: () => state,
+    plugins: [
+      {
+        name: "upload",
+        handle(e) {
+          effects.push(e);
+        },
+      },
+    ],
+  });
+  other.dispatch({ id: "board.file.7.send" });
+  remove();
+  root.use({
+    name: "upload",
+    replies: [],
+    handle(e) {
+      effects.push(e);
+    },
+  });
+  root.dispatch({ id: "board.file.7.send" });
+  expect(effects[1]).toMatchObject({
+    onProgress: "progress",
+    onChange: "board.file.7.literal",
+  });
+  expect(effects[2]).toMatchObject({
+    onProgress: "progress",
+    onChange: "literal",
+  });
+  root.dispose();
+  other.dispose();
 });

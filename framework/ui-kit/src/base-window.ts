@@ -1,6 +1,6 @@
 /**
  * The UI kit lives at `/ui-kit` (or `/pavlus/ui-kit` on Pages), but the
- * pages are routed as `/button`, `/tabs`... The router plugin takes a
+ * pages are routed as `/button`, `/blocks/tasks`... The router plugin takes a
  * `window` option, so main.ts gives it this view of the real window: the
  * location without the base, and `pushState` / `replaceState` with it put
  * back. The application never sees the base, only `root` (see app.ts) to

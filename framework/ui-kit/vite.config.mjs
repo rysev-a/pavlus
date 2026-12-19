@@ -8,38 +8,6 @@ import { pavlus } from "@pavlus/client/vite";
 // with UI_KIT_BASE=/pavlus/. Locally it is "/".
 const base = process.env.UI_KIT_BASE ?? "/";
 
-/**
- * The sizes of the Theming page. The admin-app stylesheet states font sizes and
- * the heights of controls in px; here every font size becomes
- * `calc(Npx * var(--k-text, 1))` and every control height or width
- * (24, 28, 32, 36 and 40 px) `calc(Npx * var(--k-ui, 1))`, as the file is
- * loaded. With the variables unset it is the same stylesheet. The source file
- * stays what the admin-app uses.
- */
-const CONTROL = new Set(["24", "28", "32", "36", "40"]);
-export const scaleCss = (css) =>
-  css
-    .replace(
-      /font-size:\s*(\d+(?:\.\d+)?)px/g,
-      (_m, n) => `font-size: calc(${n}px * var(--k-text, 1))`,
-    )
-    .replace(
-      /(?<![\w-])((?:min-)?(?:height|width)):\s*(\d+)px/g,
-      (m, prop, n) =>
-        CONTROL.has(n) ? `${prop}: calc(${n}px * var(--k-ui, 1))` : m,
-    );
-
-const scaleSizes = () => ({
-  name: "ui-kit:scale-sizes",
-  enforce: "pre",
-  transform(code, id) {
-    const file = id.split("?")[0];
-    if (!/ui-kit\/src\/(kit|(blocks|templates)\/[^/]+\/[^/]+)\.css$/.test(file))
-      return null;
-    return { code: scaleCss(code), map: null };
-  },
-});
-
 // Vite compiles the kit's HTML and resolves its asset URLs before we put the
 // shell under ui-kit/. Pages serves the same shell on deep links via 404.html.
 const siteEntries = () => ({
@@ -77,7 +45,8 @@ function landingPage() {
     /(<a\b[^>]*?\shref=")([^"]+)"/g,
     (tag, start, href) => {
       if (href === "index.html") return start + './"';
-      if (href === "../ui-kit") return start + 'ui-kit"';
+      if (href === "../ui-kit" || href.startsWith("../ui-kit/"))
+        return start + href.slice(3) + '"';
       if (!DOCS_PAGES.includes(href.split("#")[0])) return tag;
       return start + "docs/" + href + '"';
     },
@@ -94,6 +63,8 @@ function publishedDoc(name) {
 }
 
 const previews = new Map([
+  ["devtools/inventory.json", "application/json"],
+  ["devtools/orbit.json", "application/json"],
   ["devtools/panel.html", "text/html; charset=utf-8"],
   ["devtools/panel.css", "text/css"],
   ["devtools/panel.js", "text/javascript"],
@@ -103,13 +74,22 @@ const previews = new Map([
 const previewFile = (name) =>
   readFileSync(new URL("../../docs/site/" + name, import.meta.url));
 
-const OVERVIEW = `<!doctype html>
+// Keep bookmarks to retired standalone pages working on Pages and in development.
+const redirects = new Map([
+  ["overview/index.html", ""],
+  ["server.html", "docs.html#server"],
+  ["frontend.html", "compiler/lists/index.html"],
+]);
+function redirect(target) {
+  const url = base + "docs/" + target;
+  return `<!doctype html>
 <meta charset="utf-8">
 <title>Pavlus — documentation</title>
-<meta http-equiv="refresh" content="0; url=${base}docs/">
-<link rel="canonical" href="${base}docs/">
-<p><a href="${base}docs/">The documentation moved to ${base}docs/.</a></p>
+<meta http-equiv="refresh" content="0; url=${url}">
+<link rel="canonical" href="${url}">
+<p><a href="${url}">Open Pavlus documentation</a></p>
 `;
+}
 const assetsPath = base + "docs/pavlus-assets/";
 const immutable = "public, max-age=31536000, immutable";
 const staticAsset = (file) =>
@@ -175,8 +155,9 @@ const docsSite = () => ({
         return res.end();
       } else if (rel.startsWith("docs/") && DOCS_PAGES.includes(page))
         html = publishedDoc(page);
-      else if (rel === "docs/overview" || rel === "docs/overview/")
-        html = OVERVIEW;
+      else if (rel === "docs/overview") html = redirect("");
+      else if (rel.startsWith("docs/") && redirects.has(page))
+        html = redirect(redirects.get(page));
       if (html === undefined) return next();
       res.setHeader("content-type", "text/html; charset=utf-8");
       // Keep the static guide free of the Vite HMR socket.
@@ -211,32 +192,19 @@ const docsSite = () => ({
         fileName: `docs/${name}`,
         source: publishedDoc(name),
       });
-    this.emitFile({
-      type: "asset",
-      fileName: "docs/overview/index.html",
-      source: OVERVIEW,
-    });
+    for (const [name, target] of redirects)
+      this.emitFile({
+        type: "asset",
+        fileName: "docs/" + name,
+        source: redirect(target),
+      });
   },
 });
 
 export default {
   base,
+  // Source tabs show the original CSS, including during catalog tests.
+  test: { css: { include: /\.css/ } },
   // Compiles *.pavlus templates into pure render/diff functions.
-  plugins: [scaleSizes(), pavlus(), siteEntries(), docsSite()],
-  server: {
-    // the Visual Builder demo of the coffee shop asks /crm-api for the generated
-    // server (coffee-shop-app, port 3020) when its simulated backend is switched off
-    proxy: {
-      "/crm-api": {
-        target: "http://127.0.0.1:3020",
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/crm-api/, ""),
-      },
-    },
-  },
-  test: {
-    // pages.ts finds the pages with import.meta.glob; a cached transform of it
-    // would keep the list of files from the run that wrote the cache.
-    fsModuleCache: false,
-  },
+  plugins: [pavlus(), siteEntries(), docsSite()],
 };

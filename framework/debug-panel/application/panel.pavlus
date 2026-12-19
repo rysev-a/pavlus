@@ -122,8 +122,14 @@ div.workspace(class:solo=solo class:hideLeft=hideLeft class:hideRight=hideRight)
             i.ico.side
           if causal
             strong.flowLabel Causality
-            if live
+            if canPick
               button.follow(@click=inspect class:selected=picking) {pickLabel}
+            if hasActions
+              select.actionJump(aria-label="Jump to action" @change=linkNode)
+                if chooseAction
+                  option(disabled selected) Jump to action
+                for action in actions key action.key
+                  option(value=action.key selected=action.selected) {action.label}
           else
             strong.flowLabel Message flow
             span.legend.capture
@@ -162,6 +168,7 @@ div.workspace(class:solo=solo class:hideLeft=hideLeft class:hideRight=hideRight)
                   i.ico.isolate
                   | Isolate flow
               if isolation
+                button.generate(@click=generateTest title="Test the handler at the isolated call") Generate test
                 span.exitHint Esc to exit
               else
                 span.registrationKey Registered by
@@ -212,10 +219,12 @@ div.workspace(class:solo=solo class:hideLeft=hideLeft class:hideRight=hideRight)
                     i.ico.copy
                 div.code
                   for l in box.lines key l.path
-                    button.codeLine(class:plain=l.plain @click=expand(l.path) style=l.indent)
+                    button.codeLine(class:plain=l.plain @click=expand(l.action) style=l.indent title=l.hint)
                       span.fold {l.arrow}
                       span.prop {l.name}
                       span(class=l.kind) {l.value}
+                      if l.writer
+                        span.writeOrigin ← {l.writer}
     div.divider.rightBar(data-resize="right")
     aside.inspector(aria-label="Inspector")
       div.chartHeader
@@ -251,6 +260,18 @@ div.workspace(class:solo=solo class:hideLeft=hideLeft class:hideRight=hideRight)
           if graphLink
             button.trace(@click=openGraph) Open causality graph
         else
+          if writer
+            section.block.writeHistory
+              div.boxHead
+                strong Write history
+                span.counter {writer.position}
+                button.square(aria-label="Previous write" title="Previous write" disabled=writer.first @click=traceWrite(writer.previous))
+                  i.ico.prev
+                button.square(aria-label="Next write" title="Next write" disabled=writer.last @click=traceWrite(writer.next))
+                  i.ico.next
+              b {writer.name}
+              span {writer.label}
+              div {writer.detail}
           if hasFork
             label.flowChoice
               span Continue with
@@ -272,9 +293,15 @@ div.workspace(class:solo=solo class:hideLeft=hideLeft class:hideRight=hideRight)
                 strong State reads
               div.fields
                 for field in readFields key field.key
-                  div.stateField
-                    b {field.name}
-                    span {field.value}
+                  if field.target
+                    button.stateField(@click=traceWrite(field.target) title=field.hint)
+                      b {field.name}
+                      span {field.value}
+                      span.writeOrigin ← {field.label}
+                  else
+                    div.stateField(title="No verified write in this recording")
+                      b {field.name}
+                      span {field.value}
                 if noReads
                   small No fields read
                 if readsLimited
@@ -292,7 +319,7 @@ div.workspace(class:solo=solo class:hideLeft=hideLeft class:hideRight=hideRight)
                     if change.unchanged
                       small Unchanged
                     for field in change.fields key field.key
-                      div.stateField
+                      button.stateField(@click=traceWrite(field.target) title="Highlight the flow that changed this field")
                         b {field.name}
                         span
                           span.prior {field.before}
@@ -311,10 +338,12 @@ div.workspace(class:solo=solo class:hideLeft=hideLeft class:hideRight=hideRight)
                   i.ico.copy
               div.code
                 for l in box.lines key l.path
-                  button.codeLine(class:plain=l.plain @click=expand(l.path) style=l.indent)
+                  button.codeLine(class:plain=l.plain @click=expand(l.action) style=l.indent title=l.hint)
                     span.fold {l.arrow}
                     span.prop {l.name}
                     span(class=l.kind) {l.value}
+                    if l.writer
+                      span.writeOrigin ← {l.writer}
           if canFollow
             button.trace(@click=trace)
               i.ico.flow
@@ -330,3 +359,24 @@ div.workspace(class:solo=solo class:hideLeft=hideLeft class:hideRight=hideRight)
         div.inline
           button.ui-button.ui-button-outline(@click=dismiss) Cancel
           button.ui-button(@click=download) Download JSON
+
+  if testDraft
+    div.shade
+      section.dialog.testDialog(role="dialog" aria-label="Generate test")
+        h2 Generate test
+        p Replay {testCall} with the captured state. Vitest checks the returned effects. No plugins run.
+        label(for="testModule") Module path relative to the test file
+        input#testModule(value=testDraft.module @input=testModule)
+        div.testTarget
+          label Export name
+            input(value=testDraft.symbol @input=testSymbol)
+          label Handler
+            select(@change=testKind)
+              option(value="class" selected=testComponent) Component class
+              option(value="handler" selected=testFunction) Function or instance
+        label(for="testMask") Hide values for these fields
+        textarea#testMask(rows="2" value=mask @input=mask)
+        p Review the import and captured data before running the test.
+        div.inline
+          button.ui-button.ui-button-outline(@click=dismiss) Cancel
+          button.ui-button(@click=downloadTest) Download test

@@ -1,57 +1,92 @@
 import Navigation from "../../../docs/site/frontend/navigation.pavlus"
-import Sidebar from "./components/sidebar/sidebar.pavlus"
-import Sections from "./components/sections/sections.pavlus"
-import Footer from "./components/footer/footer.pavlus"
-import ThemePanel from "./components/theme-panel/theme-panel.pavlus"
+import Artwork from "./artwork.pavlus"
 
 +Navigation#site(...siteNav)
-+Sections#sections(menu=menuLinks hasNav=hasNav sidebarAria=sidebarAria panelAria=panelAria isDark=modeDark)
-div.app.ui-shell(data-sidebar={sidebarAttr} class:k-with-panel={panelOpen})
-  aside.ui-shell-aside
-    +Sidebar#sidebar(nav=navItems)
-  div.ui-shell-scrim(@click=closeSidebar)
-  div.ui-shell-body
-    main.ui-shell-content(class:k_wide={contentWide})
-      if current
-        if isTemplates
-          // a template is a whole site: only a thin bar says which one
-          div.k-template-bar
-            a(href={templatesUrl} @click.prevent=navigate("/templates")) Templates
-            span.k-template-bar__sep /
-            strong {current.title}
-            span.k-muted {current.description}
-        else
-          // the title of a component or block comes from its entry, the pages hold only demos
-          div.ui-page-header
-            div
-              h1.ui-page-title {current.title}
-              p.ui-page-description {current.description}
-      if current
-        div.k-viewtabs
-          div.ui-tabs-list(role="tablist")
-            button.ui-tabs-trigger(type="button" role="tab" aria-selected={tabPreviewSel} @click=setTab("preview")) Preview
-            button.ui-tabs-trigger(type="button" role="tab" aria-selected={tabSourceSel} @click=setTab("source")) Source
-      // the page stays mounted under the Source tab, so its state is kept
-      div.k-pane(class:k-pane--hidden={sourceShown})
-        +outlet
-      if sourceShown
-        section.k-source
-          div.k-source__files
-            for f in srcFiles key f.name
-              button.ui-button.ui-button-sm(type="button" class:ui-button-secondary={f.active} class:ui-button-outline={f.inactive} @click=openFile(f.name)) {f.name}
-            a.ui-button.ui-button-ghost.ui-button-sm(href=srcUrl target="_blank" rel="noreferrer") Open on GitHub
-          if srcLoading
-            p.k-hint Loading the source...
-          if srcFailed
-            p.ui-field-error The source of this file could not be loaded.
-          pre.k-source__code
-            for line in srcLines key line.n
-              div.k-source__line
-                span.k-source__n {line.n}
-                span.k-source__text
-                  for tok in line.tokens key tok.i
-                    span(class="k-tok k-tok-{tok.c}") {tok.t}
-          if srcCut
-            p.k-hint Only the first lines are shown: the whole file is on GitHub.
-    +Footer#footer(current=current sourceUrl=currentSourceUrl)
-  +ThemePanel#themepanel(look=look options=panel open=panelOpen hiddenAttr=panelHidden exportNote=exportNote)
+main.library
+  if current
+    div.detail-head
+      a.back(href=back @click.prevent=go(section.path)) ← {section.back}
+      h1 {current.title}
+      p {current.description}
+  else
+    div.kit-intro
+      div
+        h1 {text.kit}
+        p {text.intro}
+      +Artwork#art
+    div.catalog-bar
+      nav(aria-label=text.sections)
+        for group in sections key group.id
+          a(href=group.href aria-current=group.current @click.prevent=go(group.path))
+            svg(viewBox="0 0 20 20" aria-hidden="true")
+              if group.elements
+                path(d="M2.5 2.5H8V8H2.5ZM12 2.5H17.5V8H12ZM2.5 12H8V17.5H2.5ZM12 12H17.5V17.5H12Z")
+              else if group.blocks
+                path(d="m10 2 8 4-8 4-8-4ZM2 10l8 4 8-4M2 14l8 4 8-4")
+              else
+                rect(x="2" y="3" width="16" height="14" rx="2")
+                path(d="M2 7h16M8 7v10")
+            | {group.title}
+            span {group.total}
+      if section
+        label.catalog-search
+          svg(viewBox="0 0 20 20" aria-hidden="true")
+            circle(cx="8.5" cy="8.5" r="5.9")
+            path(d="m13 13 4.5 4.5")
+          input(type="search" aria-label=placeholder placeholder=placeholder value=query @input=filter)
+  if section
+    if empty
+      section.empty
+        h2 {section.empty}
+        button(type="button" @click=clear) {text.clear}
+    div.gallery(data-section=section.id class:detail=current)
+      for item in items key item.slug
+        article.specimen(data-example=item.slug)
+          div.playground
+            +{item.view}#demo(key=item.slug ...item.data)
+          if current
+            div.card-info
+              span {text.preview}
+              button.reset(type="button" @click=reset)
+                svg(viewBox="0 0 20 20" aria-hidden="true")
+                  path(d="M3 9a7 7 0 1 1 2 6M3 4v5h5")
+                | {text.reset}
+          else
+            a.card-info(href=item.href @click.prevent=go(item.path))
+              h2 {item.title}
+              span.code-link
+                svg(viewBox="0 0 24 24" aria-hidden="true")
+                  path(d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16")
+                | {text.code}
+    if current
+      section.source
+        div.source-title
+          h2 {text.source}
+          button.download(type="button" @click=download)
+            svg(viewBox="0 0 20 20" aria-hidden="true")
+              path(d="M10 2v10m-4-4 4 4 4-4M3 12v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4")
+            | {text.download}
+        p {instructions}
+        div.source-window
+          div.file-tabs(role="group" aria-label=text.files)
+            for file in code.files key file.index
+              button(type="button" aria-pressed=file.selected @click=file(file.index)) {file.label}
+            select(aria-label=text.related @change=related)
+              option(value="" selected={code.primary} disabled) {text.related}
+              for other in code.related key other.index
+                option(value=other.index selected={other.active}) {other.path}
+          div.file-bar
+            span {code.path}
+            button(type="button" @click=copy aria-live="polite")
+              svg(viewBox="0 0 20 20" aria-hidden="true")
+                rect(x="7" y="7" width="10" height="10" rx="2")
+                path(d="M12 4V3a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v7a1 1 0 0 0 1 1h1")
+              | {copy}
+          pre(tabindex="0")
+            code
+              for token in code.tokens key token.index
+                span(class=token.kind) {token.text}
+  else
+    section.empty
+      h2 {text.moved}
+      a(href=home @click.prevent=go("/")) {text.browse} →

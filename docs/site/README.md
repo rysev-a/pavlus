@@ -1,9 +1,73 @@
 # Pavlus documentation site
 
-[Open the site](https://alexeirysev.dev/pavlus/) · [Framework map](./docs.html#framework) · [Node.js](./server.html) · [DevTools](./devtools.html)
+[Open the site](https://alexeirysev.dev/pavlus/) · [Framework map](./docs.html#framework) · [Node.js](./docs.html#server) · [DevTools](./devtools.html)
 
-Start with [How Pavlus works](./intro.html) and the [reading list guide](./guide.html).
-Then [practice routing](routing.html) and learn [how rows update](frontend.html).
+[The Orbit guide](./orbit-guide.html) teaches the full Node.js app in 26
+chapters. Follow [a post into PostgreSQL](./orbit-guide.html#publish),
+[build a small feed](./orbit-guide.html#starter) and
+[add a notes page](./orbit-guide.html#notes). Chapter links, search, progress
+and examples work offline. The browser remembers completed chapters when
+local storage is available.
+
+Edit [the chapters](./scripts/orbit-book.ts) or [the feed exercise](./scripts/orbit-practice.ts),
+then run `npm run docs:build`. The build reads the original source excerpts and
+runs the Orbit router and handlers to generate the interactive examples.
+For a full exercise check, use Node.js 24, Docker and Playwright Chromium.
+Run `node docs/site/scripts/check-orbit-guide.ts` at the repository root.
+It compiles two temporary apps, starts a disposable PostgreSQL container
+and checks both exercises in separate browser contexts. This test leaves the
+development database alone.
+
+[Build Orbit with Pavlus](./orbit.html) walks through the Node.js social feed.
+Play from the beginning to see the setup, or click Like and Save to compare
+public and private updates. The build runs the real session handler and
+template diff against sample data. The page needs no database connection.
+
+[Create a user with Orbit](./workshop.html) is a hands-on companion to the feed
+walkthrough. The published page lets readers inspect the source. To run it,
+start Docker with Compose, use Node.js 24 and run the following from the repository root.
+
+```sh
+npm install
+npm run docs:dev
+```
+
+Open [the local workshop](http://localhost:5198/docs/workshop.html).
+Choose **Create all files** or save the seven [starter files](./examples/orbit-user)
+one by one. Saving the final file stages the local Pavlus packages and the
+compiled Live client under `output/orbit-workshop/`. Type `docker compose up`
+in the workshop console to start Node and PostgreSQL. The preview listens on 127.0.0.1:5208.
+Use example names and cities. These rows live in a dedicated workshop volume,
+separate from Orbit profiles.
+
+Submit a form and match the request ID above the editor to the INSERT and SELECT
+in the console. Select a step to jump to the corresponding source. Open the
+preview in a second tab to watch the broadcast while keeping an unsent draft.
+Use **View rows** to query PostgreSQL directly. Edit a template, save it and
+choose **Restart** to recompile. **Stop** keeps both the source and rows.
+
+The browser console accepts `help`, `ls`, `docker compose up`, `psql` (the latest
+20 rows) and `docker compose stop`. After file creation, you can also use a
+regular terminal in `output/orbit-workshop/` and run `docker compose up`,
+`docker compose logs -f web`
+or `docker compose exec db psql -U orbit`. Reload the workshop after external edits.
+
+The workshop itself runs on Pavlus. The [application](frontend/workshop-app.ts)
+maps messages and state to effects. The [template](frontend/workshop.pavlus)
+binds the file tree, editor, action diagram and console to that state. The
+[browser entry](frontend/workshop.ts) mounts the pre-rendered template and
+connects the browser to the preview. The [Live plugin](examples/orbit-user/frontend/client.js)
+reports each request ID after the browser applies the [server’s reply](examples/orbit-user/backend/users.ts).
+
+The integration test needs Docker and free ports 5198 and 5208. Run
+`node docs/site/scripts/check-workshop.ts` from the repository root. It creates
+its own temporary project and database and removes them after the test.
+
+[Guides](./guides.html) starts with a working page counter. Build the [reading list](./guide.html),
+[compose children](./composition/index.html), [practice routing](routing.html) and
+[connect a Node.js API](./backend.html). For the concepts, see [Intro](./intro.html).
+[Performance](./performance.html) compares six implementations of the same keyed list.
+See the [benchmark instructions](../benchmarks/README.md) to reproduce the measurements.
 The [compiler](compiler/README.md) and [composition](composition/README.md)
 walkthroughs share one Pavlus workspace, navigation and playback controls.
 
@@ -50,6 +114,17 @@ so the page shows exactly what the framework produces:
   (`analyze.nodeDeps`), the thing that lets `diff` skip unchanged subtrees,
 - the real vnodes `render(state)` returns and the real patches
   `diff(prev, next)` returns for every documented step.
+
+## Adding a documentation page
+
+Choose **Guides** for a runnable task with a clear result. Keep the sequence from the counter to the full Orbit app and link to the next task. **Docs** covers concepts, reference material and performance measurements. The **Under the hood** group collects the data flow and compiler diagrams.
+
+- Register the page in [pages.mjs](pages.mjs) and its section in [navigation.ts](frontend/navigation.ts). Use the shared [header](frontend/navigation.pavlus) for guides and full-screen labs. Keep the main links visible in the first row and align the documentation links with the logo in the row below. A nested lab keeps its parent section selected.
+- Use ordinary links between documents so each URL opens directly and works offline. For chapters in a document, use the [Pavlus section router](frontend/section-router.ts) to keep the hash, chapter picker and browser history in sync.
+- Use `doc-tree` for the sidebar, `group` for headings and `item` for links. Mark the selected link with `aria-current`. Scope page styles to the page content so they leave the header dimensions unchanged.
+- For template lessons, pass the compiled example to [compilerFigure](scripts/compiler-figure.ts). Keep the source, dependencies and outputs readable at phone width. Put long listings in the expandable inspector.
+
+Run `npm run docs:test` to check the header across screen sizes, navigation history, offline examples and generated patches.
 
 ## Reading list
 

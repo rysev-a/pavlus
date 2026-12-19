@@ -43,24 +43,26 @@ export function createCamera(): Plugin {
       focus && layer.querySelector<SVGRectElement>(".cause-node.current rect");
     const chain = ctx.getState().perspective === "why";
     if (active && k < (chain ? 0.62 : 0.82)) {
-      k = 1;
+      const fullstack = active.parentElement?.hasAttribute("data-runtime");
+      k = fullstack ? 0.84 : 1;
       const b = active.getBBox();
       tx = Math.min(
         12,
         Math.max(
-          canvas.clientWidth - w - 12,
-          canvas.clientWidth / 2 - b.x - b.width / 2,
+          canvas.clientWidth - w * k - 12,
+          canvas.clientWidth * (fullstack ? 0.7 : 0.5) -
+            (b.x + b.width / 2) * k,
         ),
       );
-      if (h > canvas.clientHeight - inset - 12)
+      if (h * k > canvas.clientHeight - inset - 12)
         ty = Math.min(
           inset + 6,
           Math.max(
-            canvas.clientHeight - h - 6,
-            (canvas.clientHeight + inset) / 2 - b.y - b.height / 2,
+            canvas.clientHeight - h * k - 6,
+            (canvas.clientHeight + inset) / 2 - (b.y + b.height / 2) * k,
           ),
         );
-      else ty = inset + (canvas.clientHeight - inset - h) / 2;
+      else ty = inset + (canvas.clientHeight - inset - h * k) / 2;
     }
     paint();
   }

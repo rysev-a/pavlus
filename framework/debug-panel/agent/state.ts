@@ -5,6 +5,9 @@ import type { HandlerVisit, ObserveHandler } from "@pavlus/client";
 export type Read = { path: string[]; value: string };
 export type Change = { path: string[]; before: string; after: string };
 export type Observations<T> = { rows: T[]; limited?: boolean };
+// A handler may receive a computed object rather than a slice of the store.
+// Only report a base when the parent handed down an actual tracked proxy.
+export type StateReads = Observations<Read> & { base?: string[] };
 
 const limit = 100;
 const depth = 24;
@@ -37,7 +40,8 @@ function plain(v: unknown): v is object {
 // One tracker per agent. Each component gets its own view of its local state.
 // Stop collecting before cloning, bubbling, executing recipes or invoking plugins.
 export function createStateTracker() {
-  const reads = new WeakMap<HandlerVisit, Observations<Read>>();
+  const reads = new WeakMap<HandlerVisit, StateReads>();
+  const locations = new WeakMap<object, string[]>();
   const originals = new WeakMap<object, object>();
   const raw = (v: unknown) =>
     v && typeof v === "object" ? (originals.get(v) ?? v) : v;
@@ -70,7 +74,8 @@ export function createStateTracker() {
   }
 
   const observeHandler: ObserveHandler = (visit) => {
-    const report: Observations<Read> = { rows: [] };
+    const base = visit.path ? locations.get(visit.state as object) : [];
+    const report: StateReads = { rows: [], ...(base && { base }) };
     reads.set(visit, report);
     const proxies = new WeakMap<object, object>();
     const paths = new Map<string, Read>();
@@ -128,6 +133,7 @@ export function createStateTracker() {
       });
       proxies.set(obj, proxy);
       originals.set(proxy, obj);
+      if (base) locations.set(proxy, base.concat(path));
       return proxy;
     }
     visit.state = raw(visit.state);
@@ -140,7 +146,7 @@ export function createStateTracker() {
       },
     };
   };
-  return { observeHandler, reads };
+  return { observeHandler, reads, epoch: 0 };
 }
 
 // Compare adjacent immutable snapshots, not intended store operations. Equal
@@ -160,22 +166,28 @@ export function changes(before: unknown, after: unknown): Observations<Change> {
     }
     // Include the contents of a newly inserted or removed branch, even if the
     // other snapshot has no corresponding object.
-    const branch = a === absent ? b : b === absent ? a : null;
-    if (plain(branch)) {
+    const oldBranch = plain(a),
+      newBranch = plain(b);
+    if (oldBranch !== newBranch) {
+      const branch = (newBranch ? b : a) as object;
       const start = result.rows.length;
+      // A lazy slice can start as null. Keep the parent transition as well
+      // as the individual fields that become available to later handlers.
+      if (a !== absent && b !== absent)
+        result.rows.push({ path, before: preview(a), after: preview(b) });
       for (const key in branch) {
         if (--budget < 0) result.limited = true;
         if (result.limited) return;
         if (!Object.hasOwn(branch, key)) continue;
         const value = field(branch, key);
-        visit(a === absent ? absent : value, b === absent ? absent : value, [
+        visit(oldBranch ? value : absent, newBranch ? value : absent, [
           ...path,
           key,
         ]);
       }
       if (result.rows.length !== start || result.limited) return;
     }
-    if (plain(a) && plain(b) && Array.isArray(a) === Array.isArray(b)) {
+    if (oldBranch && newBranch && Array.isArray(a) === Array.isArray(b)) {
       const start = result.rows.length;
       for (const obj of [a, b]) {
         for (const key in obj) {

@@ -163,17 +163,30 @@ export class Session extends Component<State> {
     if (!this.children?.[name])
       attachChild(this, name, { component: (await modules[name]()).default });
   }
-  async event(s: State, event: string, input: Input) {
+  async event(
+    s: State,
+    event: string,
+    input: Input,
+    observe?: (id: string, effects: Effect[]) => void,
+  ) {
+    const report = (id: string, effects: Effect[]) => {
+      observe?.(id, effects);
+      return effects;
+    };
     if (event === "search")
-      return change({
-        url: "/search?q=" + encodeURIComponent(line(input.values.q, 80)),
-      });
+      return report(
+        "search",
+        change({
+          url: "/search?q=" + encodeURIComponent(line(input.values.q, 80)),
+        }),
+      );
     const target = ["play", "stop", "favorite"].includes(event)
       ? "music"
       : ["connect", "disconnect", "accept", "join", "leave"].includes(event)
         ? "social"
         : feature(s.page);
     await this.activate(target);
-    return this.dispatch({ id: target + "." + event, payload: input }, s);
+    const id = target + "." + event;
+    return report(id, this.dispatch({ id, payload: input }, s));
   }
 }

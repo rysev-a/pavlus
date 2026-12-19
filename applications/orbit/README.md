@@ -5,6 +5,30 @@ rules, page models, compiled templates and per-connection state live on
 the server. The only browser entry point is [two lines](server/runtime.ts).
 It boots the [Pavlus live runtime](../../framework/client/src/live/README.md).
 
+[Build Orbit step by step](../../docs/site/orbit-guide.html) follows the app
+through 26 chapters and 138 steps. Start with [routing](../../docs/site/orbit-guide.html#routing),
+trace a [PostgreSQL write](../../docs/site/orbit-guide.html#publish), or
+[rebuild the feed](../../docs/site/orbit-guide.html#starter) in a working copy.
+The [notes exercise](../../docs/site/orbit-guide.html#notes) adds a private page,
+a table, a handler and a regression test.
+
+[Build Orbit with Pavlus](../../docs/site/orbit.html) is an interactive
+walkthrough of the server setup, a public like and a private save.
+
+## Trace two users in Pavlus DevTools
+
+Run the following command at the repository root with Docker and Playwright Chromium available.
+
+```sh
+npm run test:debug -w orbit -- --demo
+```
+
+Open the **Private Pavlus DevTools** link printed by the command. In **Causality**, choose **Jump to action** and select `posts.like`. **Causes** shows Mira’s click and the WebSocket request. **What next?** follows the PostgreSQL write, the reads for each viewer and the DOM patches in both browsers. Compare `posts.save` for a private change and `posts.publish` for a form submission. **Isolate flow** highlights one path in place.
+
+This demo keeps two isolated browser sessions and a temporary PostgreSQL database running. Open the printed Orbit URL to join them. Ctrl+C cleans up the demo. Omit `-- --demo` for an automated test.
+
+For your own data, run `npm run debug -w orbit` instead. Use two browser profiles at `/` and `/demo/2` so they have separate cookies. This command uses the usual local Compose database. Keep the private link local. It can read activity across all sessions on that development server.
+
 ## Run locally
 
 Use Node.js 24 and Docker with Compose. From the repository root run

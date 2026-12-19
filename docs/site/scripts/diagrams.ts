@@ -872,7 +872,7 @@ export function pureConceptSvg(): Svg {
     anchor: "middle",
     fill: C.muted,
   });
-  svg.text(215, 362, "re-renders on onState", {
+  svg.text(215, 362, "handles dom.update", {
     size: 10.5,
     mono: true,
     anchor: "middle",
@@ -1005,9 +1005,9 @@ export function pureConceptSvg(): Svg {
   // dom -> core (dispatch)
   svg.arrow(340, 330, 430, 330, { stroke: C.msg, sw: 1.6 });
   svg.caption(385, 318, "dispatch({id…})", "middle");
-  // core -> dom (onState)
+  // core -> dom (patch effect)
   svg.arrow(430, 372, 340, 372, { stroke: C.state, sw: 1.6 });
-  svg.caption(385, 392, "onState(next)", "middle");
+  svg.caption(385, 392, "dom.update", "middle");
   // core -> app
   svg.arrow(560, 288, 560, 184, { stroke: C.msg, sw: 1.6 });
   svg.caption(550, 244, "app(msg, state)", "end");
@@ -1205,7 +1205,7 @@ export const FLOW_STEPS: FlowStep[] = [
     pts: E.c2s,
     label: 'handle(store.merge("users.loading", true))',
     caption:
-      "The store commits immutably — a brand-new state object. As plain data it paints nothing yet: first it travels on to the browser.",
+      "The store creates the next state and queues a paint message carrying both snapshots.",
     phase: P2,
     browser: {
       dbg: { t: "state", m: "loading = true" },
@@ -1219,7 +1219,7 @@ export const FLOW_STEPS: FlowStep[] = [
     fly: [{ p: [840, 258] }, { p: [997, 258] }],
     label: "new state → browser RAM · IndexedDB",
     caption:
-      "The new state object lives in the browser's RAM — the page's one source of truth — and can persist to IndexedDB to survive a reload. onState fires, the skeleton paints.",
+      "The app compares the snapshots and returns a DOM update for the loading view. A separate plugin can save state to IndexedDB.",
     phase: P2,
     browser: {
       view: "users-loading",
@@ -1256,7 +1256,7 @@ export const FLOW_STEPS: FlowStep[] = [
     flash: true,
     label: "HTTP 200 · 3 users · 12 ms",
     caption:
-      "The browser passes the reply back to the http plugin, which turns it into what the app understands: a message. The app answers: store.set(users, rows).",
+      "The HTTP plugin sends a message with the response. The app asks the store to save the rows and send a paint message.",
     phase: P2,
     browser: { dbg: { t: "net", m: "← 200 · 3 users" } },
   },
@@ -1267,7 +1267,7 @@ export const FLOW_STEPS: FlowStep[] = [
     fly: [{ p: [840, 136] }, { p: [997, 136] }],
     label: "apply(3 patches) — the table paints",
     caption:
-      "The store commits, onState fires, the dom plugin diffs — three patch ops fly into the browser. The loop is closed.",
+      "The paint handler calls view.diff(prev, next). The DOM plugin applies three patches and the table appears.",
     phase: P2,
     browser: {
       view: "users",
@@ -1282,7 +1282,7 @@ export const FLOW_STEPS: FlowStep[] = [
     fly: [{ p: [1000, 556] }, { p: [340, 556] }, { p: [340, 530] }],
     label: '@click=edit(1) → dispatch({ id: "users.edit" })',
     caption:
-      "Same door as always: the click becomes a message. The app answers store.set(users.editing, 1) — two patches turn the row into a form.",
+      "The click sends users.edit. The app saves the selected user ID and the next paint turns that row into a form.",
     phase: P3,
     browser: {
       view: "users-edit",
@@ -1314,7 +1314,7 @@ export const FLOW_STEPS: FlowStep[] = [
     fly: [{ p: [840, 136] }, { p: [997, 136] }],
     label: "\u201cAda L.\u201d → \u201cAda Lovelace\u201d",
     caption:
-      "200 OK → users.saved → store.set(users, rows′) — two text patches fly back into the browser, the form is gone.",
+      "The users.saved handler writes the new rows. The next paint updates the text and closes the form.",
     phase: P3,
     browser: {
       view: "users-edited",
@@ -1391,7 +1391,7 @@ const FLOW_NODE_MARKERS: [string, string][] = [
  */
 export function pureConceptFlowSvg(id = "flowviz-svg"): string {
   const svg = new Svg(1560, 680);
-  svg.text(24, 34, "One pure application — plugins do every dirty thing", {
+  svg.text(24, 34, "How messages, effects and plugins work together", {
     size: 16,
     bold: true,
   });
@@ -1889,9 +1889,30 @@ const ACTORS = [
 ];
 
 /** One click on the counter: message → effects → state → patches → DOM. */
+const queuePaint: SeqStep = {
+  from: "store",
+  to: "core",
+  kind: "msg",
+  label: 'queue "paint" with { prev, next }',
+};
+
+function paintSteps(patches: string): SeqStep[] {
+  return [
+    { from: "core", to: "app", kind: "msg", label: "paint(message)" },
+    { self: "app", kind: "dom", label: "view.diff(prev, next)\n" + patches },
+    {
+      from: "app",
+      to: "core",
+      kind: "effect",
+      label: "return [DomPlugin.update(patches)]",
+    },
+    { from: "core", to: "dom", kind: "dom", label: "handle(update)" },
+  ];
+}
+
 export function counterScenarioSvg(counterPatch: string): Svg {
   return sequenceSvg({
-    title: "Simple: one click, one tick",
+    title: "From a click to a text update",
     sub: "counter app — the patches in the labels are the real diff output",
     actors: ACTORS,
     steps: [
@@ -1902,7 +1923,7 @@ export function counterScenarioSvg(counterPatch: string): Svg {
       },
       {
         tick: 1,
-        tickLabel: "tick 1 — one message, processed to the end",
+        tickLabel: "1 · Increment the count and paint the result",
         from: "browser",
         to: "dom",
         label: "user clicks Increment",
@@ -1924,7 +1945,7 @@ export function counterScenarioSvg(counterPatch: string): Svg {
         self: "app",
         label: [
           "pure computation — no side effects:",
-          'return [ store.set("count", 0 + 1) ]',
+          'store.set("count", 1, { onSuccess: "paint" })',
         ].join("\n"),
         kind: "effect",
       },
@@ -1937,7 +1958,7 @@ export function counterScenarioSvg(counterPatch: string): Svg {
       {
         from: "core",
         to: "store",
-        label: 'handle({ plugin:"store", type:"set", path:"count", value:1 })',
+        label: "handle(set count → 1)",
         kind: "effect",
       },
       {
@@ -1948,22 +1969,8 @@ export function counterScenarioSvg(counterPatch: string): Svg {
         ].join("\n"),
         kind: "state",
       },
-      {
-        self: "core",
-        label: "getState() !== state → onState(next) to every plugin",
-        kind: "state",
-      },
-      {
-        from: "core",
-        to: "dom",
-        label: "onState({ count: 1 })",
-        kind: "state",
-      },
-      {
-        self: "dom",
-        label: ["view.diff(prev, next) →", counterPatch].join("\n"),
-        kind: "dom",
-      },
+      queuePaint,
+      ...paintSteps(counterPatch),
       {
         from: "dom",
         to: "browser",
@@ -1985,23 +1992,23 @@ export function usersScenarioSvg(
       ? ps.join("\n")
       : `${ps[0]}\n${ps[1]}\n… ${ps.length - 2} more patches`;
   return sequenceSvg({
-    title: "Complex: mounted → HTTP → store → diff → browser",
+    title: "Loading and removing users",
     sub: "users app — every patch below is the real compiler output",
     actors: ACTORS,
     steps: [
       {
         tick: 1,
-        tickLabel: "tick 1 — `mounted` (from createApp mount)",
+        tickLabel: "1 · Mount the view and start loading",
         from: "core",
         to: "app",
-        label: 'app({ id: "mounted" }, { status:"boot", users:[] })',
+        label: 'app({ id: "mounted" }, { loading:false, users:[] })',
         kind: "msg",
       },
       {
         self: "app",
         label: [
           "return [",
-          '  store.set("status", "loading"),',
+          "  store.merge({ loading: true }, repaint),",
           '  http.request({ id:"users", url:"/api/users",',
           '                 onSuccess:"loaded", onError:"failed"}) ]',
         ].join("\n"),
@@ -2010,27 +2017,17 @@ export function usersScenarioSvg(
       {
         from: "core",
         to: "store",
-        label: 'handle(store.set "status" → "loading")',
+        label: "handle(merge loading → true)",
         kind: "effect",
       },
+      queuePaint,
       {
         from: "core",
         to: "http",
         label: 'handle(http.request id:"users") — fetch starts',
         kind: "effect",
       },
-      {
-        self: "core",
-        label: "state changed → onState(next)",
-        kind: "state",
-      },
-      {
-        self: "dom",
-        label: ["diff → branch flip (else → if):", sum(loadingPatches)].join(
-          "\n",
-        ),
-        kind: "dom",
-      },
+      ...paintSteps(sum(loadingPatches)),
       {
         from: "dom",
         to: "browser",
@@ -2039,7 +2036,7 @@ export function usersScenarioSvg(
       },
       {
         tick: 2,
-        tickLabel: "tick 2 — outside the app: the network answers",
+        tickLabel: "2 · Receive the HTTP response",
         self: "http",
         label: ["GET /api/users → 200 JSON", "[Ann, Bob, Clara]"].join("\n"),
         kind: "net",
@@ -2052,7 +2049,7 @@ export function usersScenarioSvg(
       },
       {
         tick: 3,
-        tickLabel: "tick 3 — the reply is just another message",
+        tickLabel: "3 · Handle the loaded message",
         from: "core",
         to: "app",
         label: 'app({ id:"loaded", payload }, state)',
@@ -2061,30 +2058,19 @@ export function usersScenarioSvg(
       {
         self: "app",
         label: [
-          'return [ store.set("users", msg.payload.data),',
-          '         store.set("status", "ready") ]',
+          "store.merge({ loading: false, ready: true,",
+          "              users: data }, repaint)",
         ].join("\n"),
         kind: "effect",
       },
       {
         from: "core",
         to: "store",
-        label: "handle(set users, set status) × 2",
+        label: "handle(merge users and display flags)",
         kind: "effect",
       },
-      {
-        self: "core",
-        label: "state changed → onState(next)",
-        kind: "state",
-      },
-      {
-        self: "dom",
-        label: [
-          "diff → branch flip (if → else), keyed list inserts:",
-          sum(readyPatches),
-        ].join("\n"),
-        kind: "dom",
-      },
+      queuePaint,
+      ...paintSteps(sum(readyPatches)),
       {
         from: "dom",
         to: "browser",
@@ -2093,10 +2079,10 @@ export function usersScenarioSvg(
       },
       {
         tick: 4,
-        tickLabel: "tick 4 — the loop closes: a click becomes a message",
+        tickLabel: "4 · Remove the selected user",
         from: "browser",
         to: "dom",
-        label: "user clicks a row's ×",
+        label: "user clicks Clara’s row",
         kind: "msg",
       },
       {
@@ -2115,7 +2101,7 @@ export function usersScenarioSvg(
         self: "app",
         label: [
           'return [ store.set("users",',
-          "           state.users.filter(u => u.id !== 3)) ]",
+          "           state.users.filter(u => u.id !== 3), repaint) ]",
         ].join("\n"),
         kind: "effect",
       },
@@ -2125,16 +2111,8 @@ export function usersScenarioSvg(
         label: "handle(set users → two rows)",
         kind: "effect",
       },
-      {
-        self: "core",
-        label: "state changed → onState(next)",
-        kind: "state",
-      },
-      {
-        self: "dom",
-        label: ["diff (keyed list):", sum(removePatches)].join("\n"),
-        kind: "dom",
-      },
+      queuePaint,
+      ...paintSteps(sum(removePatches)),
       {
         from: "dom",
         to: "browser",

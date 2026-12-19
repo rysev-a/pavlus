@@ -284,3 +284,7 @@ button[aria-current="step"] {
     height: 320px;
   }
 }
+.guide-pager {
+  padding: 18px 0;
+  flex-wrap: wrap;
+}

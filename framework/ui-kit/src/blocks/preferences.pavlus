@@ -1,0 +1,13 @@
+import Switch from "../elements/switch.pavlus"
+import Slider from "../elements/slider.pavlus"
+
+section.pv-preferences
+  h3 {text.title}
+  +Switch#mentions(...mentions text=mentionsText)
+  +Switch#sounds(...sounds text=soundsText)
+  if sounds.enabled
+    div.volume
+      span {volumeText.label}
+      +Slider#volume(...volume text=volumeText)
+  else
+    p {text.muted}

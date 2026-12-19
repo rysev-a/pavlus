@@ -1,0 +1,61 @@
+.pv-actions {
+  display: flex;
+  gap: 12px;
+}
+.pv-actions button {
+  height: 42px;
+  border-radius: 12px;
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background 0.16s,
+    transform 0.16s;
+}
+.pv-actions button:active {
+  transform: scale(0.96);
+}
+.pv-actions svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pv-follow {
+  background: #2859ea;
+  color: white;
+  font: 650 15px system-ui;
+  border: 1px solid #214ed6;
+  min-width: 120px;
+  padding-inline: 14px;
+  box-shadow:
+    inset 0 1px 0 #ffffff35,
+    0 3px 6px #234ec626;
+}
+.pv-follow:hover {
+  background: #1847d5;
+}
+.pv-follow[aria-pressed="true"] {
+  color: #11479e;
+  background: #edf3ff;
+  border-color: #aec6f5;
+  box-shadow: none;
+}
+.pv-heart {
+  width: 44px;
+  background: white;
+  border: 1px solid #d5deef;
+  color: #53698a;
+  box-shadow: 0 2px 3px #153d7810;
+}
+.pv-heart[aria-pressed="true"] {
+  color: #f05675;
+}
+.pv-heart[aria-pressed="true"] svg {
+  fill: currentColor;
+}

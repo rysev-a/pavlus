@@ -136,6 +136,23 @@ export function createApp<S = unknown>(opts: CreateAppOptions<S>): App {
   let running = false;
   let pendingStateCheck = false;
   let disposed = false;
+  // init() is synchronous. Keep both kinds of work in call order until
+  // every plugin in this registration has finished starting.
+  let pendingInit: (() => void)[] | undefined;
+  function initialize(start: () => void) {
+    const parent = pendingInit;
+    const pending: (() => void)[] = [];
+    pendingInit = pending;
+    try {
+      start();
+    } finally {
+      pendingInit = parent;
+    }
+    for (const run of pending) {
+      if (parent) parent.push(run);
+      else run();
+    }
+  }
 
   // Plugin input is diagnostic metadata only. The same queue, lifecycle,
   // context propagation and application message are used with tracing off.
@@ -236,9 +253,14 @@ export function createApp<S = unknown>(opts: CreateAppOptions<S>): App {
     if (!scopes.size) return;
     const next = getState();
     if (observed !== next) {
+      const previous = observed;
       observed = next;
-      scopes.reconcile(next);
-    } else if (path && "created" in lifetime) {
+      scopes.reconcile(
+        previous,
+        next,
+        "created" in lifetime ? scope : undefined,
+      );
+    } else if (path && "created" in lifetime && !lifetime.signal.aborted) {
       // A leave handler can run after the route has already changed.
       scopes.check(scope, path, next);
     }
@@ -252,6 +274,10 @@ export function createApp<S = unknown>(opts: CreateAppOptions<S>): App {
     event?: EventOrigin,
   ): void {
     if (disposed || signal?.aborted) return;
+    if (pendingInit) {
+      pendingInit.push(() => dispatch(message, signal, source, cause, event));
+      return;
+    }
     queue.push({ message, signal, source, cause, event });
     if (!running) drain();
   }
@@ -262,6 +288,10 @@ export function createApp<S = unknown>(opts: CreateAppOptions<S>): App {
     cause?: EffectOrigin,
   ): void {
     if (disposed) return;
+    if (pendingInit) {
+      pendingInit.push(() => perform(effect, path, cause));
+      return;
+    }
     // A plugin can delegate to another plugin within the current message.
     if (running) applyEffect(effect, path, undefined, cause);
     else drain(effect, path, cause);
@@ -297,6 +327,7 @@ export function createApp<S = unknown>(opts: CreateAppOptions<S>): App {
       source,
       trace,
       observe,
+      byName,
     );
     const effects = produced.map((e) => withContext(msg, plain(e)));
     if (trace) {
@@ -349,7 +380,7 @@ export function createApp<S = unknown>(opts: CreateAppOptions<S>): App {
         if (++rounds > limit)
           throw new Error("pavlus: state notification loop");
         state = next;
-        if (state !== observed) scopes.reconcile(state);
+        if (state !== observed) scopes.reconcile(observed, state);
         observed = state;
         let failure: { error: unknown } | undefined;
         for (const plugin of byName.values()) {
@@ -375,7 +406,7 @@ export function createApp<S = unknown>(opts: CreateAppOptions<S>): App {
     try {
       state = getState();
       // A caller-supplied state provider can change between dispatches.
-      if (scopes.size && state !== observed) scopes.reconcile(state);
+      if (scopes.size && state !== observed) scopes.reconcile(observed, state);
       observed = state;
       if (initial) {
         applyEffect(initial, path, undefined, origin);
@@ -432,9 +463,43 @@ export function createApp<S = unknown>(opts: CreateAppOptions<S>): App {
       },
     };
   }
-  for (const p of opts.plugins)
-    p.init?.(tracing ? pluginContext(p.name, scopes.signal) : ctx);
-  if (opts.init) dispatch(opts.init);
+  function dispose(plugins = [...byName.values()]) {
+    if (disposed) return;
+    disposed = true;
+    scopes.dispose();
+    for (const registration of registrations.values()) registration.abort();
+    registrations.clear();
+    byName.clear();
+    const errors: unknown[] = [];
+    for (const plugin of plugins.reverse()) {
+      try {
+        plugin.dispose?.();
+      } catch (error) {
+        errors.push(error);
+      }
+    }
+    if (errors.length === 1) throw errors[0];
+    if (errors.length)
+      throw new AggregateError(errors, "pavlus: plugin cleanup failed");
+  }
+
+  const started: Plugin<any, any>[] = [];
+  try {
+    initialize(() => {
+      for (const p of byName.values()) {
+        started.push(p);
+        p.init?.(tracing ? pluginContext(p.name, scopes.signal) : ctx);
+      }
+    });
+    if (opts.init) dispatch(opts.init);
+  } catch (error) {
+    try {
+      dispose(started);
+    } catch {
+      /* Preserve the startup error. */
+    }
+    throw error;
+  }
 
   return {
     dispatch: ctx.dispatch,
@@ -470,21 +535,17 @@ export function createApp<S = unknown>(opts: CreateAppOptions<S>): App {
         plugin.dispose?.();
       };
       try {
-        plugin.init?.(registration);
+        initialize(() => plugin.init?.(registration));
       } catch (error) {
-        remove();
+        try {
+          remove();
+        } catch {
+          /* Preserve the initialization error. */
+        }
         throw error;
       }
       return remove;
     },
-    dispose() {
-      if (disposed) return;
-      disposed = true;
-      scopes.dispose();
-      for (const registration of registrations.values()) registration.abort();
-      registrations.clear();
-      for (const p of [...byName.values()].reverse()) p.dispose?.();
-      byName.clear();
-    },
+    dispose: () => dispose(),
   };
 }

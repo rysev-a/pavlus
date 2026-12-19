@@ -2,9 +2,9 @@
    the template are the heroes, so they are the biggest thing on every slide
    and the only coloured one. */
 :root {
-  --bg: #fff; --ink: #15181e; --soft: #6a7280; --line: #dfe3e8; --sunk: #f4f6f8;
+  --bg: #fff; --ink: #122745; --soft: #50647f; --line: #d9e3f2; --sunk: #edf3ff;
   --tag: #1d56d8; --text: #0b7a55; --hole: #d2440a; --attr: #7a3cc2; --id: #b01263; --place: #0b7285; --end: #6a7280; --lamp: #ffe89a;
-  --read: "Andika", "Segoe UI", system-ui, sans-serif;
+  --read: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
   --speed: 1;
 }
@@ -402,7 +402,7 @@ b.c-id { color: var(--id); } b.c-place { color: var(--place); }
 .decks { --b: 29px; position: absolute; z-index: 5; top: max(12px, env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); display: flex; gap: 1px; }
 .decks button { width: var(--b); height: 34px; border-radius: 9px; color: var(--soft); font-size: 15px; line-height: 1; }
 .decks button:hover { color: var(--ink); }
-.decks [aria-current] { color: var(--ink); font-weight: 700; background: var(--sunk); }
+.decks [aria-current] { color: var(--tag); font-weight: 700; background: var(--sunk); }
 
 /* controls */
 .dock { display: flex; align-items: center; gap: clamp(6px, 1vw, 14px); padding-block: 12px max(18px, env(safe-area-inset-bottom, 0px)); }
@@ -413,11 +413,11 @@ b.c-id { color: var(--id); } b.c-place { color: var(--place); }
 #back:disabled { opacity: .3; cursor: default; }
 .quiet { width: 44px; color: var(--soft); font-size: 16px; }
 .quiet:hover, .chapters button:hover { color: var(--ink); }
-.dock > .next { grid-auto-flow: column; gap: 6px; padding: 0 12px 0 22px; min-width: 112px; background: var(--ink); color: var(--bg); font-weight: 700; }
+.dock > .next { grid-auto-flow: column; gap: 6px; padding: 0 12px 0 22px; min-width: 112px; background: #2456d9; color: white; font-weight: 700; }
 .chapters { flex: 1; min-width: 0; display: flex; gap: 6px; }
 .chapters button { flex: 1 1 0; min-width: 0; height: 48px; padding: 0; color: var(--soft); font-size: clamp(14px, .95vw, 18px); line-height: 1; display: grid; align-content: center; gap: 8px; }
 .chapters button::after { content: ""; height: 4px; border-radius: 2px; background: linear-gradient(var(--ink) 0 0) 0 / calc(var(--done) * 100%) 100% no-repeat var(--line); }
-.chapters [aria-current] { color: var(--ink); font-weight: 700; }
+.chapters [aria-current] { color: var(--tag); font-weight: 700; }
 
 /* a tablet: the title below the numbers of the examples */
 @media (min-width: 761px) and (max-width: 1023px) and (min-height: 481px) {

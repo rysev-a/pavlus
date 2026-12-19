@@ -1,3 +1,14 @@
+# Pavlus 3.2.0
+
+[Explore the UI kit](https://alexeirysev.dev/pavlus/ui-kit/) · [Start a guide](https://alexeirysev.dev/pavlus/docs/guides.html) · [Try DevTools](https://alexeirysev.dev/pavlus/docs/devtools.html)
+
+- The new UI kit includes 12 elements, 5 blocks and 2 page templates. Choose English, Russian or Spanish in the header. Each preview includes highlighted source and a ZIP with labels in the selected language.
+- The documentation now separates hands-on guides from reference material. Build Orbit step by step and explore the compiler, data flow and performance examples.
+- The TypeScript client generates template contracts for props and event handlers. The core improves plugin lifecycle and scoped cleanup.
+- Pavlus DevTools 2.2.0 adds state write history and development tracing across the browser, server and PostgreSQL. Try the Stockroom and Orbit examples.
+
+The Chrome and Firefox ZIPs are developer builds. The source archive and SHA256SUMS are attached for verification.
+
 # Pavlus 3.1.0
 
 [Try DevTools](https://alexeirysev.dev/pavlus/docs/devtools/panel.html) · [Install for Chrome or Firefox](https://alexeirysev.dev/pavlus/docs/devtools.html#install) · [Run the Inventory example](https://github.com/rysev-a/pavlus/tree/release/3.1.0/applications/causality-example)

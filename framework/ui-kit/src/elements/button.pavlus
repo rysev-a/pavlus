@@ -1,0 +1,14 @@
+div.pv-actions
+  button.pv-follow(type="button" aria-pressed=followPressed @click=follow)
+    svg(viewBox="0 0 20 20" aria-hidden="true")
+      if following
+        path(d="m4 10 4 4 8-8")
+      else
+        path(d="M10 4v12M4 10h12")
+    if following
+      | {text.following}
+    else
+      | {text.follow}
+  button.pv-heart(type="button" aria-label=text.favorite aria-pressed=favorite @click=favorite)
+    svg(viewBox="0 0 24 24" aria-hidden="true")
+      path(d="M20 5.7c-2.4-2.4-6.1-1.6-8 1.1-1.9-2.7-5.6-3.5-8-1.1-4.1 4.3.8 9.7 8 15 7.2-5.3 12.1-10.7 8-15Z")

@@ -1,0 +1,6 @@
+ul(data-request=request)
+  for user in users key user.id
+    li
+      span #{user.id}
+      strong {user.name}
+      small {user.city}

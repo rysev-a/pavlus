@@ -3,13 +3,13 @@
 import type { Effect } from "@pavlus/client";
 import { localStorageEffector as storage } from "@pavlus/client/plugins";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { demoOf } from "../../../framework/ui-kit/src/templates/flow-studio/demos.ts";
-import { STORAGE_KEY as FLOW_KEY } from "../../../framework/ui-kit/src/templates/flow-studio/flow-studio.ts";
-import { projectText as flowText } from "../../../framework/ui-kit/src/templates/flow-studio/model.ts";
-import { coffeeUi } from "../../../framework/ui-kit/src/templates/visual-builder/demo-coffee.ts";
-import { projectText as uiText } from "../../../framework/ui-kit/src/templates/visual-builder/io.ts";
-import { emptyModel as emptyUi } from "../../../framework/ui-kit/src/templates/visual-builder/model.ts";
-import { STORAGE_KEY as UI_KEY } from "../../../framework/ui-kit/src/templates/visual-builder/visual-builder.ts";
+import { demoOf } from "../editor/templates/flow-studio/demos.ts";
+import { STORAGE_KEY as FLOW_KEY } from "../editor/templates/flow-studio/flow-studio.ts";
+import { projectText as flowText } from "../editor/templates/flow-studio/model.ts";
+import { coffeeUi } from "../editor/templates/visual-builder/demo-coffee.ts";
+import { projectText as uiText } from "../editor/templates/visual-builder/io.ts";
+import { emptyModel as emptyUi } from "../editor/templates/visual-builder/model.ts";
+import { STORAGE_KEY as UI_KEY } from "../editor/templates/visual-builder/visual-builder.ts";
 import {
   createWorkspace,
   linked,

@@ -880,6 +880,10 @@ export function namespace<S = any, C = any>(
     const boundary: Boundary = {
       name: instance,
       select: slice,
+      branch:
+        opts.active || opts.select || opts.props || !storeRoot.length
+          ? undefined
+          : { key: storeRoot[0], collection: each !== undefined },
       signal: opts.signal,
       active: (s) =>
         (!opts.active || opts.active(s)) &&

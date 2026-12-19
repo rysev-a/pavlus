@@ -20,9 +20,7 @@ await build({
     },
   },
 });
-const kit = readFileSync(dir + "../ui-kit/src/styles.css", "utf8");
-const tokens = kit.slice(0, kit.indexOf("/* ==== 2."));
-const buttons = kit.slice(kit.indexOf("/* ==== 3."), kit.indexOf("/* ==== 4."));
+const controls = readFileSync(dir + "application/controls.css", "utf8");
 const css = readFileSync(dir + "application/panel.css", "utf8");
-writeFileSync(dir + "extension/panel.css", tokens + buttons + css + icons);
+writeFileSync(dir + "extension/panel.css", controls + css + icons);
 await import("./sync-firefox.mjs");

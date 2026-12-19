@@ -1,0 +1,3 @@
+label.pv-check
+  input(type="checkbox" checked={done} @change=toggle)
+  span {text.label}

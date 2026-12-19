@@ -2,7 +2,11 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { toHtml } from "@pavlus/client";
 import { compileToView } from "@pavlus/client/compiler";
-import { navigationFor } from "../frontend/navigation.ts";
+import { guides, navigationFor, reference } from "../frontend/navigation.ts";
+
+export const { version } = JSON.parse(
+  readFileSync(join(import.meta.dirname, "../../../package.json"), "utf8"),
+) as { version: string };
 
 export const asset = (name: string) =>
   readFileSync(join(import.meta.dirname, "../frontend", name), "utf8");
@@ -21,49 +25,50 @@ export function chromeWebStoreUrl(id: string | undefined) {
 }
 
 export function header(path: string) {
-  return render("navigation", navigationFor(path));
+  const routes = navigationFor(path);
+  const html = render("navigation", routes);
+  return routes.sections
+    ? html + `<script>${asset("navigation.js")}</script>`
+    : html;
 }
 
 export function learningPath() {
-  const entries = [
-    [
-      "intro.html",
-      "How Pavlus works",
-      "Follow a click from message to DOM patch.",
-    ],
-    [
-      "guide.html",
-      "Build a reading list",
-      "Write a template, handle events and fetch data.",
-    ],
-    [
-      "routing.html",
-      "Practice routing",
-      "Edit a URL and inspect nested routes.",
-    ],
-    [
-      "compiler/index.html",
-      "Compile a template",
-      "Follow the parser and the generated functions.",
-    ],
-    [
-      "frontend.html",
-      "How rows update",
-      "Trace one move and one edit across 1,000 rows.",
-    ],
-    [
-      "composition/index.html",
-      "Capture and bubbling",
-      "Follow a message down and effects back up.",
-    ],
-  ];
   return render("path", {
-    lessons: entries.map(([href, name, description], i) => ({
+    lessons: guides.map(([href, name, description], i) => ({
       href,
       name,
       description,
       number: "0" + (i + 1),
     })),
+  });
+}
+
+export function siteOverview() {
+  const group = (title: string, links: string[][]) => ({
+    title,
+    items: links.map(([href, label]) => ({ href, label })),
+  });
+  return render("overview", {
+    groups: [
+      group("Guides", guides),
+      group("Docs", reference),
+      group("UI kit", [
+        ["../ui-kit", "Elements"],
+        ["../ui-kit/blocks", "Blocks"],
+        ["../ui-kit/templates", "Templates"],
+        ["../ui-kit/button", "Button"],
+        ["../ui-kit/blocks/tasks", "Task list"],
+        ["../ui-kit/templates/dashboard", "Project dashboard"],
+      ]),
+      group("DevTools", [
+        ["devtools.html", "Try the panel"],
+        ["devtools.html#install", "Installation"],
+        ["devtools.html#check", "Test the connection"],
+        ["devtools.html#causality", "Trace a flow"],
+        ["devtools.html#dependencies", "State history"],
+        ["devtools.html#fullstack", "Debug Orbit"],
+      ]),
+    ],
   });
 }
 
@@ -88,7 +93,7 @@ export function directory() {
       "server",
       "Node.js",
       "@pavlus/server",
-      "server.html",
+      "docs.html#server",
       "Route HTTP requests to handlers and carry their context through asynchronous replies.",
     ],
     [

@@ -8,7 +8,7 @@ It is a real application, not a template:
 
 | | |
 | --- | --- |
-| frontend | pavlus (`app/`, `frontend/`): the shell, the projects page, and the two editors of the `ui-kit` mounted as routes |
+| frontend | pavlus (`app/`, `frontend/`): the shell, the projects page, and the two editors in `editor/templates` mounted as routes |
 | backend | @pavlus/server (`server/`): a pure `(message, state) => effects` app, the `http` and `pg` plugins |
 | database | Postgres 16 in Docker (`compose.yaml`, port 54340) |
 
@@ -47,12 +47,12 @@ New projects start from a template: *Users CRUD* (the simplest whole example: a 
 loaded from the backend, create, update and remove: a diagram of four routes over one table, and one
 page wired to it), *Blank*, or the *Coffee shop CRM* (the diagram of
 its backend and the front desk wired to it). Flow Studio can generate the @pavlus/server
-app of a diagram (Export, or `node ../../framework/ui-kit/scripts/flow-generate.ts`): that is how
+app of a diagram (Export, or `node scripts/flow-generate.ts coffee ./generated`): that is how
 `../coffee-shop` was made.
 
 ## How the editors save to the server
 
-The editors are the `ui-kit` ones, unchanged. They save with the `local` plugin
+The editors save with the `local` plugin
 (`local.save(key, text)`, in a template that is localStorage). `frontend/workspace.ts`
 answers the same effects with the API: the key says which document it is, the address
 says which project. Edits wait a moment (they come in bursts), go out one after
@@ -104,8 +104,7 @@ The *Users CRUD* template is what you get when you do this by hand (start from *
    *row action*: one chain for both buttons, each action with **Only when**: `action == "Edit"` sets `selected` and
    `editForm` to `row`; `action == "Delete"` sends `DELETE /users/{row.id}` and loads the list again.
 
-The table and the fields are the ui-kit's own (the data table and the field, checkbox, switch, radio group and
-select components, in their shadcn styles).
+The editor supplies the data table, fields, checkboxes, switches, radio groups and selects.
 
 ## The interface editor
 
@@ -113,8 +112,8 @@ Drag an element from the library onto the page, or an element of the page to ano
 corner to resize it: the grid cells appear, and the **place it would take** is shown (its size, at the cell
 under the pointer) until you let go. A press that does not move is a click (it adds or selects).
 
-Two themes, both from the ui-kit's panel (30 palettes, each a light and a dark theme, plus
-fonts, styles, corners and sizes; Export gives the stylesheet):
+The theme panel offers 30 palettes with light and dark modes, fonts, styles, corners and sizes.
+Use Export to save a stylesheet. You can set two themes independently.
 
 - **the editor's theme** (the palette button, and the sun / moon for light and dark): the bar, the
   panels and the diagram. It is remembered in the browser.
@@ -152,8 +151,8 @@ npm run typecheck
 
 ## Notes
 
-- This is a workspace of the root `package.json` (`applications/diagram-programming`);
-  the editors come from `../../framework/ui-kit`, the frameworks from `@pavlus/*`.
+- The `applications/diagram-programming` workspace owns the editors in `editor/`
+  and imports the framework packages from `@pavlus/*`.
 - `npm run build` builds the web app; serving it from the API is not done yet (in
   production put the two behind one proxy: `/api` goes to the API, the rest is `dist/`).
 - No sign-in: the projects are shared by everyone who can reach the API.

@@ -1,0 +1,17 @@
+import Team from "../blocks/team.pavlus"
+import Preferences from "../blocks/preferences.pavlus"
+import Feedback from "../blocks/feedback.pavlus"
+
+section.pv-settings
+  div.settings-grid
+    nav(aria-label=text.title)
+      h2 Studio North
+      for tab in tabs key tab.id
+        button(type="button" aria-pressed=tab.active @click=select(tab.id)) {tab.name}
+    div.settings-panel
+      if teamOpen
+        +Team#team(...team)
+      else if preferencesOpen
+        +Preferences#preferences(...preferences)
+      else
+        +Feedback#feedback(...feedback)

@@ -60,7 +60,7 @@ function importLine(names: string[], from: string): string {
 
 /**
  * Compiles template source to a readable ES module exporting `render`, `diff`
- * and `meta` (and a default `{ render, diff, meta }` view). The runtime
+ * and `meta`. The same view is exported as `template` and as the default. The runtime
  * helpers it uses are imported from {@link CompileOptions.runtime}, and the
  * template's own `import` lines become imports of the child views.
  */
@@ -82,7 +82,8 @@ export function compileTemplate(
     code,
     "",
     "export { render, diff, meta };",
-    "export default { render, diff, meta };",
+    "export const template = { render, diff, meta };",
+    "export default template;",
     "",
   );
   return lines.join("\n");
@@ -125,3 +126,4 @@ export function compileToView<S = any>(
     `${code}\nreturn { render, diff, meta };`,
   )(...helperValues, ...views) as View<S>;
 }
+export { templateTypes } from "./types.ts";

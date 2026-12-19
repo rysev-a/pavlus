@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { compileTemplate } from "../../../framework/client/src/compiler/mod.ts";
+import { asset, header } from "./components.ts";
 import { callTrace } from "./call-trace.ts";
-import { hlPavlus, hlTs } from "./highlight.ts";
+import { highlighted } from "./highlight.ts";
 import { importGraph } from "./import-graph.ts";
 import { listTemplate, runtimeExample } from "./runtime-demo.ts";
 
@@ -98,6 +99,8 @@ const frames: [file: string, name: string, anchor?: string][] = [
   [dom, "Apply to browser", "parent.insertBefore(this.build("],
 ];
 
+export const callCount = frames.length;
+
 const json = (data: unknown) => JSON.stringify(data).replace(/</g, "\\u003c");
 
 export function renderDataFlow(root: string) {
@@ -123,11 +126,8 @@ export function renderDataFlow(root: string) {
         ? compileTemplate(listTemplate)
         : readFileSync(join(root, file), "utf8"),
     );
-  const highlighted = Object.fromEntries(
-    [...sources].map(([file, code]) => [
-      file,
-      (file.endsWith(".pavlus") ? hlPavlus : hlTs)(code),
-    ]),
+  const sourcesHtml = Object.fromEntries(
+    [...sources].map(([file, code]) => [file, highlighted(file, code)]),
   );
   const locations = frames.map(([file, name, anchor], i) => {
     const code = sources.get(file)!;
@@ -148,10 +148,15 @@ export function renderDataFlow(root: string) {
       ),
     );
   return part("module-map")
+    .replace(
+      "/* navigation */",
+      () => asset("navigation.css") + asset("syntax.css"),
+    )
+    .replace("<!-- header -->", () => header("modules.html"))
     .replace("<!-- runtime -->", () => runtime)
     .replace("<!-- editor -->", () =>
       part("source-editor").replace("/* sourceFiles */", () =>
-        json(highlighted),
+        json(sourcesHtml),
       ),
     )
     .replace("/* calls */", () => json({ ...trace, locations }));

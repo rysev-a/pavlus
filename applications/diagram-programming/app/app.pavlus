@@ -1,8 +1,8 @@
 // The shell: the bar (the way back, the name of the project, its two editors, the
-// state of the saves, the theme) and the page the route selects. The theme panel is
-// the ui-kit's own; its events reach the shell as `themepanel.<message>`.
+// state of the saves, the theme) and the page the route selects. Theme panel
+// events reach the shell as `themepanel.<message>`.
 // The bar reads `bar.*`: fields worked out in app.ts (`barOf`), never compared here.
-import ThemePanel from "../../../framework/ui-kit/src/components/theme-panel/theme-panel.pavlus"
+import ThemePanel from "../editor/components/theme-panel/theme-panel.pavlus"
 
 div.vd.ui-shell(class:k-with-panel={panelOpen})
   header.vd-bar

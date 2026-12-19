@@ -1,0 +1,93 @@
+.walkthrough {
+  max-width: 1030px;
+  padding-block: 36px 64px;
+  overflow-wrap: anywhere;
+}
+.walkthrough h2 {
+  margin-top: 32px;
+}
+.walkthrough p {
+  max-width: 76ch;
+  margin: 12px 0 18px;
+  color: var(--muted);
+  font-size: 16px;
+}
+.walkthrough p.lead {
+  font-size: 18px;
+}
+.walkthrough .codecard {
+  min-width: 0;
+}
+.walkthrough .codecard-title {
+  color: #40567c;
+  font-size: 13px;
+}
+.walkthrough .codecard pre {
+  font-size: 13px;
+  padding: 18px;
+  max-height: none;
+}
+.walkthrough summary {
+  cursor: pointer;
+  padding: 16px 0;
+  color: var(--accent);
+  font-weight: 600;
+}
+.try-it {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 14px;
+}
+.preview {
+  display: flex;
+  flex-direction: column;
+}
+.preview .codecard-title::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: #078873;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+.preview #app {
+  flex: 1;
+  background: radial-gradient(#dae5f7 1px, transparent 1px) 0 0/16px 16px;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.preview #app > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.preview button {
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+  padding: 10px 16px;
+  font: inherit;
+}
+.preview button:hover {
+  background: #183eaf;
+}
+@media (max-width: 740px) {
+  .try-it {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .walkthrough {
+    padding-top: 24px;
+  }
+  .walkthrough .codecard pre {
+    padding: 12px;
+    font-size: 12px;
+  }
+}

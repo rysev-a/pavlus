@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/dev.ts",
+    "gen:plugins": "node scripts/gen-plugin-library.ts",
     "dev:web": "vite",
     "dev:api": "node --watch --env-file-if-exists=.env server/main.ts",
     "build": "vite build",

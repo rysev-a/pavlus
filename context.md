@@ -28,19 +28,11 @@ significant step; keep it terse. Full history is in git + the conversation.
 ## Layout (2026-11)
 
 - `framework/` — core, client (was frontend), server (was backend), ui-kit,
-  debug-panel, editors, docs. The ui-kit keeps: the components (`src/pages`),
-  the two editors (`src/templates/flow-studio`, `src/templates/visual-builder`),
-  a small curated set of blocks, the docs section (`src/docs`, 5 languages) and
-  the engine page. The catalog of one-off demo blocks/templates is gone.
-- Theming (ui-kit `theming.ts`) is slim: 10 system fonts, 30 generated
-  palettes × light/dark, 6 styles (default, official, casual, funny, cs,
-  biology), 7 radii. The VS Code themes, the design-system themes
-  (`vscode-themes.ts`, `brand-themes.ts`, `color.ts`), the brand styles and
-  fonts, and the "family" tabs of the colour picker were removed on 2026-11-10.
-  `Catalog` has `light`/`dark` swatch lists; `panelOf(catalog, look)`.
-- `applications/diagram-programming/` — the one fullstack demo: pavlus client +
-  `@pavlus/server` server + Postgres (compose.yaml, :54340). It mounts the two
-  editors from the ui-kit by relative path (`../../../framework/ui-kit/src/...`).
+  debug-panel, editors, docs. The UI kit has 12 elements, 5 blocks and
+  2 example pages. The docs are in `docs/site`.
+- `applications/diagram-programming/` — the Pavlus client, `@pavlus/server`
+  and Postgres (compose.yaml, :54340). Flow Studio, Visual Builder and the
+  theme panel live in `editor/` within that workspace.
   Its shell keeps everything the bar reads in `state.bar` (`barOf` in
   `app/app.ts`); handlers that change a bar input write through `_write`.
 - `docs/philosophy/` — the four philosophy docs (template engine, architecture,
@@ -55,14 +47,10 @@ significant step; keep it terse. Full history is in git + the conversation.
   ternaries and operators: slim them to `Literal | Path` + events.
 - `docs/site/scripts/examples.ts` and `ast-view.ts`: check the examples against
   the slim language (`npm run docs:build`).
-- `framework/ui-kit/src/docs/content/*/syntax-expressions.md` and the 9 code
-  blocks per language that used operators: being rewritten (see the docs tests,
-  `src/tests/docs.test.ts`).
 
-## Working on the ui-kit
+## Working on the UI kit
 
-- `registry.ts` collects blocks/templates via `import.meta.glob("*/meta.ts")`:
-  deleting a folder removes the entry, nothing else lists them.
-- `BLOCK_GROUPS` / `TEMPLATE_GROUPS` in `registry.ts` list the sidebar groups.
-- diagram-programming imports the editors and kit helpers by relative path
-  (`../../../framework/ui-kit/src/...`) — check it before moving kit files.
+- `framework/ui-kit/src/catalog.ts` defines the entries and routes.
+- `src/files.ts` includes each demo's imports in the source viewer and ZIP.
+- Read `framework/ui-kit/AUTHORING.md` for the file conventions and tests.
+- Run `npm run docs:dev` for the gallery and `npm run docs:test` for browser checks.

@@ -155,7 +155,7 @@ step further and pin the generated code itself.
 Plugins are tested on their own, with a fake context, as shown in
 [plugins.md](./plugins.md), section 7.
 
-What this looks like in numbers, on a laptop:
+These laptop measurements predate the UI kit rewrite. Flow Studio and Visual Builder tests now run in `diagram-programming`.
 
 | Suite                        | Tests | Time   |
 | ---------------------------- | ----- | ------ |

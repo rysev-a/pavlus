@@ -85,3 +85,6 @@ main.shell
           else
             strong Bubbling
             |  · namespace prefixes reply IDs, store paths and local DOM patches. This example uses mapEffects for HTTP URLs and cancellation IDs.
+  nav.spread.guide-pager(aria-label="Adjacent guides")
+    a(href="../guide.html#tests") ← Reading list
+    a(href="../routing.html") Practice routing →

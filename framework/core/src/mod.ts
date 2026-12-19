@@ -9,6 +9,7 @@ export * from "./handler.ts";
 export * from "./store.ts";
 export * from "./types.ts";
 export {
+  declaredReplies,
   markHandled,
   traceChild,
   scopeEffect,

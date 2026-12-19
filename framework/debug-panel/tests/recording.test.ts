@@ -1,3 +1,4 @@
+import { generateTest, testDraft } from "../application/generate.ts";
 import { Component, createApp } from "@pavlus/client";
 import {
   createHttpPlugin,
@@ -25,6 +26,7 @@ import {
 } from "../application/recording.ts";
 import { branch, flowLine, isolate } from "../application/causality.ts";
 import { present } from "../application/present.ts";
+import { writeHistory, writerAt } from "../application/writes.ts";
 import {
   start,
   initial,
@@ -347,6 +349,121 @@ test("dependency previews round trip offline, mask nested fields and reject malf
   const badChange = JSON.parse(json);
   delete badChange.record.steps[0].effects[0].changes.rows[0].before;
   assert.throws(() => importTrace(JSON.stringify(badChange)), /Invalid/);
+  const badBase = JSON.parse(json);
+  badBase.record.steps[0].visits[0].reads.base = [1];
+  assert.throws(() => importTrace(JSON.stringify(badBase)), /Invalid/);
+});
+
+test("nested keyed children trace local reads to their own writes, including offline", () => {
+  const old = process.env.NODE_ENV;
+  const record = (() => {
+    process.env.NODE_ENV = "development";
+    try {
+      return sample();
+    } finally {
+      if (old === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = old;
+    }
+  })();
+  for (const r of [record, importTrace(exportTrace(record, "title"))]) {
+    const state = start(initial(), r, "Offline");
+    const list = timeline(state);
+    for (const id of ["7", "8"]) {
+      const path = "board.card." + id;
+      const cursor = list.findIndex(
+        (f) => f.path === path && f.label === "paint",
+      );
+      const view = present({ ...state, cursor });
+      const title = view.readFields.find((row) => row.name === "title")!;
+      const uid = r.steps.find((s) => s.message.id === path + ".saved")!
+        .effects[0].uid;
+      assert.deepEqual(title.target, {
+        uid,
+        path: ["board", "cards", id, "title"],
+      });
+      const detail = present({
+        ...navigate(state, uid),
+        tab: "causality",
+        isolated: { ...isolate(causeIndex(r), uid), field: title.target!.path },
+      });
+      assert.equal(detail.writer?.name, "board.cards[" + id + "].title");
+      assert.equal(detail.writer?.position, "1 / 1");
+      if (r !== record) {
+        assert.equal(title.value, "[redacted]");
+        assert.equal(detail.writer?.detail, "[redacted] → [redacted]");
+      }
+    }
+  }
+});
+
+test("writes follow execution order, distinguish dotted keys and exclude later effects from reads", () => {
+  const r = sample();
+  r.info.stateEpoch = 0;
+  const item = r.steps[0];
+  const literal = ["a.b"],
+    nested = ["a", "b"];
+  const write = (uid: string, path: string[]) => ({
+    ...item.effects[0],
+    uid,
+    changes: { rows: [{ path, before: "0", after: "1" }] },
+  });
+  const first = {
+    ...item,
+    stateEpoch: 0,
+    effects: [write("one", literal), write("two", nested)],
+  };
+  const direct = {
+    ...item,
+    seq: -1,
+    stateEpoch: 0,
+    direct: true,
+    effects: [write("three", nested)],
+  };
+  const later = {
+    ...item,
+    seq: 2,
+    stateEpoch: 0,
+    effects: [
+      write("four", nested),
+      write("five", nested),
+      { ...write("same", nested), changes: { rows: [] } },
+    ],
+  };
+  r.steps = [first, direct, later];
+  assert.equal(writerAt(r, first)!(literal), undefined);
+  assert.equal(writerAt(r, later)!(literal)?.uid, "one");
+  assert.equal(writerAt(r, later)!(nested)?.uid, "three");
+  assert.equal(writerAt(r, later, "after")!(nested)?.uid, "five");
+  assert.equal(writerAt(r)!(["a"])?.uid, "five");
+  assert.deepEqual(
+    writeHistory(r, nested).map((w) => w.uid),
+    ["two", "three", "four", "five"],
+  );
+  const trimmed = { ...r, steps: [later] };
+  assert.equal(writerAt(trimmed, later)!(nested), undefined);
+  const undo = { ...r, info: { ...r.info, stateEpoch: 1 } };
+  assert.equal(writerAt(undo)!(nested), undefined);
+  assert.equal(writerAt(undo, later)!(nested)?.uid, "three");
+  const partial = {
+    ...item,
+    stateEpoch: 0,
+    seq: 3,
+    effects: [{ ...item.effects[0], changes: { rows: [], limited: true } }],
+  };
+  assert.equal(
+    writerAt({ ...r, steps: [...r.steps, partial] })!(nested),
+    undefined,
+  );
+  const replaced = {
+    ...item,
+    stateEpoch: 0,
+    seq: 3,
+    effects: [write("parent", ["a"])],
+  };
+  assert.equal(
+    writerAt({ ...r, steps: [...r.steps, replaced] })!(nested),
+    undefined,
+  );
 });
 
 test("repeated visits to the same component display the selected invocation's own reads", () => {
@@ -538,4 +655,57 @@ test("isolation stays pinned during live traffic and expires on eviction", () =>
   assert.equal(expired.isolated, undefined);
   assert.equal(expired.follow, true);
   assert.match(expired.notice, /left the recording/);
+});
+
+test("isolated test captures the local handler and masks sensitive fields before generation", () => {
+  const record = sample();
+  const first = record.steps[0];
+  const draft = testDraft(
+    record,
+    isolate(causeIndex(record), first.effects[0].uid),
+  );
+  assert.equal(draft.path, "board.card.7");
+  const { source, filename } = generateTest(record, draft, "title,payload");
+  assert.equal(filename, "pavlus-board-card-7-save.test.ts");
+  assert.match(source, /toHandler\(new subject\(\)\)/);
+  assert.match(source, /"onSuccess": "saved"/);
+  assert.match(source, /"title": "\[redacted\]"/);
+  assert.doesNotMatch(source, /Sketch|board.card.7.saved|createApp|fetch\(/);
+  assert.throws(
+    () =>
+      generateTest(record, { ...draft, symbol: "Card; alert(1)" }, maskKeys),
+    /relative module/,
+  );
+  assert.throws(
+    () =>
+      generateTest(
+        record,
+        { ...draft, module: "https:\/\/example.org\/app.ts" },
+        maskKeys,
+      ),
+    /relative module/,
+  );
+});
+
+test("test generator rejects incomplete calls and escapes recorded source strings", () => {
+  const record = sample();
+  const step = record.steps[0];
+  const isolation = isolate(causeIndex(record), messageKey(step));
+  const draft = testDraft(record, isolation);
+  const local = step.visits?.find(
+    (v) => v.path === draft.path && v.kind === "in",
+  );
+  assert.ok(local?.kind === "in");
+  local.state = { title: '"\n});\nthrow Error("x")' };
+  const { source } = generateTest(
+    record,
+    { ...draft, symbol: "card", kind: "handler" },
+    maskKeys,
+  );
+  assert.ok(source.includes("toHandler(subject)"));
+  assert.ok(!source.includes('\nthrow Error("x")'));
+  local.state = { "(value)": "too big to display" };
+  assert.throws(() => generateTest(record, draft, maskKeys), /incomplete data/);
+  step.visits?.push(local);
+  assert.throws(() => testDraft(record, isolation), /one complete/);
 });

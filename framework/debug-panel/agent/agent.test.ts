@@ -750,6 +750,7 @@ test("development observes actual short-circuit reads and each successive store 
     });
     app.dispatch({ id: "save" });
     const step = stepOf(f, "save");
+    assert.deepEqual(step.visits[0].reads.base, []);
     assert.deepEqual(step.visits[0].reads.rows, [
       { path: ["items"], value: "Array(1)" },
       { path: ["items", "0"], value: "{…}" },
@@ -805,6 +806,7 @@ test("local reads stay on the child and writes retain the full store address", (
     const step = stepOf(f, "card.7.save");
     const [parent, child] = step.visits;
     assert.equal(child.path, "card.7");
+    assert.deepEqual(child.reads.base, ["cards", "7"]);
     assert.deepEqual(child.reads.rows.at(-1), {
       path: ["profile", "name"],
       value: '"Mira"',
@@ -813,6 +815,20 @@ test("local reads stay on the child and writes retain the full store address", (
     assert.deepEqual(step.effects[0].changes.rows, [
       { path: ["cards", "7", "done"], before: "false", after: "true" },
     ]);
+    app.dispose();
+  }));
+
+test("panel time travel marks a gap in observed writes, including on reconnect", () =>
+  mode("development", () => {
+    const { f, app } = setup();
+    app.dispatch({ id: "go" });
+    assert.equal(stepOf(f, "go").stateEpoch, 0);
+    f.say({ source: "__pavlus_panel__", cmd: "undo" });
+    assert.equal(f.events().findLast((e) => e.type === "state").stateEpoch, 1);
+    app.dispatch({ id: "check" });
+    assert.equal(stepOf(f, "check").stateEpoch, 1);
+    f.say({ source: "__pavlus_panel__", cmd: "hello" });
+    assert.equal(f.hello().apps[0].stateEpoch, 1);
     app.dispose();
   }));
 
@@ -876,6 +892,9 @@ test("production and development opt-out keep state identity and omit all observ
       });
       app.dispatch({ id: "write" });
       const step = stepOf(f, "write");
+      f.say({ source: "__pavlus_panel__", cmd: "hello" });
+      assert.ok(!("stateEpoch" in f.hello().apps[0]));
+      assert.ok(f.events().every((e) => !("stateEpoch" in e)));
       assert.ok(!("reads" in step.visits[0]));
       assert.ok(!("changes" in step.effects[0]));
       app.dispose();
@@ -922,6 +941,20 @@ test("observations are bounded and mark incomplete reads instead of pretending t
     assert.equal(step.effects[0].changes.rows.length, 100);
     app.dispose();
   }));
+
+test("a lazy branch records which effect introduced and removed its fields", () => {
+  const empty = { summary: null };
+  const loaded = { summary: { products: 42 } };
+  assert.deepEqual(changes(empty, loaded).rows, [
+    { path: ["summary"], before: "null", after: "{…}" },
+    { path: ["summary", "products"], before: "(missing)", after: "42" },
+  ]);
+  assert.deepEqual(changes(loaded, empty).rows.at(-1), {
+    path: ["summary", "products"],
+    before: "42",
+    after: "(missing)",
+  });
+});
 
 test("a late list edit skips unchanged items and reports nested additions and removals", () => {
   let inspected = false;

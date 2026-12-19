@@ -1,0 +1,55 @@
+.pv-activity {
+  width: min(100%, 380px);
+  font: 14px system-ui;
+  color: #13294b;
+}
+.pv-activity header,
+.pv-activity footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pv-activity h3 {
+  margin: 0;
+  font-size: 17px;
+  letter-spacing: -0.4px;
+}
+.pv-activity button {
+  font: 630 12px system-ui;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 7px;
+  color: #5a7091;
+  background: transparent;
+  cursor: pointer;
+}
+.pv-activity button[aria-pressed="true"] {
+  color: #1f51c6;
+  background: #e4edff;
+}
+.pv-activity .total {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 10px 0;
+}
+.pv-activity strong {
+  font-size: 29px;
+  letter-spacing: -1px;
+}
+.pv-activity span {
+  font-size: 12px;
+  color: #61738e;
+}
+.pv-activity .total span {
+  background: #d8f6ec;
+  color: #08765a;
+  font-weight: 650;
+  border-radius: 7px;
+  padding: 3px 7px;
+}
+.pv-activity svg {
+  width: 100%;
+  display: block;
+  margin-bottom: 8px;
+}

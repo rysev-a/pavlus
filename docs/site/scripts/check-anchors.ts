@@ -27,9 +27,22 @@ for (const [page, text] of html) {
       !existsSync(join(root, local[1]))
     )
       failures.add(page + " → " + href);
-    if (url.hostname !== "docs.local" || url.pathname === "/ui-kit") continue; // UI kit
+    if (
+      url.hostname !== "docs.local" ||
+      /^\/ui-kit(?:\/(?:blocks(?:\/tasks)?|templates(?:\/dashboard)?|button))?$/.test(
+        url.pathname,
+      )
+    )
+      continue; // UI kit
     const path = url.pathname.slice("/docs/".length);
-    if (path === "devtools/panel.html" && existsSync(join(site, path)))
+    if (
+      [
+        "devtools/panel.html",
+        "devtools/inventory.json",
+        "devtools/orbit.json",
+      ].includes(path) &&
+      existsSync(join(site, path))
+    )
       continue;
     const target = html.get(path);
     const anchor = url.hash.slice(1);

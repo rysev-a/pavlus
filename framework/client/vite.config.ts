@@ -18,6 +18,7 @@ export default defineConfig({
     },
   },
   build: {
+    rolldownOptions: { external: [/^node:/] },
     lib: {
       entry: {
         main: "main.ts",

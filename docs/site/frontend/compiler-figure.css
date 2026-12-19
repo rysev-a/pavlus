@@ -1,0 +1,315 @@
+.compiler-figure {
+  --wire: #7999d8;
+  --mono: ui-monospace, Menlo, Consolas, monospace;
+  margin: 20px 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: clamp(12px, 2vw, 22px);
+  background:
+    radial-gradient(#d7e2f5 0.85px, transparent 1px) 0 0/18px 18px,
+    #f5f8fe;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.compiler-input,
+.compiler-output {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+  position: relative;
+}
+.compiler-input {
+  align-items: center;
+}
+.compiler-figure :is(.compiler-input, .compiler-output) > div {
+  min-width: 0;
+  border-radius: 10px;
+  background: white;
+  border: 1px solid #cbd9ee;
+  box-shadow: 0 2px 5px #14316c08;
+  overflow: hidden;
+}
+.compiler-figure strong {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 15px;
+  font-weight: 650;
+  border-bottom: 1px solid #dfe7f4;
+}
+.compiler-figure strong svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.compiler-figure small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 550;
+}
+.compiler-tree strong small {
+  margin-left: auto;
+}
+.compiler-source pre,
+.compiler-output pre {
+  font: 13px/1.65 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+  padding: 15px;
+}
+.compiler-source pre {
+  color: var(--code-text);
+  background: var(--code-bg);
+  padding: 18px 12px;
+}
+.compiler-source pre code.hl .line::before {
+  width: 2ch;
+  color: #8ca4cb;
+}
+.compiler-tree ul {
+  padding: 0;
+  list-style: none;
+  margin: 0;
+}
+.compiler-tree > ul {
+  padding: 8px 14px;
+}
+.compiler-tree ul ul {
+  margin-left: 11px;
+  padding-left: 16px;
+}
+.compiler-tree li {
+  position: relative;
+}
+.compiler-tree ul ul > li::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  bottom: 0;
+  left: -16px;
+  border-left: 1px solid #afc4e6;
+}
+.compiler-tree ul ul > li:last-child::before {
+  bottom: calc(100% - 16px);
+}
+.compiler-tree ul ul > li::after {
+  content: "";
+  position: absolute;
+  top: 15px;
+  left: -16px;
+  width: 13px;
+  border-top: 1px solid #afc4e6;
+}
+.syntax-node {
+  display: flex;
+  align-items: baseline;
+  padding: 5px 0;
+  gap: 7px;
+  font: 12px/1.6 var(--mono);
+}
+.syntax-node samp {
+  font: inherit;
+}
+.node-id,
+.reads {
+  border-radius: 4px;
+  padding: 1px 5px;
+  background: #eaf0ff;
+  color: #2452c1;
+  font-size: 11px;
+}
+.reads {
+  margin-left: auto;
+  background: #e4f6f1;
+  color: #08685a;
+}
+.parse-arrow {
+  position: absolute;
+  left: calc(50% - 16px);
+  width: 32px;
+  border-top: 1.5px solid var(--wire);
+}
+.parse-arrow::after,
+.compiler-output > div::before {
+  content: "";
+  position: absolute;
+  width: 0;
+  height: 0;
+  border: 4px solid transparent;
+}
+.parse-arrow::after {
+  right: 0;
+  top: -4px;
+  border-left: 7px solid var(--wire);
+  border-right: 0;
+}
+.compiler-bridge {
+  display: grid;
+  position: relative;
+  height: 84px;
+  place-items: center;
+}
+.compiler-bridge::before,
+.compiler-bridge::after {
+  content: "";
+  position: absolute;
+  left: calc(25% - 8px);
+  right: calc(25% - 8px);
+  border: 1.5px solid var(--wire);
+  height: 50%;
+}
+.compiler-bridge::before {
+  top: 0;
+  border-width: 0 1px 0 0;
+}
+.compiler-bridge::after {
+  bottom: 0;
+  border-bottom: 0;
+  border-radius: 9px 9px 0 0;
+}
+.compiler-bridge span {
+  font: 600 12px/1.5 var(--mono);
+  color: #533aa7;
+  background: #f0ecff;
+  border: 1px solid #cdc3fb;
+  border-radius: 7px;
+  padding: 6px 12px;
+  z-index: 1;
+}
+.compiler-output > div::before {
+  top: -7px;
+  left: calc(25% - 12px);
+  border-top: 7px solid var(--wire);
+  border-bottom: 0;
+}
+.compiler-output > .diff-result::before {
+  left: auto;
+  right: calc(25% - 12px);
+}
+.compiler-output strong {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: #194dc5;
+  background: #eef4ff;
+}
+.compiler-output .diff-result strong {
+  background: #eaf8f5;
+  color: #056b59;
+}
+.diff-result strong svg {
+  color: inherit;
+}
+.render-result small {
+  display: block;
+  padding: 14px 15px 0;
+}
+.render-result pre {
+  padding: 5px 15px 14px;
+}
+.render-result pre + small {
+  border-top: 1px solid var(--border);
+}
+.compiler-output .steps-bar {
+  padding: 11px;
+  gap: 6px;
+  margin: 0;
+}
+.compiler-output .step-btn {
+  border-radius: 6px;
+  font-weight: 550;
+  padding: 6px 9px;
+}
+.compiler-output .step-btn.on {
+  color: #076753;
+  border-color: #77c7b5;
+  background: #e8f8f3;
+}
+.compiler-output .steps-note {
+  display: none;
+}
+.compiler-output .patches {
+  font-size: 12px;
+  border-radius: 0;
+  height: 156px;
+  overflow: auto;
+}
+.diff-result,
+.diff-result [data-example] {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.diff-result .patches {
+  flex: 1 0 156px;
+}
+.compiler-figure details {
+  margin-top: 18px;
+}
+.compiler-figure summary {
+  color: #224892;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+.compiler-figure .codecard {
+  margin-top: 12px;
+}
+@media (max-width: 800px) {
+  .compiler-input,
+  .compiler-output {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .parse-arrow {
+    width: 24px;
+    left: calc(50% - 12px);
+    top: auto;
+    position: relative;
+    margin: -12px 0;
+    transform: rotate(90deg);
+  }
+  .compiler-bridge {
+    height: 68px;
+  }
+  .compiler-bridge::before,
+  .compiler-bridge::after {
+    right: 50%;
+    left: auto;
+    border-width: 0 1px 0 0;
+    border-radius: 0;
+  }
+  .compiler-output > .render-result::before {
+    left: calc(50% - 4px);
+  }
+  .compiler-output > .diff-result::before {
+    display: none;
+  }
+  .compiler-output {
+    gap: 12px;
+  }
+}
+@media (max-width: 460px) {
+  .compiler-tree strong small {
+    display: none;
+  }
+  .syntax-node {
+    flex-wrap: wrap;
+    gap: 3px 6px;
+  }
+  .syntax-node samp {
+    flex: 1;
+  }
+  .compiler-tree > ul {
+    padding-inline: 9px;
+  }
+  .compiler-tree ul ul {
+    padding-left: 8px;
+  }
+  .compiler-tree ul ul > li::before,
+  .compiler-tree ul ul > li::after {
+    left: -8px;
+  }
+  .compiler-tree ul ul > li::after {
+    width: 6px;
+  }
+}

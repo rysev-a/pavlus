@@ -1,0 +1,7 @@
+label.pv-email
+  svg(viewBox="0 0 24 24" aria-hidden="true")
+    rect(x="3" y="5" width="18" height="14" rx="3")
+    path(d="m4 7 8 6 8-6")
+  input(aria-label=text.email type="email" placeholder="you@studio.com" value=email @input=edit)
+  if valid
+    span(aria-label=text.valid) ✓

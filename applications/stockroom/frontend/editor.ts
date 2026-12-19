@@ -3,7 +3,7 @@ import { DomPlugin } from "@pavlus/client/plugins/dom";
 import { httpEffector as http } from "@pavlus/client/plugins/http";
 import { storeEffector as store } from "@pavlus/client/plugins/store";
 import { categories, type Product } from "../models.ts";
-import view from "./editor.pavlus";
+import { template as view, type Handlers } from "./editor.pavlus";
 
 export function draft(product?: Product) {
   return {
@@ -28,10 +28,13 @@ export function draft(product?: Product) {
 type Draft = ReturnType<typeof draft>;
 const paint = { onSuccess: "paint" };
 
-export class Editor extends Component<Draft> {
+export class Editor
+  extends Component<Draft>
+  implements Pick<Handlers, "field" | "save">
+{
   override view = view;
-  field({ payload, event }: Message) {
-    const key = String(payload);
+  field({ payload, event }: Parameters<Handlers["field"]>[0]) {
+    const key: keyof Draft = payload;
     if (
       ![
         "name",

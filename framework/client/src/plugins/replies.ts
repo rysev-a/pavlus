@@ -1,3 +1,4 @@
+import { declaredReplies } from "@pavlus/core";
 // Type-only imports keep optional browser plugins out of the component bundle.
 import type { DirectDomEffect } from "./direct/mod.ts";
 import type {
@@ -42,11 +43,13 @@ type Builtin =
 // field in any builder's effect type must also be declared here.
 type ReplyKey<E> = E extends unknown
   ? keyof {
-      [K in keyof E as K extends "replyTo" | `on${string}`
-        ? E[K] extends string | undefined
-          ? K
+      [
+        K in keyof E as K extends "replyTo" | `on${string}`
+          ? E[K] extends string | undefined
+            ? K
+            : never
           : never
-        : never]: true;
+      ]: true;
     }
   : never;
 type ReplyFields = {
@@ -93,5 +96,5 @@ const custom = [
   "onChange",
 ];
 export function replyFields(plugin: string): readonly string[] {
-  return byPlugin.get(plugin) ?? custom;
+  return declaredReplies(plugin) ?? byPlugin.get(plugin) ?? custom;
 }

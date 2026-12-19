@@ -2,8 +2,8 @@
 
 import type { Effect, Message } from "@pavlus/client";
 import { describe, expect, it } from "vitest";
-import { parseProject as parseFlow } from "../../../framework/ui-kit/src/templates/flow-studio/model.ts";
-import { parseProject as parseUi } from "../../../framework/ui-kit/src/templates/visual-builder/io.ts";
+import { parseProject as parseFlow } from "../editor/templates/flow-studio/model.ts";
+import { parseProject as parseUi } from "../editor/templates/visual-builder/io.ts";
 import { type AppState, app, initialState, parsePath } from "../app/app.ts";
 import {
   initialProjects,

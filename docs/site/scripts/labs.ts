@@ -17,7 +17,8 @@ export async function buildLabs(site: string) {
 <link rel="icon" href="data:,">
 <title>${title} · Pavlus</title>
 <style>${css}
-${asset("navigation.css")}</style>
+${asset("navigation.css")}
+${asset("syntax.css")}</style>
 </head>
 <body${full ? ' class="fullstage"' : ""}>
 ${header(path)}

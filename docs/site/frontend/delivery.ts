@@ -1,7 +1,7 @@
 import { viewOf } from "@pavlus/client";
 import { storeEffector as store } from "@pavlus/client/plugins/store";
 import { timeEffector as time } from "@pavlus/client/plugins/time";
-import { tsTokens } from "../scripts/highlight.ts";
+import { sourceTokens } from "../scripts/highlight.ts";
 import type { Traces } from "../scripts/rust.ts";
 import { mountComponent } from "../shared/mount.ts";
 import template from "./delivery.pavlus";
@@ -45,16 +45,21 @@ const view = viewOf(template, {
       icon: playing ? "M3 2h4v12H3zm6 0h4v12H9z" : "M3 1l12 7-12 7z",
       exampleOn: String(!source),
       sourceOn: String(source),
-      lines: tsTokens(source ? current.source.code : current.example).map(
-        (line, index) => ({
+      lines: sourceTokens(
+        source
+          ? current.source.file
+          : current.example.trimStart().startsWith("{")
+            ? "JSON"
+            : "trace",
+        source ? current.source.code : current.example,
+      ).map((line, index) => ({
+        index,
+        tokens: line.map(({ c, t }, index) => ({
           index,
-          tokens: line.map(({ c, t }, index) => ({
-            index,
-            kind: c ? "tk-" + c : "",
-            text: t,
-          })),
-        }),
-      ),
+          kind: c ? "tk-" + c : "",
+          text: t,
+        })),
+      })),
       file: source
         ? current.source.file
         : "Illustrative trace · … marks omitted data",

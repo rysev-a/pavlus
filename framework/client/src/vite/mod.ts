@@ -1,3 +1,5 @@
+import { parse } from "../template/parser.ts";
+import { writeTemplateTypes } from "./declarations.ts";
 import { compileTemplate, type Parser, type Warn } from "../compiler/mod.ts";
 import { compileDirectTemplate } from "../direct/mod.ts";
 
@@ -25,6 +27,8 @@ export interface PavlusPluginOptions {
    * `@pavlus/client/syntaxes`. They compile exactly like `.pavlus`.
    */
   syntaxes?: Record<string, Parser>;
+  /** Write adjacent TypeScript declarations for native .pavlus views. */
+  types?: boolean;
   /** File extension of templates. Default `.pavlus`. */
   extension?: string;
   /**
@@ -61,6 +65,20 @@ export function pavlus(opts: PavlusPluginOptions = {}): PavlusVitePlugin {
       const warn: Warn = (message, line) =>
         this.warn?.(message, { line, column: 1 });
       try {
+        let parser = alt ? opts.syntaxes![alt] : undefined;
+        if (
+          opts.types &&
+          !alt &&
+          opts.target !== "direct" &&
+          file.endsWith(".pavlus") &&
+          !file.includes("/node_modules/")
+        ) {
+          parser = (source, options) => {
+            const ast = parse(source, options);
+            writeTemplateTypes(file, ast);
+            return ast;
+          };
+        }
         // `mappings: ""` means "no source map". Without it Vite invents one that
         // maps the generated code onto itself (big, and it hides nothing). A real
         // map to the template would make DevTools show the template instead of
@@ -71,7 +89,7 @@ export function pavlus(opts: PavlusPluginOptions = {}): PavlusVitePlugin {
             : compileTemplate)(code, {
             filename: file,
             runtime: opts.runtime,
-            parser: alt ? opts.syntaxes![alt] : undefined,
+            parser,
             warn,
           }),
           map: { mappings: "" },

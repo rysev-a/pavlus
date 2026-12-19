@@ -16,6 +16,12 @@ import {
 } from "./recording.ts";
 import { display, pluginName } from "./graph.ts";
 import { flowLine, selectedCause } from "./causality.ts";
+import {
+  writerAt,
+  writeHistory,
+  writeLabel,
+  type WriteTarget,
+} from "./writes.ts";
 
 const time = (n: number) =>
   Math.abs(n) <= 8.64e15 ? new Date(n).toISOString().slice(11, 23) : "–";
@@ -83,6 +89,48 @@ const makeRow = (
 const ms = (n?: number) =>
   n === undefined ? "" : Math.round(n * 10) / 10 + " ms";
 
+function stateSource(
+  r: Recording,
+  base?: string[],
+  step?: Step,
+  when?: "before" | "after",
+) {
+  const resolve = base && writerAt(r, step, when);
+  if (!resolve || !base) return;
+  return (relative: string[]) => {
+    const path = base.concat(relative);
+    const write = resolve(path);
+    if (!write) return;
+    const label = writeLabel(write.step);
+    return {
+      target: { uid: write.uid, path },
+      label,
+      hint: "Trace " + fieldName(path) + " to " + label,
+    };
+  };
+}
+
+function historyView(r: Recording, path: string[], uid: string) {
+  const writes = writeHistory(r, path);
+  const at = writes.findIndex((w) => w.uid === uid);
+  if (at < 0) return;
+  const { step, change } = writes[at];
+  const target = (i: number) => writes[i] && { uid: writes[i].uid, path };
+  return {
+    name: fieldName(path),
+    position: at + 1 + " / " + writes.length,
+    label: writeLabel(step),
+    detail:
+      change.path.length === path.length
+        ? change.before + " → " + change.after
+        : "Changed " + fieldName(change.path),
+    previous: target(at - 1),
+    next: target(at + 1),
+    first: at === 0,
+    last: at === writes.length - 1,
+  };
+}
+
 function box(
   key: string,
   title: string,
@@ -90,9 +138,13 @@ function box(
   glyph: string,
   s: State,
   depth = 2,
+  source?: ReturnType<typeof stateSource>,
 ) {
   type Line = {
     path: string;
+    action: string | WriteTarget;
+    hint: string;
+    writer: string;
     indent: string;
     plain: boolean;
     name: string;
@@ -101,7 +153,13 @@ function box(
     arrow: string;
   };
   const lines: Line[] = [];
-  function render(v: any, name: string, d: number, path: string) {
+  function render(
+    v: any,
+    name: string,
+    d: number,
+    path: string,
+    keys: string[],
+  ) {
     if (lines.length >= 800) return;
     const obj = !!v && typeof v === "object";
     const entries = obj ? Object.entries(v) : [];
@@ -113,10 +171,14 @@ function box(
       : "{" + entries.length + "}";
     const raw = obj ? summary : stringify(v);
     const expandable = more || raw.length > 200;
+    const origin = !expandable ? source?.(keys) : undefined;
     lines.push({
       path,
+      action: origin?.target ?? path,
+      hint: origin?.hint ?? "",
+      writer: origin?.label ?? "",
       indent: indent(d),
-      plain: !expandable,
+      plain: !expandable && !origin,
       name: name ? name + ": " : "",
       arrow: more ? (open ? "▾" : "▸") : "",
       kind: obj ? "object" : typeof v,
@@ -125,14 +187,23 @@ function box(
     if (open)
       for (const [k, val] of entries) {
         if (lines.length >= 800) break;
-        render(val, k, d + 1, path + "/" + JSON.stringify(k));
+        render(
+          val,
+          k,
+          d + 1,
+          path + "/" + JSON.stringify(k),
+          source ? [...keys, k] : keys,
+        );
       }
   }
-  render(data, "", 0, key);
+  render(data, "", 0, key, []);
   if (lines.length >= 800)
     lines.push({
       ...lines[0],
       path: key + "/end",
+      action: key + "/end",
+      writer: "",
+      hint: "",
       value: "Preview capped at 800 lines. Copy JSON for the full value.",
       name: "",
       arrow: "",
@@ -227,6 +298,19 @@ export function present(s: State) {
   const rows: Row[] = [],
     links: Row[] = [];
   const steps = r?.steps ?? [];
+  const actions = r?.info.fullstack
+    ? steps
+        .filter((st) => st.message.origin === "action")
+        .slice(-60)
+        .reverse()
+        .map((st) => ({
+          key: first(st),
+          label: [st.message.id, st.note, "#" + st.seq]
+            .filter(Boolean)
+            .join(" · "),
+          selected: step === st,
+        }))
+    : [];
   const history = r?.history ?? [],
     future = r?.future ?? [];
   const target = s.change ?? history.length - 1;
@@ -249,6 +333,11 @@ export function present(s: State) {
       const matched = accepts(
         st.message.id,
         st.from,
+        st.runtime,
+        st.note,
+        st.runtime && q
+          ? st.effects.map((e) => line(e) + " " + e.summary).join(" ")
+          : "",
         st.input?.type,
         st.input?.label,
         q ? stringify(st.message.payload) : "",
@@ -258,10 +347,18 @@ export function present(s: State) {
       const row = makeRow(
         first(st),
         st.message.id,
-        pluginName(sender) +
-          (st.input ? "." + st.input.type : "") +
-          "  ·  " +
-          time(st.time),
+        st.runtime
+          ? [
+              st.runtime,
+              st.input?.type ||
+                st.note ||
+                st.effects[0]?.summary ||
+                time(st.time),
+            ].join(" · ")
+          : pluginName(sender) +
+              (st.input ? "." + st.input.type : "") +
+              "  ·  " +
+              time(st.time),
         sender === "http" ? "http" : sender === "store" ? "store" : "message",
         !!isCurrent && (!consolePage || !fx),
         isolated ? "#" + st.seq : String(st.effects.length),
@@ -277,7 +374,7 @@ export function present(s: State) {
           const item = makeRow(
             e.uid,
             line(e),
-            clip(e.summary, 65),
+            clip([st.runtime, e.summary].filter(Boolean).join(" · "), 65),
             "corner",
             fx?.uid === e.uid,
             ms(e.wait ?? e.dur),
@@ -335,11 +432,22 @@ export function present(s: State) {
   );
   const centerBoxes: ReturnType<typeof box>[] = [],
     boxes: ReturnType<typeof box>[] = [];
-  const add = (name: string, value: unknown, glyph: string, depth = 2) =>
-    boxes.push(box("r" + boxes.length, name, value, glyph, s, depth));
-  const center = (name: string, value: unknown, depth = 4) =>
+  const add = (
+    name: string,
+    value: unknown,
+    glyph: string,
+    depth = 2,
+    source?: ReturnType<typeof stateSource>,
+  ) =>
+    boxes.push(box("r" + boxes.length, name, value, glyph, s, depth, source));
+  const center = (
+    name: string,
+    value: unknown,
+    depth = 4,
+    source?: ReturnType<typeof stateSource>,
+  ) =>
     centerBoxes.push(
-      box("c" + centerBoxes.length, name, value, "store", s, depth),
+      box("c" + centerBoxes.length, name, value, "store", s, depth, source),
     );
   const path = s.selected ?? f?.path ?? "";
   const isPlugin = path.startsWith("@");
@@ -379,6 +487,11 @@ export function present(s: State) {
   const showState =
     !inspection && !application && !storePage && !(causal && s.input);
   const reads = showState && !plugin && input?.reads;
+  const readSource = r && reads ? stateSource(r, reads.base, step) : undefined;
+  const writer =
+    r && s.isolated?.field && s.isolated.anchor === fx?.uid
+      ? historyView(r, s.isolated.field, fx.uid)
+      : undefined;
   const changes = showState
     ? (step?.effects ?? []).flatMap((effect, index) => {
         if (
@@ -402,6 +515,7 @@ export function present(s: State) {
             fields: rows.map((row, key) => ({
               ...row,
               key,
+              target: { uid: effect.uid, path: row.path },
               name: fieldName(row.path),
               same: row.before === row.after && row.after !== "[redacted]",
             })),
@@ -419,7 +533,7 @@ export function present(s: State) {
       key: dest ? key : "",
       label,
       target: dest
-        ? dest.title + " · " + dest.step.message.id
+        ? dest.title + " · " + (dest.step.runtime ?? dest.step.message.id)
         : "Outside recording",
     });
   };
@@ -460,14 +574,33 @@ export function present(s: State) {
         );
         const key = stateKey || past?.path || "";
         if (root?.kind === "in")
-          center("Before · " + (key || "root"), sliceOf(root.state, key));
-        center("After · " + (key || "root"), sliceOf(selectedLink.after, key));
+          center(
+            "Before · " + (key || "root"),
+            sliceOf(root.state, key),
+            4,
+            stateSource(r, key ? key.split(".") : [], selectedLink),
+          );
+        center(
+          "After · " + (key || "root"),
+          sliceOf(selectedLink.after, key),
+          4,
+          stateSource(r, key ? key.split(".") : [], selectedLink, "after"),
+        );
       } else
         center(
           stateKey || (preview ? "Recorded state" : "State"),
           preview && snapshot === undefined
             ? "This snapshot is outside the recording"
             : sliceOf(snapshot, stateKey),
+          4,
+          preview && !selectedLink
+            ? undefined
+            : stateSource(
+                r,
+                stateKey ? stateKey.split(".") : [],
+                preview ? selectedLink : undefined,
+                "after",
+              ),
         );
       add("Selected change", past ?? "Select a change", "store", 3);
       if (past?.msgId) add("Message", past.msgId, "message");
@@ -476,7 +609,12 @@ export function present(s: State) {
       kind = "Component";
       title = pageTitle;
       subtitle = p || "Application";
-      center("State · " + (stateKey || "root"), sliceOf(r.state, stateKey));
+      center(
+        "State · " + (stateKey || "root"),
+        sliceOf(r.state, stateKey),
+        4,
+        stateSource(r, stateKey ? stateKey.split(".") : []),
+      );
       if (s.appView === "io") {
         centerBoxes.length = 0;
         const calls = ioOf(r, p);
@@ -496,13 +634,15 @@ export function present(s: State) {
         const input = step.input;
         kind = "Input";
         title = input.plugin + "." + input.type;
-        subtitle = input.label || "External input";
+        subtitle = step.runtime || input.label || "External input";
         related("Registered by", input.registeredBy);
         related("Triggered by", step.cause);
         related("Dispatched", first(step));
         add("Source", { label: input.label, ...input.detail }, "context", 3);
         add("Message", step.message, "message", 3);
       } else if (plugin) {
+        if (step?.runtime && selEffect)
+          subtitle = step.runtime + " · " + selEffect.type;
         const writes = step?.effects.filter((e) => e.plugin === plugin) ?? [];
         add(
           "Effect",
@@ -514,8 +654,12 @@ export function present(s: State) {
           add(
             "Context",
             {
-              scope: selEffect.scope || "root",
-              duration: ms(selEffect.dur),
+              ...(step?.runtime
+                ? { runtime: step.runtime }
+                : {
+                    scope: selEffect.scope || "root",
+                    duration: ms(selEffect.dur),
+                  }),
               ...(selEffect.wait !== undefined && { wait: ms(selEffect.wait) }),
             },
             "context",
@@ -537,9 +681,11 @@ export function present(s: State) {
         if (causal && step) {
           title = step.message.id;
           kind = step.direct ? "Direct" : "Message";
-          subtitle = path || "Application";
+          subtitle = step.runtime || path || "Application";
           if (step.input) related("Triggered by", eventKey(step));
           else related("Triggered by", step.cause);
+          for (const parent of step.causes ?? [])
+            related("Also triggered by", parent);
           related("Registered by", step.input?.registeredBy);
         }
         add(
@@ -549,12 +695,14 @@ export function present(s: State) {
           "input",
           3,
         );
-        add(
-          "Local state",
-          input ? input.state : sliceOf(r.state, nearestKey(path)),
-          "context",
-          2,
-        );
+        if (!r.info.fullstack)
+          add(
+            "Local state",
+            input ? input.state : sliceOf(r.state, nearestKey(path)),
+            "context",
+            2,
+            readSource,
+          );
         const effects = isolated
           ? step?.effects
               .filter((e) => isolated.has(e.uid))
@@ -563,7 +711,13 @@ export function present(s: State) {
         add("Output", effects, "output", 3);
       }
       if (!isolated && step?.after !== undefined)
-        add("State after", step.after, "store");
+        add(
+          "State after",
+          step.after,
+          "store",
+          2,
+          stateSource(r, [], step, "after"),
+        );
     }
   }
   const last = Math.max(0, all.length - 1);
@@ -586,6 +740,11 @@ export function present(s: State) {
       label,
       active: !isolated && s.perspective === id,
     })),
+    testCall: [s.testDraft?.path, s.testDraft?.message]
+      .filter(Boolean)
+      .join("."),
+    testComponent: s.testDraft?.kind === "class",
+    testFunction: s.testDraft?.kind === "handler",
     isolation: !!isolated,
     canClear: !isolated,
     isolatedName: anchor?.title ?? "",
@@ -614,6 +773,10 @@ export function present(s: State) {
     ),
     empty: !r,
     live: s.mode === "Live",
+    canPick: s.mode === "Live" && !r?.info.fullstack,
+    actions,
+    hasActions: actions.length > 0,
+    chooseAction: !actions.some((action) => action.selected),
     pausedLive: s.mode === "Live" && !s.follow && (flow || causal),
     showLeft: s.drawer === "left",
     showRight: s.drawer === "right",
@@ -694,9 +857,11 @@ export function present(s: State) {
     title,
     subtitle,
     showReads: !!reads,
+    writer,
     readFields: reads
       ? reads.rows.map((row, key) => ({
           key,
+          ...readSource?.(row.path),
           name: fieldName(row.path),
           value: row.value,
         }))
@@ -710,10 +875,12 @@ export function present(s: State) {
     showWhy: !!step && !application && !storePage && !inspection,
     why: details,
     details: !details,
-    chain: chain.map(({ step, effect }) => ({
-      key: effect.uid,
+    chain: chain.map(({ step, effect, key }) => ({
+      key,
       title: step.message.id,
-      meta: line(effect) + " · " + (effect.scope || "root"),
+      meta: effect
+        ? line(effect) + " · " + (step.runtime || effect.scope || "root")
+        : step.runtime || "Message",
     })),
     origin,
     canFollow: !!(

@@ -24,9 +24,9 @@ import {
   createLocalStoragePlugin,
   type LocalStorageEffect,
 } from "@pavlus/client/plugins";
-import { STORAGE_KEY as FLOW_KEY } from "../../../framework/ui-kit/src/templates/flow-studio/flow-studio.ts";
-import { parseProject as parseFlow } from "../../../framework/ui-kit/src/templates/flow-studio/model.ts";
-import { STORAGE_KEY as UI_KEY } from "../../../framework/ui-kit/src/templates/visual-builder/visual-builder.ts";
+import { STORAGE_KEY as FLOW_KEY } from "../editor/templates/flow-studio/flow-studio.ts";
+import { parseProject as parseFlow } from "../editor/templates/flow-studio/model.ts";
+import { STORAGE_KEY as UI_KEY } from "../editor/templates/visual-builder/visual-builder.ts";
 
 /** the documents of a project, by the key the studios save under */
 export const DOC_OF: Record<string, "flow" | "interface"> = {

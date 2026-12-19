@@ -355,7 +355,7 @@ chapter("String");
 beat(
   "",
   "",
-  `<div class="only">${symbols([0, SOURCE.length], "line", "ink")}</div>`,
+  `<div class="only">${symbols([0, SOURCE.length], "line")}</div>`,
 );
 beat(
   "We want to turn this line into a function.",

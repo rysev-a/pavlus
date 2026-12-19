@@ -103,6 +103,8 @@ export interface EffectLike {
 
 export interface Plugin<E extends EffectLike = Effect, S = unknown> {
   readonly name: string;
+  /** Local message fields to prefix when an effect leaves a child. */
+  readonly replies?: readonly string[];
   init?(ctx: PluginContext<S>): void;
   handle(effect: E, ctx: PluginContext<S>): void;
   /** Called after the application state changed. */
@@ -111,8 +113,10 @@ export interface Plugin<E extends EffectLike = Effect, S = unknown> {
 }
 
 /** A plugin that owns application state. */
-export interface StatefulPlugin<S = unknown, E extends EffectLike = Effect>
-  extends Plugin<E, S> {
+export interface StatefulPlugin<
+  S = unknown,
+  E extends EffectLike = Effect,
+> extends Plugin<E, S> {
   getState(): S;
 }
 
@@ -149,4 +153,11 @@ export interface StepTrace extends EffectObserver {
   /** Observer hook after the last plugin returned, before the next queued message. */
   after?: () => void;
   visits: (HandlerVisit | { kind: "out"; path: string; effects: Effect[] })[];
+}
+
+/** Define a reusable plugin or a descriptor to spread into its implementation. */
+export function definePlugin<
+  const P extends Pick<Plugin, "name" | "replies"> & Partial<Plugin>,
+>(plugin: P): P {
+  return plugin;
 }

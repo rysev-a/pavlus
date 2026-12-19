@@ -8,7 +8,7 @@
     "db:down": "docker compose down",
     "test": "vitest run",
     "build": "vite build",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "pavlus check",
     "bench": "vite build --mode bench --outDir dist/bench && node bench/run.ts"
   },
   "dependencies": {

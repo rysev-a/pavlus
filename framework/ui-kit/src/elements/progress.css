@@ -1,0 +1,25 @@
+.pv-meter {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+}
+.pv-meter svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke: #dbe9f0;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+.pv-meter circle + circle {
+  stroke: #0dad92;
+  transition: stroke-dasharray 0.24s;
+}
+.pv-meter strong {
+  position: absolute;
+  font: 700 15px system-ui;
+  color: #163453;
+}

@@ -1,0 +1,28 @@
+.pv-select {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+}
+.pv-select select {
+  appearance: none;
+  min-width: 160px;
+  color: #243a5e;
+  background: white;
+  border: 1px solid #cfdaec;
+  box-shadow: 0 2px 3px #17315c09;
+  border-radius: 10px;
+  font: 550 14px system-ui;
+  padding: 10px 40px 10px 14px;
+  cursor: pointer;
+}
+.pv-select svg {
+  pointer-events: none;
+  width: 20px;
+  position: absolute;
+  right: 9px;
+  stroke: #3e5580;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}

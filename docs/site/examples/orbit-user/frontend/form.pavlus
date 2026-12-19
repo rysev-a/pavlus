@@ -1,0 +1,8 @@
+form(@submit.prevent=createUser)
+  label
+    | Name
+    input(name="name" placeholder="Mira Chen" required maxlength="60")
+  label
+    | City
+    input(name="city" placeholder="Lisbon" required maxlength="60")
+  button(type="submit") Create user

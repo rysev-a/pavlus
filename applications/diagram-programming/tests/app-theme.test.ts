@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   defaultLook,
   withTheme,
-} from "../../../framework/ui-kit/src/theming.ts";
+} from "../editor/theming.ts";
 import {
   appThemeEffector,
   createAppThemePlugin,

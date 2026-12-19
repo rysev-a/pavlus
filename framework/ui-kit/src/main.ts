@@ -1,97 +1,85 @@
-import "./styles.css";
-import "./design.css";
-import "./kit.css";
-import "./engine/engine.css";
-import "../../../docs/site/frontend/navigation.css";
-
-// the stylesheet of a block or a template sits in its folder: `<slug>.css`
-import.meta.glob("./{blocks,templates}/*/*.css", { eager: true });
-
-import { createApp, type Plugin, paintOnWrite } from "@pavlus/client";
+import "./base.css";
+import { strToU8, zipSync } from "fflate";
+import type { sources } from "./files.ts";
+import { createApp, paintOnWrite, type Plugin } from "@pavlus/client";
 import {
-  createDocumentPlugin,
-  createHttpPlugin,
-  createLocalStoragePlugin,
+  DomPlugin,
   createRouterPlugin,
   createStorePlugin,
-  createSvgPlugin,
   createTimePlugin,
-  DomPlugin,
 } from "@pavlus/client/plugins";
-import { type AppState, initialState, app as shell } from "./app.ts";
+import { language } from "./locale.ts";
+import { app, initialState } from "./app.ts";
 import { rootOf, windowAt } from "./base-window.ts";
-import { createEnginePlugin } from "./engine/engine-plugin.ts";
-import { createExportPlugin } from "./export.ts";
-import { createFilesPlugin } from "./files.ts";
-import { createIdbPlugin } from "./idb.ts";
-import { createRandomPlugin } from "./random.ts";
-import { createSourcePlugin } from "./source.ts";
-import { createThemePlugin, initialLook } from "./theme.ts";
+import "./kit.css";
+import "../../../docs/site/frontend/navigation.css";
+import "../../../docs/site/frontend/syntax.css";
 
-// The application code (`shell` and its pages) is pure. Everything that
-// touches the outside world is a plugin, wired here, and what the page knows
-// about its surroundings (base path, preferred theme, screen width) goes in
-// as data.
-const siteUrl = import.meta.env.BASE_URL;
-const root = rootOf(siteUrl) + "/ui-kit";
-const compact = window.matchMedia("(max-width: 800px)");
-
-// The header stays in place. Route changes scroll only the page below it.
-function createLayoutPlugin(): Plugin {
-  const controller = new AbortController();
-  return {
-    name: "layout",
-    init({ dispatch }) {
-      compact.addEventListener(
-        "change",
-        ({ matches }) => dispatch({ id: "layoutChanged", payload: matches }),
-        { signal: controller.signal },
+const site = import.meta.env.BASE_URL;
+const win = windowAt(rootOf(site) + "/ui-kit");
+const preference = "pavlus.ui-kit.language";
+function savedLanguage() {
+  try {
+    return language(localStorage.getItem(preference));
+  } catch {
+    return "en";
+  }
+}
+const browser: Plugin = {
+  name: "browser",
+  handle(effect, { dispatch }) {
+    if (effect.type === "route" || effect.type === "language") {
+      document.title = String(effect.title);
+      document.documentElement.lang = String(effect.lang);
+      document
+        .querySelector("meta[name=description]")
+        ?.setAttribute("content", String(effect.description));
+      if (effect.type === "route") window.scrollTo(0, 0);
+      else {
+        try {
+          localStorage.setItem(preference, String(effect.lang));
+        } catch {
+          /* Still switch languages when storage is disabled. */
+        }
+      }
+    } else if (effect.type === "download") {
+      const files = effect.files as ReturnType<typeof sources>;
+      const zip = zipSync(
+        Object.fromEntries(
+          files.map(({ path, text }) => [path, strToU8(text)]),
+        ),
       );
-    },
-    handle({ type }) {
-      if (type !== "scrollToTop") return;
-      const pane = document.querySelector(".ui-shell-body");
-      if (pane) pane.scrollTop = 0;
-    },
-    dispose: () => controller.abort(),
-  };
-}
-
-export const store = createStorePlugin<AppState>(
-  initialState({
-    siteUrl,
-    root,
-    look: initialLook(),
-    compact: compact.matches,
-  }),
-);
-
-export const app = createApp<AppState>({
-  // every store write answers "paint" — the shell's paint handler diffs the
-  // whole tree from the answer
-  app: paintOnWrite(shell),
-  plugins: [
-    store,
-    new DomPlugin(),
-    // the site is served under a base path; the app routes without it
-    createRouterPlugin({ window: windowAt(root) }),
-    createHttpPlugin(),
-    createTimePlugin(),
-    createRandomPlugin(),
-    createSourcePlugin(),
-    createExportPlugin(),
-    createIdbPlugin(),
-    createLocalStoragePlugin(),
-    createDocumentPlugin(),
-    createSvgPlugin(),
-    createFilesPlugin(),
-    createEnginePlugin(),
-    createThemePlugin(),
-    createLayoutPlugin(),
-  ],
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(
+        new Blob([zip], { type: "application/zip" }),
+      );
+      link.download = "pavlus-" + effect.name + ".zip";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    } else if (effect.type === "copy") {
+      const report = (payload: string) => dispatch({ id: "copied", payload });
+      if (!navigator.clipboard) return report("manual");
+      navigator.clipboard.writeText(String(effect.text)).then(
+        () => report("copied"),
+        () => report("manual"),
+      );
+    }
+  },
+};
+const page = createApp({
   mount: "#app",
+  app: paintOnWrite(app),
+  plugins: [
+    new DomPlugin(),
+    createStorePlugin(
+      initialState(site, win.location.pathname, savedLanguage()),
+      {
+        maxHistory: 0,
+      },
+    ),
+    createRouterPlugin({ window: win }),
+    createTimePlugin(),
+    browser,
+  ],
 });
-
-if (import.meta.env?.DEV) {
-  (globalThis as Record<string, unknown>).pavlus = { app, store };
-}
+if (import.meta.hot) import.meta.hot.dispose(() => page.dispose());

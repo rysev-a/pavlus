@@ -1,0 +1,104 @@
+main.wrap.workshop
+  div.crumbs
+    a(href="orbit.html") ← Orbit walkthrough
+    span /
+    a(href="orbit-guide.html") Full Orbit guide →
+  div.heading
+    h1 Create a user with Orbit
+    span#mode {mode}
+  p.intro Build a form with Pavlus Live and a Node.js handler. Select an action to see its source.
+  section#transfer(aria-label="Create user flow")
+    div.flow-map
+      for step in steps key step.number
+        button.action(type="button" aria-pressed=step.active @click=jump(step.index))
+          span.step-num {step.number}
+          span
+            small {step.layer}
+            strong {step.title}
+    div.detail
+      span#detail {detail}
+      span#request {request}
+  div.workbench
+    div.left
+      section.project(aria-label="Project files")
+        div.panel-bar
+          strong Files
+          span.path output/orbit-workshop/
+          span#count {count}
+          button#create(type="button" disabled={cannotSaveAll} @click=create) {saveAll}
+        div.ide
+          div.file-tree
+            for group in groups key group.dir
+              div.group
+                strong {group.dir}
+                for entry in group.entries key entry.file
+                  button.file(type="button" data-file=entry.file title=entry.title aria-pressed=entry.selected class:saved=entry.saved class:edited=entry.edited @click=choose(entry.file))
+                    small {entry.kind}
+                    span {entry.name}
+          div.source
+            div.tab-bar
+              span#filename {current}
+              button#reset(type="button" disabled={cannotReset} @click=reset) Restore starter
+              button#save(type="button" disabled={cannotSave} @click=save) {save}
+            div.buffer
+              pre#syntax(aria-hidden="true")
+                for line in lines key line.index
+                  span.code-row(class:hot=line.hot)
+                    for token in line.tokens key token.index
+                      span(class=token.cls) {token.text}
+              textarea#editor(value=source readonly={locked} @input=edit @focus=interrupt aria-label="Source code" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off")
+      section.console(aria-label="Backend console")
+        div.panel-bar
+          strong Backend console
+          span#backend(class:online=running) {backend}
+          button#query(type="button" disabled={cannotManage} @click=query title="Query the latest users with psql") View rows
+          button#stop(type="button" disabled={cannotManage} @click=stop) Stop
+          button#start(type="button" disabled={cannotStart} @click=start) {start}
+        div#terminal(tabindex="0" aria-label="Command output")
+          pre#history
+            for line in history key line.id
+              span(class:log=line.log)
+                if line.tokens
+                  for token in line.tokens key token.index
+                    span(class=token.kind) {token.text}
+                else
+                  | {line.text}
+        form#shell(@submit.prevent=submit)
+          label(for="command") $
+          input#command(value=command @input=typeCommand disabled={locked} placeholder="docker compose up" autocomplete="off" spellcheck="false" aria-label="Backend command")
+          button(type="submit" disabled={locked}) Run ↵
+    section.preview(aria-label="Browser preview")
+      div.panel-bar
+        strong Browser
+        a#open(hidden={offline} href="http://127.0.0.1:5208/" target="_blank" rel="noopener") 127.0.0.1:5208 ↗
+      div#instructions(hidden={hideInstructions})
+        svg(viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2")
+          circle(cx="32" cy="32" r="13")
+          ellipse(cx="32" cy="32" rx="31" ry="11" transform="rotate(-35 32 32)")
+          circle(cx="53" cy="12" r="4" fill="currentColor")
+        h2 Run your first request
+        ol
+          li#fileStep(class:done=complete)
+            strong Create the project
+            p Save each starter file or choose Create all files. You can edit the code here or on disk.
+          li
+            strong Start Node and PostgreSQL
+            p Run this in the backend console with Docker running.
+            code docker compose up
+          li
+            strong Create a user
+            p Enter a name and city here, then check the saved record with View rows.
+      div#offline(hidden={local})
+        h2 Run this workshop locally
+        p
+          | Start Docker and use Node.js 24 in a checkout of the
+          a(href="https://github.com/rysev-a/pavlus") Pavlus repository
+          | .
+        pre
+          for token in setup key token.index
+            span(class=token.kind) {token.text}
+        a(href="http://localhost:5198/docs/workshop.html") Open the local workshop ↗
+      if running
+        iframe#preview(src=previewUrl title="Orbit people" sandbox="allow-scripts allow-same-origin allow-forms")
+  p#feedback(role="status") {feedback}
+  p.foot Use sample data. This workshop has its own PostgreSQL volume. Stopping the backend keeps your files and rows.

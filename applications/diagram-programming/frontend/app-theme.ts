@@ -1,6 +1,6 @@
 // The colour theme of the app being designed.
 //
-// The editors (the bar, the panels, the diagram) wear the editor's theme: the ui-kit
+// The editors (the bar, the panels, the diagram) use the editor's theme. The
 // theme plugin sets it on <html>. The interface a person designs is a different
 // thing: a coffee shop's front desk should have the colours of the coffee shop. The
 // Visual Builder draws it in a frame (`.vb-frame`, on the design canvas and in the
@@ -8,8 +8,8 @@
 // which every block and element inside it reads. A <style> rule survives the
 // repaints of the frame, which an inline style on it would not.
 import type { Effect, Plugin } from "@pavlus/client";
-import type { Look } from "../../../framework/ui-kit/src/theming.ts";
-import { varsOf } from "../../../framework/ui-kit/src/theming.ts";
+import type { Look } from "../editor/theming.ts";
+import { varsOf } from "../editor/theming.ts";
 
 export type AppThemeEffect = Effect & {
   plugin: "app-theme";

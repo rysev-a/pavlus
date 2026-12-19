@@ -1,13 +1,35 @@
 header.site
   div.site-row
-    a.brand(href=home aria-label="Pavlus home")
+    a.brand(href=home aria-label=homeLabel)
       svg(width="23" height="24" viewBox="0 0 24 24" fill="#2958dd" aria-hidden="true")
         path(d="M0 5 12 0l12 5-12 5zM0 8l12 5 12-5v4l-12 5-12-5zM0 15l12 5 12-5v4l-12 5-12-5z")
       | Pavlus
-    nav(aria-label="Pavlus")
+    nav#site-links(aria-label="Pavlus")
       for link in links key link.href
         a(href=link.href aria-current=link.current class:on={link.active}) {link.label}
+    if languages
+      label.kit-language
+        svg(viewBox="0 0 20 20" aria-hidden="true")
+          circle(cx="10" cy="10" r="8")
+          path(d="M2 10h16M10 2C5 6 5 14 10 18C15 14 15 6 10 2")
+        span(aria-hidden="true") {shortName}
+        select(aria-label=languageLabel @change=language)
+          for option in languages key option.id
+            option(value=option.id lang=option.id selected={option.selected}) {option.name}
+        svg(viewBox="0 0 12 12" aria-hidden="true")
+          path(d="M2 4l4 4 4-4")
   if sections
-    nav.section-links(aria-label="Documentation sections")
-      for part in sections key part.href
-        a(href=part.href aria-current=part.current class:on={part.active}) {part.label}
+    div.section-row
+      nav.section-links(aria-label=sectionLabel)
+        for part in sections key part.href
+          if part.underHood
+            span.section-group Under the hood
+          a(href=part.href aria-current=part.current class:on={part.active}) {part.label}
+          if part.compiler
+            button.lab-toggle(type="button" aria-label="Choose compiler lab" popovertarget="compiler-labs")
+              svg(width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true")
+                path(d="m4 6 4 4 4-4")
+    if labs
+      nav#compiler-labs(aria-label="Compiler labs" popover="auto")
+        for lab in labs key lab.href
+          a(href=lab.href aria-current=lab.current class:on={lab.active}) {lab.label}

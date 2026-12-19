@@ -4,9 +4,8 @@
 //   /projects/:id/flow             Flow Studio on the diagram of the project
 //   /projects/:id/interface        the Visual Builder on its interface
 //
-// The two editors are the ui-kit's own components (templates/flow-studio and
-// templates/visual-builder), unchanged: what is new here is where their project
-// lives (frontend/workspace.ts: the server) and the project around them.
+// Both editors live in editor/templates. The workspace plugin persists their
+// project documents through the server.
 import {
   Component,
   type ComponentCtx,
@@ -25,23 +24,23 @@ import {
 import {
   type Exported,
   exportEffector,
-} from "../../../framework/ui-kit/src/export.ts";
-import { randomEffector } from "../../../framework/ui-kit/src/random.ts";
+} from "../editor/export.ts";
+import { randomEffector } from "../editor/random.ts";
 import {
   type FsState,
   page as flowStudio,
   initial as initialFlow,
-} from "../../../framework/ui-kit/src/templates/flow-studio/flow-studio.ts";
-import { meta as flowMeta } from "../../../framework/ui-kit/src/templates/flow-studio/meta.ts";
+} from "../editor/templates/flow-studio/flow-studio.ts";
+import { meta as flowMeta } from "../editor/templates/flow-studio/meta.ts";
 import {
   initial as initialUi,
   type VbState,
   page as visualBuilder,
-} from "../../../framework/ui-kit/src/templates/visual-builder/visual-builder.ts";
+} from "../editor/templates/visual-builder/visual-builder.ts";
 import {
   presetLook,
   themeEffector,
-} from "../../../framework/ui-kit/src/theme.ts";
+} from "../editor/theme.ts";
 import {
   allThemes,
   type Catalog,
@@ -56,7 +55,7 @@ import {
   withBundle,
   withChoice,
   withTheme,
-} from "../../../framework/ui-kit/src/theming.ts";
+} from "../editor/theming.ts";
 import { appThemeEffector as appTheme } from "../frontend/app-theme.ts";
 import type { SaveEvent } from "../frontend/workspace.ts";
 import { workspaceEffector as workspace } from "../frontend/workspace.ts";
@@ -365,7 +364,7 @@ export class App extends Component<AppState> {
     return [store.set("notice", "The new name could not be saved.")];
   }
 
-  // ---- the themes: the ui-kit's panel changes the editor's or the app's ----
+  // ---- the themes: the panel changes the editor's or the app's ----
 
   /** the look the panel starts from: the editor's, or the app's (that is the editor's until it has its own) */
   _base(state: AppState): Look {

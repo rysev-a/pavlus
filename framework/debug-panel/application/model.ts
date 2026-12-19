@@ -1,3 +1,4 @@
+import type { TestDraft } from "./generate.ts";
 import { isolate, type Isolation, type Perspective } from "./causality.ts";
 import type { Inspection } from "../agent/pavlus-debug-agent.ts";
 import type { Recording, Wire, Frame } from "./recording.ts";
@@ -43,6 +44,7 @@ export type State = {
   appView: string;
   mask: string;
   exporting: boolean;
+  testDraft?: TestDraft;
   notice: string;
 };
 export function initial(horizontal = false): State {
@@ -96,6 +98,8 @@ export function ingestWire(s: State, wire: Wire, mode: State["mode"] = "Live") {
   const next = { ...s, records, mode };
   const r = current(next);
   if (!r) return next;
+  if (r.info.fullstack && !s.records.length && mode === "Live")
+    next.tab = "causality";
   next.id = r.info.id;
   const all = timeline(next);
   let fallback: string | undefined;
@@ -127,7 +131,9 @@ export function ingestWire(s: State, wire: Wire, mode: State["mode"] = "Live") {
     }
   }
   const follow =
-    next.follow && (s.tab === "flow" || s.tab === "causality") && !s.playing;
+    next.follow &&
+    (next.tab === "flow" || next.tab === "causality") &&
+    !s.playing;
   const previousIndex = follow
     ? all.length - 1
     : all.findIndex((f) => f.key === previous?.key);

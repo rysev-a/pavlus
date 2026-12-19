@@ -8,6 +8,8 @@ import { build } from "vite";
 const dir = resolve(import.meta.dirname, "../extension");
 const result = await build({
   configFile: false,
+  // Only the inspected fixture opts into development observations.
+  define: { "import.meta.env.DEV": "true", "import.meta.env.PROD": "false" },
   publicDir: false,
   logLevel: "silent",
   build: {
@@ -70,6 +72,40 @@ try {
   await page.click("button");
   await entry.nth(3).waitFor();
   await count(2);
+  await entry.nth(2).click();
+  await click("counter");
+  const field = panel.locator(".stateReads button.stateField");
+  await expectText(".stateReads .writeOrigin", "#1 counter.increment");
+  await field.click();
+  const history = panel.locator(".writeHistory");
+  const active = panel.locator(".cause-node.current.on-flow");
+  await expectText(".writeHistory", "counter.count");
+  await click("Generate test");
+  await expectText(".testDialog", "increment");
+  assert.equal(await panel.locator("#testModule").inputValue(), "./counter.ts");
+  await click("Cancel");
+  assert.equal(await panel.locator(".testDialog").count(), 0);
+  assert.match(await history.innerText(), /0 → 1/);
+  assert.equal(await active.getAttribute("aria-label"), "Effect store.set");
+  assert.equal(await panel.locator(".cause-node.off-flow").count(), 3);
+  await click("Next write");
+  assert.match(await history.innerText(), /1 → 2/);
+  assert.ok(await panel.getByLabel("Next write").isDisabled());
+  await click("Previous write");
+  assert.match(await history.innerText(), /0 → 1/);
+  await count(2);
+  await panel.keyboard.press("Escape");
+  await click("Store");
+  await panel
+    .locator(".dataView .codeLine")
+    .filter({ hasText: "count:" })
+    .click();
+  await expectText(".writeHistory", "#3 counter.increment");
+  assert.match(await history.innerText(), /1 → 2/);
+  await click("Flow");
+  console.log(
+    "ok - field links, highlighted writer, previous/next writes and live Store snapshot",
+  );
   await entry.nth(3).click();
   await click("Why?");
   await expectText(".chain button", "counter.increment");
@@ -110,6 +146,11 @@ try {
   await click("Open trace");
   await (await picker).setFiles(file);
   await expectText(".status", "Offline");
+  await entry.nth(2).click();
+  await panel.locator(".stateChanges button.stateField").click();
+  await expectText(".writeHistory", "#3 counter.increment");
+  assert.equal(await active.getAttribute("aria-label"), "Effect store.set");
+  await click("Exit isolation");
   await click("Causality");
   await entry.nth(1).click();
   await click("Zoom in");
@@ -226,7 +267,15 @@ try {
   };
   const fullPanel = panel.viewportSize();
   const original = await panel.locator(".scrub").inputValue();
+  const playbackLayout = () =>
+    panel.locator(".playerInfo, .transport button, .scrub").evaluateAll((els) =>
+      els.map((el) => {
+        const { x, width } = el.getBoundingClientRect();
+        return { x, width };
+      }),
+    );
   await dock(1280, 320);
+  const initialLayout = await playbackLayout();
   await expectText(".inspected", "Card 7");
   await panel
     .locator(".inspector .code")
@@ -235,6 +284,11 @@ try {
     .waitFor();
   await click("Next step");
   await expectText(".phase", "Bubble");
+  assert.deepEqual(await playbackLayout(), initialLayout);
+  await panel.locator(".scrub").press("End");
+  await expectText(".playerInfo", "42 / 42");
+  assert.deepEqual(await playbackLayout(), initialLayout);
+  await panel.locator(".scrub").fill(String(Number(original) + 1));
   await dock(1024, 240);
   await expectText(".phase", "Bubble");
   assert.equal(

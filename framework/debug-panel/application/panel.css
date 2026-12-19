@@ -457,6 +457,11 @@ small,
   font-size: 14px;
   gap: 10px;
 }
+.chartHeader .actionJump {
+  max-width: min(45%, 275px);
+  padding: 3px 5px;
+  font-size: 12px;
+}
 .chartHeader strong {
   letter-spacing: -0.2px;
   white-space: nowrap;
@@ -1383,7 +1388,7 @@ h2 {
     padding: 3px;
   }
   .player {
-    grid-template-columns: minmax(0, auto) minmax(50%, 1fr);
+    grid-template-columns: 240px minmax(0, 1fr);
     height: 32px;
     align-items: center;
     padding: 0 7px;
@@ -1826,3 +1831,57 @@ h2 {
 @media (max-height: 600px) {
   .fields { padding: 3px 9px; font-size: 11.5px }
 }
+button.stateField {
+  width: 100%;
+  text-align: left;
+  border-radius: 4px;
+  row-gap: 0;
+  overflow-wrap: anywhere;
+}
+button.stateField b, .codeLine .writeOrigin {
+  color: var(--blue);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.writeOrigin {
+  grid-column: 1 / -1;
+  font-size: .94em;
+}
+.codeLine .writeOrigin {
+  margin-left: 1ch;
+}
+.writeHistory {
+  background: var(--tint);
+  overflow-wrap: anywhere;
+}
+.writeHistory .boxHead {
+  gap: 4px;
+}
+.writeHistory .square {
+  margin: 0;
+}
+.writeHistory > b, .writeHistory > span, .writeHistory > div:last-child {
+  display: block;
+  font: 12px/1.5 var(--mono);
+  white-space: pre-wrap;
+}
+.writeHistory > b {
+  font-weight: 650;
+}
+.writeHistory > span {
+  color: var(--blue);
+}
+@media (max-height: 600px) {
+  .writeHistory {
+    padding-bottom: 4px;
+  }
+  .writeHistory > :not(.boxHead) {
+    padding: 0 9px;
+    font-size: 11.5px;
+  }
+}
+
+.causeBar .generate { color: var(--blue); background: var(--tint); }
+.testTarget { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.testDialog :is(input, select) { display: block; width: 100%; margin: 4px 0 10px; padding: 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--wire-surface); color: var(--ink); }
+.testDialog label { min-width: 0; font-weight: 600; }

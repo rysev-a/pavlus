@@ -53,7 +53,17 @@ const headers = {
     "default-src 'self'; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
   "referrer-policy": "same-origin",
 };
-export function livePlugin(query: Query): ServerPlugin {
+export interface LiveTrace {
+  viewer(conn: string, id: number): void;
+  mark(id: string, effects?: Effect[], viewer?: number): void;
+  queue(target: object): void;
+  refresh(
+    target: object,
+    conn: string,
+    work: () => Promise<void>,
+  ): Promise<void>;
+}
+export function livePlugin(query: Query, debug?: LiveTrace): ServerPlugin {
   const clients = new Map<string, Connection>();
   // The browser echoes the last frame it applied. Reuse a view only when
   // both ends agree on that exact revision. Never replay a pending write.
@@ -90,14 +100,16 @@ export function livePlugin(query: Query): ServerPlugin {
       if (
         !c.prev ||
         c.conn === except ||
-        c.refreshing ||
         (only && !only.includes(c.state.viewer))
       )
         continue;
+      debug?.queue(c);
+      if (c.refreshing) continue;
       c.refreshing = true;
       run(c, async () => {
         c.refreshing = false;
-        await render(c, {});
+        if (debug) await debug.refresh(c, c.conn, () => render(c, {}));
+        else await render(c, {});
       });
     }
   }
@@ -107,14 +119,17 @@ export function livePlugin(query: Query): ServerPlugin {
     version?: string,
   ) {
     const { page, viewer } = c.state;
-    if (page.area === "messages" && page.id)
+    if (page.area === "messages" && page.id) {
       await query(
         sql`update letters set seen=true where recipient=${viewer} and sender=${page.id} and not seen`,
       );
+      debug?.mark("letters.seen", [], viewer);
+    }
     await c.root.activate(feature(page));
     const m = await model(query, c.state, presence());
     const next = regions(m);
     const blocks = changes(next, c.prev, version);
+    debug?.mark("view.diff", [], viewer);
     c.prev = next;
     if (blocks.length || Object.keys(frame).length) {
       c.resume = randomBytes(16).toString("base64url");
@@ -129,6 +144,7 @@ export function livePlugin(query: Query): ServerPlugin {
   }
   async function processPacket(c: Connection, p: Packet) {
     if (p.id === "join" && !c.prev) {
+      debug?.mark("join", [], c.state.viewer);
       c.state.page = route(p.url);
       if (p.resume) {
         const old = parked.get(p.resume);
@@ -149,6 +165,7 @@ export function livePlugin(query: Query): ServerPlugin {
     }
     if (!c.prev) throw new Invalid("Open the page first.");
     if (p.id === "navigate") {
+      debug?.mark("navigate", [], c.state.viewer);
       c.state = { ...c.state, page: route(p.url), local: initial() };
       await render(c, {
         scroll: true,
@@ -168,10 +185,17 @@ export function livePlugin(query: Query): ServerPlugin {
       Object.values(values).some((v) => typeof v !== "string")
     )
       throw new Invalid("Invalid form.");
-    const [effect] = await c.root.event(c.state, p.event, {
-      key: p.key,
-      values,
-    });
+    const [effect] = await c.root.event(
+      c.state,
+      p.event,
+      {
+        key: p.key,
+        values,
+      },
+      debug
+        ? (id, effects) => debug.mark(id, effects, c.state.viewer)
+        : undefined,
+    );
     if (!effect || effect.plugin !== "scene")
       throw new Invalid("Action unavailable.");
     const result = effect.result as Result;
@@ -246,6 +270,7 @@ export function livePlugin(query: Query): ServerPlugin {
         const cookie = (m.payload as { headers: { cookie?: string } }).headers
           .cookie;
         const viewer = account(parseCookies(cookie ?? "").orbit);
+        debug?.viewer(conn, viewer);
         clients.set(conn, {
           conn,
           root: new Session(),

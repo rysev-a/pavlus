@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Pavlus DevTools",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Trace messages through components and plugins, inspect state, and replay Pavlus recordings.",
   "homepage_url": "https://alexeirysev.dev/pavlus/docs/devtools.html",
   "icons": {

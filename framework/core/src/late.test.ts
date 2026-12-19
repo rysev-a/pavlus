@@ -100,3 +100,122 @@ it("ignores callbacks from a removed registration even after reinstalling the sa
   expect(seen).toEqual(["current"]);
   app.dispose();
 });
+
+it("defers messages and direct effects until boot and late initialization finish", () => {
+  const calls: string[] = [];
+  const app = createApp({
+    init: { id: "ready" },
+    app: (m) => [{ plugin: "target", type: m.id }],
+    plugins: [
+      {
+        name: "first",
+        handle() {},
+        init(ctx) {
+          ctx.dispatch({ id: "message" });
+          ctx.dispatchEffect({ plugin: "target", type: "direct" });
+        },
+      },
+      {
+        name: "target",
+        init() {
+          calls.push("started");
+        },
+        handle(e) {
+          calls.push(e.type);
+        },
+      },
+    ],
+  });
+  app.use({
+    name: "later",
+    init(ctx) {
+      ctx.dispatch({ id: "later" });
+      calls.push("installed");
+    },
+    handle() {},
+  });
+  expect(calls).toEqual([
+    "started",
+    "message",
+    "direct",
+    "ready",
+    "installed",
+    "later",
+  ]);
+  expect(() =>
+    app.use({
+      name: "failed",
+      init(ctx) {
+        ctx.dispatch({ id: "stale" });
+        throw Error("failed init");
+      },
+      handle() {},
+    }),
+  ).toThrow("failed init");
+  expect(calls).not.toContain("stale");
+  app.dispose();
+});
+
+it("rolls back partially initialized plugins, discards pending work and preserves the boot error", () => {
+  const log: string[] = [];
+  let signal: AbortSignal | undefined;
+  expect(() =>
+    createApp({
+      app: () => {
+        log.push("dispatch");
+        return [];
+      },
+      plugins: [
+        {
+          name: "first",
+          init(c) {
+            signal = c.signal;
+            c.dispatch({ id: "go" });
+          },
+          handle() {},
+          dispose() {
+            log.push("first");
+          },
+        },
+        {
+          name: "broken",
+          init() {
+            throw Error("startup");
+          },
+          handle() {},
+          dispose() {
+            log.push("broken");
+            throw Error("cleanup");
+          },
+        },
+        {
+          name: "never",
+          handle() {},
+          dispose() {
+            log.push("never");
+          },
+        },
+      ],
+    }),
+  ).toThrow("startup");
+  expect(signal?.aborted).toBe(true);
+  expect(log).toEqual(["broken", "first"]);
+});
+
+it("runs every disposer once even on multiple failures", () => {
+  const log: string[] = [];
+  const app = createApp({
+    app: () => [],
+    plugins: ["one", "two", "three"].map((name) => ({
+      name,
+      handle() {},
+      dispose() {
+        log.push(name);
+        if (name !== "one") throw Error(name);
+      },
+    })),
+  });
+  expect(() => app.dispose()).toThrow(AggregateError);
+  app.dispose();
+  expect(log).toEqual(["three", "two", "one"]);
+});

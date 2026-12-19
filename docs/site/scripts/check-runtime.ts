@@ -15,6 +15,10 @@ try {
   await page.clock.pauseAt(new Date(Date.now() + 1000));
   await page.goto(url);
   page.setDefaultTimeout(3000);
+  await page
+    .locator("header.site .section-links a.on")
+    .getByText("Data flow")
+    .waitFor();
   const packet = page.locator("#packet");
   const timeline = page.getByRole("slider", { name: "Scenario step" });
   const picker = page.locator("#traceCall");
@@ -559,8 +563,8 @@ try {
       Math.abs(
         enlarged.y +
           enlarged.height / 2 -
-          viewport.y -
-          (viewport.height +
+          (viewport.y +
+            viewport.height +
             (await page
               .locator("#hud")
               .evaluate((el) => el.getBoundingClientRect().bottom + 6))) /
@@ -755,7 +759,7 @@ try {
     assert.ok(
       graph &&
         canvas &&
-        graph.y + graph.height <= canvas.height &&
+        graph.y + graph.height <= canvas.y + canvas.height &&
         graph.x >= 0,
     );
     await page.click("#apiRequest .endpoint");

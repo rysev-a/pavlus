@@ -2,7 +2,7 @@
 
 Build an application as a function of **message and state**. Return effects for plugins to perform. Follow each reply through the same loop in the browser or on the server.
 
-[Website](https://alexeirysev.dev/pavlus/) · [Introduction](https://alexeirysev.dev/pavlus/docs/intro.html) · [Documentation](https://alexeirysev.dev/pavlus/docs/) · [UI kit](https://alexeirysev.dev/pavlus/ui-kit/) · [DevTools](https://alexeirysev.dev/pavlus/docs/devtools.html) · [Releases](https://github.com/rysev-a/pavlus/releases)
+[Website](https://alexeirysev.dev/pavlus/) · [Guides](https://alexeirysev.dev/pavlus/docs/guides.html) · [Documentation](https://alexeirysev.dev/pavlus/docs/) · [UI kit](https://alexeirysev.dev/pavlus/ui-kit/) · [DevTools](https://alexeirysev.dev/pavlus/docs/devtools.html) · [Releases](https://github.com/rysev-a/pavlus/releases)
 
 ~~~ts
 import { storeEffector as store } from "@pavlus/client/plugins/store";
@@ -19,17 +19,16 @@ Call this function with `{ id: "increment" }` and `{ count: 2 }`. The result des
 
 ## Run your first app
 
-Use Node.js 24 and npm. The packages are linked in this repository by npm workspaces. The reading list runs in the browser with local data.
+Use Node.js 24 and npm. The packages are linked in this repository by npm workspaces. The [quick start](docs/site/guides.html) runs a three-line template in the browser.
 
 ~~~sh
 git clone https://github.com/rysev-a/pavlus.git
 cd pavlus
 npm ci
-cd docs/site/examples/reading-list
-npx vite
+npx vite docs/site/examples/quickstart
 ~~~
 
-Open the address Vite prints. Follow the [six lessons](https://alexeirysev.dev/pavlus/docs/guide.html), try [URL routing](https://alexeirysev.dev/pavlus/docs/routing.html), then inspect [keyed updates](https://alexeirysev.dev/pavlus/docs/compiler/lists/) and [nested components](https://alexeirysev.dev/pavlus/docs/composition/).
+Open the address Vite prints and click **Read a page**. Next, build a [reading list](docs/site/guide.html), explore [composition](docs/site/composition/index.html) and [routing](docs/site/routing.html), then [serve a book from Node.js](docs/site/backend.html). See [Performance](docs/benchmarks/README.md) to compare keyed list updates.
 
 ## Choose a runtime
 
@@ -39,7 +38,7 @@ Open the address Vite prints. Follow the [six lessons](https://alexeirysev.dev/p
 | Build a browser app | [@pavlus/client](framework/client) · [Plugins](framework/client/src/plugins) | [Reading list](docs/site/examples/reading-list) |
 | Add a Node.js server | [@pavlus/server](framework/server) · [Plugins](framework/server/src/plugins) | [Projects and PostgreSQL](applications/flow-example) |
 | Serve HTML with Rust and update it with WebAssembly | [Rust workspace](framework/rust) · [Live runtime](framework/rust/live) | [Rust counter](applications/rust-counter) · [Four live apps](applications/wasm-suite) |
-| Choose controls and inspect their templates | [UI kit](framework/ui-kit) | [60 components](https://alexeirysev.dev/pavlus/ui-kit/) |
+| Choose controls and inspect their templates | [UI kit](framework/ui-kit) | [12 elements, 5 blocks and 2 page templates](https://alexeirysev.dev/pavlus/ui-kit/) |
 | Debug a message across components | [DevTools and agent](framework/debug-panel) | [Try a recording](https://alexeirysev.dev/pavlus/docs/devtools/panel.html) |
 
 See the [source directory guide](framework/README.md) for all framework packages and editor tooling. [Pavlus 3.0 migration notes](CHANGELOG.md) cover child store updates.

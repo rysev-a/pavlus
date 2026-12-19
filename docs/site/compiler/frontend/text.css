@@ -285,7 +285,7 @@
   }
 }
 @media (max-width: 390px) {
-  nav {
+  main nav {
     flex-wrap: wrap;
     justify-content: space-around;
     gap: 4px;

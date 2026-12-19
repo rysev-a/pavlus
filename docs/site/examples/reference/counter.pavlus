@@ -1,0 +1,2 @@
+p.score Count: {count}
+button(@click=inc) Increment

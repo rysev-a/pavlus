@@ -11,12 +11,31 @@ const bench =
   import.meta.env.MODE === "bench"
     ? await import("../bench/instrument.ts")
     : undefined;
-const state = createStorePlugin(initial(), { maxHistory: 0 });
+const devtools =
+  import.meta.env.DEV &&
+  (location.pathname === "/debug.html" ||
+    new URLSearchParams(location.search).has("debug"))
+    ? await import("../../../framework/debug-panel/agent/pavlus-debug-agent.ts")
+    : undefined;
+const inventory = new Inventory();
+const debug = devtools?.createPavlusDebug({
+  app: inventory,
+  name: "Stockroom",
+});
+const state = createStorePlugin(initial(), { maxHistory: debug ? 50 : 0 });
+const plugins = [
+  state,
+  new DomPlugin(),
+  createHttpPlugin(),
+  createTimePlugin(),
+  ...(debug ? [debug.plugin] : []),
+];
+debug?.watch(plugins);
 const app = createApp<State>({
-  app: new Inventory(),
+  app: inventory,
   mount: "#app",
-  plugins: [state, new DomPlugin(), createHttpPlugin(), createTimePlugin()],
-  onStep: bench?.observe,
+  plugins,
+  onStep: debug?.onStep ?? bench?.observe,
 });
 bench?.instrument(app, state);
 if (import.meta.hot) import.meta.hot.dispose(() => app.dispose());

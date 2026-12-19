@@ -76,6 +76,34 @@ originating effect when available. Plain functions may intentionally return
 The HTTP plugin also reports conflicting policies or an implicit replacement
 from a different handler in the same scope.
 
+### Custom plugin replies
+
+Declare the fields that contain reply message IDs on the plugin itself.
+
+```ts
+import { definePlugin } from "@pavlus/client";
+
+const upload = definePlugin({
+  name: "upload",
+  replies: ["onProgress", "onSuccess", "onError"],
+  handle(effect, ctx) {
+    if (typeof effect.onProgress === "string")
+      ctx.dispatch({ id: effect.onProgress, payload: 0 });
+  },
+});
+```
+
+Install it in `plugins` or with `app.use(upload)`. If `card.7` returns
+`{ plugin: "upload", type: "start", onProgress: "tick" }`, the plugin receives
+`card.7.tick`. The list replaces the fallback reply names for this plugin in
+this app. Empty lists disable prefixing. Standalone handler calls have no
+installed plugins and use the built-in conventions.
+
+Use immutable updates for scoped state. A write to `board.title` skips the
+lifetimes under `board.cards` when the cards object is shared. Replacing the
+collection checks its active scopes. Custom predicates and selectors can read
+other fields, so they keep the full lifetime check.
+
 ## Template language
 
 Indentation based, pug/slim style, compiled by a Vite plugin into two pure
@@ -127,6 +155,111 @@ function viewModel(state: State) {
 the data `{ id: "removeUser", payload: user }`. One argument becomes the
 payload, several become an array. The DOM plugin adds `event: { type, value,
 checked, key }`. Because handlers are data, `diff` can compare them by value.
+
+## Typed templates
+
+Set `allowArbitraryExtensions` in tsconfig and use `pavlus({ types: true })`
+in Vite for native `.pavlus` views. Each compiled view gets an adjacent
+`*.d.pavlus.ts` declaration. Run `npx pavlus types` from the app directory to
+generate all declarations before opening the editor. Use `npx pavlus check`
+in CI to regenerate them and typecheck the app and template expressions.
+Both commands accept explicit template paths. Use Node 24 and the project's
+TypeScript installation.
+
+### Pass a model through an event
+
+Save this as `users.pavlus`.
+
+```pavlus
+for user in users key user.id
+  button(@click=edit(user)) {user.name}
+  button(@click.stop=remove(user.id)) Delete
+```
+
+The compiler infers a row with an `id` and a displayable `name`. Supply your
+own `User` to retain the numeric ID and any additional fields in the handler.
+The named `template` and the default export refer to the same compiled view.
+
+```ts
+import { Component, type Click } from "@pavlus/client";
+import { template, type Props, type Handlers } from "./users.pavlus";
+
+export type User = { id: number; name: string; email: string };
+
+class UsersViewProps implements Props<User> {
+  users: User[] = [];
+}
+
+export class Users extends Component<Props<User>> implements Handlers<User> {
+  override view = template;
+
+  edit({ payload }: Click<User>) {
+    return [{ plugin: "editor", type: "open", email: payload.email }];
+  }
+
+  remove({ payload }: Click<number>) {
+    return [{ plugin: "users", type: "remove", id: payload }];
+  }
+}
+
+const data = new UsersViewProps();
+template.render(data);
+```
+
+The sample effects assume application plugins named `editor` and `users`.
+A plain object with `satisfies Handlers<User>` also gets autocomplete for
+`message` and `state`. Use `Handlers<User, State>` when a component receives a
+different state from the props it renders.
+
+| Template binding | Type in the handler |
+| --- | --- |
+| `@click=edit(user)` | `Click<User>` carries the original object |
+| `@click=remove(user.id)` | `Click<number>` carries the ID |
+| `@click=pick(user, i)` | `Click<[User, number]>` carries a tuple for loop index `i` |
+| `@input=rename(user)` | `Input<User>` carries the user and reads the new text from `event.value` |
+| `@change=filter("category")` | `Change<"category">` carries the field name |
+| `@click=refresh` | `Click` has no payload |
+
+For other event names use `DomMessage<"keydown", User>`. The DOM plugin supplies
+an event snapshot. A shared handler gets a union of the event and payload
+pairs bound in the template. Use `Parameters<Handlers<User>["edit"]>[0]` to
+derive the exact message type from the template.
+
+Text positions such as `{user.name}` accept `TextValue`, which is
+`string | number | boolean | null | undefined`. The renderer shows empty text
+for `false`, `null` and `undefined`. An event argument keeps its original type.
+For large immutable lists, pass a stable ID when the handler can look up the
+current row. Replacing a row object then leaves that event binding unchanged.
+
+### Check the application contract
+
+For inferred props the generic arguments follow the first use of each
+top-level object, collection or event argument. A collection argument names
+its item type. Omit a type argument to use the shape inferred from the
+template. Unconstrained leaves default to `unknown`.
+
+To check bindings against an existing application, add `users.contract.ts`
+beside the template. For example, export the following types from your
+component module and reference them in the contract.
+
+```ts
+import type { User, Users } from "./users.ts";
+export type State = { users: User[] };
+export type Handlers = Users;
+```
+
+The contract supplies the defaults. Only fields used in event arguments
+need generic slots when a contract provides the model. The older
+`TemplateState`, `TemplateMessages` and `TemplateHandlers` exports remain
+available for payload-based tables and `defineHandlers`.
+
+A contract can use `typeof someTypedHandler` for a `defineHandlers` function
+or specify an explicit table for a plain function. Include parent-handled local
+names in the contract. Component wildcard names such as `"filter.*"` are
+supported. The checker reports the template line for failed property lookups,
+text values, DOM event bindings and props passed to statically imported child
+views. Dynamic view choices still need runtime tests. See
+[Stockroom's editor contract](../../applications/stockroom/frontend/editor.contract.ts).
 
 ## How update works
 

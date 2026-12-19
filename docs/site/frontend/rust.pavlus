@@ -32,7 +32,9 @@ main.wrap.rust-guide
       div.codecard
         div.codecard-title applications/wasm-suite/views/templates/thread.pavlus
         pre
-          code {binding}
+          code
+            for token in binding key token.index
+              span(class=token.kind) {token.text}
       p
         | At build time,
         code
@@ -67,7 +69,9 @@ main.wrap.rust-guide
       div.codecard
         div.codecard-title framework/rust/live/browser/session.js
         pre
-          code {session}
+          code
+            for token in session key token.index
+              span(class=token.kind) {token.text}
       p The DOM plugin handles hydration, Wasm calls and patching. Once rendering finishes, the screen receives paint. A message such as vote goes straight to the screen handler with the current model.
     section#plugins
       h2 What changes when you open a thread?
@@ -83,14 +87,18 @@ main.wrap.rust-guide
       div.codecard
         div.codecard-title applications/wasm-suite/browser/thread.js
         pre
-          code {handler}
+          code
+            for token in handler key token.index
+              span(class=token.kind) {token.text}
     section#lazy-children
       h2 What if you leave while a child loads?
       p Try Preview under a reply draft. The thread returns a modules.load effect. Rust checks that the current screen declares a child named preview, then identifies preview.js, preview.wasm and panel.js. In hybrid mode the browser fetches these three files over HTTP. In WebSocket mode the socket carries the files too. The draft stays in your browser.
       div.codecard
         div.codecard-title applications/wasm-suite/browser/preview.js
         pre
-          code {child}
+          code
+            for token in child key token.index
+              span(class=token.kind) {token.text}
       p The parent reads the current draft when preview.ready arrives. It passes the draft to the child, which returns an effect for its own panel plugin. The plugin opens a dialog with the child’s Wasm view.
       dl.targets
         dt Leave the thread
@@ -109,7 +117,9 @@ main.wrap.rust-guide
       div.codecard
         div.codecard-title TypeScript · browser entry
         pre
-          code {loader}
+          code
+            for token in loader key token.index
+              span(class=token.kind) {token.text}
       p
         | When the server includes
         code
@@ -133,7 +143,9 @@ main.wrap.rust-guide
       p Use stable Rust, Git and a C toolchain for SQLite. From the repository root, run
       div.codecard
         pre
-          code {command}
+          code
+            for token in command key token.index
+              span(class=token.kind) {token.text}
       ol
         li
           | Open the

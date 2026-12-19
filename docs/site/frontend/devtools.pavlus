@@ -1,78 +1,308 @@
-main.wrap.portal
-  div.portal-intro
-    span.part-badge Developer tools · 2.1.0
-    h1 Pavlus DevTools
-    p Inspect each component’s input, local state and output. Follow a reply back to the exact effect that started it, even when two requests finish out of order.
-    div.cta-row
-      if chromeStoreUrl
-        a.cta.primary(href=chromeStoreUrl target="_blank" rel="noopener noreferrer") Add to Chrome ↗
-        a.cta(href="devtools/panel.html") Try the interactive example →
-      else
-        a.cta.primary(href="devtools/panel.html") Try the interactive example →
-        a.cta#chrome-link(href="#chrome-setup" aria-haspopup="dialog") Set up for Chrome
-      a.cta(href="#install") Firefox setup
-      a.cta(href="https://github.com/rysev-a/pavlus/tree/main/framework/debug-panel") View source ↗
-  p Dock developer tools at the bottom of your browser. The graph runs left to right in a wide, shallow panel. Drag the dividers to give the trace or the inspector more room.
-  a.screen(href="devtools/panel.html")
-    img(src="devtools/dock.png" width="1280" height="320" loading="eager" alt="A card save traced from the project board through the HTTP plugin in Pavlus DevTools")
-  h2#install Install a developer build
-  p These downloads are public ZIP files. Only the browser profile where you load a build will run it. The builds below require manual installation.
-  div.install-grid
-    article#chrome-setup
-      h3 Chrome
-      p Download and extract the ZIP. Open chrome://extensions, enable Developer mode, choose Load unpacked and select the extracted folder.
-      if chromeStoreUrl
-        a#chrome-link(href="#chrome-setup" aria-haspopup="dialog") Set up for Chrome
-      a.cta(href=chromeZip) Download for Chrome ↓
-    article
-      h3 Firefox
-      p Download and extract the ZIP. Open about:debugging#/runtime/this-firefox, choose Load Temporary Add-on and select manifest.json. The installation lasts until Firefox quits.
-      a.cta(href=firefoxZip) Download for Firefox ↓
-  dialog#chrome-guide(aria-labelledby="chrome-title" closedby="any")
-    span.part-badge Pavlus DevTools · Developer build
-    h2#chrome-title Set up for Chrome
-    p Install this build manually in Chrome on your computer.
-    ol
-      li
-        a(href=chromeZip) Download the Chrome ZIP
-        |  and extract it.
-      li
-        | Paste this address into a new tab.
-        div.chrome-address
-          code chrome://extensions
-          button#copy-address(type="button" aria-live="polite") Copy
-      li
-        | Turn on
-        strong
-          |  Developer mode
-        |  and choose
-        strong
-          |  Load unpacked
-        | . Select the folder with
+main.wrap.layout.dev-guide
+  nav.menu.doc-tree#tools-menu(aria-label="DevTools guide")
+    div.group Get started
+    a.item(href="#check") Trace a click
+    a.item(href="#install") Install DevTools
+    a.item(href="#connect") Connect an app
+    div.group Project board
+    a.item(href="#views") Explore the panel
+    a.item(href="#flow") Follow a save
+    a.item(href="#causality") Isolate a reply
+    a.item(href="#testing") Generate a test
+    div.group Inventory
+    a.item(href="#inputs") Trace events
+    a.item(href="#dependencies") Find a state write
+    a.item(href="#plugins") Trace a plugin
+    a.item(href="#privacy") Share a recording
+    div.group Orbit
+    a.item(href="#fullstack") Debug the full stack
+  article.content.portal
+    div.portal-intro
+      span.part-badge Developer tools · {extensionVersion}
+      h1 Pavlus DevTools
+      p Follow a click from a component to the store. Then untangle two simultaneous saves, find the last writer of a field and trace a post across two browsers and PostgreSQL.
+      div.cta-row
+        if chromeStoreUrl
+          a.cta.primary(href=chromeStoreUrl target="_blank" rel="noopener noreferrer") Add to Chrome ↗
+          a.cta(href="devtools/panel.html") Try the interactive example →
+        else
+          a.cta.primary(href="devtools/panel.html") Try the interactive example →
+          a.cta#chrome-link(href="#chrome-setup" aria-haspopup="dialog") Set up for Chrome
+        a.cta(href="#install") Firefox setup
+        a.cta(href="https://github.com/rysev-a/pavlus/tree/main/framework/debug-panel") View source ↗
+    h2#check Trace your first click
+    p Press Increment. The counter receives a message, returns an effect and lets the store change the value. Open the live panel here to inspect each step.
+    div.counter-demo
+      div.counter-bar
+        div
+          span.live-dot
+          strong Live counter
+        button.cta.primary#increment(type="button") Increment
+      div.counter-track
+        div.counter-card
+          span Message
+          strong counter.increment
+        span.counter-arrow(aria-hidden="true")
+        div.counter-card.effect
+          span Effect
+          strong store.set
+        span.counter-arrow(aria-hidden="true")
+        div.counter-card.state
+          span Store
+          strong
+            | counter.count
+            output#count(aria-live="polite") 0
+      details#counter-dock
+        summary Open live panel
+        div.dock-body
+          p Select counter.increment and choose Time travel. Try Undo, then Redo. Watch the value change here on the page.
+          iframe#counter-panel(title="Live counter in Pavlus DevTools" allowfullscreen)
+    details.code-example
+      summary See the counter handler
+      div.codecard
+        div.codecard-title extension-check.ts · Counter
+        pre
+          code
+            for token in counter key token.index
+              span(class=token.kind) {token.text}
+      p The handler reads its local count and returns one write. The parent adds the counter prefix before the store receives the effect.
+    p If the extension is installed, open the Pavlus tab in browser developer tools on this page and press Increment. Choose Rescan if you connected after the first click.
+    h2#install Install a developer build
+    p These downloads are public ZIP files. Only the browser profile where you load a build will run it. The builds below require manual installation.
+    div.install-grid
+      article#chrome-setup
+        h3 Chrome
+        p Download and extract the ZIP. Open chrome://extensions, enable Developer mode, choose Load unpacked and select the extracted folder.
+        if chromeStoreUrl
+          a#chrome-link(href="#chrome-setup" aria-haspopup="dialog") Set up for Chrome
+        a.cta(href=chromeZip) Download for Chrome ↓
+      article
+        h3 Firefox
+        p Download and extract the ZIP. Open about:debugging#/runtime/this-firefox, choose Load Temporary Add-on and select manifest.json. The installation lasts until Firefox quits.
+        a.cta(href=firefoxZip) Download for Firefox ↓
+    dialog#chrome-guide(aria-labelledby="chrome-title" closedby="any")
+      span.part-badge Pavlus DevTools · Developer build
+      h2#chrome-title Set up for Chrome
+      p Install this build manually in Chrome on your computer.
+      ol
+        li
+          a(href=chromeZip) Download the Chrome ZIP
+          |  and extract it.
+        li
+          | Paste this address into a new tab.
+          div.chrome-address
+            code chrome://extensions
+            button#copy-address(type="button" aria-live="polite") Copy
+        li
+          | Turn on
+          strong
+            |  Developer mode
+          |  and choose
+          strong
+            |  Load unpacked
+          | . Select the folder with
+          code
+            |  manifest.json
+          | .
+      form(method="dialog")
+        button.cta(type="submit") Close
+    h2#connect Connect your app
+    p Add the agent to your development entry point. Adjust the import path, pass in your root function or component and watch the plugins before boot. Keep this entry out of production builds.
+    div.codecard
+      div.codecard-title main.ts
+      pre
         code
-          |  manifest.json
-        | .
-    form(method="dialog")
-      button.cta(type="submit") Close
-  h2#check Check your installation
-  p Open the Pavlus tab in browser developer tools on this page. Select Increment to connect a small counter to the extension. Look for counter.increment and its store.set effect. Try undo in the panel and watch the count here.
-  div.cta-row
-    button.cta.primary#increment(type="button") Increment
-    output#count(aria-live="polite") 0
-  h2 Connect your app
-  p In your development entry point, import createPavlusDebug from the agent. Pass your app and its plugins to the agent before boot.
-  pre
-    code {setup}
-  p Reload the inspected page, open the Pavlus tab in browser developer tools and select a message. Choose Why? to trace its cause. Live undo and redo affect the running store. Offline playback reads a recording.
-  h2#causality Trace one interaction
-  p Open Causality, select a message or effect and choose Isolate flow. The highlighted path follows earlier inputs and later replies. Parallel branches fade while the diagram keeps its layout and zoom. Click a faded card to change paths, or press Esc to exit.
-  p In a live session, choose Pick element and click an element on the page. Follow its links to the effect that created or updated it or registered a listener. Dashed arrows show listener registrations.
-  h2#dependencies Inspect state dependencies
-  p With the local development build, run npm run debug:example and choose Edit product. Select loaded in the panel. Under Details, State reads shows the name the handler used. State changes shows the draft and category written by store.merge. The next effect mounts the editor and leaves the store unchanged.
-  p Each component sees local field names. Changes use the full store path. The agent observes reads in development using proxies on plain objects and arrays. Set trackState to false if your handler depends on object identity outside the store.
-  a(href="https://github.com/rysev-a/pavlus/blob/main/framework/debug-panel/README.md") Read the setup and troubleshooting guide ↗
-  h2#privacy Privacy and permissions
-  p Pavlus apps can run on localhost, private development hosts or public sites. The extension requests access to all sites so its content script can connect to the debug agent wherever you develop. The script relays tagged debug messages between the page and the panel for that tab.
-  p The panel processes application state, messages, effects, timings and store history in memory on your device. The extension sends no traces or analytics to Pavlus or third parties. Close the panel to discard its in-memory recording. Exported files remain on your device until you delete them.
-  p Use the agent only in development. Other scripts in the page can read its messages and send store commands. Exporting writes a JSON file to your device. Field masking can miss secrets in URLs, free text and other fields. Review the file before sharing it.
-  a(href="https://github.com/rysev-a/pavlus/issues") Report an issue ↗
+          for token in setup key token.index
+            span(class=token.kind) {token.text}
+    p Reload the inspected page. Select your app in the panel and trigger one action. If the panel is empty, check that the running entry includes both the debug plugin and the onStep hook.
+    div.tool-chapter
+      span.part-badge Project board
+      h2#views Explore the six views
+    p Try the real panel below or open a view in its own tab. This board simulates HTTP and DOM work. Two cards send a request named save. Card 8 finishes first. Which request changed Card 7?
+    div.example-panel
+      div.example-bar
+        strong Project board · Example
+        a(href="devtools/panel.html" target="_blank" rel="noopener") Open in new tab ↗
+      iframe#board-panel(src="devtools/panel.html" title="Pavlus DevTools project board example" loading="lazy" allowfullscreen)
+    div.view-grid
+      section
+        h3
+          a(href="devtools/panel.html?view=flow" target="_blank" rel="noopener") Flow ↗
+        p Select board.card.7.save and press Play. Blue follows the incoming message and green follows returning effects. Drag the timeline, change playback speed or step with ← and →. Press Space on the canvas to pause.
+      section
+        h3
+          a(href="devtools/panel.html?view=console" target="_blank" rel="noopener") Console ↗
+        p Filter by save and the HTTP plugin to find both requests. Compare the plugin’s synchronous work with the round trip. Choose Show in flow to inspect the same call.
+      section
+        h3
+          a(href="devtools/panel.html?view=application" target="_blank" rel="noopener") Application ↗
+        p Choose Card 7 under Board. Use Info to check its path and I/O to compare inputs and outputs. Browse Messages, Effects and Timeline. Compare the same component for Card 8.
+      section
+        h3
+          a(href="devtools/panel.html?view=store" target="_blank" rel="noopener") Store ↗
+        p Expand board, then cards. Filter by board.card.7 to compare the root with the card’s own state. The saved title is Wireframes.
+      section
+        h3
+          a(href="devtools/panel.html?view=travel" target="_blank" rel="noopener") Time travel ↗
+        p Select the change to Card 7 in History. Sketch becomes Wireframes. Previous and Next browse snapshots in Example and Offline modes. Live Undo and Redo change the running store.
+      section
+        h3
+          a(href="devtools/panel.html?view=causality" target="_blank" rel="noopener") Causality ↗
+        p Select board.card.7.paint and choose Causes. Follow its store write back to the HTTP request. Switch to What next? on that request to trace the reply forward.
+    p Drag either divider to resize the dock. Hide a side pane, fold branches or use fullscreen for a large tree. Pan the background, scroll to zoom and choose Fit diagram to reset. Follow live returns to the newest call.
+    h2#flow How a card saves its title
+    p Choose a card and step through the diagram. Read the message ID on the way in and the success callback on the way out. Select any box to inspect its recorded data.
+    div.trace-map(data-tour="board")
+    p Both cards use the same local handler. The parent restores the card key on the way out, so the HTTP plugin knows where to send each reply.
+    h2#causality Which save caused this paint?
+    p
+      | In Flow, select
+      code
+        |  board.card.7.paint
+      |  and open Why? Follow the links back through
+      code
+        |  store.merge
+      | ,
+      code
+        |  board.card.7.saved
+      |  and
+      code
+        |  http.request
+      | . Check that the request URL ends with
+      code
+        |  /cards/7
+      | .
+    ol.tool-steps
+      li
+        strong Isolate flow.
+        |  Select the paint and isolate it. Earlier causes and later effects stay highlighted. Parallel activity fades in place while the canvas keeps its zoom and position.
+      li
+        strong Choose a branch.
+        |  At a fork, the longest recorded reply path wins. Recording order breaks ties. Select a faded node or use Continue with to follow a different branch.
+      li
+        strong Return to the graph.
+        |  Press Esc to leave isolation. Full graph shows the other card’s events too. Each reply points to a specific effect, even when request IDs match.
+    h2#testing Turn the save into a regression test
+    p Select board.card.7.save, isolate that message and choose Generate test. Check the module path, export name and whether the handler is a class, function or instance. Choose Download test.
+    details.code-example
+      summary See the generated Vitest test for Card 7
+      div.codecard
+        div.codecard-title {filename}
+        pre
+          code
+            for token in test key token.index
+              span(class=token.kind) {token.text}
+    p The test calls Card with its local message and state. It checks the returned effects before the parent adds prefixes. No HTTP request runs. Replace the suggested import with your own handler and check masked values.
+    p Function values use expect.any(Function), so test recipe behavior separately. If the panel cannot recover a complete invocation, choose a handler with serializable inputs and a full snapshot.
+    div.tool-chapter
+      span.part-badge Inventory
+      h2#inputs Where did this event come from?
+    p Try Edit product to see an HTTP response start two effects. Then switch to Add stock to see why a WebSocket notification needs a different kind of link.
+    div.trace-map(data-tour="inventory")
+    div.cta-row
+      a.cta.primary(href="devtools/panel.html?trace=inventory" target="_blank" rel="noopener") Inspect Inventory in DevTools ↗
+      a.cta(href="devtools/inventory.json" download="inventory.json") Download Inventory trace ↓
+    p The recording opens in Offline mode. To try the element picker and edit the store yourself, install the workspace dependencies and run the live example from the repository root.
+    div.codecard
+      div.codecard-title Terminal
+      pre
+        code
+          for token in inventoryCommand key token.index
+            span(class=token.kind) {token.text}
+    h3 Pick the name field
+    p In the running example, choose Edit product. In Causality choose Pick element, then click the name field. The picker consumes that click. Follow the links to the effect that created the field, its last tracked update and its listeners. Press Esc to cancel, or wait 15 seconds.
+    h3 Separate a reply from a subscription
+    p Select dom.click and compare the event target with the listening element. Solid links trace a specific reply. A dashed link points to the registration that made an input possible. For stockChanged, the subscription explains delivery even if another user caused the change.
+    h2#dependencies Who last wrote this field?
+    p In the Inventory trace, select loaded and open Details. State reads shows name. State changes on store.merge shows the new draft and category. Select the next effect, dom.mount, to see that mounting the editor left the store alone.
+    div.write-track
+      div
+        span loaded · store.merge
+        strong Field One
+      div
+        span rename · store.set
+        strong Temporary draft
+      div
+        span rename · store.set
+        strong Field Two
+    p Select save, then click the underlined draft field in State reads. The panel highlights the flow that wrote Field Two before save ran. Use Previous write to find Temporary draft and Next write to return. Browsing these writes leaves the app unchanged.
+    details.code-example
+      summary Why might a field have no writer?
+      p Initial values can predate the recording. The panel retains up to 1,500 messages per app and can omit large snapshots. A missing link means the trace cannot establish the writer.
+      p Development builds track reads through proxies on plain objects and arrays. A component sees local field names while writes use full store paths. Set trackState to false in createPavlusDebug if handlers depend on object identity outside the store.
+    h2#plugins Trace your own plugin
+    p Keep the effect’s context until its asynchronous callback runs. The core records the originating effect. The optional second argument to dispatch describes the input for DevTools and stays outside the application message.
+    div.codecard
+      div.codecard-title plugin.ts · reply and subscription
+      pre
+        code
+          for token in plugin key token.index
+            span(class=token.kind) {token.text}
+    p When delegating to a long-lived listener, save ctx.trace?.origin with the listener and pass that origin as subscription on delivery. Replace it on rebind and discard it on removal.
+    h2#privacy Share a recording safely
+    p Select the app, choose Export trace and review the comma-separated list of field names to mask. Matching ignores case. Check URLs, free text and other fields before sharing. Copy JSON copies the displayed data directly.
+    p Open trace accepts local files up to 32 MB. Playback reads the snapshots and never repeats a request. In a live app, Redo can trigger a success handler, and Undo cannot reverse a request that already reached a server.
+    details.code-example
+      summary Extension permissions and local data
+      p The extension requests access to all sites so its content script can connect to a debug agent on any development host. The extension sends no traces or analytics to Pavlus or third parties.
+      p State, messages, effects and timings stay in memory while inspecting the app. Downloaded files remain on your device. Other scripts on the inspected page can read agent messages and send store commands. Enable the agent only in development.
+      a(href="https://github.com/rysev-a/pavlus/issues") Report an issue ↗
+    div.tool-chapter
+      span.part-badge Orbit · Full stack
+      h2#fullstack One post, two browsers and PostgreSQL
+    p User 2 likes a post. User 1 saves it. Both actions write a reaction, but only one should update both browsers. Switch actions below to compare the paths.
+    div.trace-map(data-tour="orbit")
+    div.cta-row
+      a.cta.primary(href="devtools/panel.html?trace=orbit" target="_blank" rel="noopener") Inspect Orbit in DevTools ↗
+      a.cta(href="devtools/orbit.json" download="orbit.json") Download Orbit trace ↓
+    p The diagrams group intermediate calls. Open the full recording above to see every step, or download orbit.json and choose Open trace in your own panel.
+    ol.tool-steps
+      li
+        strong Find the write.
+        |  Use Jump to action to find posts.like. Follow scene.change to database.query and pg.query. Check the reactions table and six parameters. The PostgreSQL rows reply shows elapsed time and one returned row.
+      li
+        strong Inspect the render.
+        |  Select view.diff and choose Causes to inspect its inputs. Multiple reads can feed a single render. From the write, use What next? to follow each ws.send to receive and applyBlock in the two browsers.
+      li
+        strong Check the privacy boundary.
+        |  Repeat with posts.save. The server limits the refresh to the saving user. In this recording only Tab 1 gets the resulting dom.patch. Tab numbers identify connections and can change on reconnect.
+    details.code-example
+      summary See why Save stays private
+      div.codecard
+        div.codecard-title applications/orbit/server/modules/posts.ts
+        pre
+          code
+            for token in reaction key token.index
+              span(class=token.kind) {token.text}
+      p Like and Save use the same query to toggle a reaction. For Save, privateTo limits refreshes to the current user. This sharing rule belongs to the application.
+    h3 Record your own session
+    p Start Docker and run this command from the repository root after installing the workspace dependencies. Open the Orbit URL and private panel URL printed in your terminal. Use a separate browser profile for the second user URL.
+    div.codecard
+      div.codecard-title Terminal
+      pre
+        code
+          for token in debugCommand key token.index
+            span(class=token.kind) {token.text}
+    details.code-example
+      summary How Orbit connects the browser and the server
+      p Orbit’s development entry attaches a browser observer to Pavlus Live. Each socket tracks frames in both directions. The observer lets the panel match a send in one runtime to a receive in another.
+      div.codecard
+        div.codecard-title applications/orbit/debug/runtime.ts
+        pre
+          code
+            for token in observer key token.index
+              span(class=token.kind) {token.text}
+      p
+        | On the
+        a(href="https://github.com/rysev-a/pavlus/blob/main/applications/orbit/server/server.ts")
+          |  server
+        | , onStep records handlers and their effects. Orbit wraps the WebSocket and Live plugins and instruments the database adapter where it invokes queries directly.
+      p
+        | The
+        a(href="https://github.com/rysev-a/pavlus/blob/main/applications/orbit/debug/start.ts")
+          |  development entry
+        |  serves a separate panel on loopback. Only the private panel receives the combined history. Each browser receives its own application frames.
+    p Keep the panel URL private. The development collector records operations, approved table names, timings and counts. Raw SQL, parameter values, cookies, HTML and result rows stay out of this trace.
+    div.cta-row
+      a.cta(href="orbit-guide.html#publish") Follow the publishing code →
+      a.cta(href="https://github.com/rysev-a/pavlus/blob/main/framework/debug-panel/README.md") Setup and troubleshooting ↗

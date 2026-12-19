@@ -1,14 +1,10 @@
-import "../../../framework/ui-kit/src/styles.css";
-import "../../../framework/ui-kit/src/design.css";
-import "../../../framework/ui-kit/src/kit.css";
+import "../editor/styles.css";
+import "../editor/design.css";
+import "../editor/kit.css";
+import "../../../docs/site/frontend/syntax.css";
 
-// the stylesheet of a block or a template sits in its folder: `<slug>.css`
-import.meta.glob("../../../framework/ui-kit/src/blocks/*/*.css", {
-  eager: true,
-});
-
-import "../../../framework/ui-kit/src/templates/flow-studio/flow-studio.css";
-import "../../../framework/ui-kit/src/templates/visual-builder/visual-builder.css";
+import "../editor/templates/flow-studio/flow-studio.css";
+import "../editor/templates/visual-builder/visual-builder.css";
 import "./styles.css";
 import { createApp, paintOnWrite } from "@pavlus/client";
 import {
@@ -20,14 +16,14 @@ import {
   createTimePlugin,
   DomPlugin,
 } from "@pavlus/client/plugins";
-import { createExportPlugin } from "../../../framework/ui-kit/src/export.ts";
-import { createFilesPlugin } from "../../../framework/ui-kit/src/files.ts";
-import { createRandomPlugin } from "../../../framework/ui-kit/src/random.ts";
+import { createExportPlugin } from "../editor/export.ts";
+import { createFilesPlugin } from "../editor/files.ts";
+import { createRandomPlugin } from "../editor/random.ts";
 import {
   createThemePlugin,
   initialLook,
   LOOK_KEY,
-} from "../../../framework/ui-kit/src/theme.ts";
+} from "../editor/theme.ts";
 import {
   type AppState,
   initialState,

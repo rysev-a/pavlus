@@ -4,6 +4,8 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "debug": "npm run debug:build --prefix ../.. && NODE_ENV=development node debug/main.ts",
+    "test:debug": "npm run debug:build --prefix ../.. && NODE_ENV=development node debug/test.ts",
     "dev": "npm run build && node server/main.ts",
     "db:down": "docker compose down",
     "test": "vitest run",

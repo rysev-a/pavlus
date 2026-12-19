@@ -1,6 +1,6 @@
 {
   "name": "pavlus-workspace",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -27,7 +27,7 @@
     "debug:example:test": "npm run debug:build && node applications/causality-example/test.mjs",
     "debug:example": "npm run debug:build && node applications/causality-example/server.mjs",
     "debug:preview": "npm run debug:build && node framework/debug-panel/preview.mjs",
-    "debug:test": "tsc -p framework/debug-panel && node framework/debug-panel/agent/agent.test.ts && node framework/debug-panel/tests/recording.test.ts && npm run debug:build && node framework/debug-panel/tests/browser.mjs",
+    "debug:test": "tsc -p framework/debug-panel && node framework/debug-panel/agent/agent.test.ts && node framework/debug-panel/tests/recording.test.ts && node framework/debug-panel/tests/fullstack.test.ts && npm run debug:build && node framework/debug-panel/tests/browser.mjs",
     "debug:sync-firefox": "node framework/debug-panel/sync-firefox.mjs",
     "docs:dev": "npm run dev -w @pavlus/docs",
     "docs:test": "npm test -w @pavlus/docs && npm run test:browser -w @pavlus/docs"

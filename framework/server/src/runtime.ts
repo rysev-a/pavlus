@@ -4,6 +4,7 @@
 // isolation, a message budget per rid and a graceful shutdown.
 import {
   type App,
+  type CreateAppOptions,
   type ComponentLike,
   createApp,
   type Effect,
@@ -70,7 +71,7 @@ export interface CreateServerAppOptions<S extends ServerState = ServerState> {
   /** Route table used for `http.request` (see routing.ts). */
   routes?: RouteTable | Router;
   routerOptions?: RouterOptions;
-  onStep?: (message: Message, effects: Effect[]) => void;
+  onStep?: CreateAppOptions<S>["onStep"];
   /** Called for every isolated exception. Defaults to `console.error`. */
   onError?: (error: unknown, info: ErrorInfo) => void;
   /**
@@ -511,9 +512,9 @@ export function createServerApp<S extends ServerState = ServerState>(
 
   // -------------------------------------------------------------- plugins --
 
-  const safeDispatch = (ctx: PluginContext<S>) => (m: Message) => {
+  const safeDispatch = (ctx: PluginContext<S>): PluginContext<S>["dispatch"] => (m, input) => {
     try {
-      ctx.dispatch(m);
+      ctx.dispatch(m, input);
     } catch (e) {
       report(e, { rid: ridOf(m), source: "dispatch", messageId: m.id });
     }
@@ -522,7 +523,11 @@ export function createServerApp<S extends ServerState = ServerState>(
   function wrap(p: ServerPlugin): ServerPlugin {
     let wctx: PluginContext<S> | undefined;
     const mk = (ctx: PluginContext<S>): PluginContext<S> =>
-      (wctx ??= { ...ctx, dispatch: safeDispatch(ctx) });
+      // Each observed effect has its own reply origin. The init context
+      // cannot explain concurrent replies from the same plugin.
+      ctx.trace?.origin
+        ? { ...ctx, dispatch: safeDispatch(ctx) }
+        : (wctx ??= { ...ctx, dispatch: safeDispatch(ctx) });
     const w: ServerPlugin & { getState?: () => unknown } = {
       name: p.name,
       init(ctx) {

@@ -1,20 +1,20 @@
 section.hero
   div.pitch
-    a.release(href="https://github.com/rysev-a/pavlus/releases/tag/release/3.1.0") Pavlus 3.1.0 · Release notes ↗
+    a.release(href=releaseUrl) Pavlus {version} · Release notes ↗
     h1
       | Build apps you can
       span
         |  trace.
     p.lead Write pure handlers in TypeScript or Rust. Follow a click through the browser, your server and PostgreSQL, then see exactly what changes on screen.
     div.cta-row
-      a.cta.primary(href="intro.html") Get started →
+      a.cta.primary(href="guides.html") Get started →
       a.cta(href="#flow-demo") Run the demo
     code.contract app(message, state) → effects[]
   a.overview(href="modules.html" aria-label="Watch GET /projects travel through the runtime")
     img(width="1600" height="900" alt="A browser click travels through the client, server and PostgreSQL, then back to the project list" src=image)
     span
       strong GET /projects
-      b Explore all 48 calls →
+      b Explore all {callCount} calls →
 nav.benefits(aria-label="Why Pavlus")
   a(href="guide.html")
     svg(viewBox="0 0 24 24" aria-hidden="true")

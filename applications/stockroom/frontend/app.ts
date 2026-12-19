@@ -1,12 +1,26 @@
-import { Component, type Effect, type Message, viewOf } from "@pavlus/client";
+import {
+  Component,
+  type Click,
+  type Change,
+  type Input,
+  type Effect,
+  type Message,
+  viewOf,
+} from "@pavlus/client";
 import { DomPlugin } from "@pavlus/client/plugins/dom";
 import { httpEffector as http } from "@pavlus/client/plugins/http";
 import { storeEffector as store } from "@pavlus/client/plugins/store";
 import { timeEffector as time } from "@pavlus/client/plugins/time";
 import type { Movement, Product, Summary } from "../models.ts";
-import template from "./app.pavlus";
+import { template, type Handlers } from "./app.pavlus";
 import { draft, Editor } from "./editor.ts";
-import { display, movementRow, productRow, type State } from "./model.ts";
+import {
+  display,
+  movementRow,
+  productRow,
+  type Row,
+  type State,
+} from "./model.ts";
 
 const paint = { onSuccess: "paint" };
 const change = (v: Partial<State>) => store.merge(v, paint);
@@ -40,7 +54,10 @@ function load(s: State, patch: Partial<State> = {}): Effect[] {
   ];
 }
 
-export class Inventory extends Component<State> {
+export class Inventory
+  extends Component<State>
+  implements Handlers<Row, State>
+{
   override view = viewOf<State>(template, { select: display })!;
   override children = { editor: { component: new Editor(), key: "editor" } };
   mounted(_: Message, s: State) {
@@ -82,10 +99,10 @@ export class Inventory extends Component<State> {
       }),
     ];
   }
-  switchTab(msg: Message, s: State) {
+  switchTab(msg: Click<"inventory" | "moves">, s: State) {
     return load(s, { history: msg.payload === "moves" });
   }
-  search(msg: Message) {
+  search(msg: Input) {
     return [
       http.cancel("results"),
       change({ search: msg.event?.value ?? "", offset: 0, loading: true }),
@@ -95,7 +112,7 @@ export class Inventory extends Component<State> {
   applySearch(_: Message, s: State) {
     return load(s);
   }
-  filter(msg: Message, s: State) {
+  filter(msg: Change<"category" | "sort" | "status" | "limit">, s: State) {
     const key = String(msg.payload),
       value = msg.event?.value ?? "";
     if (!["category", "sort", "status", "limit"].includes(key)) return [];
@@ -107,7 +124,7 @@ export class Inventory extends Component<State> {
   clear(_: Message, s: State) {
     return load(s, { category: "", status: "", search: "", offset: 0 });
   }
-  page(msg: Message, s: State) {
+  page(msg: Click<"next" | "previous">, s: State) {
     return load(s, {
       offset: Math.max(
         0,
@@ -115,7 +132,7 @@ export class Inventory extends Component<State> {
       ),
     });
   }
-  edit({ payload }: Message, s: State) {
+  edit({ payload }: Click<Row["id"] | undefined>, s: State) {
     const row = s.rows.find((r) => r.id === payload);
     if (payload !== undefined && !row) return [];
     return [change({ editor: { ...draft(row), open: true } })];

@@ -1,5 +1,14 @@
-import { createApp, type Plugin } from "@pavlus/core";
-import { createWsPlugin, wsEffector as ws } from "../plugins/ws/mod.ts";
+import {
+  createApp,
+  type CreateAppOptions,
+  type Effect,
+  type Plugin,
+} from "@pavlus/core";
+import {
+  createWsPlugin,
+  type WsPluginOptions,
+  wsEffector as ws,
+} from "../plugins/ws/mod.ts";
 import { applyBlock, type Block } from "./patch.ts";
 
 export type LiveFrame = {
@@ -15,6 +24,13 @@ export type LiveFrame = {
   ready?: boolean;
   resume?: string;
 };
+/** Optional observer supplied by the development entry point. */
+export interface LiveObserver {
+  onStep: CreateAppOptions<unknown>["onStep"];
+  socket: WsPluginOptions;
+  applied(frame: LiveFrame, block: Block): void;
+  paint(frame: LiveFrame, effect: Effect): void;
+}
 type Loader = () => Promise<{ default: () => Plugin }>;
 const path = () => location.pathname + location.search;
 const fields = (form: HTMLFormElement) =>
@@ -30,6 +46,7 @@ export function startLive(
     player: () => import("./player.ts"),
   },
   endpoint = "/live",
+  observer?: LiveObserver,
 ) {
   const root = document.documentElement;
   const abort = new AbortController();
@@ -66,7 +83,10 @@ export function startLive(
         forms.delete(frame.ack);
       }
     }
-    for (const block of frame.blocks) applyBlock(block);
+    for (const block of frame.blocks) {
+      applyBlock(block);
+      observer?.applied(frame, block);
+    }
     if (frame.resume) resume = frame.resume;
     if (frame.title) document.title = frame.title;
     if (frame.url && path() !== frame.url) {
@@ -97,7 +117,9 @@ export function startLive(
           .then((m) => {
             if (signal.aborted || visit !== active) return;
             if (!installed.has(name)) installed.set(name, app.use(m.default()));
-            app.perform({ plugin: name, type: "paint" });
+            const paint = { plugin: name, type: "paint" };
+            observer?.paint(frame, paint);
+            app.perform(paint);
           })
           .catch(() => {
             if (loaded.get(name) === pending) loaded.delete(name);
@@ -108,8 +130,9 @@ export function startLive(
     }
   }
   const app = createApp({
+    onStep: observer?.onStep,
     plugins: [
-      createWsPlugin(),
+      createWsPlugin(observer?.socket),
       {
         name: "live",
         handle(e) {

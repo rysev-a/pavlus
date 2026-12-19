@@ -97,8 +97,8 @@ contract covers http, ws, Postgres, Redis and page rendering.
 
 ## 5. Writing one
 
-A plugin is small. The ui-kit's random plugin exists because application code
-may not call `Math.random()`:
+The [editor’s random plugin](../../applications/diagram-programming/editor/random.ts)
+keeps `Math.random()` out of application code.
 
 ```ts
 import type { Effect, Plugin } from "@pavlus/client";
@@ -143,9 +143,9 @@ Three habits to copy from it:
   plugin needs; it reads nothing from globals the application did not name.
 
 Other examples in the repository: the theme plugin
-(`framework/ui-kit/src/theme.ts`) is the only code that sets a class and CSS
+(`applications/diagram-programming/editor/theme.ts`) is the only code that sets a class and CSS
 variables on `<html>` and writes to `localStorage`; the export plugin
-(`framework/ui-kit/src/export.ts`) reads stylesheets, saves a file and writes
+(`applications/diagram-programming/editor/export.ts`) reads stylesheets, saves a file and writes
 the clipboard; the app-theme plugin of diagram-programming
 (`applications/diagram-programming/frontend/app-theme.ts`) owns one `<style>`
 element. Each one is a few dozen lines, and each one is the only place its part

@@ -1,4 +1,4 @@
-nav.learning-path(aria-label="Frontend learning path")
+nav.learning-path(aria-label="Learning path")
   for lesson in lessons key lesson.href
     a(href=lesson.href)
       span {lesson.number}

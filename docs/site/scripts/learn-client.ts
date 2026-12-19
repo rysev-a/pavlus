@@ -3,6 +3,7 @@ import books from "../examples/reading-list/public/books.json" with {
   type: "json",
 };
 import { openBook, openShelf } from "../examples/reading-list/start.ts";
+import { sectionRouter } from "../frontend/section-router.ts";
 import { messageHistory } from "../frontend/history.ts";
 import { introduction } from "../frontend/intro.ts";
 
@@ -27,9 +28,6 @@ function tutorial() {
   const chapters = all("[data-id]");
   const links = all<HTMLAnchorElement>(".lessons a");
   const chooser = byId<HTMLSelectElement>("chapter-select");
-  chooser.onchange = () => {
-    location.hash = chooser.value;
-  };
   const prev = byId<HTMLAnchorElement>("prev");
   const next = byId<HTMLAnchorElement>("next");
   let chapter = chapters[0];
@@ -46,10 +44,10 @@ function tutorial() {
         ? openBook(target, history.observe)
         : openShelf(target, mode === "catalog", history.observe, fetchExample);
   }
-  function navigate() {
+  const navigate = sectionRouter((hash, initial) => {
     const index = Math.max(
       0,
-      links.findIndex((a) => a.hash === location.hash),
+      links.findIndex((a) => a.hash === hash),
     );
     chapter = chapters[index];
     chooser.selectedIndex = index;
@@ -58,23 +56,22 @@ function tutorial() {
       if (i === index) link.setAttribute("aria-current", "step");
       else link.removeAttribute("aria-current");
     });
-    const caption = (i: number) => links[i].lastChild!.textContent;
-    prev.href = links[index - 1]?.hash ?? "intro.html";
-    prev.textContent = `← ${index ? caption(index - 1) : "Introduction"}`;
-    next.href = links[index + 1]?.hash ?? "routing.html";
-    next.textContent = `${links[index + 1] ? caption(index + 1) : "Practice routing"} →`;
+    const caption = (i: number) => links[i].textContent;
+    prev.href = links[index - 1]?.hash ?? "guides.html";
+    prev.textContent = `← ${index ? caption(index - 1) : "Quick start"}`;
+    next.href = links[index + 1]?.hash ?? "composition/index.html";
+    next.textContent = `${links[index + 1] ? caption(index + 1) : "Composition"} →`;
     byId<HTMLDetailsElement>("history").open = index > 0;
     sourceTabs(chapter);
     start();
     document.title = `${caption(index)} · Build a reading list · Pavlus`;
-  }
-  byId("restart").onclick = start;
-  window.addEventListener("hashchange", () => {
-    navigate();
-    chapter.querySelector("h2")?.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
+    if (!initial) {
+      chapter.querySelector("h2")?.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
   });
-  navigate();
+  chooser.onchange = () => navigate(chooser.value);
+  byId("restart").onclick = start;
 }
 const lab = document.querySelector(".intro-lab");
 if (lab) introduction(lab);

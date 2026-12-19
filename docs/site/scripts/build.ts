@@ -34,11 +34,15 @@ import {
   templatePipelineSvg,
   usersScenarioSvg,
 } from "./diagrams.ts";
-import { frontendGuide } from "./guide.ts";
+import { devtoolsExamples } from "./devtools.ts";
+import { listing } from "./highlight.ts";
+import { usersPipeline } from "./compiler-figure.ts";
+import { backendGuide, quickStart } from "./guide.ts";
+import { performancePage } from "./performance.ts";
 import { buildLabs } from "./labs.ts";
 import { learningPages } from "./learn.ts";
-import { renderDataFlow } from "./module-map.ts";
-import { asset, chromeWebStoreUrl, render } from "./components.ts";
+import { callCount, renderDataFlow } from "./module-map.ts";
+import { asset, chromeWebStoreUrl, render, version } from "./components.ts";
 import {
   chrome,
   renderAboutPage,
@@ -47,6 +51,9 @@ import {
 } from "./page.ts";
 import { compileAll, patchOneLine } from "./run.ts";
 import { rustPage } from "./rust.ts";
+import { orbitGuidePage } from "./orbit-guide.ts";
+import { orbitPage } from "./orbit.ts";
+import { workshopPage } from "./workshop.ts";
 
 // this file lives in docs/site/scripts; the generated pages go to docs/site
 const here = dirname(fileURLToPath(import.meta.url));
@@ -114,13 +121,27 @@ const slice = sliceIn(rel);
 const sliceApp = sliceIn(appRel);
 
 // Source ranges follow their declarations as the runtime changes.
-function excerpt(path: string, start: string, until: string) {
+function excerpt(
+  path: string,
+  start: string,
+  until: string,
+  includeEnd = false,
+) {
   const lines = readFileSync(rel(path), "utf8").split("\n");
   const from = lines.findIndex((line) => line.includes(start));
-  const end = lines.findIndex((line, i) => i > from && line.includes(until));
+  const end = lines.findIndex(
+    (line, i) =>
+      i > from && (includeEnd ? line === until : line.includes(until)),
+  );
   if (from < 0 || end < 0)
     throw new Error(`Missing excerpt in ${path} between ${start} and ${until}`);
-  return { code: lines.slice(from, end).join("\n").trimEnd(), from: from + 1 };
+  return {
+    code: lines
+      .slice(from, includeEnd ? end + 1 : end)
+      .join("\n")
+      .trimEnd(),
+    from: from + 1,
+  };
 }
 
 const excerpts = {
@@ -129,9 +150,18 @@ const excerpts = {
     "function processMessage(",
     "function drain(",
   ),
-  storeApply: { code: slice("plugins/store/mod.ts", 124, 140), from: 124 },
-  storeChange: { code: slice("plugins/store/mod.ts", 193, 206), from: 193 },
-  storeAnswer: { code: slice("plugins/store/mod.ts", 221, 233), from: 221 },
+  storeApply: excerpt(
+    "plugins/store/mod.ts",
+    "const update = (effect:",
+    "  };",
+    true,
+  ),
+  storeChange: excerpt(
+    "plugins/store/mod.ts",
+    "const change = (effect:",
+    "const update = (effect:",
+  ),
+  storeAnswer: excerpt("plugins/store/mod.ts", 'case "set":', 'case "undo":'),
   httpType: excerpt(
     "plugins/http/mod.ts",
     "export type Concurrency",
@@ -152,8 +182,17 @@ const excerpts = {
     "private apply(patches:",
     'case "clear"',
   ),
-  loggerType: { code: slice("plugins/logger/mod.ts", 3, 11), from: 3 },
-  loggerPlugin: { code: slice("plugins/logger/mod.ts", 18, 31), from: 18 },
+  loggerType: excerpt(
+    "plugins/logger/mod.ts",
+    "export type LogLevel",
+    "export interface LoggerOptions",
+  ),
+  loggerPlugin: excerpt(
+    "plugins/logger/mod.ts",
+    "export function createLoggerPlugin",
+    "}",
+    true,
+  ),
   timeType: excerpt(
     "plugins/time/mod.ts",
     "export type TimeEffect",
@@ -172,17 +211,36 @@ const excerpts = {
   },
   routingDecl: { code: sliceApp("app.ts", 240, 248), from: 240 },
   childPaint: { code: sliceApp("app.ts", 234, 238), from: 234 },
-  pluginCtx: { code: slice("core/types.ts", 24, 35), from: 24 },
-  pluginType: { code: slice("core/types.ts", 47, 54), from: 47 },
+  pluginCtx: excerpt(
+    "../../core/src/types.ts",
+    "export interface PluginContext",
+    "}",
+    true,
+  ),
+  pluginType: excerpt(
+    "../../core/src/types.ts",
+    "export interface Plugin<E",
+    "}",
+    true,
+  ),
 };
 
 /* ---- write outputs */
 
+const backendSource = (file: string) =>
+  readFileSync(
+    join(root, "applications/flow-example/backend", file + ".ts"),
+    "utf8",
+  ).trim();
 const reference = await bundle("frontend/reference.ts");
 const docsHtml = renderDocsPage(
   {
-    pipeline: pipeline.toString(),
-    examples: exampleSvgs,
+    server: {
+      routes: backendSource("routes"),
+      handler: backendSource("projects"),
+    },
+    pipeline: usersPipeline(),
+    examples: compiled,
     pureConcept,
     flowSvg: pureFlow,
     flowSteps: FLOW_STEPS,
@@ -233,6 +291,7 @@ const docsHtml = renderDocsPage(
 
 const startHtml = renderStartPage(
   {
+    callCount,
     overview: readFileSync(join(diagramsDir, "data-flow.svg")).toString(
       "base64",
     ),
@@ -241,30 +300,11 @@ const startHtml = renderStartPage(
   },
   reference.scripts,
 );
-const backendSource = (file: string) =>
-  readFileSync(
-    join(root, "applications/flow-example/backend", file + ".ts"),
-    "utf8",
-  ).trim();
-writeFileSync(
-  join(siteDir, "server.html"),
-  chrome({
-    title: "Node.js server · Pavlus",
-    description: "Route a request, query PostgreSQL and reply with JSON.",
-    active: "server",
-    body: render("server", {
-      routes: backendSource("routes"),
-      handler: backendSource("projects"),
-      run: "npm ci\nnpm run dev -w flow-example",
-    }),
-  }),
-);
 const debugPanel = join(root, "framework/debug-panel");
-const { version } = JSON.parse(
-  readFileSync(join(root, "package.json"), "utf8"),
-);
 const releaseUrl = `https://github.com/rysev-a/pavlus/releases/download/release/${version}`;
-const setup = readFileSync(join(debugPanel, "README.md"), "utf8").match(
+const debugReadme = readFileSync(join(debugPanel, "README.md"), "utf8");
+const { data: debugTours, ...examples } = devtoolsExamples(debugReadme);
+const setup = debugReadme.match(
   /import \{ createApp \} from "@pavlus\/client";\nimport \{ createPavlusDebug \}[\s\S]*?(?=\n```)/,
 )?.[0];
 if (!setup) throw Error("Missing DevTools integration example");
@@ -273,31 +313,50 @@ writeFileSync(
   chrome({
     title: "Pavlus DevTools · Chrome and Firefox",
     description:
-      "Explore a sample trace, download the browser extensions and connect a Pavlus application.",
+      "Debug a counter, trace two racing saves, inspect state writes and follow a full-stack Orbit action to PostgreSQL and back.",
     active: "devtools",
     css: asset("devtools.css"),
-    scripts: (await bundle("frontend/extension-check.ts")).scripts,
+    scripts:
+      `<script type="application/json" id="debug-tours">${debugTours}</script>` +
+      (await bundle("frontend/extension-check.ts")).scripts,
     body: render("devtools", {
-      setup,
+      ...examples,
+      setup: listing("main.ts", setup),
+      debugCommand: listing(
+        "Terminal",
+        "npm run debug --prefix applications/orbit",
+      ),
+      extensionVersion: JSON.parse(
+        readFileSync(join(debugPanel, "extension/manifest.json"), "utf8"),
+      ).version,
       chromeStoreUrl: chromeWebStoreUrl(process.env.PAVLUS_CHROME_EXTENSION_ID),
       chromeZip: releaseUrl + "/pavlus-devtools-chrome.zip",
       firefoxZip: releaseUrl + "/pavlus-devtools-firefox.zip",
     }),
   }),
 );
-for (const file of ["panel.html", "panel.css", "panel.js"])
+writeFileSync(
+  join(siteDir, "devtools", "panel.js"),
+  (await bundle("frontend/panel-preview.ts")).js,
+);
+for (const file of ["panel.html", "panel.css"])
   copyFileSync(
     join(debugPanel, "extension", file),
     join(siteDir, "devtools", file),
   );
 
-writeFileSync(join(siteDir, "frontend.html"), frontendGuide());
+writeFileSync(join(siteDir, "guides.html"), await quickStart());
+writeFileSync(join(siteDir, "backend.html"), backendGuide());
+writeFileSync(join(siteDir, "performance.html"), performancePage());
 await buildLabs(siteDir);
 const learn = await learningPages();
 writeFileSync(join(siteDir, "intro.html"), learn.intro);
 writeFileSync(join(siteDir, "guide.html"), learn.guide);
 writeFileSync(join(siteDir, "routing.html"), learn.routing);
 writeFileSync(join(siteDir, "rust.html"), await rustPage());
+writeFileSync(join(siteDir, "orbit-guide.html"), await orbitGuidePage());
+writeFileSync(join(siteDir, "orbit.html"), await orbitPage());
+writeFileSync(join(siteDir, "workshop.html"), await workshopPage());
 writeFileSync(join(siteDir, "modules.html"), renderDataFlow(root));
 const aboutHtml = renderAboutPage();
 

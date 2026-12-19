@@ -1,6 +1,6 @@
 <svg id="flowviz-svg" xmlns="http://www.w3.org/2000/svg" width="1560" height="680" viewBox="0 0 1560 680" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
 <rect x="0" y="0" width="1560" height="680" fill="#f6f8fa"/>
-<text x="24" y="34" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#1f2430" font-weight="600" xml:space="preserve">One pure application — plugins do every dirty thing</text>
+<text x="24" y="34" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#1f2430" font-weight="600" xml:space="preserve">How messages, effects and plugins work together</text>
 <rect x="60" y="56" width="330" height="490" rx="14" fill="#eef2ff" stroke="#6366f1" stroke-dasharray="6 4"/>
 <text x="76" y="80" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#4f46e5" font-weight="600" xml:space="preserve">YOUR APPLICATION</text>
 <rect data-node="app" x="85" y="96" width="280" height="118" rx="10" fill="#ffffff" stroke="#6366f1" stroke-width="1.6"/>

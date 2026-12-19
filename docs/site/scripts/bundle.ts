@@ -22,14 +22,16 @@ export async function bundle(entry: string) {
   const output = Array.isArray(result) ? result[0] : result;
   if (!("output" in output)) throw Error("Missing bundle for " + entry);
   let css = "",
-    scripts = "";
+    scripts = "",
+    js = "";
   for (const file of output.output) {
-    if (file.type === "chunk")
+    if (file.type === "chunk") {
+      js += file.code;
       scripts +=
         "<script>" +
         file.code.replace(/<\/script/gi, "<\\/script") +
         "</script>";
-    else if (file.fileName.endsWith(".css")) css += file.source;
+    } else if (file.fileName.endsWith(".css")) css += file.source;
   }
-  return { css, scripts };
+  return { css, scripts, js };
 }

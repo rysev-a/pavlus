@@ -1,24 +1,30 @@
 // @ts-check
 import { fileURLToPath } from "node:url";
 import { pavlus } from "@pavlus/client/vite";
-import { scaleCss } from "../../framework/ui-kit/vite.config.mjs";
+const CONTROL = new Set(["24", "28", "32", "36", "40"]);
+export const scaleCss = (css) =>
+  css
+    .replace(
+      /font-size:\s*(\d+(?:\.\d+)?)px/g,
+      (_m, n) => `font-size: calc(${n}px * var(--k-text, 1))`,
+    )
+    .replace(
+      /(?<![\w-])((?:min-)?(?:height|width)):\s*(\d+)px/g,
+      (m, prop, n) =>
+        CONTROL.has(n) ? `${prop}: calc(${n}px * var(--k-ui, 1))` : m,
+    );
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const API = process.env.API_URL ?? "http://127.0.0.1:3030";
 
-/** The ui-kit scales its sizes with the Theming variables; the styles of the editors are loaded the same way here. */
+/** Apply the editor's control and text scale to its stylesheets. */
 const scaleSizes = () => ({
   name: "diagram-programming:scale-sizes",
   enforce: /** @type {const} */ ("pre"),
   /** @param {string} code @param {string} id */
   transform(code, id) {
     const file = id.split("?")[0];
-    if (
-      !/ui-kit\/src\/(kit|(blocks|templates)\/[^/]+\/[^/]+)\.css$/.test(
-        file,
-      )
-    )
-      return null;
+    if (!/editor\/(kit|templates\/[^/]+\/[^/]+)\.css$/.test(file)) return null;
     return { code: scaleCss(code), map: null };
   },
 });
@@ -43,20 +49,24 @@ const spaFallback = () => ({
   },
 });
 
-const proxy = { "/api": { target: API, rewrite: (/** @type {string} */ p) => p.replace(/^\/api/, "") } };
+const proxy = {
+  "/api": {
+    target: API,
+    rewrite: (/** @type {string} */ p) => p.replace(/^\/api/, ""),
+  },
+};
 
 export default {
   // Compiles *.pavlus templates into pure render/diff functions.
   plugins: [scaleSizes(), pavlus(), spaFallback()],
   server: {
     port: 5190,
-    // the ui-kit (editors, styles) is in framework/ui-kit, above the applications
     fs: { allow: [root] },
     proxy,
   },
   preview: { port: 5190, proxy },
   test: {
-    include: ["tests/**/*.test.ts"],
+    include: ["tests/**/*.test.ts", "editor/tests/**/*.test.ts"],
     // the API tests share one database: one file at a time
     fileParallelism: false,
   },

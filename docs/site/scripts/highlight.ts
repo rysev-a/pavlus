@@ -1,7 +1,7 @@
 /**
- * Minimal build-time syntax highlighting for the docs page. Each language gets
+ * Syntax highlighting for static pages, diagrams and interactive lessons. Each language gets
  * a tiny line-oriented tokenizer that wraps tokens in spans with simple CSS
- * classes (.tk-kw, .tk-str, … — the palette lives in page.ts). Spans never
+ * classes (.tk-kw, .tk-str, … — the palette lives in syntax.css). Spans never
  * cross a line break, so callers can wrap each line for the line-number
  * gutter. Every token is HTML-escaped here.
  */
@@ -105,6 +105,9 @@ function lineToks(line: string): Tok[] {
   const out: Tok[] = [tok(indent)];
   if (rest === "") return out;
 
+  if (rest.startsWith("//")) return [...out, tok(rest, "com")];
+  if (rest.startsWith("import ")) return tsTokens(line)[0];
+
   // control lines: if / else if / else / for … in … key …
   const head = /^\w+/.exec(rest);
   if (head && PAVLUS_KEYWORDS.test(head[0])) {
@@ -155,8 +158,8 @@ function lineToks(line: string): Tok[] {
         }
       }
       out.push(tok("(", "punc"));
-      out.push(...attrToks(rest.slice(i + 1, j - 1)));
-      out.push(tok(")", "punc"));
+      out.push(...attrToks(rest.slice(i + 1, depth === 0 ? j - 1 : j)));
+      if (depth === 0) out.push(tok(")", "punc"));
       i = j;
     }
     out.push(...textToks(rest.slice(i)));
@@ -197,7 +200,14 @@ const TS_KEYWORDS = new Set(
  * may span lines; the state is carried between lines so tokens never cross a
  * line break.
  */
-export function tsTokens(code: string): Tok[][] {
+const RUST_KEYWORDS = new Set(
+  "fn use mod struct impl pub let mut self Self move match ref crate trait enum as for in if else while loop return true false async await unsafe where dyn type const static super".split(
+    " ",
+  ),
+);
+
+export function tsTokens(code: string, rust = false): Tok[][] {
+  const keywords = rust ? RUST_KEYWORDS : TS_KEYWORDS;
   let inBlock: null | "comment" | "template" = null;
 
   const scan = (line: string): Tok[] => {
@@ -256,9 +266,11 @@ export function tsTokens(code: string): Tok[][] {
         out.push(tok(m[0], "num"));
       } else if ((m = /^[A-Za-z_$][\w$]*/.exec(rest))) {
         const w = m[0];
-        if (TS_KEYWORDS.has(w)) out.push(tok(w, "kw"));
+        if (keywords.has(w)) out.push(tok(w, "kw"));
         else if (/^\s*\(/.test(line.slice(i + w.length)))
           out.push(tok(w, "fn"));
+        else if (/^\s*:([^:]|$)/.test(line.slice(i + w.length)))
+          out.push(tok(w, "key"));
         else if (/^[A-Z]/.test(w)) out.push(tok(w, "type"));
         else out.push(tok(w));
       } else {
@@ -293,3 +305,146 @@ export function codeLines(html: string): string {
 /** Inline style that starts the gutter counter at the true source offset. */
 export const gutterStart = (from: number): string =>
   `counter-reset: ln ${Math.max(0, from - 1)}`;
+
+// Resolve the same language for a filename, an excerpt with a line suffix,
+// or a named walkthrough tab. Keep the output as plain text until rendering.
+type Rule = [RegExp, string];
+const strings: Rule = [/^(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/, "str"];
+const number: Rule = [/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/i, "num"];
+const punctuation: Rule = [/^[()[\]{}:,;=|<>]+/, "punc"];
+const formats: Record<string, Rule[]> = {
+  json: [
+    [/^"(?:\\.|[^"\\])*"(?=\s*:)/, "key"],
+    strings,
+    number,
+    [/^(?:true|false|null)\b/, "kw"],
+    punctuation,
+  ],
+  css: [
+    [/^\/\*.*?\*\//, "com"],
+    strings,
+    [/^#[\da-f]{3,8}\b/i, "str"],
+    [/^[.#][\w-]+/, "tag"],
+    [/^[\w-]+(?=\s*:)/, "key"],
+    [/^--[\w-]+/, "attr"],
+    [/^@[\w-]+/, "kw"],
+    [/^[\w-]+(?=\()/, "fn"],
+    [/^-?(?:\d*\.)?\d+(?:px|rem|em|%|fr|vh|vw|s|ms|deg)?/, "num"],
+    punctuation,
+  ],
+  html: [
+    [/^<!--.*?-->/, "com"],
+    [/^<\/?!?[\w:-]+/, "tag"],
+    [/^[\w:-]+(?=\s*=)/, "attr"],
+    strings,
+    [/^\/?>|^=/, "punc"],
+  ],
+  shell: [
+    [/^#.*/, "com"],
+    strings,
+    [/^\$\w+|^\w+(?==)/, "attr"],
+    [
+      /^(?:npm|npx|cd|git|ls|cp|node|curl|docker|cargo|rustup|mkdir|psql|grep|cat|echo|open|export|vite|pnpm|bash|deno|printf)\b/,
+      "fn",
+    ],
+    [/^--?[\w-]+/, "kw"],
+    [/^(?:https?:\/\/|\.?\.?\/|[\w.-]+\/)[^\s|;]*/, "str"],
+    [/^(?:\$\s+|&&|>>?|\||=|\\$)/, "punc"],
+    [/^[\w.-]+/, "type"],
+  ],
+  sql: [
+    [/^--.*/, "com"],
+    strings,
+    number,
+    [
+      /^(?:select|from|as|where|with|inner|left|join|on|group|order|by|asc|desc|limit|offset|and|or|not|in|is|null|distinct|true|false|create|table|index|if|exists|primary|key|references|unique|constraint|default|insert|into|values|delete|update|set|returning|conflict|do|nothing|cascade|begin|end|drop|alter|add)\b/i,
+      "kw",
+    ],
+    [
+      /^(?:text|integer|int|bigserial|serial|bigint|timestamptz|boolean|jsonb|varchar|timestamp)\b/i,
+      "type",
+    ],
+    [/^\$\d+/, "expr"],
+    [/^\w+(?=\()/, "fn"],
+    [/^\w+/, "key"],
+    punctuation,
+  ],
+  yaml: [
+    [/^#.*/, "com"],
+    [/^[\w.-]+(?=:)/, "key"],
+    strings,
+    number,
+    [/^(?:true|false|null)\b/, "kw"],
+    [/^[^\s#:]+/, "str"],
+    punctuation,
+  ],
+  trace: [
+    [/^\/\/.*/, "com"],
+    strings,
+    number,
+    [/^<\/?[\w:-]+/, "tag"],
+    [
+      /^(?:GET|POST|DELETE|PUT|PATCH|HTTP|el|text|marker|attrs|handler|for|if|else|embed|reads|key|nid)\b/,
+      "kw",
+    ],
+    [/^[\w.-]+(?=\s*:)/, "key"],
+    [/^[\w.-]+/, "type"],
+    [/^[→↔←#]+/, "fn"],
+    punctuation,
+  ],
+};
+
+function scanLine(line: string, rules: Rule[]) {
+  const result: Tok[] = [];
+  for (let i = 0; i < line.length;) {
+    const rest = line.slice(i);
+    let text = rest.match(/^\s+/)?.[0],
+      kind = "";
+    if (!text) {
+      for (const [pattern, cls] of rules) {
+        text = pattern.exec(rest)?.[0];
+        if (text) {
+          kind = cls;
+          break;
+        }
+      }
+    }
+    text ||= rest[0];
+    const last = result.at(-1);
+    if (last && last.c === kind) last.t += text;
+    else result.push(tok(text, kind));
+    i += text.length;
+  }
+  return result;
+}
+
+export function sourceTokens(file: string, text: string): Tok[][] {
+  // Check only the final extension. "counter.pavlus.js" is compiled JavaScript.
+  const name = file.split(" · ", 1)[0].replace(/:\d+(?:[-–]\d+)?$/, "");
+  if (/(?:\.pavlus|^Templates?)$/i.test(name)) return pavlusTokens(text);
+  const language = name.split(".").at(-1)?.toLowerCase() ?? "";
+  const format =
+    /^Terminal\b/i.test(name) || language === "sh"
+      ? "shell"
+      : language === "yml"
+        ? "yaml"
+        : /^(?:Patches|Orders|AST|Input|Effects)$/i.test(name)
+          ? "json"
+          : language;
+  if (Object.hasOwn(formats, format))
+    return text.split("\n").map((line) => scanLine(line, formats[format]));
+  return tsTokens(text, language === "rs");
+}
+
+export function highlighted(file: string, text: string) {
+  return sourceTokens(file, text).map(toksHtml).join("\n");
+}
+
+// Flat tokens retain line endings for selection, clipboard and SSR hydration.
+export function listing(file: string, text: string) {
+  const lines = sourceTokens(file, text);
+  return lines
+    .flatMap((line, i) => (i ? [tok("\n"), ...line] : line))
+    .filter((part) => part.t)
+    .map(({ t, c }, index) => ({ index, text: t, kind: c ? "tk-" + c : "" }));
+}

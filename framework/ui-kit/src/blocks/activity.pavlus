@@ -1,0 +1,16 @@
+section.pv-activity
+  header
+    h3 {text.title}
+    div
+      button(type="button" aria-pressed=week @click=week) {text.week}
+      button(type="button" aria-pressed=month @click=month) {text.month}
+  div.total
+    strong {total}
+    span {change}
+  svg(viewBox="0 0 340 112" role="img" aria-label=chart)
+    path(d="M0 10H340M0 48H340M0 86H340" stroke="#d3dff1" stroke-dasharray="4 4")
+    path(d="{line} L338 112H2Z" fill="#3264f3" opacity=".10")
+    path(d=line fill="none" stroke="#2b5ce5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round")
+  footer
+    span {start}
+    span {text.today}

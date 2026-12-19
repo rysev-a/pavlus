@@ -76,9 +76,8 @@ Details:
 
 ## Side by side
 
-One real template, a slice of
-`ui-kit/src/templates/phone-retail-crm/phone-retail-crm.pavlus` (the
-list-view confirmation, the settings counts and the reset buttons). The native
+This example comes from the former phone retail CRM template. It covers the
+list confirmation, the settings counts and the reset buttons. The native
 and Block HTML versions are checked against each other in `parse.test.ts`
 ("phone-retail-crm snippet"); the Pug, Angular and JSX forms are illustrative.
 

@@ -1,5 +1,7 @@
 # Roadmap: lazy components from the server, and pattern matching in templates
 
+> The UI kit measurements and example paths below refer to the former gallery. The current [UI kit](framework/ui-kit) ships a smaller set of examples.
+
 Status: **design proposal**. Nothing here is implemented. It extends
 [framework/ROADMAP.md](./framework/ROADMAP.md) (the milestones that are done
 and the decisions D1-D10) and is written against the code as it is today; every

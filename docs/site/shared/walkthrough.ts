@@ -118,7 +118,7 @@ export async function walkthrough<C, D extends Demo & { config: C }>(
       if (previous?.source === source && previous.focus === focus)
         panes[id] = previous.lines;
       else {
-        const lines = codeLines(source, focus);
+        const lines = codeLines(source, lab.tabs[tab], focus);
         listings.set(id, { source, focus, lines });
         panes[id] = lines;
       }

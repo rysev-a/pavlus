@@ -262,8 +262,10 @@ flowchart LR
 
 - **Output module**: header comment, `import { … } from "<runtime>"` (only helpers
   actually used), imports of child views, then `meta`, `render`, `diff`,
-  `export { render, diff, meta }` and a default export. Deliberately **no source
-  map**: you debug the generated code, which is written to be readable. The
+  `export { render, diff, meta }` and a view exported as both `template` and
+  the default. The optional type generator reads the same AST to produce
+  `Props` and `Handlers`. See [Typed templates](../client/README.md#typed-templates).
+  The compiler omits source maps so you can debug the generated code. The
   golden files in `src/compiler/__goldens__/` pin it byte for byte (the
   templates are in `src/compiler/__fixtures__/`; run `vitest -u` after an
   intentional change).
