@@ -1,0 +1,89 @@
+main.wrap.learn.routing
+  div.learn-head
+    div
+      div.eyebrow Frontend · Routing
+      h1 Practice URL routing
+      p The guide owns the first part of the URL. Edit the rest to choose a book, open its notes and change what you see.
+    a.back(href="composition/index.html") ← Composition
+  section.lab.practice
+    div.task
+      select#practice(aria-label="Routing exercise")
+      div#instruction
+      button#hint(type="button") Show example
+    form#address
+      div.location
+        label(for="suffix" title="Fixed guide prefix")
+          svg(width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true")
+            rect(x="5" y="10" width="14" height="11" rx="2")
+            path(d="M8 10V7a4 4 0 0 1 8 0v3")
+          span#prefix
+        textarea#suffix(rows="1" aria-label="Editable URL" aria-describedby="instruction" autocapitalize="off" autocomplete="off" spellcheck="false")
+      button.submit Go →
+    div.feedback
+      output#feedback(aria-live="polite")
+      button#advance(type="button") Next exercise →
+  div.routed
+    section.lab.router-demo
+      div.bar
+        span.live Live app
+        button#reset-route.restart Reset URL
+      div#outlet.canvas
+      p Click a book or a tab to navigate. Use your browser’s Back and Forward buttons to replay the changes.
+    section.lab.inspector
+      div.bar
+        h2 How Pavlus matches this URL
+      div.match-key
+        span Parent
+        span Pattern
+        span
+        span Path left
+      div#match-list
+      div#fields
+  div.how
+    section
+      h2 How nested routes work
+      p
+        b 1. Match the prefix.
+        |  The guide routes its fixed prefix to Library. The remaining{gap}
+        code path
+        |  goes to the next component. Each{gap}
+        code +outlet
+        |  renders the child selected by its parent.
+      p
+        b 2. Capture the book.
+        | {gap}
+        code /books/:id
+        |  takes the next two segments. The child receives the ID in{gap}
+        code route.params.id
+        | . Everything matched so far becomes{gap}
+        code route.base
+        | .
+      p
+        b 3. Navigate from the child.
+        |  Book can ask for{gap}
+        code navigate("/notes")
+        | . Pavlus adds the book’s base. The child never needs to know where this guide is hosted.
+      p
+        b 4. Read the rest.
+        |  The query and fragment travel in{gap}
+        code search
+        |  and{gap}
+        code hash
+        | . They can change the view while the same page stays mounted. An unmatched path reaches{gap}
+        code *
+        | .
+      p
+        b Try a different prefix.
+        | {gap}
+        a(href="guide.html#start") Run the reading list locally
+        |  and choose{gap}
+        b Routing
+        | . In{gap}
+        code main.ts
+        |  the same components run under{gap}
+        code /guide/routing
+        | . Only the parent needs to know that prefix.
+    div#route-source
+      +{editor}#editor
+  div.cta-row
+    a.cta.primary(href="backend.html") Build a book API →

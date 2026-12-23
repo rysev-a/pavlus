@@ -1,0 +1,5 @@
+[
+  { "from": "Central", "to": "North", "units": 2 },
+  { "from": "North", "to": "West", "units": 4 },
+  { "from": "West", "to": "Central", "units": 4 }
+]

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <base href="/app/">
+    <title>Shop</title>
+    <style>* { box-sizing: border-box; }
+body { margin: 0; background: #f3f6fa; color: #162944; font: 15px/1.5 system-ui, sans-serif; }
+.shop { max-width: 860px; margin: 6vh auto; border: 1px solid #d5dfeb; border-radius: 14px; background: white; overflow: hidden; }
+body.embedded { background: white; }
+.embedded .shop { margin: 0; max-width: none; border: none; border-radius: 0; }
+.tabs, .tabs div, .heading { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.tabs, .heading { justify-content: space-between; padding: 12px 20px; }
+.tabs { border-bottom: 1px solid #e0e6ef; }
+.tabs a { padding: 7px 12px; color: #425675; font-size: 14px; font-weight: 600; text-decoration: none; border-radius: 7px; }
+.tabs a:hover { background: #f1f5fa; }
+.public-tabs [aria-current] { background: #dcf6ef; color: #006451; }
+.admin-tabs [aria-current] { background: #ecebff; color: #4936ba; }
+.heading { padding-block: 18px; }
+.area { font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: .1em; }
+h1 { margin: 3px 0 0; font-size: 25px; letter-spacing: -.035em; }
+.path { font-size: 13px; overflow-wrap: anywhere; }
+.notice { padding: 18px 20px; margin: 0; }
+.grid { width: 100%; text-align: left; font-variant-numeric: tabular-nums; border-spacing: 0; }
+.head-row { color: #516681; }
+.label { font-size: 12px; }
+.label, .field { padding: 10px 16px; overflow-wrap: anywhere; }
+.field:first-child { font-weight: 650; }
+
+.public { background: #f0faf7; }
+.public .heading { color: #006451; }
+.public .table-frame { padding: 0 18px 14px; }
+.public .grid { border-spacing: 0 6px; }
+.public .label { padding-block: 0; }
+.public .field { background: white; padding-block: 13px; }
+.public .field:first-child { border-radius: 8px 0 0 8px; }
+.public .field:last-child { border-radius: 0 8px 8px 0; }
+.public .record:hover .field { background: #dcf6ef; }
+
+.admin .heading { background: #202b4a; color: white; }
+.admin .area, .admin .path { color: #c9d2ff; }
+.admin .head-row { background: #eff2fa; }
+.admin .field { border-top: 1px solid #e2e6ef; font-size: 14px; padding-block: 9px; }
+.admin .record:hover { background: #f7f8ff; }
+.admin .field:last-child .value { display: inline-block; padding: 2px 8px; background: #eeedff; color: #4636a7; border-radius: 6px; font-size: 13px; }
+
+@media (max-width: 560px) {
+  .tabs, .heading { padding: 10px 12px; }
+  .tabs a { padding: 6px 8px; font-size: 13px; }
+  .label, .field { padding-inline: 8px; font-size: 13px; }
+  .public .table-frame { padding-inline: 6px; }
+  .admin .field { font-size: 13px; }
+  .admin .label, .admin .field { padding-inline: 6px; overflow-wrap: break-word; }
+  .admin .field:last-child .value { padding-inline: 4px; font-size: 12px; }
+  .admin .path { flex-basis: 100%; }
+  .path { font-size: 11px; }
+}</style>
+  </head>
+  <body>
+    <main class="shop">
+      <nav class="tabs" aria-label="Shop pages">
+        <div class="public-tabs">
+          <a href="products" data-area="public" data-table="products" data-url="/api/products">Products</a>
+          <a href="shops" data-area="public" data-table="shops" data-url="/api/shops">Shops</a>
+        </div>
+        <div class="admin-tabs">
+          <a href="admin/users" data-area="admin" data-table="users" data-url="/api/users">Users</a>
+          <a href="admin/roles" data-area="admin" data-table="roles" data-url="/api/roles">Roles</a>
+          <a href="admin/permissions" data-area="admin" data-table="permissions" data-url="/api/permissions">Permissions</a>
+        </div>
+      </nav>
+      <section class="panel">
+        <header class="heading">
+          <div>
+            <span class="area"></span>
+            <h1></h1>
+          </div>
+          <code class="path"></code>
+        </header>
+        <div class="results" aria-live="polite"></div>
+      </section>
+    </main>
+    <script>(function(){function e(e,t){let n=e.trim().replace(/\s+/g,` `);if(n.match(/^(\d+(?:\.\d+)?) ms$/)&&t.ms)return e.replace(` ms`,` `+t.ms);let r=n.match(/^(\d+ \/ \d+) complete$/);if(r)return t[`{count} complete`].replace(`{count}`,r[1]);let i=n.match(/^Pages read: (\d+)$/);return i&&t[`Pages read: {pages}`]?t[`Pages read: {pages}`].replace(`{pages}`,i[1]):Object.hasOwn(t,n)?e.replace(e.trim(),()=>t[n]):e}var t=[`aria-label`,`placeholder`,`alt`,`title`];function n(n){let r=window.pavlusLabels;if(!r)return;let i=t=>e(t,r);window.pavlusLabel=i;let a=new WeakMap;function o(e){if(e instanceof Text){if(!e.parentElement||e.parentElement.closest(`script,style,pre,code,kbd,samp,textarea,template,.hl,.line,[translate=no],.locale-picker`)||a.get(e)===e.data)return;let t=i(e.data);t!==e.data&&(a.set(e,t),e.data=t)}else if(e instanceof Element&&!e.closest(`script,style,pre,code,kbd,samp,textarea,template,.hl,.line,[translate=no],.locale-picker`)){for(let n of t){let t=e.getAttribute(n);t!==null&&i(t)!==t&&e.setAttribute(n,i(t))}e.childNodes.forEach(o)}}let s=new MutationObserver(e=>{for(let t of e)t.type===`characterData`?o(t.target):t.addedNodes.forEach(o)});s.observe(document.body,{childList:!0,subtree:!0,characterData:!0}),n?.addEventListener(`abort`,()=>{s.disconnect(),delete window.pavlusLabel},{once:!0})}document.body.classList.toggle(`embedded`,window.self!==window.top),n();var r={products:[{label:`Name`,value:e=>e.name},{label:`Price`,value:e=>`$`+e.price.toFixed(2)},{label:`Stock`,value:e=>e.stock}],shops:[{label:`Shop`,value:e=>e.name},{label:`City`,value:e=>e.city},{label:`Email`,value:e=>e.email}],users:[{label:`User`,value:e=>e.name},{label:`Role`,value:e=>e.role},{label:`Status`,value:e=>e.status}],roles:[{label:`Role`,value:e=>e.name},{label:`Scope`,value:e=>e.scope},{label:`Access`,value:e=>e.access}],permissions:[{label:`Action`,value:e=>e.action},{label:`Resource`,value:e=>e.resource},{label:`Allowed roles`,value:e=>e.roles}],customers:[{label:`Customer`,value:e=>e.name},{label:`City`,value:e=>e.city},{label:`Reviews`,value:e=>e.reviews}],orders:[{label:`Order`,value:e=>e.number},{label:`Shop`,value:e=>e.shop},{label:`Status`,value:e=>e.status}],categories:[{label:`Category`,value:e=>e.name},{label:`Products`,value:e=>e.products},{label:`Stock`,value:e=>e.stock}],brands:[{label:`Brand`,value:e=>e.name},{label:`Product`,value:e=>e.product},{label:`Warranty (months)`,value:e=>e.warranty}],reviews:[{label:`Product`,value:e=>e.product},{label:`Author`,value:e=>e.author},{label:`Rating`,value:e=>e.rating}],sessions:[{label:`User`,value:e=>e.user},{label:`Browser`,value:e=>e.browser},{label:`Status`,value:e=>e.status}],warehouses:[{label:`Warehouse`,value:e=>e.name},{label:`City`,value:e=>e.city},{label:`Stock`,value:e=>e.stock}],deliveries:[{label:`Delivery`,value:e=>e.number},{label:`Destination`,value:e=>e.destination},{label:`Status`,value:e=>e.status}],transfers:[{label:`From`,value:e=>e.from},{label:`To`,value:e=>e.to},{label:`Units`,value:e=>e.units}]};function i(e){let t=Array.from(document.querySelectorAll(`a[data-table]`)),n;async function i(){n?.abort();let i=location.pathname.replace(/\/$/,``),a=t.find(e=>e.pathname===i);if(!a)return e.message(`Page not found`);for(let e of t)e.removeAttribute(`aria-current`);a.setAttribute(`aria-current`,`page`),document.title=a.textContent,e.heading(a.textContent,a.dataset.area,i),e.message(`Loading data…`),n=new AbortController;let{signal:o}=n;try{let t=await fetch(a.dataset.url,{signal:o});if(!t.ok)throw Error(`HTTP `+t.status);let n=await t.json();o.aborted||e.table(n,r[a.dataset.table])}catch{o.aborted||e.message(`Could not load this table. Try again.`)}}for(let e of t)e.addEventListener(`click`,t=>{t.button!==0||t.ctrlKey||t.metaKey||t.shiftKey||t.altKey||(t.preventDefault(),(location.search||e.pathname!==location.pathname.replace(/\/$/,``))&&history.pushState(null,``,e.href),i())});window.addEventListener(`popstate`,i),i()}function a(e,t){let n=document.createElement(`table`);n.className=`grid`;let r=n.createTHead().insertRow();r.className=`head-row`;for(let e of t){let t=document.createElement(`th`);t.className=`label`,t.scope=`col`,t.textContent=e.label,r.append(t)}let i=n.createTBody();for(let n of e){let e=i.insertRow();e.className=`record`;for(let r of t){let t=e.insertCell();t.className=`field`;let i=document.createElement(`span`);i.className=`value`,i.textContent=r.value(n),t.append(i)}}return n}var o=document.querySelector(`.panel`),s=o.querySelector(`.results`);function c(e,t,n){o.className=`panel `+t,o.querySelector(`.area`).textContent=t===`admin`?`Administration`:`Public catalog`,o.querySelector(`h1`).textContent=e,o.querySelector(`.path`).textContent=n}function l(e){let t=document.createElement(`p`);t.className=`notice`,t.textContent=e,s.replaceChildren(t)}function u(e,t){let n=document.createElement(`div`);n.className=`table-frame`,n.append(a(e,t)),s.replaceChildren(n)}i({heading:c,message:l,table:u})})();</script></body>
+</html>

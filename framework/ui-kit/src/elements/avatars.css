@@ -1,0 +1,31 @@
+.pv-avatars {
+  display: flex;
+  align-items: center;
+  padding-left: 9px;
+}
+.pv-avatars > * {
+  width: 46px;
+  height: 46px;
+  margin-left: -9px;
+  border-radius: 50%;
+  border: 3px solid white;
+  box-shadow: 0 1px 3px #15345115;
+}
+.pv-avatars span,
+.pv-avatars button {
+  display: grid;
+  place-items: center;
+  font: 650 13px system-ui;
+  color: #2649b9;
+  background: #e4ecff;
+}
+.pv-avatars span {
+  color: #117566;
+  background: #cbf5eb;
+}
+.pv-avatars button {
+  cursor: pointer;
+}
+.pv-avatars button:hover {
+  background: #d7e5ff;
+}

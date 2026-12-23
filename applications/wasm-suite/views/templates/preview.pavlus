@@ -1,0 +1,11 @@
+h2 Reply preview
+if words
+  p.prose {text}
+else
+  p.prose Write a reply to see it here.
+form.row(method="dialog")
+  if single
+    small 1 word
+  else
+    small {words} words
+  button.btn.end Back to editing

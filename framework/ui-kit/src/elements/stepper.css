@@ -1,0 +1,33 @@
+.pv-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #d4dfef;
+  padding: 4px;
+  border-radius: 13px;
+  background: white;
+  box-shadow: 0 2px 3px #1837650b;
+}
+.pv-stepper button {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  font: 500 20px system-ui;
+  color: #194dc5;
+  background: #ebf1ff;
+  cursor: pointer;
+  border: 0;
+}
+.pv-stepper button:hover {
+  background: #dce7ff;
+}
+.pv-stepper button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.pv-stepper output {
+  width: 54px;
+  text-align: center;
+  color: #152747;
+  font: 650 16px system-ui;
+  font-variant-numeric: tabular-nums;
+}

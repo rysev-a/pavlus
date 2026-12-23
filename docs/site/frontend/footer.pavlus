@@ -1,0 +1,9 @@
+footer.site
+  div.wrap
+    nav(aria-label="More documentation")
+      a(href="about.html") About Pavlus
+      a(href="guides.html") Guides
+      a(href="docs.html#keyed-lists") How rows update
+      a(href="docs.html") Docs
+      a(href="https://github.com/rysev-a/pavlus") Source on GitHub ↗
+    p Pavlus {version} · MIT license

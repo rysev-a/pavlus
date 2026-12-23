@@ -1,0 +1,13 @@
+[package]
+name = "pavlus-counter"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[features]
+web = ["dep:axum", "dep:serde_json"]
+
+[dependencies]
+tokio = { version = "1", features = ["rt", "net", "macros", "io-util", "sync", "time"] }
+axum = { version = "0.8", features = ["ws"], optional = true }
+serde_json = { version = "1", optional = true }

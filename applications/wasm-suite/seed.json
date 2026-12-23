@@ -1,0 +1,52 @@
+{
+  "nodum":[
+    {"id":1,"kind":"topic","owner":4,"age":1460,"title":"What makes an answer useful six months later?","body":"I keep finding links to old chat threads where the actual fix is missing. How do you keep enough detail for a future reader?","tag":"community","solution":11},
+    {"id":2,"kind":"topic","owner":3,"age":932,"title":"Keeping audio playing between pages","body":"Our player restarts whenever someone navigates from an album to a profile. Where should the audio element live?","tag":"frontend"},
+    {"id":3,"kind":"topic","owner":6,"age":480,"title":"A better way to search a multilingual forum","body":"A single topic can contain English code and Russian explanations. How do you handle prefixes and exact error strings?","tag":"search"},
+    {"id":4,"kind":"topic","owner":5,"age":186,"title":"Can the browser reuse the HTML from Rust?","body":"The first page renders quickly. Now I want the WebAssembly module to pick it up without rebuilding the form or losing focus.","tag":"rust","solution":16},
+    {"id":5,"kind":"topic","owner":2,"age":125,"title":"How do you catch duplicate events after reconnecting?","body":"Two tabs are open on the same thread. After a short outage, one reply sometimes appears twice.","tag":"websocket","context":"Two Chromium sessions, one connection per tab.","attempt":"Reconnecting with a fresh socket fixes the connection but repeats the last send."},
+    {"id":6,"kind":"topic","owner":1,"age":55,"title":"Why does my input lose focus after I sort rows?","body":"I’m editing one row in a list of 1,000 projects. When a teammate moves the last project to the top, the cursor jumps out of my input.","tag":"pavlus","solution":21,"context":"Pavlus · editable list · live updates over WebSocket","attempt":"I compared the old and new names by array position. This updated every row."},
+    {"id":10,"kind":"reply","owner":3,"age":1300,"topic":1,"body":"I ask people to write down the version they tested and one command that reproduces the problem."},
+    {"id":11,"kind":"reply","owner":2,"age":1200,"topic":1,"body":"Link directly to the reply that worked. Preserve the failed attempts too. That way readers know whether the same fix applies."},
+    {"id":12,"kind":"reply","owner":1,"age":720,"topic":2,"body":"Our player lives in the page shell. The router swaps only the album or profile region."},
+    {"id":13,"kind":"reply","owner":2,"age":350,"topic":3,"body":"Start with Unicode tokenization and retain the original text so results can link to the exact line."},
+    {"id":14,"kind":"reply","owner":1,"age":150,"topic":4,"body":"Are the first HTML and the browser using the same view model?"},
+    {"id":15,"kind":"reply","owner":5,"age":132,"topic":4,"body":"Yes, except that live messages can arrive while the module downloads."},
+    {"id":16,"kind":"reply","owner":4,"age":107,"topic":4,"body":"Hydrate from the matching snapshot and apply the queued messages in order. Check that the input is still the same DOM node after the first patch."},
+    {"id":17,"kind":"reply","owner":3,"age":91,"topic":5,"body":"Try giving each outgoing reply a client-generated ID. I’d first check whether both copies have the same ID."},
+    {"id":18,"kind":"reply","owner":2,"age":60,"topic":5,"body":"They do. I’ll add a unique constraint and retest with a dropped acknowledgement."},
+    {"id":19,"kind":"reply","owner":4,"age":43,"topic":6,"body":"What are you using as the key? An index identifies a position. It changes when a row moves.","votes":[2,6]},
+    {"id":20,"kind":"reply","owner":1,"age":31,"topic":6,"body":"The index. Each project does have a permanent numeric ID though."},
+    {"id":21,"kind":"reply","owner":2,"age":18,"topic":6,"body":"Use the project ID as the key. Move the existing row before the first row and apply the text edit separately. The input you’re typing in can stay mounted.","votes":[1,4,5]},
+    {"id":22,"kind":"reply","owner":1,"age":4,"topic":6,"body":"That worked. I now see one move and one text update. The caret stays in place."}
+  ],
+  "orbit":[
+    {"id":101,"kind":"post","owner":4,"age":870,"body":"Quiet afternoon at the studio. What are you making this week?","photo":"studio","likes":[3,6]},
+    {"id":102,"kind":"post","owner":1,"age":450,"body":"The long ride home. We found a new route past the old railway bridge.","photo":"bike","likes":[3,4,6],"saved":[1]},
+    {"id":103,"kind":"post","owner":3,"age":180,"body":"Mixing a set for Sunday. Send me a song that sounds like a train window.","photo":"sound","likes":[2,6]},
+    {"id":104,"kind":"post","owner":2,"age":44,"body":"Blue hour on the lake. We made it to the shore just before the last light disappeared.","photo":"lake","likes":[3,4,5,6]},
+    {"id":105,"kind":"comment","parent":104,"owner":5,"age":22,"body":"I love the reflection. Did you bring the film camera?"},
+    {"id":106,"kind":"friend","owner":1,"other":2,"age":800,"accepted":true},
+    {"id":107,"kind":"friend","owner":4,"other":1,"age":600,"accepted":true},
+    {"id":108,"kind":"friend","owner":3,"other":1,"age":185,"accepted":false},
+    {"id":109,"kind":"dm","owner":2,"other":1,"age":34,"body":"Want to join the photo walk on Saturday?"}
+  ],
+  "forge":[
+    {"id":201,"kind":"issue","owner":4,"age":600,"title":"Test keyed row moves with nested inputs","body":"Verify the focused input survives a reorder.","label":"Testing","assignee":1},
+    {"id":202,"kind":"issue","owner":2,"age":160,"title":"Document the WebSocket handshake","body":"Include the initial model and what happens after a reconnect.","label":"Docs","assignee":3},
+    {"id":203,"kind":"issue","owner":1,"age":92,"title":"Use shorter status labels on mobile","body":"The navigation wraps at 360 px.","label":"Design","assignee":2},
+    {"id":204,"kind":"mr","owner":2,"age":40,"title":"Add a getting started section","body":"Include a quick local setup for new contributors.","branch":"docs-quickstart","file":"README.md"},
+    {"id":205,"kind":"note","owner":4,"age":20,"parent":204,"body":"The new instructions worked on a fresh checkout."}
+  ],
+  "crm":[
+    {"id":301,"kind":"deal","title":"Brand refresh","company":"Northwind","owner":1,"age":145,"stage":"Qualified","amount":12500,"contact":"Jenna Park","email":"jenna@northwind.example"},
+    {"id":302,"kind":"deal","title":"Pro licenses","company":"Forma Labs","owner":2,"age":112,"stage":"Proposal","amount":8600,"contact":"Olivia Lee","email":"olivia@forma.example"},
+    {"id":303,"kind":"deal","title":"Support renewal","company":"Studio Tide","owner":4,"age":95,"stage":"Won","amount":6400,"contact":"Liam Mills","email":"liam@tide.example"},
+    {"id":304,"kind":"deal","title":"Design system","company":"Terrain","owner":1,"age":82,"stage":"New","amount":25000,"contact":"Dana Rivera","email":"dana@terrain.example"},
+    {"id":305,"kind":"deal","title":"Sales onboarding","company":"Fable","owner":3,"age":70,"stage":"Qualified","amount":4800,"contact":"Megan Brooks","email":"meg@fable.example"},
+    {"id":306,"kind":"deal","title":"Annual subscription","company":"Horizon","owner":2,"age":41,"stage":"Proposal","amount":18900,"contact":"Drew Green","email":"drew@horizon.example"},
+    {"id":307,"kind":"deal","title":"Pilot program","company":"Line & Field","owner":1,"age":35,"stage":"New","amount":3200,"contact":"Jordan Gray","email":"j@line.example"},
+    {"id":308,"kind":"task","owner":4,"age":26,"parent":307,"body":"Send the pilot outline"},
+    {"id":309,"kind":"note","owner":1,"age":15,"parent":307,"body":"Jordan prefers an afternoon call."}
+  ]
+}

@@ -1,0 +1,359 @@
+.routing .learn-head {
+  padding: 26px 0 22px;
+}
+.routing .learn-head p {
+  max-width: 740px;
+}
+.practice {
+  padding: 18px 22px;
+}
+.task,
+.feedback,
+#address,
+.location,
+.location label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.task select,
+.location {
+  font: 600 14px / 1.5 system-ui;
+  color: #25436c;
+  background: #f4f8ff;
+  border: 1px solid #c5d5ec;
+  border-radius: 9px;
+}
+.task select {
+  cursor: pointer;
+  padding: 7px;
+  min-width: 195px;
+}
+.task #instruction {
+  flex: 1;
+  line-height: 1.45;
+}
+.task #hint,
+.feedback button,
+.router-demo .restart {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#address {
+  margin: 14px 0 9px;
+  gap: 10px;
+}
+.location {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  font: 15px var(--mono);
+  gap: 0;
+}
+.location:focus-within {
+  box-shadow: 0 0 0 3px #dce8ff;
+  border-color: #79a5ff;
+}
+.location label {
+  gap: 8px;
+  color: #456080;
+  padding: 13px 15px;
+  overflow-wrap: anywhere;
+}
+.location svg {
+  flex: none;
+}
+.location textarea {
+  align-self: stretch;
+  border: 0;
+  border-left: 1px solid #c5d5ec;
+  color: #104abd;
+  background: white;
+  font: 600 15px var(--mono);
+  padding: 13px 14px;
+  min-width: 0;
+  flex: 1;
+}
+.location textarea:focus-visible {
+  outline: none;
+}
+.routing .submit {
+  color: white;
+  background: #235ad8;
+  border-radius: 9px;
+  font-weight: 650;
+  padding: 10px 24px;
+}
+.routing .submit:hover {
+  background: #133eaf;
+}
+.feedback {
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--muted);
+}
+.feedback .solved {
+  color: #067465;
+  font-weight: 600;
+}
+.routed,
+.how {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  align-items: stretch;
+  gap: 20px;
+  margin-top: 20px;
+}
+.router-demo .bar,
+.inspector .bar {
+  padding: 12px 20px;
+  min-height: 53px;
+}
+.inspector .bar h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.router-demo {
+  display: flex;
+  flex-direction: column;
+}
+.router-demo > p {
+  font-size: 14px;
+  padding: 12px 20px;
+  margin: 0;
+  border-top: 1px solid var(--border);
+}
+#outlet {
+  padding: 18px 22px;
+  justify-content: start;
+  min-height: 325px;
+}
+#outlet nav {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#outlet button {
+  padding: 8px 13px;
+  border: 1px solid #bacded;
+  background: #fff;
+  color: #194dc5;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+#outlet button:hover {
+  border-color: #235ad8;
+  background: #ecf3ff;
+}
+#outlet .library > nav {
+  margin-bottom: 14px;
+}
+#outlet article,
+#outlet .library > .content {
+  background: white;
+  border: 1px solid #c5d5ed;
+  border-radius: 12px;
+  box-shadow: 0 3px 8px #2c43620a;
+  overflow: hidden;
+}
+#outlet article nav {
+  border-bottom: 1px solid var(--border);
+  padding: 6px 12px;
+}
+#outlet article nav button {
+  border: 0;
+}
+#outlet .content {
+  padding: 16px;
+}
+#outlet .content h3 {
+  margin: 0 0 4px;
+  font-size: 19px;
+}
+#outlet p {
+  margin: 0;
+  font-size: 14px;
+}
+.note {
+  font-size: 14px;
+  padding: 7px 12px;
+  margin-top: 7px;
+  background: #f6f8fc;
+  border-left: 3px solid #bdcbe2;
+  border-radius: 4px;
+}
+.note.selected {
+  color: #806000;
+  background: #fff6cd;
+  border-color: #d6a11f;
+}
+.match-key,
+#match-list > div {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 0.65fr 1.65fr 20px 1.3fr;
+  gap: 6px;
+  margin: 0 19px;
+  font-size: 14px;
+}
+.match-key {
+  color: var(--muted);
+  font-weight: 550;
+  font-size: 12px;
+  padding: 12px 0 4px;
+}
+#match-list {
+  min-height: 120px;
+}
+#match-list > div {
+  border-bottom: 1px solid #edf1f8;
+  padding: 8px 0;
+}
+#match-list code {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  color: #184dbc;
+}
+#match-list code:last-child {
+  color: #006e63;
+}
+#match-list span {
+  color: #839ecc;
+}
+#fields {
+  margin: 12px 18px 18px;
+  background: #101d31;
+  color: #b9cdf4;
+  font-size: 13px;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  padding: 13px 16px;
+  gap: 5px 16px;
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+}
+#fields code:nth-child(even) {
+  color: #8eebc7;
+}
+.how {
+  border-top: 1px solid var(--border);
+  margin-top: 30px;
+  padding: 26px 0;
+  gap: 26px;
+}
+.how .editor {
+  margin: 0;
+}
+.how p {
+  margin-top: 12px;
+}
+.how b {
+  color: #213759;
+}
+@media (max-width: 950px) {
+  .routed,
+  .how {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .routing .learn-head {
+    gap: 8px;
+  }
+  .task {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 9px;
+  }
+  #instruction {
+    min-width: 100%;
+    order: 3;
+  }
+  .practice {
+    padding: 14px;
+  }
+  #outlet {
+    min-height: 310px;
+  }
+}
+@media (max-width: 670px) {
+  .location {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .location label {
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+  .location textarea {
+    border: none;
+    border-top: 1px solid var(--border);
+    padding: 12px;
+    font-size: 14px;
+  }
+  #address {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+  .routing .submit {
+    padding: 8px;
+    align-self: end;
+  }
+  .feedback {
+    align-items: start;
+    gap: 5px;
+    flex-direction: column;
+  }
+  .feedback button,
+  .task #hint {
+    padding-left: 0;
+    font-size: 13px;
+  }
+  .task select {
+    font-size: 13px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .match-key,
+  #match-list > div {
+    margin: 0 10px;
+    font-size: 12px;
+    grid-template-columns: 52px minmax(0, 1.15fr) 12px minmax(0, 1fr);
+  }
+  #match-list code {
+    font-size: 12px;
+  }
+  #fields {
+    margin: 10px;
+    font-size: 12px;
+    gap: 5px 10px;
+    padding: 12px;
+  }
+  #outlet {
+    padding: 12px;
+  }
+  #outlet nav {
+    gap: 6px;
+  }
+  #outlet button {
+    padding: 7px 8px;
+    font-size: 13px;
+  }
+}
+.location textarea {
+  field-sizing: content;
+  min-height: 46px;
+  max-height: 120px;
+  line-height: 20px;
+  resize: none;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 670px) {
+  .location textarea {
+    min-height: 64px;
+  }
+}

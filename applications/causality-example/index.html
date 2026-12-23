@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Inventory · Pavlus causality example</title>
+    <link rel="icon" href="data:," />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        height: 100dvh;
+        background: #f4f6fb;
+        color: #182947;
+        font:
+          14px/1.45 system-ui,
+          sans-serif;
+        display: grid;
+        grid-template-rows: minmax(0, 1fr) clamp(270px, 49vh, 650px);
+      }
+      main {
+        overflow: auto;
+        display: flex;
+        padding: 22px;
+      }
+      article {
+        margin: auto;
+        max-width: 856px;
+        width: 100%;
+        display: grid;
+        align-items: center;
+        gap: 26px;
+        grid-template-columns: 175px minmax(0, 1.3fr) minmax(190px, 1fr);
+        background: white;
+        padding: 28px;
+        border: 1px solid #dfe5f1;
+        border-radius: 20px;
+        box-shadow: 0 12px 30px #18294708;
+      }
+      .art {
+        border-radius: 14px;
+        background: #dfe9ff;
+        width: 100%;
+        display: block;
+      }
+      small {
+        color: #3258ac;
+        font-weight: 650;
+        font-size: 11px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+      h2 {
+        font-size: 30px;
+        line-height: 1.15;
+        letter-spacing: -1px;
+        margin: 6px 0;
+        overflow-wrap: anywhere;
+      }
+      p {
+        margin: 0;
+      }
+      .stock {
+        font-weight: 600;
+        color: #097761;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 15px 0 0;
+      }
+      .status,
+      aside p {
+        font-size: 13px;
+        color: #51647f;
+        margin-top: 12px;
+      }
+      .status {
+        min-height: 38px;
+      }
+      button,
+      input {
+        padding: 9px 14px;
+        font: inherit;
+        border: 1px solid transparent;
+        border-radius: 8px;
+      }
+      button {
+        background: #2756d5;
+        color: white;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      button:hover {
+        filter: brightness(0.92);
+      }
+      .secondary {
+        background: white;
+        border-color: #cdd7e8;
+        color: #244577;
+      }
+      aside {
+        border-left: 1px solid #dfe5f1;
+        padding-left: 22px;
+      }
+      aside:has(#editor:not(:empty)) .tips {
+        display: none;
+      }
+      label {
+        display: block;
+        font-weight: 600;
+        margin: 12px 0 6px;
+      }
+      input {
+        border-color: #b9c9de;
+        width: 100%;
+      }
+      :focus-visible {
+        outline: 2px solid #6892fc;
+        outline-offset: 2px;
+      }
+      iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        border-top: 1px solid #c1ccdf;
+        background: white;
+      }
+      @media (max-width: 780px) {
+        article {
+          grid-template-columns: 1fr 1fr;
+          padding: 20px;
+          gap: 16px;
+        }
+        .art {
+          display: none;
+        }
+      }
+      @media (max-width: 540px) {
+        main {
+          padding: 10px;
+        }
+        article {
+          grid-template-columns: 1fr;
+        }
+        aside {
+          padding: 0;
+          border: 0;
+        }
+        .tips {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <article>
+        <svg
+          class="art"
+          role="img"
+          aria-label="Blue and silver film camera"
+          viewBox="0 0 200 212"
+        >
+          <ellipse cx="101" cy="162" rx="74" ry="9" fill="#c1d1f6" />
+          <g stroke="#142d52" stroke-width="3">
+            <path fill="#fcfcfc" d="M37 70V59H59V70M122 70V63H152V70" />
+            <rect
+              x="25"
+              y="69"
+              width="150"
+              height="87"
+              rx="12"
+              fill="#fbfcff"
+            />
+            <path fill="#355bce" d="M25 92H175V145H25Z" />
+            <rect x="132" y="76" width="27" height="9" rx="2" fill="#47658f" />
+            <circle cx="92" cy="112" r="44" fill="#eff3ff" />
+            <circle cx="92" cy="112" r="35" fill="#526f9d" />
+            <circle cx="92" cy="112" r="27" fill="#132f54" />
+            <circle cx="92" cy="112" r="18" fill="#295287" />
+            <circle cx="85" cy="104" r="7" stroke="none" fill="#a4d5ff" />
+            <circle cx="44" cy="106" r="5" fill="#ffb965" />
+          </g>
+        </svg>
+        <section id="product"></section>
+        <aside>
+          <div class="tips">
+            <strong>Follow a message</strong>
+            <p>
+              Choose <b>Edit product</b> for HTTP and a timer. Choose
+              <b>Add stock</b> for a WebSocket notification.
+            </p>
+            <p>Select <b>loaded</b> to see state reads and changes. Choose
+              <b>Causes</b> to follow the request back to the click.</p>
+          </div>
+          <div id="editor"></div>
+        </aside>
+      </article>
+    </main>
+    <iframe title="Pavlus DevTools"></iframe>
+    <script src="/app.js"></script>
+  </body>
+</html>

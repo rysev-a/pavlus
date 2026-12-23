@@ -1,0 +1,16 @@
+div.line.heading
+  h1 Notifications
+  if fresh
+    button.muted(@click=read) Mark all as read
+section.card.pad
+  if empty
+    p You’re all caught up.
+  for e in items
+    a.suggestion(href=e.url)
+      img.avatar(src=e.user.src alt="")
+      div.grow
+        strong {e.user.name}
+        |  {e.kind}
+        small {e.time}
+      if e.fresh
+        b.unread

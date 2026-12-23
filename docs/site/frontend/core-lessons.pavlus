@@ -1,0 +1,524 @@
+div.wrap.development
+  div.layout
+    aside.menu.doc-tree#menu(aria-label="Development")
+      div.group Pavlus Core
+      a.item(href="#check-in") One button, three versions
+      a.item(href="#late-reply") A late reply in a SPA
+      a.item(href="#why-framework") Why a framework?
+      a.item(href="#build") From a number to an engine
+      div.group The message loop
+      a.item(href="#loop") The smallest engine
+      a.item(href="#counter") A pure counter
+      a.item(href="#package") Use the package
+      div.group Organize your application
+      a.item(href="#state") One click, two effects
+      a.item(href="#helpers") Write a helper
+      a.item(href="#classes") Extend a class
+      a.item(href="#custom-plugin") Add your own plugin
+      a.item(href="#wiring") Choose your plugins
+      div.group Inside the engine
+      a.item(href="#trace") Trace a decision
+      a.item(href="#queue") Why replies wait
+      a.item(href="#replies") When to request a reply
+      a.item(href="#failure") If a plugin throws
+      div.group Plugin lifetime
+      a.item(href="#plugins") Load a plugin
+      a.item(href="#scope") Close one card
+      a.item(href="#remove-loader") Remove the loader
+      a.item(href="#source") Read the real engine
+      div.group(translate="no") plugins.ts
+      a.item(href="#plugins-ts") Find a plugin
+      a.item(href="#startup") Start in order
+      a.item(href="#registration") Replace a plugin
+      div.group(translate="no") scope.ts
+      a.item(href="#scope-ts") Who owns the work?
+      a.item(href="#lifetimes") Try late replies
+      a.item(href="#scope-state") Close a card in state
+      a.item(href="#scope-index") Check 10,000 cards
+      a.item(href="#cleanup") Choose what to stop
+      div.group Keep the contract
+      a.item(href="#upgrades") Upgrading a plugin
+      a.item(href="#run") Run the examples
+    main.content
+      details.core-reference
+        summary Explore the Pavlus Core lessons
+        section#check-in
+          span.part-badge Development · Pavlus Core
+          h2 How one button grew into an app
+          p I joined a small startup that sells concert tickets. On my first morning, the person at the door handed me a tablet. “Four people are already inside. Can you give me a button to count the next one?”
+          p I wrote a few lines of JavaScript. A week later we had two buttons, a ticket scanner and a bug that only appeared on slow Wi-Fi. Let’s follow the requests that changed our code, then build our own framework in one file.
+          p
+            a(href="#build") Jump to the first coding exercise →
+          p We’ll revisit the same counter using ideas from different periods of web development. The snippets use modern JavaScript throughout. You don’t need to install anything yet.
+          h3 JavaScript · “Count one more guest”
+          p We could submit a form and wait for a fresh page after each guest. For this shift, all we need is a running total on one tablet. JavaScript can update it on the spot.
+          p The page has a button with the ID admit and a number with the ID total. The browser represents these elements in a tree called the DOM. I read the number from the page, add one and write it back.
+          +{plainCount}#plainCount
+          p The first click changes 4 to 5. Then our designer changes the label to “4 guests”. Try Number("4 guests") in the browser console. It gives NaN, short for “not a number”. A change to the wording just broke the arithmetic.
+          p.history-links
+            a(href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/DOM_scripting") MDN · Working with the DOM ↗
+          h3 jQuery · “Put a second button below the guest list”
+          p In 2006, jQuery gave developers a convenient way to work with page elements across browsers. In our example the $ function finds every element with a given class, so one line can update both totals.
+          p I move the count out of the label and into a variable. Now the two buttons and the ticket scanner can all call admit. One helper, showCount, writes both labels.
+          +{jqueryCount}#jqueryCount
+          p jQuery lets one listener on the guest list handle clicks from either button, even if we add a button later. We could also do this in plain JavaScript. The maintenance problem shows up when we add Undo. Whoever changes count has to remember to call showCount too.
+          p.history-links
+            a(href="https://blog.jquery.com/2016/01/14/ten-years-of-jquery-and-beyond/") How jQuery started ↗
+            a(href="https://api.jquery.com/on/") jQuery · Delegating clicks with .on() ↗
+          h3 Knockout · “Keep every total in sync”
+          p In 2010, Knockout offered a different way to keep data and the page in sync. We describe the connection in HTML. A binding says which value a label displays or which function a click calls.
+          +{boundLabels}#boundLabels
+          +{observableCount}#observableCount
+          p An observable is a value that tells its readers when it changes. Here count() reads it and count(5) writes it. Knockout updates the bound labels. Now Undo only has to change the number. We still decide which ticket scans should count.
+          p.history-links
+            a(href="https://blog.stevensanderson.com/2010/07/05/introducing-knockout-a-ui-library-for-javascript/") Introducing Knockout ↗
+            a(href="https://knockoutjs.com/documentation/observables.html") Knockout · Observables and bindings ↗
+        section#late-reply
+          h2 A single-page app · “Switch shows instantly”
+          p We start selling tickets for Friday and Saturday. The team wants to switch between the two shows on the same tablet. In a single-page application (SPA), we keep the page open and replace its contents as we navigate. We can build one with any of the approaches above.
+          p I reuse the same heading and counter for both shows. Each time we open a show, we ask the server how many people are inside. While we wait, the person at the door can open another show.
+          +{loadShow}#loadShow
+          p We open Friday, then immediately switch to Saturday. Friday has 4 guests and Saturday has 12. Which number will we see under Saturday’s heading?
+          h3 Try both reply orders
+          p Choose which simulated reply arrives first. Read down each column to see the counter after each reply. The screen stays on Saturday throughout.
+          div#check-in-lab
+          p Both replies are correct. The last line of openShow writes to whichever screen happens to be open. Binding that same number to the page would faithfully display the wrong answer too.
+          p.history-links
+            a(href="https://developer.mozilla.org/en-US/docs/Glossary/SPA") MDN · Single-page applications ↗
+        section#why-framework
+          h2 When does a helper become a framework?
+          p A single check fixes our example. Before writing the count, compare the show in the reply with the open show. Now imagine adding a seating chart, refunds and a live guest list. Each has its own requests. How will the next developer know where to put that check?
+          p Our first helper, showCount, saved us a few lines wherever we remembered to call it. We want to reuse the whole sequence. Each time something happens, the same loop calls our decision function and hands its instructions to the code that can carry them out. That loop is our first framework.
+          h3 Which replies should the application accept?
+          p We split the work in two. A pure function makes the decision. Given the same inputs it always returns the same instructions and leaves the outside world alone. We call each instruction an effect. A plugin is the code that carries it out.
+          p Our HTTP plugin puts the show we requested and the count we received into a message called loaded. The engine passes that message and the current state to the function below. The last column of the table runs this same code.
+          +{checkIn}#checkIn
+          div.order-demo
+            div.order-row
+              strong Saturday is open
+              ol
+                li.reply Friday sends 4
+                li Different show
+                li.view Return no effects
+            div.order-row
+              strong Saturday is open
+              ol
+                li.reply Saturday sends 12
+                li Same show
+                li.view Save 12 and show 12
+          p For Friday’s late reply the function returns an empty list. For Saturday it returns two effects. One asks the store to remember 12. The other asks the screen to display 12. You can test both decisions by inspecting the returned lists, even on a computer with no browser.
+          p If we open Friday twice, the show name alone cannot tell the two requests apart. We’ll come back to this when we close and reopen a card.
+          h3 Where should the side effects go?
+          p Writing to the DOM, saving data and sending a request all change something outside the function. If we do those things inside every click handler, testing one ticket rule may require a browser and a server. Finding who changed a number may mean searching every callback.
+          p In Pavlus the DOM plugin applies page changes, the store plugin saves state and the HTTP plugin talks to the server. Each receives its own instructions. A store write alone never tells the DOM to update. To find out why a label changed, start with the message that led the application to request that change.
+          p A few lines of JavaScript were enough for one button. As the team grows, a framework gives everyone the same places to look for a decision, its effects and the code that runs them. Let’s build just enough of it to count the next guest.
+        section#build
+          h2 From a number to an engine
+          div.core-files
+            strong Explore the source
+            a(href="#source" translate="no") engine.ts
+            a(href="#plugins-ts" translate="no") plugins.ts
+            a(href="#scope-ts" translate="no") scope.ts
+          p Open a terminal and run these commands one line at a time. Use Node.js 24 for the examples. If the first command fails, install Node.js and reopen the terminal.
+          +{setup}#setup
+          p Open the tiny-engine folder in your editor. Each step shows a complete file. Replace the contents of engine.mjs at each step. New lines are highlighted and unchanged lines are dimmed. Select a line number below the code for an explanation.
+          div#engine-course
+          h3 Where the teaching example ends
+          p Keep this file as a working model. The real engine adds safeguards for message loops and startup failures. It can read state from a plugin you choose. The client can assign a scope when an effect leaves a child, so the child can stay independent of the parent’s names.
+          p For the remaining examples, switch to a Pavlus checkout. The next diagram returns to the small engine from the counter so you can follow one click before reading the production code.
+          details
+            summary Set up the Pavlus checkout
+            +{checkout}#checkout
+        section#loop
+          h2 The smallest engine
+          p.lead In Pavlus, you write business logic as a pure function. Give it the same message and the same state, and it returns the same list of effects.
+          p An effect is a piece of data describing what should happen. This keeps your code declarative. Reusable libraries called plugins handle the side effects, such as writing to the store, sending an HTTP request or updating the page.
+          p Start with a count of 4. The counter asks the store to save 5. Step through the code to see when the value actually changes.
+          div#engine-walk
+          p A framework saves you from writing the same setup code in every app. But when a screen updates twice or an old request changes a new page, you have to understand the code the framework wrote for you.
+          p That’s why we start with the whole loop. We’ll add each feature as we run into the problem it solves.
+        section#counter
+          h2 Make a decision you can test
+          p Try calling the counter on its own. An increment message produces one effect. An unknown message produces an empty list.
+          +{counter}#counterCode
+          p Add this test to the same file. Two calls check the decision before you write a store or open a browser.
+          +{test}#test
+          p Now connect the store. The count changes only when the plugin assigns effect.value to count.
+          +{store}#store
+        section#package
+          h2 Use the same counter with Pavlus
+          p Both engines take an object of plugins. The key store names the plugin that handles store effects. Its injectMessage method supplies the count in message.injected.store.
+          p Compare the return value of the counter in both versions. Only the wiring and TypeScript annotations have changed.
+          +{install}#install
+          p The first dispatch starts the plugins. Call engine.start() earlier if a plugin needs to listen for the first click. A browser host can use engine.perform(effect) to mount a view directly.
+        section#state
+          h2 One click, two effects
+          p The counter now has a screen. Click +1. The next click needs the new count, and the person looking at the page needs to see it. Both decisions belong to the same handler.
+          div.counter-demo
+            div#live-counter
+            div#counter-trace
+          p Click Log count to print the number in the browser console. Then click Reset twice. The second reset returns an empty list because the count is already 4.
+          p Start with the +1 button. Its click sends increment. The application reads the previous count from the state passed to it. The text on screen is just an output.
+          +{markup}#markup
+          +{increment}#increment
+          p The handler calculates next once. The store receives that value and the DOM plugin receives patches calculated from the same two snapshots. The engine executes both effects in order. Neither plugin calls the other.
+          p This screen owns the entire count object. In a larger application, give each child its own state slice or write to a specific path. Replacing the whole store with a partial object would lose unrelated fields.
+        section#helpers
+          h2 Write the update logic once
+          p Adding a decrement button would repeat the store write and the view diff. Extract those two decisions into an ordinary function in your application.
+          +{effects}#effects
+          p Return the previous object for an unchanged state. Create a new object for a change. Mutating the previous object would erase the snapshot the view needs for comparison.
+          p A state change can also leave the screen unchanged. For example, changing a private note that the template never reads produces a store effect and zero DOM patches.
+          p Now pass in the part that varies between screens. The wrapper turns a function that calculates the next state into a handler that returns effects.
+          +{wrapper}#wrapper
+          p Here is the increment handler again. The only rule it supplies is how to change the number.
+          +{wrapped}#wrapped
+          p Use this helper when you already know the new value. A file upload can fail, so wait for its result before showing a success message.
+        section#classes
+          h2 Let a subclass choose the next state
+          p If your team prefers classes, give the wrapper a name and a method to override. The constructor connects the view and the method once. Each call keeps its message and snapshots in local variables.
+          +{base}#base
+          p The counter implements just one method. You can call it with a message and a frozen object in a test. It needs no browser, running engine or plugin.
+          +{subclass}#subclass
+          details
+            summary Compare all three versions in a test
+            +{comparison}#comparison
+          p These helpers live in the example. The client accepts a function or an object with a dispatch method. The core receives a function in either case. Choose a different convention for another screen if it fits better.
+        section#custom-plugin
+          h2 Add a plugin of your own
+          p Log count should print a number without changing the state or touching the page. A wrapper can handle the report message and pass every other message to the counter.
+          +{decorate}#decorate
+          p The effect carries everything the plugin needs. Give the plugin a function that writes a number. In the browser we use the console. In a test we can collect the numbers in an array.
+          +{report}#report
+          p The name on the effect selects the plugin. The plugin knows how to write a number. The application chooses when to write it. Adding this behavior requires no changes to the engine or the counter class.
+        section#wiring
+          h2 Choose the plugins for this screen
+          p The live example uses two built-in plugins and the report plugin we just wrote. The client mounts the view and connects DOM events to dispatch. The engine reads the store when it handles each new message.
+          +{start}#start
+          p Register only the capabilities the application uses. Follow a plugin name to see its effects and examples.
+          dl.plugin-list
+            dt
+              a(href="docs.html#plugin-store" translate="no") store
+            dd Keep the next snapshot for the next message.
+            dt
+              a(href="docs.html#plugin-dom" translate="no") dom
+            dd Send browser events to the application and apply view patches.
+            dt
+              a(href="docs.html#plugin-http" translate="no") http
+            dd Send a request and deliver its result as a message.
+            dt
+              a(href="docs.html#plugin-time" translate="no") time
+            dd Schedule a message and cancel it when needed.
+            dt
+              a(href="docs.html#plugin-ws" translate="no") ws
+            dd Turn incoming WebSocket frames into messages.
+            dt
+              a(href="docs.html#plugin-logger" translate="no") logger
+            dd Write diagnostic data to the console or a custom destination.
+        section#trace
+          h2 See what the engine receives
+          p The counter passes onStep to the client. The client selects DevEngine from @pavlus/devtools so you can see the effects before the first plugin runs. Remove onStep and the same counter runs on Engine from @pavlus/core.
+          +{observe}#observe
+          p For increment, store.set and dom.update have the same parent message. The store write did not trigger the DOM update. For report, there is only one effect. The trace shows intent. A plugin can still fail while executing an effect.
+          p
+            a(href="devtools.html#causality") Follow the same relationships in DevTools →
+        section#queue
+          h2 What if the store replies immediately?
+          p A real counter could add two in one write. For this experiment, write 5 and then 6. The application asks for a logCount message after the first write and a paint message after the second. Which value will the log show?
+          +{decisions}#decisions
+          div.order-demo
+            div.order-row
+              strong Direct calls
+              ol
+                li Write 5
+                li.reply Log 5
+                li Write 6
+                li.view Show 6
+            div.order-row
+              strong With a queue
+              ol
+                li Write 5
+                li Write 6
+                li.reply Log 6
+                li.view Show 6
+          p To compare the two versions, copy 02-replies.ts below. Remove Engine from the import, keep both types and paste the sketch class under the import. Replace [store, log, view] with \{ store, log, view \}. Run the file before and after adding the queue.
+          p In the sketch, dispatch calls the application again immediately. The first reply interrupts the original message. Pavlus puts the reply at the end of a queue, finishes both effects and handles the two replies in arrival order.
+          p Try it in the sketch. Rename the original dispatch field to process, then add these fields inside the Engine class. Leave the call to plugin.handle unchanged so every reply goes through the new dispatch.
+          +{queue}#queueCode
+          p The first call starts the loop. A reply adds a message and returns immediately. The loop visits the new entry once process finishes. The finally block resets the queue even if a plugin throws.
+          p If the first reply needs to remember 5, put that value in its payload. The current state answers a different question. What is the count now?
+        section#replies
+          h2 When does the application need a reply?
+          p In the live counter, the next number was already known. In this experiment we deliberately wait for the store to confirm a change. The application supplies the reply name and the plugin sends a message only if the write changed the count.
+          +{write}#writeCode
+          div.order-demo
+            div.order-row
+              strong Second write
+              ol
+                li store.set(6)
+                li.reply(translate="no") paint
+                li.reply app(paint, 6)
+                li.view view.show(6)
+          p The engine passes paint and the current count to the application. The handler returns a show effect for the view. Only the view receives that effect. Neither plugin needs a reference to the other.
+          p Try removing onSuccess from the second write. The count still reaches 6 and the log still prints 6. The view stays quiet. You can explain the difference by looking at the effects the application returned.
+          details
+            summary Run the complete example with three independent plugins
+            +{replies}#replies
+        section#failure
+          h2 What if a plugin throws?
+          p Imagine that the store writes 5, queues a reply and the next plugin throws. The engine stops processing the message, discards pending replies and passes the error back to the caller. The completed write stays in place. The next dispatch reads 5.
+          p An effect list has an order but no automatic rollback. For an expected failure, such as a rejected HTTP request, ask for an error message. The application can then decide whether to retry, restore the previous value or show an error.
+        section#plugins
+          h2 Load a plugin when the editor opens
+          p Imagine an editor that loads cards 7 and 8 at the same time. You might close one before either request finishes. Give each effect an owner so the engine knows which replies still belong on screen.
+          +{open}#open
+          p The log plugin starts with the engine. We install the loader later with engine.use("load", loader). The first argument is the key used in effects. We keep the removal function that use returns. To simulate a slow network, the loader saves each reply function for later.
+          +{load}#load
+        section#scope
+          h2 Close one card
+          p Close card 7, then deliver both replies. The console prints only loaded 8. The callback for card 7 belongs to a scope that has ended.
+          +{close}#close
+          p releaseScope ends work for that child and its descendants. Siblings keep working. A plugin can also listen to the cancellation signal to stop the underlying request. Ignoring its reply alone does not stop the network transfer.
+        section#remove-loader
+          h2 Remove the editor loader
+          p Leaving the editor calls remove(). The loader’s dispose method aborts its controller and clears the map. The saved callback checks the signal before it sends a message.
+          +{removeLoader}#removeLoader
+          p The last message still reaches the log. Removing the loader leaves the application running.
+        section#source
+          h2 Follow one click through the real engine
+          p Open framework/core/src/engine.ts. The engine calls initPlugins once at startup. Follow increment from dispatch to processQueue and then to handleMessage.
+          details
+            summary 1. Where does a message wait?
+            p dispatch adds a message to the queue. If the engine is idle, it starts processQueue. If a plugin replies immediately, the same loop picks up the reply after the current effects finish.
+            +{dispatchCode}#dispatchCode
+          details
+            summary 2. When is the state read?
+            p handleMessage calls plugins.inject just before calling the application, then passes each effect to plugins.handle. By the time logCount runs, both writes have finished, so it reads 6.
+            +{handleMessage}#handleMessage
+          p Try tracing report through the same methods. Only the list returned by the application changes. The engine has no branch for counters, logging or the DOM.
+        section#plugins-ts
+          span.part-badge(translate="no") framework/core/src/plugins.ts
+          h2 How does an effect find its plugin?
+          p Follow the report effect from the counter. The application returns an object with plugin set to report and type set to write. The engine looks up report once for this effect. Only the report plugin needs to understand write.
+          div.order-demo
+            div.order-row
+              strong At construction
+              ol
+                li(translate="no") \{ store, report \}
+                li.reply(translate="no") new Plugins(…)
+                li.view(translate="no") registry.report
+            div.order-row
+              strong At dispatch
+              ol
+                li(translate="no") app(message)
+                li.reply(translate="no") registry["report"]
+                li.view(translate="no") report.handle(effect, dispatch)
+          h3 Who names the plugin?
+          p The application chooses a key when it connects a plugin. Here we need two copies of the same printer. One prints reports and the other keeps an audit log. Which one receives the number 5?
+          +{outputs}#outputs
+          p Run node docs/site/examples/development/outputs.js from the repository root. You’ll see Audit 5. Change the effect’s plugin field to "report" and run it again. The same code now prints Report 5. Neither printer needs a name field.
+          p Each key can point to one plugin. If two objects you spread together both have an audit key, JavaScript keeps the last value. The engine receives the finished object and cannot see the overwritten entry. Choose distinct keys when connecting both instances.
+          h3 Why copy the keys?
+          p The engine takes a shallow copy at startup. Removing a plugin later leaves your original object intact. Object.create(null) gives the copy no inherited properties. Even a name like constructor works only if you registered it yourself.
+          +{register}#registerCode
+          p The engine looks up registry[effect.plugin]. A missing key throws an error when the engine reaches that effect. An empty list of effects is a valid decision to do nothing.
+          p Built-in helpers already choose a key. For example, DomPlugin.update returns an effect with plugin set to "dom". Register your driver under dom so the effect reaches it.
+          h3 Which plugin supplies state?
+          p Each plugin can supply a value through injectMessage. For example, the application can read message.injected.store and message.injected.http together.
+          +{provider}#providerCode
+          p The key comes from the plugin registration. The engine collects the values when it takes the message from the queue.
+          details
+            summary See how Engine connects plugins
+            +{engineSetup}#engineSetup
+            p Core passes the same dispatch function to every plugin, both at startup and when handling effects.
+        section#startup
+          h2 What if a plugin dispatches during startup?
+          p A connection plugin calls dispatch during init. Handling its online message would write to a logger whose init has yet to run. The engine needs to finish starting every plugin before it can process that message.
+          p Start two engines with the same plugins. In the first run the logger starts. In the second it throws in init. These call lists come from the example below. Each stops when start returns or throws.
+          div.startup-traces
+            div
+              strong Successful startup
+              ol
+                for call in started key call
+                  li
+                    code {call}
+            div.failed
+              strong Logger fails to start
+              ol
+                for call in failed key call
+                  li
+                    code {call}
+          details
+            summary Run both paths with startup(false) and startup(true)
+            +{startupExample}#startupExample
+          h3 Two queues solve two different problems
+          p During init, pending holds functions that will retry dispatch or perform once startup succeeds. It even catches a direct engine.perform() from the host. The ordinary message queue takes over during processing so that a reply waits for the current effects to finish.
+          +{initialize}#initializeCode
+          p Read the finally block first. It restores the previous pending list even on failure. If startup throws, execution skips the loop below finally, so the buffered work never runs. If an outer initialization is still in progress, it inherits the inner work in order.
+          p On success the engine processes online before the explicit ready message passed to start. Hooks run synchronously. For a connection that takes time, start the operation in init and send a message when it finishes. Returning a Promise from init will not delay ready.
+          details
+            summary Why is the failing plugin also disposed?
+            +{scopeRollback}#scopeRollback
+            +{pluginRollback}#pluginRollback
+            +{startPlugins}#startPlugins
+            p The engine adds each plugin to started before calling init. A hook might have opened a socket before it failed. Cleanup starts with that plugin and walks backwards through the ones already started. Untouched plugins are skipped. The caller receives the original startup error even if cleanup also fails.
+        section#registration
+          h2 Can a replacement inherit an old reply?
+          p Reopen the editor while an old request is still running. A saved dispatch still works after removal. How can the loader prevent that old result from reaching the application?
+          ol.lifecycle-list
+            li
+              code engine.use("load", loader)
+              span Core checks the name, registers the loader and calls init with dispatch.
+            li
+              code remove()
+              span Core removes the plugin and calls dispose. The loader cancels its own work. Messages already queued still run.
+            li
+              code engine.use("load", loader)
+              span Create a fresh loader for the new visit. Calling the old remove function again leaves this loader in place.
+          details
+            summary Read use() and the identity check inside remove()
+            +{usePlugin}#usePlugin
+          p Look at the second argument of handle. Plugins receive the same dispatch function that init received.
+          +{registration}#registrationCode
+          p A loader can use its own AbortController. Pass its signal to fetch and check signal.aborted before dispatching a result.
+        section#scope-ts
+          span.part-badge(translate="no") framework/debug-panel/engine/scope.ts
+          h2 Who owns an effect after the handler returns?
+          p The following code belongs to the component host. It tracks how long a child’s work should stay active. Core only routes effects by plugin name.
+          p Start with board.card.7.save. The board passes card.7.save down. The child receives save and its own state. On the way back each parent adds one boundary to the effect. The child never needs to know about the board.
+          div.order-demo
+            div.order-row
+              strong Message in
+              ol
+                li.reply(translate="no") board.card.7.save
+                li.reply(translate="no") card.7.save
+                li.reply(translate="no") save
+            div.order-row
+              strong Effect out
+              ol
+                li.view(translate="no") load.read
+                li.view(translate="no") card.7
+                li.view(translate="no") board.card.7
+          h3 What does each boundary remember?
+          +{boundary}#boundaryCode
+          dl.plugin-list
+            dt name
+            dd One instance name. Joining board and card.7 gives board.card.7. A request ID can be reused by a sibling with another scope.
+            dt select
+            dd Choose the state for the next boundary. Starting at the root, the board selects state.board before the card checks its key.
+            dt active
+            dd Decide whether this owner still exists, using its parent’s state. The first false result ends the whole path.
+            dt signal
+            dd Let an external owner cancel work, for example when a dynamically attached child is detached. An already aborted signal prevents the effect from running.
+            dt branch
+            dd Identify the immutable field that controls lifetime. The engine can skip a group of checks when that field is unchanged. Omit this hint if the decision depends on other fields.
+          h3 Why do plugin inputs look ordinary?
+          p During evaluate, scopeEffect attaches a private symbol to an effect. It prepends the parent boundary, so checks run from the root to the child. Spreading the object keeps the symbol. Building a new object from selected fields can lose it. Return fresh effects when adding ownership.
+          details
+            summary Follow evaluate, scopeEffect, ownership and plain
+            +{ownerKey}#ownerKey
+            +{evaluation}#evaluation
+            +{attachOwner}#attachOwner
+            +{stripOwner}#stripOwner
+            p evaluate saves the enclosing call and restores it in finally. This keeps nested engines separate even if a handler throws. Outside an engine evaluation, scopeEffect just returns the effect. A unit test can compare plain objects.
+            p Engine reads the path with ownership and passes plain(effect) to the plugin. The plugin can inspect the lifetime of its dispatch callback when it needs cancellation. The application message stays unchanged.
+          details
+            summary What else is available during a synchronous call?
+            +{visit}#visit
+            +{handled}#handled
+            p declaredReplies looks up the current plugin’s local reply fields so that a parent can prefix them. markHandled records whether a handler was found, even when it deliberately returned no effects. visitChild lets DevEngine inspect a call to a child and the effects it returns. These hooks last for the synchronous evaluation.
+        section#lifetimes
+          h2 Which replies still reach the application?
+          p Each run opens cards 7 and 8 and saves the two callbacks. Choose what happens before the network replies. The experiment calls every saved callback and checks which replies actually produced a log effect.
+          div#lifetime-lab
+          p Compare Reopen card 7 with Reinstall loader. Both issue a new request for card 7. Only one leaves the first request for card 8 alive. Which signal changed?
+          details
+            summary Inspect the experiment and the exact callback checks
+            +{labExample}#labExample
+            p The numbers in the loaded payload identify attempts in arrival order. The log plugin stores the attempts that made it through. This keeps the application function pure and lets the test inspect the result after dispatch returns.
+          h3 How does a callback keep its lifetime?
+          p acquire joins the names in the path. For a live path it returns the existing signal. The first effect for a new path allocates a controller, adds the name to a group and listens for cancellation from any boundary. Reopening a released path creates a new controller.
+          p The component host can supply a child signal. A loader that also needs cancellation on removal owns another controller.
+          dl.plugin-list.stop-list
+            dt Startup plugin, root
+            dd The engine passes its own dispatch. Closing a card leaves this callback active.
+            dt Startup plugin, child
+            dd The child’s signal controls the reply. Closing card 7 also cancels its work across other plugins.
+            dt Late plugin, root
+            dd The loader’s dispose method cancels its requests. Core keeps accepting messages.
+            dt Late plugin, child
+            dd The loader combines both signals with AbortSignal.any. Closing the child or removing the loader cancels the request.
+          details
+            summary Follow a signal from acquire to the plugin
+            +{acquire}#acquire
+            +{reply}#reply
+            +{lifetime}#lifetime
+            p HostEngine uses dispatch directly for root effects. A child callback also carries the child’s signal. This belongs to the component host.
+          p The component host checks the child’s signal before running its handler. Core processes ordinary messages in queue order.
+        section#scope-state
+          h2 End a lifetime with a normal store write
+          p The earlier example called releaseScope by hand. Now give the client a map of cards and tell namespace which field holds it. In this example card is the message prefix and cards is the state field. Closing card 7 needs just one store effect.
+          +{board}#boardCode
+          p Start one timer per card. When the application returns store.remove("cards.7"), the store writes a new snapshot. Engine checks the active paths after the effect. The card.7 boundary now fails its existence check. Its signal aborts immediately, even if the store sends no reply.
+          +{delay}#delayCode
+          +{timerRun}#timerRun
+          p The plugin owns the timer, so it calls clearTimeout. A completed timer removes its abort listener. With fetch, pass the signal to the request and handle cancellation in the plugin. Ignoring a stale reply alone still leaves the external operation running.
+          details
+            summary When does the engine notice a missing key?
+            +{checkOwner}#checkOwner
+            +{sync}#syncCode
+            p The engine calls sync before processing a queued message and after each handled effect with live scopes, including when a plugin throws. Removing and restoring the same key in consecutive effects still ends the original lifetime. A newly acquired path also gets checked when the snapshot has the same identity.
+            p A custom state source that changes between messages is checked at the next synchronization. Nothing polls your store in the background. Lifetime checks can stop resources. A screen changes only when the application requests a view effect.
+        section#scope-index
+          h2 Does a title edit check 10,000 cards?
+          p Imagine 10,000 live paths under board.cards. Editing board.title creates a new board but keeps the same cards object. Checking every card on each keystroke would waste work. The group index lets the engine stop as soon as it finds a shared reference.
+          dl.plugin-list.branch-cases
+            dt board.title
+            dd The board reference changes. Object.is still matches at cards. The engine skips the group’s existing card checks.
+            dt board.cards
+            dd Removing a key creates a new collection. The engine checks the live paths in that group and releases the missing card. This can visit all 10,000 owners.
+            dt active(state)
+            dd A custom predicate might read any field. Without a safe branch hint, the engine checks the group whenever the root snapshot changes.
+          details
+            summary Read the live index, groupFor, unchanged and reconcile
+            +{groups}#groupsCode
+            +{reconcile}#reconcileCode
+            p live stores one controller and boundary path per active name. groups collects names by the keys the engine can safely follow. It stops building the key sequence at the first collection so the rows share one group. A missing hint anywhere in the path disables that shortcut.
+          p Keep previous snapshots intact. Deleting a key in place can leave both snapshots pointing at the same object. The engine would have no evidence that the branch changed. The 10,000-row test counts card reads during a title edit and checks the signals after deleting a key.
+          details
+            summary Inspect the 10,000-row test
+            +{largeTest}#largeTest
+        section#cleanup
+          h2 Which cleanup method should you call?
+          dl.plugin-list.stop-list
+            dt releaseScope("cards.7")
+            dd End work under cards.7 and cards.7.editor. Keep cards.70 and the plugin. A future effect may open the same path again.
+            dt remove()
+            dd Uninstall one late plugin across all owners. Other plugins can still work for those same owners. Removing a plugin leaves application data in place.
+
+          details
+            summary Follow the release of a card
+            +{release}#releaseCode
+            +{prefix}#prefixCode
+            p release removes the entry and drops an empty group before it aborts the controller. releaseScope compares whole names or a prefix followed by a dot. That dot protects cards.70 when you close cards.7.
+
+          p If an old reply still updates a screen, check which dispatch the plugin saved, whether the effect had an owner, and whether that owner actually ended. If the reply is gone but the request keeps running, check how the plugin handles the signal.
+          +{lifetimeCommand}#lifetimeCommand
+        section#upgrades
+          h2 Keep the application contract stable
+          p Across releases, the application API we commit to keeping stable is a pure function. When a plugin API changes, the goal is to update one adapter and keep the decisions in every screen intact.
+          code.contract app(message) → effects
+          p Try replacing the store in 01-counter.ts with a Map. Its API uses get and set. The plugin translates the same effect into a call to set, so the counter still prints 5.
+          +{adapter}#adapter
+          p The original counter and its tests still work. Keeping the message and effect shapes stable lets you change how the value is stored without rewriting the application.
+          p Some changes affect the product itself. If saving can now fail and the user needs a retry button, the application needs a new decision. That decision is still a pure function of a message and state.
+        section#run
+          h2 Run the examples
+          p Use Node.js 24 in the Pavlus checkout. Run npm ci once, then run these commands from the repository root.
+          +{commands}#commands
+          p The first two programs print 5. The third runs the live counter in a simulated browser and prints the effects for each message. Try adding a new message that doubles the count. Only the counter should need a new rule.
+          p The replies example prints write 5, write 6, log 6 and show 6. The last program prints only loaded 8. Try removing the call to releaseScope and predict which reply appears first.
+          div.cta-row
+            a.cta.primary(href="modules.html") Trace a full request →
+            a.cta(href="docs.html#core-source") Read the engine source →
+            a.cta(href="devtools.html") Explore DevTools →

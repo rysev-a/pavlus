@@ -1,0 +1,12 @@
+import Rating from "../elements/rating.pavlus"
+
+section.pv-feedback
+  if sent
+    h3 {text.thanks}
+    p {summary}
+    button(type="button" @click=again) {text.again}
+  else
+    h3 {text.title}
+    +Rating#rating(...rating)
+    textarea(aria-label=text.comments rows="2" placeholder=text.placeholder value=comment @input=edit)
+    button.submit(type="button" @click=submit) {text.submit}

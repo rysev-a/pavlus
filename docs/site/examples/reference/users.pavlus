@@ -1,0 +1,10 @@
+ul.users
+  if loading
+    li.muted Loading…
+  else if ready
+    for u in users key u.id
+      li.row(@click=remove(u.id)) {u.name}
+  else if error
+    li(role="alert") {error}
+  else
+    li.muted Ready when you are

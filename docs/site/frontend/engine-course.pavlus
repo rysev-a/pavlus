@@ -1,0 +1,49 @@
+div.builder
+  for option in options key option.index
+    span.course-anchor(id=option.anchor aria-hidden="true")
+  div.course-controls
+    strong {current} / {total}
+    select(aria-label="Framework step" @change=choose)
+      for option in options key option.index
+        option(value=option.index selected=option.selected) {option.title}
+    button(type="button" disabled=first @click=choose(previous) aria-label="Previous step") ←
+    if last
+      a.advance(href="#loop") Compare with Pavlus →
+    else
+      button.advance(type="button" @click=choose(next)) Next step
+  progress(max=total value=current aria-label="Framework step")
+  div.course-intro(aria-live="polite")
+    p {problem}
+    p {edit}
+  div.course-layout
+    div.course-file
+      div.course-tools
+        strong(translate="no") engine.mjs
+        if long
+          button(type="button" @click=expand aria-expanded=expanded)
+            if full
+              | Focus edits
+            else
+              | Show full file
+        button(type="button" @click=copy) {copy}
+      pre(tabindex="0" aria-label="engine.mjs" class:full=full)
+        code.hl(style="counter-reset: ln 0")
+          for line in lines key line.number
+            span.line(class:added=line.added class:active=line.active)
+              for token in line.tokens key token.index
+                span(class=token.kind) {token.text}
+      div.course-points
+        strong Follow the code
+        for point in points key point.number
+          button(type="button" aria-pressed=point.pressed @click=inspect(point.number))
+            span(translate="no") L{point.number}
+            span {point.tip}
+    div.course-notes
+      strong Run in your terminal
+      code.course-command node engine.mjs
+      strong Expected output
+      samp {result}
+      p {explain}
+  div.course-try
+    strong Try one change
+    p {experiment}

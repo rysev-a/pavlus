@@ -1,0 +1,54 @@
+import Timeline from "../../shared/timeline.pavlus"
+import Listing from "../../shared/listing.pavlus"
+import Tabs from "../../shared/tabs.pavlus"
+
+main.shell
+  div.title
+    div
+      h1 Updating a text node
+      p One template, two ways to find the same text.
+    div.controls
+      select#scenario(aria-label="Text scenario" @change=scenario)
+        option(value="edit") Change text
+        option(value="insert") Insert a sibling
+        option(value="remove") Remove a sibling
+        option(value="outside") Outside insertion
+        option(value="same") No change
+      label
+        | New value
+        input#value(type="text" value=value disabled={disabled} autocomplete="off" @input=value)
+      button#finish(@click=finish) {finish}
+  +Timeline#timeline(...timeline)
+  div.lab(style=height)
+    for tree in trees key tree.id
+      section.panel(aria-label=tree.heading)
+        header.spread
+          h2 {tree.heading}
+          span {tree.badge}
+        div(id=tree.id class:miss={tree.miss})
+          div.plot
+            code.address {tree.address}
+            div.parent
+              b <p>
+              small {tree.parent}
+            div.children
+              for node in tree.rows key node.key
+                div(class=node.css)
+                  span {node.name}
+                  b {node.value}
+                  code {node.label}
+          div.outcome
+            span {tree.result}
+            b {tree.change}
+  section.panel.source(aria-label="Compare code")
+    +Tabs#source(tabs=tabs)
+    div.sources
+      div
+        h3 By ID
+        div#idCode.listing(tabindex="0" data-listing="id")
+          +Listing#idSource(lines=idCode)
+      div
+        h3 By position
+        div#pathCode.listing(tabindex="0" data-listing="position")
+          +Listing#pathSource(lines=pathCode)
+  p#takeaway.takeaway {takeaway}

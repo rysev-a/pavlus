@@ -1,0 +1,21 @@
+aside.right
+  section.card.stats
+    h3 Community
+    div.row
+      i.dot
+      strong {online} online
+    div.numbers
+      div
+        b {topics}
+        small Topics
+      div
+        b {solved}
+        small Solved
+  section.card
+    h3 Members
+    for u in users key u.id
+      div.person
+        img.avatar(src=u.photo alt="")
+        span {u.name}
+        if u.online
+          i.dot.end(title="Online")

@@ -1,0 +1,6 @@
+label.pv-select
+  select(aria-label=label @change=choose)
+    for choice in choices key choice.id
+      option(value=choice.id selected={choice.active}) {choice.title}
+  svg(viewBox="0 0 20 20" aria-hidden="true")
+    path(d="m6 8 4 4 4-4")

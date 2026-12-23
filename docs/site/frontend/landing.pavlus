@@ -1,0 +1,12 @@
+div.wrap
+  +{hero}#hero
+  +{overview}#overview
+  section.demo
+    h2#flow-demo Interactive application demo
+    +{demo}#demo
+    p.tiny Play the session or choose a dot in the browser diagram. Green dots mark store writes. Watch the server light up when the browser sends a request.
+    div.cta-row
+      a.cta.primary(href="docs.html") Read the docs
+      a.cta(href="about.html") About the concept
+      a.cta(href="devtools.html") Get DevTools
+  +{principles}#principles

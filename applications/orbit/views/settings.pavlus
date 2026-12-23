@@ -1,0 +1,22 @@
+h1 Settings
+form.card.pad.stack(@submit.prevent=profile)
+  h3 Edit profile
+  label Display name
+    input(name="name" value=self.name required maxlength="40")
+  label City
+    input(name="city" value=self.city required maxlength="50")
+  label Bio
+    input(name="bio" value=self.bio required maxlength="180")
+  label Cover photo
+    select(name="cover")
+      for opt in covers
+        option(value=opt.name selected={opt.current}) {opt.name}
+  button.btn Save changes
+section.card.pad
+  h3 Switch demo account
+  p This local demo uses sample profiles. Switch accounts in a separate browser session to try live chat.
+  for p in accounts key p.id
+    a.suggestion(href="/demo/{p.id}" target="_self")
+      img.avatar(src=p.src alt="")
+      strong {p.name}
+      i(data-i="right")

@@ -1,0 +1,49 @@
+main.wrap.walkthrough
+  span.part-badge Quick start · Frontend
+  h1 Build a page counter
+  p.lead
+    | Click{gap}
+    b Read a page
+    |  to try this template.
+  div.try-it
+    +{counter}#counter
+    section.preview.codecard
+      div.codecard-title Live preview
+      div#app
+  p
+    | Indent to put both elements inside the{gap}
+    code div
+    | . Use{gap}
+    code \{pages\}
+    |  to show the count and{gap}
+    code @click=read
+    |  to handle the button.
+  h2 Run it locally
+  p Use Node.js 24 and npm. If you already ran npm ci in the Pavlus checkout, start at the fourth line. Keep the checkout in place so the package links work.
+  +{terminal}#terminal
+  p
+    | Open the URL Vite prints. Edit{gap}
+    code frontend/counter.pavlus
+    | , change the label to{gap}
+    b One more page
+    |  and save.
+  h2 Make each click count twice
+  p
+    | In{gap}
+    code frontend/main.ts
+    | , change{gap}
+    code state.pages + 1
+    |  to{gap}
+    code state.pages + 2
+    | . Click twice and check that you see{gap}
+    b Pages read: 4
+    | .
+  +{main}#main
+  details
+    summary Show the HTML and Vite setup
+    div.stack
+      +{index}#index
+      +{config}#config
+  h2 Keep building
+  +{path}#path
+  a.cta.primary(href="guide.html") Build a reading list →

@@ -1,0 +1,3 @@
+div.locale-picker(role="group" aria-label=label)
+  for item in languages key item.lang
+    a(href=item.href lang=item.lang hreflang=item.lang aria-label=item.name title=item.name aria-current=item.current) {item.short}

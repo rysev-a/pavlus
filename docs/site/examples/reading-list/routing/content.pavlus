@@ -1,0 +1,8 @@
+section.content
+  h3 {title}
+  if notes
+    p {order}
+    for note in notes key note.id
+      div.note(class:selected={note.selected}) {note.text}
+  else
+    p {description}

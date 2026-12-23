@@ -1,0 +1,5 @@
+[
+  { "name": "North", "product": "Keyboard", "warranty": 24 },
+  { "name": "Arc", "product": "Mouse", "warranty": 12 },
+  { "name": "Line", "product": "USB hub", "warranty": 18 }
+]

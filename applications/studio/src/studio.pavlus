@@ -1,0 +1,197 @@
+header.top
+  div.brand
+    img(src="/mark.svg" alt="" width="26" height="27")
+    strong Pavlus Studio
+    b.divider
+    div.anchor
+      button.project(@click=menu("project") aria-label="Scenario menu")
+        span {flow.name}
+        i(data-icon="chev")
+      if project
+        div.menu
+          button(@click=rename) Rename scenario
+          button(@click=new) New scenario
+          button(@click=open) Import JSON
+          button(@click=reset) Restore example
+  nav.switch(aria-label="View")
+    button(class:active=diagram @click=diagram aria-label="Diagram")
+      i(data-icon="diagram")
+      span Diagram
+    button(class:active=source @click=code("ts") aria-label="Code")
+      i(data-icon="code")
+      span Code
+  div.commands
+    div.anchor
+      button.export(@click=menu("export") aria-label="Export")
+        i(data-icon="download")
+        span Export
+        i(data-icon="chev")
+      if exportMenu
+        div.menu.end
+          if standalone
+            button(@click=export("html")) Standalone app (.html)
+          button(@click=export("ts")) Pavlus handler (.ts)
+          button(@click=export("json")) Scenario (.json)
+div.workspace
+  section#board(class:hand=hand class:connecting=linking style=grid aria-label="Scenario diagram")
+    div.world(style=world)
+      svg.wires(aria-hidden="true" width="1" height="1")
+        defs
+          for m in markers key m.color
+            marker(id=m.arrow markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse")
+              path(data-color=m.color d="M0 0 L10 5 L0 10Z")
+            marker(id=m.back markerWidth="10" markerHeight="10" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse")
+              path(data-color=m.color d="M10 0 L0 5 L10 10Z")
+        for edge in edges key edge.id
+          path.line(d=edge.d data-color=edge.color marker-start=edge.start marker-end=edge.end)
+      for e in edges key e.id
+        if e.label
+          button.caption(data-from=e.from data-wire=e.action data-color=e.color style=e.style @click=edge(e.link) title=e.hint) {e.label}
+      for n in nodes key n.id
+        button.step(aria-label=n.name aria-pressed=n.active style=n.pos data-node=n.id data-tone=n.tone class:start=n.start class:active=n.active @click=select(n.id) title=n.name)
+          span.symbol(data-edit="icons" title="Change icon")
+            i(data-icon=n.icon)
+          span.nodecopy
+            strong(data-edit="name" title="Rename step") {n.name}
+            if n.editablePath
+              code(data-edit="path" title="Edit URL") {n.sub}
+            else
+              if n.sub
+                code {n.sub}
+    if tools
+      div.node-tools.float.local(style=toolsPos role="group" aria-label="Step controls")
+        button.square(aria-label="Change icon" title="Change icon" @click=menu("icons"))
+          i(data-icon=current.icon)
+        button.square(aria-label="Rename step" title="Rename step" @click=menu("name"))
+          i(data-icon="pencil")
+        if current.editablePath
+          button.square(aria-label="Edit URL" title="Edit URL" @click=menu("path"))
+            i(data-icon="link")
+        b.divider
+        button.outputs(aria-label=actionTitle @click=menu("actions"))
+          i(data-icon="bolt")
+          | {actionTitle}
+          span.count {actions.length}
+        if canDelete
+          b.divider
+          button.square.delete(aria-label="Delete step" title="Delete step" @click=delete)
+            i(data-icon="trash")
+    if editing
+      div.inline-field.float.local(style=fieldPos)
+        if edge
+          i(data-icon="bolt")
+          input(aria-label=actionLabel value=edge.label @change=actionName(edge.action) maxlength="80")
+        else
+          if editName
+            i(data-icon="pencil")
+            input(aria-label="Step name" value=current.name @change=name maxlength="80")
+          else
+            i(data-icon="link")
+            input.route(aria-label="URL" value=current.path @change=path placeholder="/path" maxlength="160" spellcheck="false")
+    if iconMenu
+      div.icon-grid.float.local.pop(style=popPos class:above=menuAbove role="group" aria-label="Step icon")
+        for icon in icons key icon.id
+          button.square(aria-label=icon.label title=icon.label class:active=icon.active aria-pressed=icon.active @click=icon(icon.id))
+            i(data-icon=icon.id)
+    if actionsMenu
+      section.actions.float.local.pop(style=popPos class:above=menuAbove)
+        h3 {actionTitle}
+          span.count {actions.length}
+          if canAdd
+            button(@click=addAction)
+              i(data-icon="plus")
+              | Add
+          button.square(aria-label="Close" @click=dismiss)
+            i(data-icon="close")
+        if description
+          p.hint {description}
+        if hasActions
+          for a in actions key a.id
+            div.action
+              input.actionName(aria-label=actionLabel value=a.label @change=actionName(a.id) maxlength="80")
+              i(data-icon="arrow")
+              label.picker(data-tone=a.tone)
+                i(data-icon=a.icon)
+                select(aria-label=a.label @change=target(a.id))
+                  option(value="") Choose step
+                  for o in a.options key o.id
+                    option(value=o.id selected=o.selected) {o.name}
+                i(data-icon="chev")
+              button.square(data-from=current.id data-wire=a.id aria-label="Connect on canvas" title="Drag to a step or click to connect" @click=connect(a.id))
+                i(data-icon="link")
+              if a.optional
+                button.square.delete(aria-label="Remove action" title="Remove action" @click=removeAction(a.id))
+                  i(data-icon="close")
+        else
+          p.hint {emptyActions}
+    if marquee
+      div.marquee(style=marqueeStyle aria-hidden="true")
+    div.tools.float
+      div.anchor
+        button.add(@click=menu("add"))
+          i(data-icon="plus")
+          | Add step
+          i(data-icon="chev")
+        if addMenu
+          div.menu
+            for k in palette key k.id
+              button(@click=add(k.id) data-tone=k.tone)
+                i(data-icon=k.icon)
+                | {k.name}
+      b.divider
+      button.square(class:active=selectTool aria-label="Select" aria-pressed=selectTool title="Drag to select steps or Shift-click to toggle" @click=tool("select"))
+        i(data-icon="cursor")
+      button.square(class:active=hand aria-label="Pan" title="Pan" @click=tool("hand"))
+        i(data-icon="hand")
+      b.divider
+      button.square(disabled=noUndo aria-label="Undo" title="Undo" @click=undo)
+        i(data-icon="undo")
+      button.square(disabled=noRedo aria-label="Redo" title="Redo" @click=redo)
+        i(data-icon="redo")
+    div.zoom.float
+      button.square(@click=zoom("0.84") aria-label="Zoom out")
+        i(data-icon="minus")
+      button.percent(@click=fit title="Fit diagram") {zoom}%
+      button.square(@click=zoom("1.19") aria-label="Zoom in")
+        i(data-icon="plus")
+      b.divider
+      button.square(@click=fit title="Fit diagram" aria-label="Fit diagram")
+        i(data-icon="fit")
+    div.status.float
+      if valid
+        span.good
+          i(data-icon="check")
+          | {status}
+      else
+        button.bad(@click=menu("issues"))
+          i(data-icon="warning")
+          | {status}
+      b.divider
+      if multi
+        span {selectedCount} steps selected
+      else
+        span {nodes.length} steps
+      if issues
+        div.menu.end
+          for err in errors
+            button(@click=select(err.node)) {err.text}
+    if linking
+      button.tip(@click=dismiss)
+        i(data-icon="link")
+        | Select a destination for “{linkLabel}”
+        i(data-icon="close")
+    if source
+      div.source
+        nav
+          button(class:active=ts @click=code("ts")) scenario.ts
+          button(class:active=json @click=code("json")) scenario.json
+          button(@click=copy)
+            i(data-icon="copy")
+            | Copy
+        pre
+          for token in tokens
+            span(data-token=token.kind) {token.text}
+  svg#drawing(aria-hidden="true")
+    path
+if notice
+  button.notice(@click=dismiss role="status") {notice}

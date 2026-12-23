@@ -1,0 +1,36 @@
+[package]
+name = "cache-guide"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[features]
+snapshot = []
+plugin = ["snapshot"]
+profile = ["snapshot"]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pavlus-runtime = { path = "../../../framework/rust/runtime" }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+pavlus-live = { path = "../../../framework/rust/live" }
+serde_json = "1"
+
+[build-dependencies]
+pavlus-compiler = { path = "../../../framework/rust/compiler" }
+
+[profile.release]
+opt-level = "z"
+lto = true
+strip = true
+panic = "abort"
+
+# Keep the cache demo small, optimize snapshot processing for throughput.
+[profile.snapshot]
+inherits = "release"
+opt-level = 3

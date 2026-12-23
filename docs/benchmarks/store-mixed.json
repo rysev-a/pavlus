@@ -1,0 +1,511 @@
+{
+  "cpu": "Apple M4",
+  "chromium": "159.0.8154.6",
+  "unit": "us per write [p25, median, p75]",
+  "runs": [
+    {
+      "size": 1000,
+      "history": 0,
+      "rows": [
+        {
+          "name": "catalog",
+          "per20": {
+            "set": 16,
+            "insert": 1,
+            "remove": 1,
+            "move": 2
+          },
+          "times": {
+            "current": [
+              0.692,
+              0.74,
+              0.796
+            ],
+            "original": [
+              0.042,
+              0.058,
+              0.079
+            ],
+            "adaptive": [
+              0.071,
+              0.071,
+              0.075
+            ]
+          }
+        },
+        {
+          "name": "board",
+          "per20": {
+            "set": 4,
+            "insert": 2,
+            "remove": 2,
+            "move": 12
+          },
+          "times": {
+            "current": [
+              0.979,
+              0.99,
+              1.021
+            ],
+            "original": [
+              0.058,
+              0.077,
+              0.117
+            ],
+            "adaptive": [
+              0.063,
+              0.108,
+              0.108
+            ]
+          }
+        },
+        {
+          "name": "feed",
+          "per20": {
+            "set": 2,
+            "insert": 9,
+            "remove": 9,
+            "move": 0
+          },
+          "times": {
+            "current": [
+              3.388,
+              3.433,
+              3.483
+            ],
+            "original": [
+              0.067,
+              0.075,
+              0.108
+            ],
+            "adaptive": [
+              0.067,
+              0.083,
+              0.096
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "size": 1000,
+      "history": 1000,
+      "rows": [
+        {
+          "name": "catalog",
+          "per20": {
+            "set": 16,
+            "insert": 1,
+            "remove": 1,
+            "move": 2
+          },
+          "times": {
+            "current": [
+              0.738,
+              0.746,
+              0.767
+            ],
+            "original": [
+              0.079,
+              0.125,
+              0.158
+            ],
+            "adaptive": [
+              0.129,
+              0.137,
+              0.15
+            ]
+          }
+        },
+        {
+          "name": "board",
+          "per20": {
+            "set": 4,
+            "insert": 2,
+            "remove": 2,
+            "move": 12
+          },
+          "times": {
+            "current": [
+              1.054,
+              1.067,
+              1.079
+            ],
+            "original": [
+              0.096,
+              0.104,
+              0.179
+            ],
+            "adaptive": [
+              0.104,
+              0.171,
+              0.175
+            ]
+          }
+        },
+        {
+          "name": "feed",
+          "per20": {
+            "set": 2,
+            "insert": 9,
+            "remove": 9,
+            "move": 0
+          },
+          "times": {
+            "current": [
+              3.45,
+              3.546,
+              3.562
+            ],
+            "original": [
+              0.108,
+              0.171,
+              0.179
+            ],
+            "adaptive": [
+              0.15,
+              0.163,
+              0.167
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "size": 10000,
+      "history": 0,
+      "rows": [
+        {
+          "name": "catalog",
+          "per20": {
+            "set": 16,
+            "insert": 1,
+            "remove": 1,
+            "move": 2
+          },
+          "times": {
+            "current": [
+              4.892,
+              4.962,
+              5.071
+            ],
+            "original": [
+              0.096,
+              0.11,
+              0.125
+            ],
+            "adaptive": [
+              0.104,
+              0.113,
+              0.117
+            ]
+          }
+        },
+        {
+          "name": "board",
+          "per20": {
+            "set": 4,
+            "insert": 2,
+            "remove": 2,
+            "move": 12
+          },
+          "times": {
+            "current": [
+              8.496,
+              8.571,
+              8.629
+            ],
+            "original": [
+              0.15,
+              0.183,
+              0.196
+            ],
+            "adaptive": [
+              0.188,
+              0.202,
+              0.208
+            ]
+          }
+        },
+        {
+          "name": "feed",
+          "per20": {
+            "set": 2,
+            "insert": 9,
+            "remove": 9,
+            "move": 0
+          },
+          "times": {
+            "current": [
+              31.975,
+              32.206,
+              32.304
+            ],
+            "original": [
+              0.25,
+              0.275,
+              0.292
+            ],
+            "adaptive": [
+              0.25,
+              0.256,
+              0.263
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "size": 10000,
+      "history": 1000,
+      "rows": [
+        {
+          "name": "catalog",
+          "per20": {
+            "set": 16,
+            "insert": 1,
+            "remove": 1,
+            "move": 2
+          },
+          "times": {
+            "current": [
+              6.15,
+              6.169,
+              6.237
+            ],
+            "original": [
+              0.162,
+              0.175,
+              0.187
+            ],
+            "adaptive": [
+              0.167,
+              0.177,
+              0.183
+            ]
+          }
+        },
+        {
+          "name": "board",
+          "per20": {
+            "set": 4,
+            "insert": 2,
+            "remove": 2,
+            "move": 12
+          },
+          "times": {
+            "current": [
+              12.621,
+              12.992,
+              13.008
+            ],
+            "original": [
+              0.204,
+              0.231,
+              0.258
+            ],
+            "adaptive": [
+              0.258,
+              0.267,
+              0.271
+            ]
+          }
+        },
+        {
+          "name": "feed",
+          "per20": {
+            "set": 2,
+            "insert": 9,
+            "remove": 9,
+            "move": 0
+          },
+          "times": {
+            "current": [
+              42.321,
+              42.823,
+              44.283
+            ],
+            "original": [
+              0.308,
+              0.333,
+              0.346
+            ],
+            "adaptive": [
+              0.304,
+              0.323,
+              0.329
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "size": 50000,
+      "history": 0,
+      "rows": [
+        {
+          "name": "catalog",
+          "per20": {
+            "set": 16,
+            "insert": 1,
+            "remove": 1,
+            "move": 2
+          },
+          "times": {
+            "current": [
+              24.25,
+              24.785,
+              25.029
+            ],
+            "original": [
+              0.254,
+              0.29,
+              0.304
+            ],
+            "adaptive": [
+              0.212,
+              0.25,
+              0.354
+            ]
+          }
+        },
+        {
+          "name": "board",
+          "per20": {
+            "set": 4,
+            "insert": 2,
+            "remove": 2,
+            "move": 12
+          },
+          "times": {
+            "current": [
+              41.95,
+              42.067,
+              42.154
+            ],
+            "original": [
+              0.571,
+              0.581,
+              0.6
+            ],
+            "adaptive": [
+              0.587,
+              0.617,
+              0.633
+            ]
+          }
+        },
+        {
+          "name": "feed",
+          "per20": {
+            "set": 2,
+            "insert": 9,
+            "remove": 9,
+            "move": 0
+          },
+          "times": {
+            "current": [
+              159.163,
+              159.654,
+              160.992
+            ],
+            "original": [
+              1.467,
+              1.517,
+              1.525
+            ],
+            "adaptive": [
+              1.433,
+              1.446,
+              1.475
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "size": 50000,
+      "history": 1000,
+      "rows": [
+        {
+          "name": "catalog",
+          "per20": {
+            "set": 16,
+            "insert": 1,
+            "remove": 1,
+            "move": 2
+          },
+          "times": {
+            "current": [
+              32.362,
+              32.854,
+              32.983
+            ],
+            "original": [
+              0.317,
+              0.365,
+              0.379
+            ],
+            "adaptive": [
+              0.317,
+              0.335,
+              1.342
+            ]
+          }
+        },
+        {
+          "name": "board",
+          "per20": {
+            "set": 4,
+            "insert": 2,
+            "remove": 2,
+            "move": 12
+          },
+          "times": {
+            "current": [
+              82.863,
+              85.815,
+              92.1
+            ],
+            "original": [
+              0.65,
+              0.66,
+              0.671
+            ],
+            "adaptive": [
+              0.658,
+              0.729,
+              0.763
+            ]
+          }
+        },
+        {
+          "name": "feed",
+          "per20": {
+            "set": 2,
+            "insert": 9,
+            "remove": 9,
+            "move": 0
+          },
+          "times": {
+            "current": [
+              206.625,
+              207.773,
+              213.467
+            ],
+            "original": [
+              1.571,
+              1.594,
+              1.629
+            ],
+            "adaptive": [
+              1.479,
+              1.517,
+              1.617
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

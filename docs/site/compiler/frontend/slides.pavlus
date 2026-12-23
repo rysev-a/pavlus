@@ -1,0 +1,28 @@
+div#deck.deck
+  nav#decks.decks(aria-label="Examples")
+    for d in decks key d.index
+      button(type="button" data-deck=d.index title=d.title aria-label=d.label aria-current=d.current @click=deck(d.index)) {d.number}
+  header#caption.caption(aria-live="polite")
+    if title
+      h1 {title}
+      p#words
+  main#stage.stage
+  footer.dock
+    button#back(type="button" aria-label="Back" @click=back disabled={first})
+      svg(viewBox="0 0 24 24" aria-hidden="true")
+        path(d="M15 5l-7 7 7 7")
+    nav#chapters.chapters(aria-label="Slides")
+      for ch in chapters key ch.index
+        button(type="button" data-chapter=ch.index aria-current=ch.current style=ch.style @click=chapter(ch.index))
+          span {ch.name}
+    button#speed.quiet(type="button" title="Speed" aria-label=speedLabel @click=speed) {speed}
+    button#play.quiet(type="button" title=play aria-label=play @click=play)
+      svg(viewBox="0 0 24 24" aria-hidden="true")
+        if playing
+          path(d="M9 6v12M15 6v12")
+        else
+          path.solid(d="M8 5l11 7-11 7z")
+    button#next.next(type="button" @click=next)
+      | {next}
+      svg(viewBox="0 0 24 24" aria-hidden="true")
+        path(d="M9 5l7 7-7 7")

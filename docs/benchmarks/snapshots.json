@@ -1,0 +1,278 @@
+{
+  "cpu": "Apple M4",
+  "browser": "Chromium 159.0.8154.6",
+  "warmups": 2,
+  "runs": 6,
+  "rows": [
+    {
+      "size": 1000,
+      "name": "Angular",
+      "version": "22.3.4",
+      "toFront": 0.12,
+      "toEnd": 0.125,
+      "both": 0.1225,
+      "edit": 0.08,
+      "same": 0.075
+    },
+    {
+      "size": 1000,
+      "name": "React",
+      "version": "19.3.1",
+      "toFront": 1.29,
+      "toEnd": 0.185,
+      "both": 0.745,
+      "edit": 0.1275,
+      "same": 0.125
+    },
+    {
+      "size": 1000,
+      "name": "Solid",
+      "version": "1.9.21",
+      "toFront": 0.89,
+      "toEnd": 0.935,
+      "both": 0.925,
+      "edit": 0.7025,
+      "same": 0.7225
+    },
+    {
+      "size": 1000,
+      "name": "Svelte",
+      "version": "5.61.1",
+      "toFront": 0.44,
+      "toEnd": 0.305,
+      "both": 0.3525,
+      "edit": 0.2475,
+      "same": 0.2225
+    },
+    {
+      "size": 1000,
+      "name": "Vue",
+      "version": "3.5.48",
+      "toFront": 0.255,
+      "toEnd": 0.18,
+      "both": 0.2075,
+      "edit": 0.1275,
+      "same": 0.12
+    },
+    {
+      "size": 1000,
+      "name": "Pavlus TS",
+      "version": "3.2.0",
+      "toFront": 0.125,
+      "toEnd": 0.11,
+      "both": 0.1175,
+      "edit": 0.045,
+      "same": 0.055
+    },
+    {
+      "size": 1000,
+      "name": "Pavlus TS · Worker",
+      "version": "3.2.0",
+      "toFront": 0.305,
+      "toEnd": 0.275,
+      "both": 0.295,
+      "edit": 0.1375,
+      "same": 0.165
+    },
+    {
+      "size": 1000,
+      "name": "Pavlus Wasm",
+      "version": "3.2.0",
+      "toFront": 0.285,
+      "toEnd": 0.285,
+      "both": 0.285,
+      "edit": 0.1425,
+      "same": 0.135
+    },
+    {
+      "size": 1000,
+      "name": "Pavlus Wasm · Worker",
+      "version": "3.2.0",
+      "toFront": 0.325,
+      "toEnd": 0.32,
+      "both": 0.3225,
+      "edit": 0.1575,
+      "same": 0.1775
+    },
+    {
+      "size": 10000,
+      "name": "Angular",
+      "version": "22.3.4",
+      "toFront": 0.53,
+      "toEnd": 0.745,
+      "both": 0.7325,
+      "edit": 0.465,
+      "same": 0.405
+    },
+    {
+      "size": 10000,
+      "name": "React",
+      "version": "19.3.1",
+      "toFront": 98.615,
+      "toEnd": 1.425,
+      "both": 49.49,
+      "edit": 0.815,
+      "same": 0.815
+    },
+    {
+      "size": 10000,
+      "name": "Solid",
+      "version": "1.9.21",
+      "toFront": 9.695,
+      "toEnd": 9.465,
+      "both": 9.625,
+      "edit": 6.7025,
+      "same": 6.655
+    },
+    {
+      "size": 10000,
+      "name": "Svelte",
+      "version": "5.61.1",
+      "toFront": 3.775,
+      "toEnd": 2.63,
+      "both": 3.205,
+      "edit": 2.5675,
+      "same": 2.3725
+    },
+    {
+      "size": 10000,
+      "name": "Vue",
+      "version": "3.5.48",
+      "toFront": 1.665,
+      "toEnd": 1.425,
+      "both": 1.4875,
+      "edit": 0.7875,
+      "same": 0.7575
+    },
+    {
+      "size": 10000,
+      "name": "Pavlus TS",
+      "version": "3.2.0",
+      "toFront": 1.72,
+      "toEnd": 1.515,
+      "both": 1.6175,
+      "edit": 0.7425,
+      "same": 0.7
+    },
+    {
+      "size": 10000,
+      "name": "Pavlus TS · Worker",
+      "version": "3.2.0",
+      "toFront": 2.37,
+      "toEnd": 6.08,
+      "both": 4.17,
+      "edit": 1.6,
+      "same": 1.5175
+    },
+    {
+      "size": 10000,
+      "name": "Pavlus Wasm",
+      "version": "3.2.0",
+      "toFront": 1.765,
+      "toEnd": 1.815,
+      "both": 1.78,
+      "edit": 1.315,
+      "same": 1.3275
+    },
+    {
+      "size": 10000,
+      "name": "Pavlus Wasm · Worker",
+      "version": "3.2.0",
+      "toFront": 5.14,
+      "toEnd": 1.895,
+      "both": 1.8975,
+      "edit": 1.3575,
+      "same": 1.355
+    },
+    {
+      "size": 100000,
+      "name": "Angular",
+      "version": "22.3.4",
+      "toFront": 5.48,
+      "toEnd": 8.165,
+      "both": 7.605,
+      "edit": 4.76,
+      "same": 4.8725
+    },
+    {
+      "size": 100000,
+      "name": "React",
+      "version": "19.3.1",
+      "toFront": 9458.795,
+      "toEnd": 18.985,
+      "both": 4693.575,
+      "edit": 10.085,
+      "same": 8.695
+    },
+    {
+      "size": 100000,
+      "name": "Solid",
+      "version": "1.9.21",
+      "toFront": 111.725,
+      "toEnd": 108.19,
+      "both": 109.365,
+      "edit": 75.7175,
+      "same": 74.9525
+    },
+    {
+      "size": 100000,
+      "name": "Svelte",
+      "version": "5.61.1",
+      "toFront": 62.47,
+      "toEnd": 47.12,
+      "both": 54.7375,
+      "edit": 47.2475,
+      "same": 49.655
+    },
+    {
+      "size": 100000,
+      "name": "Vue",
+      "version": "3.5.48",
+      "toFront": 14.065,
+      "toEnd": 15.425,
+      "both": 14.745,
+      "edit": 7.985,
+      "same": 7.7325
+    },
+    {
+      "size": 100000,
+      "name": "Pavlus TS",
+      "version": "3.2.0",
+      "toFront": 23.755,
+      "toEnd": 24.345,
+      "both": 24.05,
+      "edit": 11.695,
+      "same": 11.0875
+    },
+    {
+      "size": 100000,
+      "name": "Pavlus TS · Worker",
+      "version": "3.2.0",
+      "toFront": 109.935,
+      "toEnd": 113.09,
+      "both": 111.5625,
+      "edit": 69.7925,
+      "same": 35.135
+    },
+    {
+      "size": 100000,
+      "name": "Pavlus Wasm",
+      "version": "3.2.0",
+      "toFront": 20.145,
+      "toEnd": 20.515,
+      "both": 20.275,
+      "edit": 14.485,
+      "same": 14.345
+    },
+    {
+      "size": 100000,
+      "name": "Pavlus Wasm · Worker",
+      "version": "3.2.0",
+      "toFront": 106.635,
+      "toEnd": 109.835,
+      "both": 108.325,
+      "edit": 70.7225,
+      "same": 14.72
+    }
+  ]
+}

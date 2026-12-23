@@ -1,0 +1,89 @@
+import Column from "./column.pavlus"
+import Timeline from "../../shared/timeline.pavlus"
+import Listing from "../../shared/listing.pavlus"
+import Tabs from "../../shared/tabs.pavlus"
+
+main.shell
+  div.title
+    div
+      h1 How keyed lists update
+      p Follow a row from its template to the exact DOM patches.
+    div.controls
+      select#scenario(aria-label="List change" @change=scenario)
+        option(value="both") Move + edit
+        option(value="move") Move only
+        option(value="edit") Edit only
+        option(value="sameRow") Move + edit same row
+        option(value="remove") Delete
+        option(value="insert") Insert
+        option(value="unchanged") Unchanged
+      select#size(aria-label="List size" @change=size)
+        option(value="6") 6 rows
+        option(value="1000" selected="selected") 1,000 rows
+        option(value="10000") 10,000 rows
+      label
+        input#clone(type="checkbox" @change=clone)
+        | Copy all rows
+  +Timeline#timeline(...timeline)
+  div.lab
+    figure.panel
+      header.spread
+        h2 Row identity
+        div.legend
+          span.blue Move
+          span.warm Edit
+          span.green Insert / delete
+      div#metrics
+        for metric in metrics key metric.label
+          div
+            b {metric.value}
+            | {metric.label}
+      div#rows.plot(data-phase=phase)
+        +Column#previous(name="Previous" rows=left count=previous)
+        svg(preserveAspectRatio="none" aria-hidden="true" viewBox=box style=style)
+          for wire in wires key wire.id
+            path(class=wire.css d=wire.d)
+        +Column#next(name="Next" rows=right count=next)
+      figcaption#identity.tip
+        if moved
+          strong.blue #{moved}
+          |  moves to the front. The other rows keep their relative order.
+        if changed
+          strong {changeKey}
+          |  changes from {oldName} to Mira.
+        if added
+          | The new key #{added} gets a fresh row before #2.
+        if deleted
+          | Only #{deleted} leaves. Every surviving row keeps its DOM node.
+        if unchanged
+          | All keys stay in the same order. No visible value changes.
+    section.panel(aria-label="Compiler output")
+      +Tabs#source(tabs=tabs)
+      div#code(tabindex="0" data-listing="code")
+        +Listing#listing(lines=code)
+      div#order.tip
+        if hasKeys
+          strong Old positions in the new order
+          div
+            for pos in positions key pos.id
+              code(class:moved={pos.moved}) {pos.value}
+          if moved
+            | The blue position breaks the increasing order. Move that range once and keep the rest.
+          else
+            | The old positions stay in order. All surviving ranges stay in place.
+        else
+          strong Same array
+          |  · No positions are read.
+      header.spread
+        h2 Patch list
+        span#verified(class:wrong={wrong}) {status}
+      div#patches
+        if empty
+          p.tip No patches
+        for patch in patches key patch.i
+          button(title="Open the patch JSON" @click=last)
+            b {patch.op}
+            code {patch.detail}
+      div#cost.tip
+        strong {cost}
+        |  {detail}

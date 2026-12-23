@@ -1,0 +1,4 @@
+[
+  { "name": "Pine", "city": "Oslo", "email": "sales@pine.example" },
+  { "name": "Orbit", "city": "Riga", "email": "team@orbit.example" }
+]

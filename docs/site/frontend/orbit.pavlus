@@ -1,0 +1,84 @@
+section.lab(aria-label="Orbit walkthrough")
+  div.network(data-step=step data-action=action data-speed=speed)
+    svg.connections(aria-hidden="true")
+    article.browser.writer(class:current=miraOn)
+      div.who
+        span.avatar.mira
+        strong Mira
+        span.browser-label Browser A
+      div.photo.lake(role="img" aria-label="Lago di Braies in the mountains")
+      div.reactions
+        button.like(aria-pressed=liked @click=like aria-label=likeLabel class:chosen=likeOn)
+          svg(viewBox="0 0 24 24" aria-hidden="true")
+            path(d="M20 5.7a5.3 5.3 0 0 0-7.5 0L12 6.3l-.5-.6A5.3 5.3 0 0 0 4 13.2l8 7.5 8-7.5a5.3 5.3 0 0 0 0-7.5Z")
+          | {likeWord} · {likes}
+        button.save(aria-pressed=saved @click=save class:chosen=saveOn)
+          svg(viewBox="0 0 24 24" aria-hidden="true")
+            path(d="M6 4Q6 3 7 3H17Q18 3 18 4V21L12 17 6 21Z")
+          | {saveWord}
+    for node in nodes key node.key
+      button.node(data-node=node.key @click=jump(node.step) aria-pressed=node.on)
+        span.node-icon
+          svg(viewBox="0 0 24 24" aria-hidden="true")
+            path(d=node.icon)
+        span.node-label
+          strong {node.name}
+          code {node.detail}
+    article.browser.reader(class:current=alexOn)
+      div.who
+        span.avatar.alex
+        strong Alex
+        span.browser-label Browser B
+      div.preview
+        span.lake
+        div
+          strong Mira’s photo
+          span.count(aria-live="polite")
+            svg(viewBox="0 0 24 24" aria-hidden="true")
+              path(d="M20 5.7a5.3 5.3 0 0 0-7.5 0L12 6.3l-.5-.6A5.3 5.3 0 0 0 4 13.2l8 7.5 8-7.5a5.3 5.3 0 0 0 0-7.5Z")
+            | {likes} likes
+      label
+        span Alex’s draft
+        textarea(aria-label="Alex’s draft" placeholder="Write a draft…" rows="2" maxlength="160")
+    div.network-status
+      span {status}
+  div.player
+    button.run(@click=toggle)
+      svg(viewBox="0 0 16 16" aria-hidden="true")
+        path(d=playIcon)
+      | {play}
+    button.skip(aria-label="Previous step" title="Previous step" disabled={first} @click=previous)
+      svg(viewBox="0 0 20 20" aria-hidden="true")
+        path(d="M13 4L7 10L13 16")
+    input(type="range" min="1" max=total step="1" value=position aria-label="Walkthrough step" aria-valuetext=title @input=seek)
+    button.skip(aria-label="Next step" title="Next step" disabled={last} @click=next)
+      svg(viewBox="0 0 20 20" aria-hidden="true")
+        path(d="M7 4L13 10L7 16")
+    span.progress {position} / {total}
+    select(aria-label="Playback speed" @change=speed)
+      option(value="0.5") 0.5×
+      option(value="1" selected) 1×
+      option(value="2") 2×
+      option(value="4") 4×
+    button.skip(aria-label="Restart walkthrough" title="Restart walkthrough" @click=reset)
+      svg(viewBox="0 0 20 20" aria-hidden="true")
+        path(d="M2 3V8H7M2.5 8A7.5 7.5 0 1 1 3.5 14")
+div.inspector
+  div.explanation(aria-live="polite")
+    span.phase {phase}
+    h2 {title}
+    p {detail}
+    span.outcome {outcome}
+  div.listing
+    div.listing-head
+      div.tabs
+        button(@click=source aria-pressed=sourceOn) Source
+        button(@click=data aria-pressed=dataOn) Data
+      a(href=link target="_blank" rel="noopener" title=file) {file} ↗
+    pre(tabindex="0" aria-label="Current step code")
+      code
+        for line in lines key line.index
+          span.code-line
+            span.ln(aria-hidden="true") {line.number}
+            for token in line.tokens key token.index
+              span(class=token.cls) {token.text}

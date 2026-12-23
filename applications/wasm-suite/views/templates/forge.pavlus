@@ -1,0 +1,107 @@
+import Header from "./header.pavlus"
+
++Header#header(...navigation)
+main.workspace
+  div.row.repo
+    span.projecticon H
+    h1 Workshop / Harbor
+  nav.inline
+    a(href="/forge" class:active=code) Repository
+    a(href="/forge/commits" class:active=commits) Commits
+    a(href="/forge/issues" class:active=issues) Issues
+    a(href="/forge/merges" class:active=merges) Merge requests
+  if code
+    div.split.tree
+      aside.card
+        h3 Files on main
+        nav.tabs
+          for f in files key f.name
+            a(href=f.href class:active=f.active) {f.name}
+      section.card
+        div.row
+          b {file}
+          code {rev}
+          a.btn.end(href=edit) Edit file
+        pre.source {content}
+  else if editing
+    form.card.stack(@submit.prevent=commit)
+      h2 Edit {editing}
+      textarea.source(name="content" rows="12" aria-label="File content" spellcheck="false") {content}
+      input(name="title" placeholder="Commit message" required)
+      button.btn Commit to a new branch and open merge request
+  else if commits
+    h2 Commits on main
+    div.card
+      for c in history key c.rev
+        div.activity
+          code {c.rev}
+          h4 {c.title}
+          small {c.author}
+  else if new
+    form.card.stack.narrow(@submit.prevent=issue)
+      h2 New issue
+      input(name="title" placeholder="Title" required)
+      textarea(name="body" rows="6" placeholder="Description" required)
+      label Label
+        select(name="label")
+          option Bug
+          option Feature
+          option Testing
+          option Docs
+      label Assignee
+        select(name="assignee")
+          for u in users key u.id
+            option(value=u.id) {u.name}
+      button.btn Create issue
+  else if item
+    article.card
+      div.row
+        span.tag {item.status}
+        small #{item.id} · {item.author.name}
+        if item.mr
+          if item.merged
+            a.end(href="/forge/commits") View commits →
+          else
+            button.btn.end(@click=merge(item.id)) Merge
+        else
+          button.soft.end(@click=close(item.id))
+            if item.closed
+              span Reopen issue
+            else
+              span Close issue
+      h1 {item.title}
+      p.prose {item.body}
+      if item.mr
+        p {item.branch} → main
+        pre.source {diff}
+      else
+        small {item.label} · Assigned to {item.assignee.name}
+    section.card
+      h2 Discussion
+      for note in notes key note.id
+        div.activity
+          div.by
+            img.avatar(src=note.author.photo alt="")
+            b {note.author.name}
+            time {note.time}
+          p.prose {note.body}
+      form.stack(@submit.prevent=comment(item.id))
+        textarea(name="body" rows="3" placeholder="Write a comment" required)
+        button.btn Comment
+  else
+    div.row.toolrow
+      if issues
+        h2 Issues
+        a.btn.end(href="/forge/issues/new") New issue
+      else
+        h2 Merge requests
+        a.soft.end(href="/forge") Edit a file →
+    section.card
+      if empty
+        p.empty No matches.
+      for row in items key row.id
+        a.activity.row(href=row.href)
+          div.fill
+            b {row.title}
+            small #{row.id} · {row.author.name} · {row.notes} comments
+          span.tag {row.status}

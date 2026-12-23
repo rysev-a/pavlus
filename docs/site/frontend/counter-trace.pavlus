@@ -1,0 +1,14 @@
+div.counter-flow(aria-live="polite" aria-atomic="true")
+  div.counter-input
+    strong Message
+    code {id}
+  div.counter-output
+    strong Returned effects
+    if effects.length
+      ol
+        for item in effects key item.index
+          li(class:view=item.view)
+            code {item.name}
+            code {item.data}
+    else
+      code.empty-effects []

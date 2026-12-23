@@ -1,0 +1,15 @@
+import Activity from "../blocks/activity.pavlus"
+import Tasks from "../blocks/tasks.pavlus"
+import Avatars from "../elements/avatars.pavlus"
+
+section.pv-dashboard
+  header.project
+    div
+      span Studio North / {text.projects}
+      h2 {text.title}
+    +Avatars#people(...people text=peopleText)
+  div.dashboard-grid
+    div
+      +Activity#activity(...activity)
+    div
+      +Tasks#tasks(...tasks)

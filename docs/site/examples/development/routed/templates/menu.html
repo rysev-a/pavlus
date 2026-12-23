@@ -1,0 +1,6 @@
+<nav>
+  <button each="links" type="button" aria-current="{{current}}" @click="go(path)">
+    {{label}}
+  </button>
+  <button if="market" type="button" @click="go(adminPath)">Administration</button>
+</nav>

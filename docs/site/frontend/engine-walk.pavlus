@@ -1,0 +1,30 @@
+div.engine-lab
+  div.codecard.engine-code
+    div.codecard-title 00-engine.js
+    pre
+      code.hl(style="counter-reset: ln 0")
+        for line in lines key line.index
+          span.line(class:active={line.active})
+            for token in line.tokens key token.index
+              span(class=token.kind) {token.text}
+  div.engine-trace
+    div.engine-top
+      strong Follow one increment
+      code count = {count}
+    div.engine-steps(role="group" aria-label="Execution steps")
+      for step in steps key step.index
+        button(type="button" aria-pressed=step.pressed @click=jump(step.index))
+          span.marker {step.number}
+          span
+            strong {step.label}
+            code {step.result}
+    div.engine-controls
+      button(type="button" disabled={first} @click=jump(previous)) Previous step
+      button.primary(type="button" @click=jump(next))
+        if last
+          | Restart
+        else
+          | Next step
+div.engine-note(aria-live="polite")
+  for item in steps key item.index
+    span(aria-hidden=item.hidden) {item.note}

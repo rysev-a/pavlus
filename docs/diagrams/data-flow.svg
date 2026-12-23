@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Pavlus call flow · GET /projects</title>
+  <desc id="desc">Follow the blue path from a click through client dispatch, HTTP routing and a PostgreSQL query. Follow the green path from rows through the HTTP response and client store back to the browser. Each asynchronous reply starts a new stack.</desc>
+  <style>
+    text { font: 18px Arial, sans-serif; fill: #334459 }
+    .heading { font-size: 34px; font-weight: bold; fill: #12253e }
+    .label { font-size: 16px; font-weight: bold; letter-spacing: 1.4px }
+    .code { white-space: pre; font: 16.5px Menlo, Consolas, monospace; fill: #12253e }
+    .action { font-size: 22px; font-weight: bold; fill: #12253e }
+    .out { fill: #2456c4 }
+    .back { fill: #007565 }
+    .number { fill: white; font-weight: bold; text-anchor: middle }
+    .line { fill: none; stroke-width: 6; stroke-linecap: round }
+    .frame { fill: white; stroke: #cbd7e6; stroke-width: 1.5 }
+    .light { fill: #eff6ff }
+  </style>
+  <defs>
+    <g id="card">
+      <rect class="frame" width="470" height="250" rx="18"/>
+      <path d="M20 56H450" stroke="#dee6f1"/>
+    </g>
+    <circle id="blue" r="17" fill="#2456c4"/>
+    <circle id="green" r="17" fill="#007565"/>
+    <marker id="forward" viewBox="0 0 20 20" refX="18" refY="10" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" orient="auto">
+      <path d="M0 0 20 10 0 20 5 10Z" fill="#2456c4"/>
+    </marker>
+    <marker id="return" viewBox="0 0 20 20" refX="18" refY="10" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" orient="auto">
+      <path d="M0 0 20 10 0 20 5 10Z" fill="#007565"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="900" rx="22" fill="#f3f6fb"/>
+  <text class="heading" x="30" y="52">Pavlus call flow</text>
+  <text class="code" x="312" y="50">GET /projects</text>
+  <text class="label out" x="1172" y="49">01–04  REQUEST</text>
+  <text class="label back" x="1370" y="49">05–07  RESPONSE</text>
+
+  <!-- The two HTTP crossings connect independent client and server stacks. -->
+  <g class="line" stroke="#2456c4" marker-end="url(#forward)">
+    <path d="M110 358 Q110 213 233 213"/>
+    <path d="M681 338 C748 363 852 545 919 570"/>
+    <path d="M1365 695 Q1490 695 1490 553"/>
+  </g>
+  <path class="line" style="stroke-width:20" stroke="#f3f6fb" d="M919 338 C852 363 748 545 681 570"/>
+  <g class="line" stroke="#007565" marker-end="url(#return)">
+    <path d="M1490 358 Q1490 213 1367 213"/>
+    <path d="M919 338 C852 363 748 545 681 570"/>
+    <path d="M235 695 Q110 695 110 553"/>
+  </g>
+  <text class="label out" x="130" y="301">CLICK</text>
+  <text class="label back" x="1466" y="301" text-anchor="end">ROWS</text>
+  <text class="label back" x="132" y="617">DOM</text>
+  <text class="label out" x="1466" y="617" text-anchor="end">SQL</text>
+  <text class="code out" x="688" y="413" text-anchor="end">GET /projects</text>
+  <text class="code back" x="912" y="413">200 OK · JSON</text>
+  <text x="800" y="246" text-anchor="middle" class="label">HTTP</text>
+  <text x="800" y="273" text-anchor="middle">async</text>
+
+  <g transform="translate(24 358)">
+    <rect class="frame" width="394" height="192" rx="18"/>
+    <use href="#blue" x="32" y="34"/>
+    <text class="number" x="32" y="40">1</text>
+    <text class="action" x="62" y="41">Browser</text>
+    <rect x="200" y="14" width="173" height="43" rx="8" fill="#2456c4"/>
+    <text x="286" y="42" class="number">Load projects</text>
+    <path d="M350 44l9 29 6-10 12-3Z" fill="#12253e" stroke="white" stroke-width="2"/>
+    <path d="M20 82H374" stroke="#dbe4ef"/>
+    <use href="#green" x="32" y="117"/>
+    <text class="number" x="32" y="123">7</text>
+    <text class="action" x="62" y="124">Project list appears</text>
+    <path d="M62 145h10l4 4h11v14H62Z M209 145h10l4 4h11v14H209Z" fill="#008772"/>
+    <text x="96" y="162">Flow Studio</text>
+    <text x="243" y="162">Visual Builder</text>
+  </g>
+  <g transform="translate(235 88)">
+    <use href="#card"/>
+    <use href="#blue" x="32" y="29"/>
+    <text class="number" x="32" y="35">2</text>
+    <text class="action" x="62" y="36">Frontend · Send request</text>
+    <text class="code" x="22" y="87">dom/mod.ts   click listener</text>
+    <text class="code" x="22" y="116">core/app.ts    dispatch(message)</text>
+    <text class="code" x="22" y="145">component        Component.dispatch()</text>
+    <text class="code" x="22" y="174">core/app.ts    perform(effect)</text>
+    <text class="code" x="22" y="203">http/mod.ts      handle(effect, ctx)</text>
+    <text class="code out" x="22" y="232">                   await doFetch(…)</text>
+  </g>
+  <g transform="translate(895 570)">
+    <use href="#card"/>
+    <use href="#blue" x="32" y="29"/>
+    <text class="number" x="32" y="35">3</text>
+    <text class="action" x="62" y="36">Backend · Route and query</text>
+    <text class="code" x="22" y="87">http/mod.ts   onRequest() → http.request</text>
+    <text class="code" x="22" y="116">core/app.ts   dispatch(message)</text>
+    <text class="code" x="22" y="145">runtime.ts      appFn() → dispatchRoute()</text>
+    <text class="code" x="22" y="174">projects.ts     handle() → pg.query(…)</text>
+    <text class="code" x="22" y="203">core/app.ts     perform(effect)</text>
+    <text class="code out" x="22" y="232">postgres        handle() → runQuery()</text>
+  </g>
+  <g transform="translate(1182 358)">
+    <rect width="394" height="192" rx="18" fill="#172e4d"/>
+    <use href="#blue" x="32" y="34"/>
+    <text class="number" x="32" y="40">4</text>
+    <text class="action light" x="62" y="41">PostgreSQL</text>
+    <text class="code light" x="22" y="82">await client.query(…)</text>
+    <text class="code" x="22" y="117" style="fill:#b8d5ff">SELECT … FROM projects</text>
+    <text class="code" x="22" y="157" style="fill:#94eed8">res.rows → projects.listed</text>
+    <g transform="translate(334 66)" fill="none" stroke="#b8d5ff" stroke-width="3">
+      <ellipse rx="30" ry="10"/>
+      <path d="M-30 0v42a30 10 0 0 0 60 0V0M-30 21a30 10 0 0 0 60 0"/>
+    </g>
+  </g>
+  <g transform="translate(895 88)">
+    <use href="#card"/>
+    <use href="#green" x="32" y="29"/>
+    <text class="number" x="32" y="35">5</text>
+    <text class="action" x="62" y="36">Backend · Return rows</text>
+    <text class="code" x="22" y="87">postgres      deliver(dispatch, ok(…))</text>
+    <text class="code" x="22" y="116">core/app.ts     dispatch(message)</text>
+    <text class="code" x="22" y="145">runtime.ts        appFn(message)</text>
+    <text class="code" x="22" y="174">projects.ts         handle() → http.json()</text>
+    <text class="code" x="22" y="203">core/app.ts       perform(effect)</text>
+    <text class="code back" x="22" y="232">http/mod.ts         respond() → res.end()</text>
+  </g>
+  <g transform="translate(235 570)">
+    <use href="#card"/>
+    <use href="#green" x="32" y="29"/>
+    <text class="number" x="32" y="35">6</text>
+    <text class="action" x="62" y="36">Frontend · Paint the result</text>
+    <text class="code" x="22" y="87">http/mod.ts   await res.json()</text>
+    <text class="code" x="22" y="116">core/app.ts   dispatch(successMessage)</text>
+    <text class="code" x="22" y="145">component       Component.dispatch()</text>
+    <text class="code" x="22" y="174">store/mod.ts    handle() → applyChange()</text>
+    <text class="code" x="22" y="203">paint handler   view.diff(prev, next)</text>
+    <text class="code back" x="22" y="232">dom/mod.ts      handle() → this.update()</text>
+  </g>
+  <text x="800" y="869" text-anchor="middle">Read each stack top to bottom. HTTP and SQL replies start new stacks. Select the diagram to follow each call in the interactive example.</text>
+</svg>

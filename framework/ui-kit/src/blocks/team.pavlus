@@ -1,0 +1,9 @@
+import Role from "../elements/select.pavlus"
+
+section.pv-team
+  h3 {text.title}
+  for member in members key member.id
+    div.member
+      span(data-person=member.id) {member.initials}
+      strong {member.name}
+      +Role#role(key=member.id ...member)

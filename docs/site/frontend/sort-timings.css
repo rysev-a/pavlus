@@ -1,0 +1,22 @@
+.sort-timings thead button {
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.sort-timings thead button:hover,
+.sort-timings [aria-sort] button {
+  color: #174bc1;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.sort-timings [aria-sort] button::after {
+  content: " ↑";
+}
+@media (max-width: 540px) {
+  .sort-timings [aria-sort] button::after {
+    content: "";
+  }
+}

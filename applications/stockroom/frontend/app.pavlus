@@ -1,0 +1,138 @@
+import Editor from "./editor.ts"
+div.surface(inert=locked)
+  header
+    div.bar.wrap
+      div.brand
+        img(src="/mark.svg" alt="" width="31" height="31")
+        | Stockroom
+      nav(aria-label="Workspace")
+        button(class:active=inventory @click=switchTab("inventory")) Inventory
+        button(class:active=history @click=switchTab("moves")) Movements
+      a.report(href="/performance.html" target="_blank" rel="noopener") Performance ↗
+      div.connection(class:offline=statsError title="PostgreSQL")
+        i.dot
+        | {connected}
+  div.wrap.main
+    div.heading
+      if history
+        div
+          h1 Stock movements
+          p The latest 50 inventory changes
+      else
+        div
+          h1 Inventory
+          p Manage product availability and stock levels
+      div.actions
+        button.refresh(aria-label="Refresh inventory" title="Refresh inventory" @click=refresh disabled=loading)
+          i.icon(data-icon="refresh")
+        button.primary#add(@click=edit)
+          i.icon(data-icon="plus")
+          | Add product
+    section.summary(aria-label="Inventory totals")
+      div.kpi
+        i.tile(data-icon="box")
+        div
+          span Total products
+          strong {products}
+      div.kpi(title=exact)
+        i.tile(data-icon="value")
+        div
+          span Inventory value
+          strong {total}
+      div.kpi
+        i.tile(data-icon="low")
+        div
+          span Low stock
+          strong {low}
+      div.kpi
+        i.tile(data-icon="empty")
+        div
+          span Out of stock
+          strong {empty}
+    if statsError
+      p.warning(role="alert") Totals unavailable. Refresh to retry.
+    if error
+      p.warning(role="alert") {error}
+    if history
+      section.panel
+        div.grid.moves.head
+          span Product
+          span Reason
+          span Change
+          span Balance
+          span Date
+        div.scroll
+          for m in movements key m.id
+            div.grid.moves.line
+              div
+                b {m.name}
+                small {m.sku}
+              span.reason {m.note}
+              strong.amount(class:added=m.positive) {m.amount}
+              span.balance {m.balance}
+              span.date {m.date}
+          if noMoves
+            div.blank
+              b No movements yet
+              p Adjust stock or add a product to record the first movement.
+          if loading
+            div.blank {busy}
+    else
+      section.panel
+        div.filters
+          label.search
+            i.icon(data-icon="search")
+            input(aria-label="Search products" type="search" value=search placeholder="Search products or SKU" maxlength="80" @input=search)
+          select(aria-label="Category" @change=filter("category"))
+            for group in groups
+              option(value=group.value selected={group.selected}) {group.label}
+          select(aria-label="Stock status" @change=filter("status"))
+            for item in statuses
+              option(value=item.value selected={item.selected}) {item.label}
+          if filtered
+            button.clear(@click=clear) Reset
+          select.sort(aria-label="Sort products" @change=filter("sort"))
+            for sort in sorts
+              option(value=sort.value selected={sort.selected}) {sort.label}
+        div.grid.head
+          span Product
+          span.group Category
+          span.location Location
+          span.numeric.price Unit price
+          span.numeric On hand
+          span Status
+          span.arrow
+        div.scroll#results(aria-label="Products" class:updating=loading)
+          for row in rows key row.id
+            button.grid.line(data-product=row.id @click=edit(row.id))
+              span.product
+                i.tile(data-icon=row.category)
+                span
+                  b {row.name}
+                  small {row.sku}
+              span.group {row.category}
+              span.location {row.location}
+              span.numeric.price {row.price}
+              strong.numeric.units {row.stock}
+              span.level(data-level=row.level)
+                i.dot
+                | {row.label}
+              i.icon.arrow(data-icon="right")
+          if noResults
+            div.blank
+              b No matching products
+              p Change the filters or try a different name.
+        footer
+          span.range(aria-live="polite") {range}
+          label.size
+            span Rows
+            select(aria-label="Rows per page" @change=filter("limit"))
+              for size in sizes
+                option(value=size.value selected={size.selected}) {size.label}
+          button(@click=page("previous") disabled=first aria-label="Previous page")
+            i.icon(data-icon="left")
+          button(@click=page("next") disabled=last aria-label="Next page")
+            i.icon(data-icon="right")
+    if notice
+      div.toast(role="status") {notice}
++Editor#editor(...editor)

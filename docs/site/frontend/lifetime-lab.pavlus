@@ -1,0 +1,23 @@
+div.lifetime-choices(role="group" aria-label="Before the replies arrive")
+  for choice in choices key choice.index
+    button(type="button" aria-pressed=choice.pressed @click=choose(choice.index)) {choice.label}
+div.lifetime-result(aria-live="polite" aria-atomic="true")
+  table
+    thead
+      tr
+        th(scope="col") Request
+        th(scope="col") Scope
+        th(scope="col") Signal
+        th(scope="col") Reply
+    tbody
+      for row in rows key row.index
+        tr(class:delivered={row.delivered} class:aborted={row.aborted})
+          th(scope="row") {row.label}
+          td
+            code {row.path}
+          td {row.status}
+          td
+            strong {row.result}
+  div.engine-note
+    for choice in choices key choice.index
+      span(aria-hidden=choice.hidden) {choice.note}

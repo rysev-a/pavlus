@@ -1,0 +1,5 @@
+[
+  { "name": "North", "city": "Oslo", "stock": 12 },
+  { "name": "Central", "city": "Riga", "stock": 8 },
+  { "name": "West", "city": "Oslo", "stock": 0 }
+]

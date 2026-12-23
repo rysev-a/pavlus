@@ -1,0 +1,3 @@
+ul
+  for row in rows key row.id
+    li {row.name}

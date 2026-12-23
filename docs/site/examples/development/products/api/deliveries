@@ -1,0 +1,5 @@
+[
+  { "number": "D-23", "destination": "North", "status": "In transit" },
+  { "number": "D-22", "destination": "Central", "status": "Delivered" },
+  { "number": "D-21", "destination": "North", "status": "Delivered" }
+]

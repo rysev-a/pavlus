@@ -1,0 +1,10 @@
+div.editor
+  div.filebar
+    div.files
+      for file in files key file.name
+        button(type="button") {file.label}
+    button.copy Copy
+  for file in files key file.name
+    pre(tabindex="0" aria-label=file.name)
+      code
+        +{file.code}#source

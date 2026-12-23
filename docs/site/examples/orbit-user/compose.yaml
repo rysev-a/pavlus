@@ -1,0 +1,68 @@
+name: pavlus-orbit-workshop
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: orbit
+      POSTGRES_PASSWORD: workshop
+      POSTGRES_DB: orbit
+    volumes:
+      - people:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "orbit"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+  web:
+    image: node:24-alpine
+    working_dir: /lab/project
+    user: node
+    command: ["node", "backend/server.ts"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://orbit:workshop@db:5432/orbit
+    volumes:
+      - ./frontend:/lab/project/frontend:ro
+      - ./backend:/lab/project/backend:ro
+      - ./runtime:/lab/runtime:ro
+      - ./runtime/node_modules:/lab/node_modules:ro
+      - ./runtime/framework:/lab/framework:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 64
+    cpus: 1
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5208/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+  # Only this fixed TCP forwarder can reach both networks.
+  preview:
+    image: node:24-alpine
+    user: node
+    read_only: true
+    depends_on: [web]
+    networks: [default, ingress]
+    ports:
+      - "127.0.0.1:5208:5208"
+    command:
+      - node
+      - -e
+      - |
+        const net = require("node:net");
+        net.createServer(client => {
+          const app = net.connect(5208, "web");
+          client.on("error", () => app.destroy());
+          app.on("error", () => client.destroy());
+          client.pipe(app).pipe(client);
+        }).listen(5208, "0.0.0.0");
+networks:
+  ingress: {}
+  default:
+    internal: true
+volumes:
+  people:

@@ -1,0 +1,38 @@
+.pv-email {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 264px);
+  padding: 0 14px;
+  height: 44px;
+  background: white;
+  border-radius: 11px;
+  border: 1px solid #ccd7e8;
+  box-shadow: 0 2px 3px #1e37630b;
+}
+.pv-email svg {
+  width: 19px;
+  height: 19px;
+  stroke: #7184a1;
+  stroke-width: 1.75;
+  fill: none;
+}
+.pv-email input {
+  font: 500 14px system-ui;
+  color: #162849;
+  border: 0;
+  outline: 0;
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+}
+.pv-email input::placeholder {
+  color: #7385a1;
+}
+.pv-email:focus-within {
+  box-shadow: 0 0 0 3px #dce8ff;
+  border-color: #3262ee;
+}
+.pv-email span {
+  color: #08775f;
+}

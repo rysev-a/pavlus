@@ -1,0 +1,271 @@
+div#desk
+  div#player
+    div#hud
+      div#identity
+        a(href="docs.html") ← Docs
+        span.divider /
+        strong Data flow
+        span#requestMode(role="status") Sample · GET /projects
+      nav.controls(aria-label="Canvas")
+        button#sceneOut(aria-label="Zoom out") −
+        button#sceneScale(title="Reset zoom and position" aria-label="Reset zoom and position") 100%
+        button#sceneIn(aria-label="Zoom in") +
+        button#sceneFit(title="Fit the whole canvas") Fit
+        button#focusImports(title="Zoom to file imports" aria-label="Zoom to file imports" aria-pressed="false")
+          svg(width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true")
+            rect(x="1" y="7" width="6" height="6" rx="1.3")
+            rect(x="13" y="1" width="6" height="6" rx="1.3")
+            rect(x="13" y="13" width="6" height="6" rx="1.3")
+            path(d="M7 10h3V4h3m-3 6v6h3")
+          span Imports
+        span.separator
+        button#motion(aria-pressed="false" aria-label="Animate data flow")
+          svg(width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true")
+            circle(cx="13.5" cy="10" r="5")
+            path(d="M3 6h3M1 10h4M3 14h3")
+            path.slash(d="M3 2L18 18")
+          span Motion
+        div.speedControl(title="Animation speed")
+          input#speed(type="range" min="0.25" max="4" step="0.25" value="1" aria-label="Animation speed")
+          output#speedValue(for="speed") 1×
+        button#full(aria-pressed="false" aria-label="Fullscreen canvas" title="Fullscreen canvas")
+          svg(width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 20 20")
+            path(d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13")
+    main#scene(aria-label="Interactive request flow")
+      div#sceneWorld
+        aside#rail(aria-label="Scenario steps")
+          button#run(title="Play the request. Space pauses or resumes." aria-keyshortcuts="Space")
+            svg(viewBox="0 0 16 18" aria-hidden="true")
+              path.playIcon(d="M1 2Q1 0 3 1L15 8Q16 9 15 10L3 17Q1 18 1 16Z")
+              path.pauseIcon(d="M1 1h5v16H1zM10 1h5v16h-5z")
+            span Play
+          div#timeline
+            div.timelineTrack(aria-hidden="true")
+            input#runtimeSteps(type="range" min="1" value="1" step="1" aria-label="Scenario step")
+          div#activeStep(role="status")
+            span#counter
+            span#stepName
+        svg#machines(viewBox="0 0 1360 302" aria-labelledby="runtimeTitle runtimeDesc")
+          title#runtimeTitle From a browser click to PostgreSQL and back
+          desc#runtimeDesc The page sends a click to client code in V8. The Node.js server receives an HTTP request, queries the primary database and returns JSON. The client updates the page.
+          defs
+            radialGradient#machineGlow
+              stop(stop-color="var(--accent)" stop-opacity=".32")
+              stop(offset=".66" stop-color="var(--accent)" stop-opacity=".18")
+              stop(offset="1" stop-color="var(--accent)" stop-opacity="0")
+            g#cyl(stroke="currentColor" fill="none" stroke-width="4")
+              ellipse(cy="-23" rx="29" ry="10")
+              path(d="M-29 -23v46a29 10 0 0 0 58 0v-46M-29 0a29 10 0 0 0 58 0")
+            marker#sendHead(markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse")
+              path(d="M0 0L12 6L0 12Z" fill="#2958cf")
+            marker#receiveHead(markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse")
+              path(d="M0 0L12 6L0 12Z" fill="#007765")
+          g#web.machine(role="button" tabindex="0" aria-label="Load projects")
+            rect.frame(x="-139" y="-141" width="622" height="282" rx="18")
+            text.host(y="-105") Browser UI
+            rect.base(x="-114" y="-82" width="228" height="170" rx="15")
+            rect(x="-106" y="-74" width="212" height="153" rx="10" fill="white" stroke="#b4c6df" stroke-width="2")
+            path(d="M-106 -49v-15q0-10 10-10H96q10 0 10 10v15Z" fill="#233f69")
+            g(fill="#97afd0")
+              circle(cx="-91" cy="-61" r="3")
+              circle(cx="-80" cy="-61" r="3")
+              circle(cx="-69" cy="-61" r="3")
+            rect(x="-50" y="-67" width="141" height="11" rx="5" fill="#47648b")
+            text(y="-16" style="font-size:20px;font-weight:720") Projects
+            g#loadState
+              rect(x="-78" y="2" width="156" height="40" rx="9" fill="#2958cf")
+              text#uiAction.screenButton(y="27") Load projects
+              path#cursor(d="M56 32l4 28 7-8 7 10 6-4-7-10 11-2Z" fill="#162944" stroke="white" stroke-width="2")
+            g#resultState(style="display:none")
+              path(d="M-81 1h10l4 4h11v13h-25ZM-81 32h10l4 4h11v13h-25Z" fill="#14997d")
+              text.screenLabel(x="16" y="16")
+              text.screenLabel(x="16" y="47")
+            foreignObject#liveResult(x="-80" y="-3" width="172" height="72" style="display:none")
+              div#liveProjects(xmlns="http://www.w3.org/1999/xhtml")
+            text.tag(y="119") Chromium · DOM
+          g#engine.machine(role="button" tabindex="0" aria-label="Inspect the client in V8")
+            text.host(y="-105") Client code
+            rect.base(x="-87" y="-82" width="174" height="170" rx="18")
+            g.symbol(transform="translate(0 -14)")
+              circle.activity(r="68")
+              path(d="M0 -46L42 -22V23L0 47L-42 23V-22Z")
+              text(y="11" style="font-size:33px;letter-spacing:-1px") V8
+            text.status#chipLabel(y="61") JavaScript
+            text.tag(y="119") @pavlus/client
+          g#node.machine(role="button" tabindex="0" aria-label="Inspect the Node.js server")
+            rect.frame(x="-138" y="-141" width="276" height="282" rx="18")
+            text.host(y="-105") Node.js server
+            rect.base(x="-98" y="-82" width="196" height="170" rx="15")
+            g.symbol(transform="translate(0 -14)")
+              circle.activity(r="68")
+              rect(x="-45" y="-38" width="90" height="31" rx="7")
+              rect(x="-45" y="7" width="90" height="31" rx="7")
+              path(d="M-31 -23h2m12 0h2m-16 46h2m12 0h2M16 -23h14M16 23h14")
+            text.status#nodeLabel(y="61") Node.js
+            text.tag(y="119") @pavlus/server
+          g#db.machine(role="button" tabindex="0" aria-label="Inspect the database query")
+            rect.frame(x="-146" y="-141" width="292" height="282" rx="18")
+            text.host(y="-105") PostgreSQL
+            rect.base(x="-100" y="-82" width="209" height="170" rx="15")
+            g.symbol(transform="translate(0 -14)")
+              circle.activity(r="68")
+              use(href="#cyl" transform="scale(1.25)")
+            text.status(y="61") Single instance
+            text.tag(y="119") flow_example
+          g#links
+        div#framework(role="region" aria-label="Pavlus framework")
+          div#clientFramework.frameworkPane
+            h2
+              svg(aria-hidden="true" viewBox="0 0 20 20")
+                rect(x="1.5" y="3" width="17" height="14" rx="2")
+                path(d="M2 7h16M5 5h1m1 0h1")
+              | Frontend framework{gap}
+              span @pavlus/client
+            div.application
+              h3
+                | Application{gap}
+                span Projects
+              div.signature app(message, state) → Effect[]
+              div.functions
+                button(data-call="5" data-related="4 6") load()
+                button(data-call="36" data-related="35 37") loaded()
+                button(data-call="44" data-related="43 46") paint()
+                button(data-call="45") diff()
+            div.core
+              h3
+                | Core{gap}
+                span createApp()
+              div.functions
+                button(data-call="2" data-related="3 34 42") dispatch()
+                button(data-call="7" data-related="38 47") perform()
+            div.plugins
+              h3 Plugins
+              div.plugin.dom
+                h4 DOM plugin
+                div.functions
+                  button(data-call="1") click
+                  button(data-call="48") insertBefore()
+              div.plugin.http
+                h4 HTTP plugin
+                div.functions
+                  button(data-call="8") fetch()
+                  button(data-call="33") loaded
+              div.plugin.store
+                h4 Store plugin
+                div.functions
+                  button(data-call="39" data-related="40") store.set
+                  button(data-call="41") paint
+          div#serverFramework.frameworkPane
+            h2
+              svg(aria-hidden="true" viewBox="0 0 20 20")
+                rect(x="2" y="2" width="16" height="6" rx="1.5")
+                rect(x="2" y="12" width="16" height="6" rx="1.5")
+                path(d="M5 5h2m-2 10h2")
+              | Backend framework{gap}
+              span @pavlus/server
+            div.application
+              h3
+                | Application{gap}
+                span Projects API
+              div.signature app(message, state) → Effect[]
+              div.functions
+                button(data-call="17" data-related="16 18 19") projects.list
+                button(data-call="29" data-related="30") projects.listed
+            div.core
+              h3
+                | Core{gap}
+                span createServerApp()
+              div.functions
+                button(data-call="27" data-related="10 11 26") dispatch()
+                button(data-call="14" data-related="12 13") route
+                button(data-call="20" data-related="21 31") perform()
+            div.plugins
+              h3 Plugins
+              div.plugin.postgres
+                h4 PostgreSQL plugin
+                div.functions
+                  button(data-call="23" data-related="22") runQuery()
+                  button(data-call="24") SQL
+                  button(data-call="25") rows
+              div.plugin.http
+                h4 HTTP plugin
+                div.functions
+                  button(data-call="9") onRequest()
+                  button(data-call="32") respond()
+              div.plugin.requests
+                h4 Requests plugin
+                div.functions
+                  button(data-call="15" data-related="28") getState()
+                  output#contextId(aria-label="Request ID")
+          svg.paths.bridge(aria-hidden="true")
+            defs
+              marker#fwArrow(markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse")
+                path(d="M0 0L8 4L0 8Z")
+              marker#fwActive(markerWidth="9" markerHeight="9" refX="9" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse")
+                path(d="M0 0L9 4.5L0 9Z")
+            g.across
+              path(data-wire="get" d="M0 180H144")
+              text(x="72" y="170") GET
+              path(data-wire="json" d="M144 210H0")
+              text(x="72" y="232") JSON
+            g.down
+              path(data-wire="get" d="M608 210H617V355H6V615H26")
+              text(x="317" y="348") GET
+              path(data-wire="json" d="M26 587H17V385H628V180H608")
+              text(x="317" y="401") JSON
+        template#frameworkWires
+          svg.paths(viewBox="0 0 622 334" aria-hidden="true")
+            path(data-wire="message" d="M52 222V162")
+            text(x="100" y="197") Message
+            path(data-wire="effects" d="M258 162V222")
+            text(x="220" y="197") Effects
+            path.exchange(data-wire="top" d="M310 237H321Q328 237 328 230V121Q328 114 335 114H378")
+            path.exchange(data-wire="http" d="M310 267H337Q345 267 345 259V203Q345 195 353 195H378")
+            path.exchange(data-wire="state" d="M310 296H354Q361 296 361 289V283Q361 276 368 276H378")
+        div#imports(role="region" aria-label="File imports and HTTP request")
+          svg#apiBridge
+            defs
+              marker#apiHead(markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse")
+                path(d="M0 0L12 6L0 12Z" fill="currentColor")
+            g#apiRequest(role="button" tabindex="0")
+              title
+              path.curve
+              path.hit
+              text.method
+              text.endpoint
+    aside#callPanel(aria-label="Call data")
+      header
+        div.callTitle
+          h2 Call data
+          span#inspectedName
+        select#traceCall(aria-label="Inspect a function call" aria-describedby="action")
+        p#action
+      div#dataTabs(role="group" aria-label="Call data to display")
+      div.jsonPanels
+        section
+          h3#inputLabel
+            svg(viewBox="0 0 18 18" aria-hidden="true")
+              path(d="M10 3h5v12h-5M2 9h9M7 5l4 4-4 4")
+            | Input
+          code(tabindex="0" aria-labelledby="inputLabel")
+        section
+          h3#contextLabel
+            svg(viewBox="0 0 18 18" aria-hidden="true")
+              path(d="M7 2Q4 2 4 5V7L2 9l2 2v2q0 3 3 3M11 2q3 0 3 3v2l2 2-2 2v2q0 3-3 3")
+            | Context
+          code(tabindex="0" aria-labelledby="contextLabel")
+        section
+          h3#outputLabel
+            svg(viewBox="0 0 18 18" aria-hidden="true")
+              path(d="M8 3H3v12h5M7 9h9M12 5l4 4-4 4")
+            | Output
+          code(tabindex="0" aria-labelledby="outputLabel")
+div#sources
+  div.explorer
+    div.bar Explorer
+    div#fileTree(aria-label="Source folders")
+  div
+    div.bar
+      span#openedFile(translate="no")
+      span.location#lineNumber
+    div#sourceCode(role="region" aria-label="Source code" tabindex="0")

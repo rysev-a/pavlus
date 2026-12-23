@@ -1,0 +1,16 @@
+main.wrap.walkthrough
+  span.part-badge Guides
+  h1 Drag and drop keyed rows
+  p.lead Drag a name onto another row to take its position, or use the arrow buttons.
+  section.preview.codecard.drag-demo
+    div.codecard-title Live preview
+    div#app
+  h2 Wrap the list
+  +{wrapper}#wrapper
+  p The DOM plugin sends the two row keys on drop. withListDrag(list, "rows") looks up their current positions and returns one store.move effect. The list needs no drag state or context provider.
+  h2 Mark the draggable rows
+  p Give each direct child the same stable key used by the loop. The two optional buttons let keyboard and touch users move a row one place at a time.
+  +{template}#template
+  h2 Run the example
+  p The list handles paint and reset. The wrapper handles reorder and forwards every other message to the list.
+  +{example}#example

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pavlus · Projects</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#f1f5fb;color:#142941;font:16px system-ui}
+main{width:min(580px,92vw);margin:10vh auto}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+a{color:#284fc3;text-decoration:none;font-weight:600}
+section{padding:32px;background:white;border-radius:20px;margin-top:24px;box-shadow:0 6px 24px #2b466910;border:1px solid #d5e0ef}
+h1{font-size:32px;letter-spacing:-.7px;margin:0 0 24px}
+button{color:white;background:#2958cf;border:none;padding:12px 20px;font:bold 16px system-ui;border-radius:9px;cursor:pointer}
+ul{list-style:none;padding:0;margin:20px 0}
+li{border-top:1px solid #e8ebf3;padding:14px 0;font-weight:600}
+li:before{content:"";display:inline-block;width:16px;height:12px;border-radius:2px;background:#0f9881;margin-right:12px}
+footer{color:#586e87;font:14px monospace}
+[role=alert]{color:#a73524}
+</style>
+<main>
+<header><strong>Pavlus / Flow example</strong><a href="/flow.html">Explore data flow →</a></header>
+<section>
+<h1>Projects</h1>
+<div id="app"></div>
+<footer>GET /projects<output aria-live="polite">Ready</output></footer>
+</section>
+</main>
+<script type="module" src="/frontend/main.ts"></script>
+</html>

@@ -1,0 +1,51 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #f3f6fa; color: #162944; font: 15px/1.5 system-ui, sans-serif; }
+.shop { max-width: 860px; margin: 6vh auto; border: 1px solid #d5dfeb; border-radius: 14px; background: white; overflow: hidden; }
+body.embedded { background: white; }
+.embedded .shop { margin: 0; max-width: none; border: none; border-radius: 0; }
+.tabs, .tabs div, .heading { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.tabs, .heading { justify-content: space-between; padding: 12px 20px; }
+.tabs { border-bottom: 1px solid #e0e6ef; }
+.tabs a { padding: 7px 12px; color: #425675; font-size: 14px; font-weight: 600; text-decoration: none; border-radius: 7px; }
+.tabs a:hover { background: #f1f5fa; }
+.public-tabs [aria-current] { background: #dcf6ef; color: #006451; }
+.admin-tabs [aria-current] { background: #ecebff; color: #4936ba; }
+.heading { padding-block: 18px; }
+.area { font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: .1em; }
+h1 { margin: 3px 0 0; font-size: 25px; letter-spacing: -.035em; }
+.path { font-size: 13px; overflow-wrap: anywhere; }
+.notice { padding: 18px 20px; margin: 0; }
+.grid { width: 100%; text-align: left; font-variant-numeric: tabular-nums; border-spacing: 0; }
+.head-row { color: #516681; }
+.label { font-size: 12px; }
+.label, .field { padding: 10px 16px; overflow-wrap: anywhere; }
+.field:first-child { font-weight: 650; }
+
+.public { background: #f0faf7; }
+.public .heading { color: #006451; }
+.public .table-frame { padding: 0 18px 14px; }
+.public .grid { border-spacing: 0 6px; }
+.public .label { padding-block: 0; }
+.public .field { background: white; padding-block: 13px; }
+.public .field:first-child { border-radius: 8px 0 0 8px; }
+.public .field:last-child { border-radius: 0 8px 8px 0; }
+.public .record:hover .field { background: #dcf6ef; }
+
+.admin .heading { background: #202b4a; color: white; }
+.admin .area, .admin .path { color: #c9d2ff; }
+.admin .head-row { background: #eff2fa; }
+.admin .field { border-top: 1px solid #e2e6ef; font-size: 14px; padding-block: 9px; }
+.admin .record:hover { background: #f7f8ff; }
+.admin .field:last-child .value { display: inline-block; padding: 2px 8px; background: #eeedff; color: #4636a7; border-radius: 6px; font-size: 13px; }
+
+@media (max-width: 560px) {
+  .tabs, .heading { padding: 10px 12px; }
+  .tabs a { padding: 6px 8px; font-size: 13px; }
+  .label, .field { padding-inline: 8px; font-size: 13px; }
+  .public .table-frame { padding-inline: 6px; }
+  .admin .field { font-size: 13px; }
+  .admin .label, .admin .field { padding-inline: 6px; overflow-wrap: break-word; }
+  .admin .field:last-child .value { padding-inline: 4px; font-size: 12px; }
+  .admin .path { flex-basis: 100%; }
+  .path { font-size: 11px; }
+}

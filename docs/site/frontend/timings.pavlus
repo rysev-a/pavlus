@@ -1,0 +1,147 @@
+div.bench-heading
+  h1 DOM update performance
+  span.machine(translate="no") {browser} · {cpu} · {platform}
+  div.bench-intro
+    p
+      strong For most everyday interfaces, all six frameworks are fast enough.
+      |  Pavlus is slower in many of these tests. For example, Angular and Vue both move a row faster in the 10,000-row snapshot test.
+    p
+      strong Pavlus makes each update easy to trace.
+      |  Handlers return effects and plugins carry them out. We accept some overhead to keep those steps explicit. In development,{gap}
+      a(href="devtools.html#dependencies") Pavlus DevTools
+      |  lets you trace a field change back to the click that caused it.
+  p Times are medians from production builds. The timer stops before layout and paint.
+nav.workloads(aria-label="Benchmark workload")
+  a(href="#lists" data-id="lists" aria-current=listCurrent)
+    svg(viewBox="0 0 20 20" aria-hidden="true")
+      path(d="M7 5h10M7 10h10M7 15h10M3 5h.3M3 10h.3M3 15h.3")
+    | Keyed lists
+  a(href="#dashboard" data-id="dashboard" aria-current=dashboardCurrent)
+    svg(viewBox="0 0 20 20" aria-hidden="true")
+      path(d="M3 3v14h14M7 13V9m4 4V4m4 9V7")
+    | Dashboard
+section#comparison
+  div.compare-tools
+    div.measure(role="group" aria-label="Measurement")
+      for mode in modes key mode.id
+        button(type="button" aria-pressed=mode.active @click=mode(mode.id)) {mode.label}
+    label.row-filter {unit}
+      select(@change=size)
+        option(value="0" selected=all) All sizes
+        for choice in sizes key choice.size
+          option(value=choice.size selected=choice.selected) {choice.label}
+  div.readout
+    if speedup
+      span Snapshot time ÷ targeted time for the same framework. Higher is better.
+      div.key
+        span(data-tone="gain") Faster
+        span(data-tone="near") Within 5%
+        span(data-tone="slower") Slower
+    else
+      if dashboard
+        if snapshot
+          span Each update supplies all four metrics, the chart and the alert state.
+        else
+          span Each update supplies a command with the changed values. A full refresh replaces all data.
+      else
+        if isFresh
+          span Every row is a new object. Worker times include transfer and DOM updates.
+        else
+          if snapshot
+            span Each update supplies the whole array and reuses unchanged rows.
+          else
+            span Each update supplies a command with the affected positions and values.
+      div.key
+        span(data-tone="best") Lowest median
+  div.matrix-scroll(tabindex="0" role="region" aria-label="Benchmark results")
+    table.matrix(class:compact=single class:fresh=isFresh)
+      thead
+        tr
+          th(scope="col" rowspan="2") Framework
+          for group in groups key group.op
+            th(scope="colgroup" colspan=span) {group.label}
+        tr
+          for column in columns key column.id
+            th(scope="col" class:boundary=column.first aria-sort=column.order)
+              button(type="button" title=sortLabel @click=sort(column.sort)) {column.label}
+      tbody
+        for row in rows key row.name
+          tr
+            th(scope="row")
+              b {row.name}
+              small {row.version}
+            for cell in row.cells key cell.id
+              td(class:boundary=cell.first data-tone=cell.tone data-value=cell.value title=cell.hint) {cell.text}
+  div.compare-footer
+    if dashboard
+      span The columns show the number of bars in a day. Select a count to sort.
+    else
+      span Select a row count in the table to sort.
+    if isFresh
+      a(href="https://github.com/rysev-a/pavlus/blob/main/docs/benchmarks/snapshots.mjs") Fresh snapshot method ↗
+    else
+      span Hover over a value to see both times.
+
+if dashboard
+  section.dashboard-demo(class:dense=dense)
+    div.demo-actions
+      h2 API traffic
+      p Try the four updates on a chart with {demoSize} bars. The table shows recorded times.
+      div
+        for action in groups key action.op
+          button(type="button" @click=demo(action.op)) {action.label}
+    div.demo-chart(aria-live="polite")
+      +{chart}#chart(...demo)
+details#rankings.bench-notes
+  summary Rankings by operation
+  section.rankings
+    div.rank-modes
+      label
+        input(type="radio" name="rank-mode" value="snapshot" checked=true)
+        span Snapshot updates
+      label
+        input(type="radio" name="rank-mode" value="targeted")
+        span Targeted updates
+    div.rank-sizes
+      strong {unit}
+      for sizeRun in ranking key sizeRun.size
+        label
+          input(type="radio" name="rank-size" checked=sizeRun.selected value=sizeRun.size)
+          span {sizeRun.size}
+        div.rank-panels
+          for mode in sizeRun.modes key mode.mode
+            div.rank-grid(data-mode=mode.mode)
+              for chart in mode.charts key chart.key
+                section.rank-chart
+                  h3
+                    | {chart.title}
+                    small ms
+                  for row in chart.rows key row.name
+                    div.rank-row(class:highlight=row.pavlus)
+                      span {row.rank}
+                      b {row.name}
+                      div.rank-track(aria-hidden="true")
+                        div(style=row.bar)
+                      span {row.time}
+    p Bars show relative speed. The fastest framework fills the bar. Half a bar means twice the time. Values are median milliseconds.
+if dashboard
+  details.bench-notes
+    summary How the tests work
+    h3 A day of API traffic
+    p Each dashboard shows four metrics and a bar chart. The bars represent an hour, 15 minutes or one minute each.
+    ul
+      li One metric changes the number of users online.
+      li Live tick updates the request count and the last bar together.
+      li Alert changes the error count and adds or removes a warning.
+      li Full refresh replaces the metrics and the entire series, keeping the same bar keys.
+    p A snapshot reuses unchanged objects. A targeted update carries only the affected values. Both modes receive the entire new model on a full refresh.
+    p React and Vue reuse the chart when the series is unchanged. Solid and Svelte apply targeted writes to reactive state. Pavlus commits the store changes together. Angular runs change detection after each update.
+    h3 How timing works
+    p Each framework runs in its own Chromium page. After {warmups} warmup rounds, the test measures {rounds} rounds of {updates} updates. The table shows the median of the per-round averages in milliseconds.
+    p Each update finishes before the next starts. Timing includes applying the command or snapshot to the DOM. It excludes data generation, initial mount, layout and paint.
+    p The test checks the four values, every bar height, the warning and the identity of the metric and chart elements after every warmup update and every measured round.
+    h3 Run it yourself
+    p With the benchmark dependencies installed, run the following command from docs/benchmarks.
+    pre
+      code npm run dashboard
+    a(href="https://github.com/rysev-a/pavlus/tree/main/docs/benchmarks/dashboard") View dashboard source ↗

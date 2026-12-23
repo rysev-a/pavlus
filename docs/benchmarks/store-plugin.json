@@ -1,0 +1,21 @@
+{
+  "browser": "Chromium 159.0.8154.6",
+  "cpu": "Apple M4",
+  "rows": [
+    {
+      "size": 1000,
+      "json": 0.23,
+      "plugin": 0.01
+    },
+    {
+      "size": 10000,
+      "json": 1.88,
+      "plugin": 0.05
+    },
+    {
+      "size": 100000,
+      "json": 20.47,
+      "plugin": 0.44
+    }
+  ]
+}

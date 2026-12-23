@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <base href="/app/">
+    <title>Shop</title>
+  </head>
+  <body>
+    <main>
+      <nav aria-label="Shop pages">
+        <a href="products" data-area="public" data-table="products" data-url="/api/products">Products</a>
+        <a href="shops" data-area="public" data-table="shops" data-url="/api/shops">Shops</a>
+        <a href="admin/users" data-area="admin" data-table="users" data-url="/api/users">Users</a>
+        <a href="admin/roles" data-area="admin" data-table="roles" data-url="/api/roles">Roles</a>
+        <a href="admin/permissions" data-area="admin" data-table="permissions" data-url="/api/permissions">Permissions</a>
+      </nav>
+      <header>
+        <h1></h1>
+        <code id="path"></code>
+      </header>
+      <div id="result" aria-live="polite"></div>
+    </main>
+    <script type="module" src="plain.js"></script>
+  </body>
+</html>

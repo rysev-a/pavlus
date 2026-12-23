@@ -1,0 +1,286 @@
+nav .controls {
+  justify-content: flex-end;
+}
+.panel {
+  min-width: 0;
+}
+.plot {
+  padding: 14px 18px 12px;
+}
+.headings,
+#ranges {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18% minmax(0, 1fr);
+}
+.headings {
+  font-size: 14px;
+  padding-bottom: 6px;
+}
+.headings strong:last-child,
+.right {
+  grid-column: 3;
+}
+.left {
+  grid-column: 1;
+}
+#ranges {
+  grid-template-rows: repeat(var(--rows), 57px);
+  position: relative;
+}
+#ranges svg {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  fill: none;
+  overflow: visible;
+  stroke: #aabedc;
+}
+#ranges path {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.6;
+}
+#ranges .wire2,
+#ranges .wire1 {
+  stroke-width: 2.6;
+  stroke: var(--blue);
+}
+#ranges .wire1 {
+  stroke: var(--warm);
+}
+.slot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  align-self: center;
+  border: 1px solid #c5d6ef;
+  background: white;
+  border-radius: 9px;
+  padding: 0 12px;
+  height: 48px;
+  font-size: 14px;
+  font-weight: 600;
+  position: relative;
+  z-index: 1;
+  transition: background 0.3s;
+}
+.slot b,
+.slot code {
+  font: 600 12px var(--mono);
+  color: var(--dim);
+}
+.slot div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.structural {
+  border-color: #85a9fc;
+  background: #f2f6ff;
+}
+.structural b,
+.structural code {
+  color: var(--blue);
+}
+.omitted {
+  background: #f4f7fc;
+  border-style: dashed;
+  color: var(--dim);
+  justify-content: center;
+  font-size: 13px;
+}
+.edited span {
+  color: var(--warm);
+  background: #fff1df;
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+.aligned .right.structural {
+  background: #deebff;
+  border-color: var(--blue);
+}
+.written .edited.right span {
+  background: #ccf6eb;
+  color: var(--green);
+}
+.guide {
+  font-size: 13px;
+  color: var(--dim);
+  margin-top: 9px;
+}
+.guide code {
+  font-size: 12px;
+}
+.paths {
+  border-top: 1px solid var(--line);
+  padding: 16px 18px 18px;
+}
+#levels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  margin-top: 12px;
+}
+.level {
+  display: grid;
+  gap: 4px;
+  position: relative;
+  justify-items: center;
+  padding: 9px 0;
+  background: #f8faff;
+}
+.level:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  left: 100%;
+  width: 30px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--blue);
+  font-size: 18px;
+}
+.level code {
+  font-size: 13px;
+  color: var(--blue);
+  letter-spacing: -0.3px;
+}
+#live {
+  font-weight: 600;
+}
+#verified {
+  font-weight: 650;
+  font-size: 13px;
+  color: var(--green);
+}
+#operations {
+  display: grid;
+  gap: 7px;
+  padding: 12px 16px;
+}
+.operation {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  min-height: 41px;
+}
+.operation b {
+  color: var(--blue);
+  font: 700 13px var(--mono);
+  min-width: 52px;
+}
+.operation:last-child b {
+  color: var(--warm);
+}
+.operation code {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#code {
+  height: 336px;
+  line-height: 1.4;
+  padding: 12px 0;
+}
+#code .line {
+  min-height: 1.4em;
+}
+#tabs {
+  display: grid;
+  grid-template-columns: repeat(6, auto);
+  gap: 10px;
+  padding: 0 12px;
+}
+#tabs button {
+  font-size: 12px;
+}
+@media (max-width: 1070px) and (min-width: 821px), (max-width: 480px) {
+  #tabs {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+  }
+}
+@media (max-width: 1070px) and (min-width: 821px), (max-width: 580px) {
+  .slot {
+    padding: 0 7px;
+    font-size: 13px;
+  }
+  .slot div {
+    display: grid;
+    gap: 0;
+  }
+  .slot span,
+  .edited span {
+    padding: 0;
+  }
+  .slot b,
+  .slot code {
+    font-size: 11px;
+  }
+  .plot,
+  .paths {
+    padding: 12px;
+  }
+  #levels {
+    gap: 18px;
+  }
+  .level:not(:last-child)::after {
+    width: 20px;
+  }
+  .level code {
+    font-size: 11px;
+    word-spacing: -3px;
+  }
+  #operations {
+    padding: 12px;
+  }
+  .operation {
+    gap: 5px;
+  }
+  .operation code {
+    font-size: 12px;
+  }
+}
+@media (max-width: 450px) {
+  .slot:not(.omitted) {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-content: center;
+    justify-items: center;
+    gap: 2px;
+  }
+  .slot div {
+    display: flex;
+    gap: 5px;
+  }
+}
+@media (max-width: 390px) {
+  .slot {
+    padding: 0 4px;
+    font-size: 12px;
+  }
+  .slot code {
+    font-size: 10px;
+  }
+  .slot b {
+    font-size: 10px;
+    letter-spacing: -0.6px;
+  }
+  .level code {
+    font-size: 10px;
+  }
+  .guide {
+    font-size: 12px;
+  }
+  .legend {
+    gap: 5px;
+    font-size: 11px;
+  }
+  .legend span {
+    gap: 3px;
+  }
+  nav .controls {
+    font-size: 12px;
+  }
+}

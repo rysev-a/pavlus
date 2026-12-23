@@ -1,0 +1,36 @@
+.shop { max-width: 1000px; }
+.tabs { display: grid; justify-content: stretch; padding: 8px 18px; gap: 0; }
+.tabs div { padding: 6px 0 6px 126px; position: relative; }
+.tabs div + div { border-top: 1px solid #e8edf5; }
+.tabs code { position: absolute; top: 14px; left: 0; font: 600 13px/1.5 monospace; }
+.public-tabs code { color: #006451; }
+.admin-tabs code { color: #4936ba; }
+.tabs a { padding: 6px 10px; font-size: 13px; }
+.tabs a[aria-current] { box-shadow: inset 0 0 0 1px currentColor; }
+@media (max-width: 650px) {
+  .tabs { padding: 4px 12px; }
+  .tabs div { padding-left: 0; }
+  .tabs code { position: static; width: 100%; font-size: 12px; }
+  .tabs a { padding: 4px 7px; }
+}
+
+.table-frame { overflow-x: auto; padding: 10px 16px; }
+.results button, .results input {
+  background: white; border: 1px solid #c5d5e4; border-radius: 6px;
+  padding: 7px 10px; font: inherit; color: #243e65;
+}
+.results button { cursor: pointer; margin: 3px; font-size: 13px; font-weight: 600; }
+.results button:hover { background: #e7efff; }
+.results .remove { color: #a62235; }
+.table-frame > button, form button[type=submit], form button:not([type]) {
+  background: #234cc8; color: white;
+}
+.results .table-frame > button:hover, .results form button:not([type]):hover { background: #193997; }
+.results form { padding: 14px 20px 24px; }
+.results h2 { font-size: 18px; margin: 0 0 12px; }
+.results label { display: block; font-size: 14px; font-weight: 600; }
+.results input { display: block; margin: 4px 0 12px; width: min(100%, 420px); font-weight: 400; }
+@media (max-width: 650px) {
+  .grid { min-width: 490px; }
+  .actions button { display: block; }
+}

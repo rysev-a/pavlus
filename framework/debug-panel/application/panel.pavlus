@@ -1,0 +1,384 @@
+div.workspace(class:solo=solo class:hideLeft=hideLeft class:hideRight=hideRight)
+  header.top
+    div.brand
+      i.ico.logo
+      strong Pavlus
+      span DevTools
+    nav.tabs
+      for t in tabs key t.id
+        button.tab(class:selected=t.selected @click=tab(t.id) title=t.name aria-label=t.name)
+          i(class=t.icon)
+          span {t.name}
+    div.actions
+      if canPlayground
+        button.generate(@click=playground title="Open the selected component with its captured input") Playground
+      span.status(class:live=live)
+        i
+        | {status}
+      button.square(title="Rescan inspected page" aria-label="Rescan" @click=rescan)
+        i.ico.refresh
+      button.square(title="Open trace file" aria-label="Open trace" @click=open)
+        i.ico.folder
+      button.square(title="Export trace" aria-label="Export trace" disabled=empty @click=exportDialog)
+        i.ico.download
+  if notice
+    div.notice(role="status")
+      span {notice}
+      button(@click=dismiss) Dismiss
+  if empty
+    section.welcome
+      i.ico.logo
+      h1 {welcome}
+      p Connect an app with the Pavlus debug agent, open a recording or explore an example.
+      div.inline
+        button.ui-button(@click=demo) Explore example
+        button.ui-button.ui-button-outline(@click=open) Open trace
+      pre {guide}
+  div.layout(class:hidden=empty class:showLeft=showLeft class:showRight=showRight)
+    aside.sidebar(aria-label=listTitle)
+      div.appMenu
+        i.ico.module
+        select(aria-label="Application" @change=selectApp)
+          for a in apps key a.id
+            option(value=a.id selected=a.selected) {a.label}
+      if application
+        div.sideTitle
+          strong Components
+          span.count {treeCount}
+        div.tree.scroll
+          for n in tree key n.path
+            div.treeRow(class:chosen=n.active style=n.indent)
+              button.twisty(class:ghost=n.leaf @click=toggle(n.path) title="Fold branch")
+                i.ico(class:down=n.open class:right=n.closed)
+              button(@click=pick(n.path) title=n.path) {n.title}
+      else
+        if storePage
+          div.sideTitle
+            strong History
+            span.count {changes}
+          div.inline.historyControls
+            button.ui-button.ui-button-outline(disabled=noUndo @click=undo)
+              i.ico.undo
+              if offline
+                | Previous
+              else
+                | Undo
+            button.ui-button.ui-button-outline(disabled=noRedo @click=redo)
+              i.ico.redo
+              if offline
+                | Next
+              else
+                | Redo
+        else
+          div.messageTools
+            div.sideTitle
+              strong {listTitle}
+              span.count {count}
+              if canClear
+                button.square.push(title="Clear recording" aria-label="Clear recording" @click=clear)
+                  i.ico.clear
+            div.filters
+              if isolation
+                button.isolated(@click=exitIsolation title="Exit isolation (Esc)" aria-label="Exit isolation")
+                  i.ico.isolate
+                  b {isolatedName}
+                  i.ico.close
+              else
+                label.search
+                  i.ico.searchIcon
+                  input(placeholder="Filter messages" aria-label="Filter messages" value=query @input=search)
+              if consolePage
+                select(aria-label="Filter by plugin" @change=pluginFilter)
+                  for opt in plugins key opt.id
+                    option(selected=opt.selected value=opt.id) {opt.name}
+        if showFilter
+          select.pathFilter(aria-label="Filter by component" @change=pick)
+            for x in components key x.path
+              option(selected=x.active value=x.path) {x.title}
+        div.scroll.rows
+          for row in rows key row.key
+            div.entryLine
+              button.entry(class:chosen=row.active class:pending=row.pending class:fx=row.fx @click=choose(row.key) title=row.full)
+                i(class=row.icon)
+                span.rowText
+                  b {row.title}
+                  small(title=row.meta) {row.meta}
+                  if row.timestamp
+                    small.timestamp(title=row.meta) {row.timestamp}
+                if row.badge
+                  span.badge {row.badge}
+              if canIsolate
+                button.isolateRow(@click=isolate(row.key) aria-label=row.isolateLabel title="Isolate the flow through this call")
+                  i.ico.isolate
+          if noRows
+            p.muted {noMatches}
+          if more
+            button.more(@click=more) Show earlier entries
+        if dropped
+          div.capped {dropped}
+    div.divider.leftBar(data-resize="left")
+    main.center
+      if chart
+        div.chartHeader
+          button.square(@click=left title="Toggle messages" aria-label="Toggle messages")
+            i.ico.side
+          if causal
+            strong.flowLabel Causality
+            if canPick
+              button.follow(@click=inspect class:selected=picking) {pickLabel}
+            if hasActions
+              select.actionJump(aria-label="Jump to action" @change=linkNode)
+                if chooseAction
+                  option(disabled selected) Jump to action
+                for action in actions key action.key
+                  option(value=action.key selected=action.selected) {action.label}
+          else
+            strong.flowLabel Message flow
+            span.legend.capture
+              i
+              | Capture
+            span.legend.bubble
+              i
+              | Bubble
+          if pausedLive
+            button.follow(@click=follow title="Follow new messages") Follow live
+          div.tools
+            button.square(@click=zoomOut aria-label="Zoom out")
+              i.ico.minus
+            button.scale(@click=fit title="Fit diagram") {zoom}
+            button.square(@click=zoomIn aria-label="Zoom in")
+              i.ico.plus
+            span.separator
+            button.square(@click=fit title="Fit diagram" aria-label="Fit diagram")
+              i.ico.fit
+            button.square(@click=fullscreen title="Fullscreen canvas" aria-label="Fullscreen canvas")
+              i.ico.full
+          button.square.push(@click=right title="Toggle inspector" aria-label="Toggle inspector")
+            i.ico.inspect
+      div#canvas(class:hidden=notFlow)
+        div#diagram
+      if chart
+        if causal
+          div.causeBar
+            if picking
+              span Click an element on the page · Esc cancels
+            else
+              for option in modes key option.id
+                button(class:chosen=option.active @click=perspective(option.id)) {option.label}
+              if hasStep
+                button.isolateMode(class:chosen=isolation @click=toggleIsolation aria-pressed=isolation title="Follow one flow through the selected call. Esc to exit.")
+                  i.ico.isolate
+                  | Isolate flow
+              if isolation
+                button.generate(@click=generateTest title="Test the handler at the isolated call") Generate test
+                span.exitHint Esc to exit
+              else
+                span.registrationKey Registered by
+        else
+            div.player
+              div.playerInfo
+                span.phase(class:green=returning) {phase}
+                strong(title=action) {action}
+                span.counter {counter}
+              div.transport
+                button.square(title="Previous step" aria-label="Previous step" @click=prev disabled=atStart)
+                  i.ico.prev
+                button.play(aria-label=playTitle title=playTitle @click=play disabled=noSteps)
+                  i.ico(class:triangle=paused class:pause=playing)
+                button.square(title="Next step" aria-label="Next step" @click=next disabled=atEnd)
+                  i.ico.next
+                input.scrub(type="range" min="0" max=last value=cursor aria-label="Flow step" style=progress @input=seek disabled=noSteps)
+                select.speed(aria-label="Playback speed" @change=speed)
+                  for v in rates key v.rate
+                    option(value=v.rate selected=v.selected) {v.name}
+      else
+        div.chartHeader
+          button.square(@click=left title="Toggle list")
+            i.ico.side
+          strong {pageTitle}
+          button.square.push(@click=right title="Toggle inspector")
+            i.ico.inspect
+        if application
+          div.switcher
+            for btn in appViews key btn.id
+              button(class:selected=btn.active @click=appView(btn.id)) {btn.label}
+        if showLinks
+          div.scroll.linkList
+            for link in links key link.key
+              button(@click=jump(link.key))
+                i(class=link.icon)
+                span {link.title}
+                small {link.meta}
+            if noLinks
+              p.muted No matching entries
+        else
+          div.scroll.dataView
+            for box in centerBoxes key box.key
+              section.block
+                div.boxHead
+                  strong {box.title}
+                  button.square(aria-label="Copy JSON" title="Copy JSON" @click=copy(box.key))
+                    i.ico.copy
+                div.code
+                  for l in box.lines key l.path
+                    button.codeLine(class:plain=l.plain @click=expand(l.action) style=l.indent title=l.hint)
+                      span.fold {l.arrow}
+                      span.prop {l.name}
+                      span(class=l.kind) {l.value}
+                      if l.writer
+                        span.writeOrigin ← {l.writer}
+    div.divider.rightBar(data-resize="right")
+    aside.inspector(aria-label="Inspector")
+      div.chartHeader
+        i.ico.inspect
+        strong.inspectorLabel Inspector
+        strong.inspected(title=subtitle) {title}
+        span.legend.inspected {kind}
+        if timing
+          span.timing {timing}
+      div.scroll
+        div.summary
+          span.eyebrow {kind}
+          h2(title=title) {title}
+          small(title=subtitle) {subtitle}
+        if showWhy
+          div.switcher
+            button(class:selected=details @click=details) Details
+            button(class:selected=why @click=why) Why?
+        if why
+          div.chain
+            for link in chain key link.key
+              button(@click=jump(link.key))
+                b {link.title}
+                small {link.meta}
+            if inputLink
+              button(@click=linkNode(inputLink)) {origin}
+            else
+              p.muted {origin}
+            if registration
+              button(@click=linkNode(registration)) Show registration
+            if missingRegistration
+              p.muted Registration outside recording
+          if graphLink
+            button.trace(@click=openGraph) Open causality graph
+        else
+          if writer
+            section.block.writeHistory
+              div.boxHead
+                strong Write history
+                span.counter {writer.position}
+                button.square(aria-label="Previous write" title="Previous write" disabled=writer.first @click=traceWrite(writer.previous))
+                  i.ico.prev
+                button.square(aria-label="Next write" title="Next write" disabled=writer.last @click=traceWrite(writer.next))
+                  i.ico.next
+              b {writer.name}
+              span {writer.label}
+              div {writer.detail}
+          if hasFork
+            label.flowChoice
+              span Continue with
+              select(aria-label="Continue with" @change=continueFlow)
+                if chooseInput
+                  option(disabled selected) Choose an input
+                for choice in continuations key choice.key
+                  option(value=choice.key selected=choice.selected) {choice.label}
+          if hasRelations
+            div.chain.relations
+              for rel in relations key rel.index
+                button(@click=linkNode(rel.key) disabled=rel.missing)
+                  b {rel.label}
+                  small {rel.target}
+          if showReads
+            section.block.stateReads
+              div.boxHead
+                i.ico.input
+                strong State reads
+              div.fields
+                for field in readFields key field.key
+                  if field.target
+                    button.stateField(@click=traceWrite(field.target) title=field.hint)
+                      b {field.name}
+                      span {field.value}
+                      span.writeOrigin ← {field.label}
+                  else
+                    div.stateField(title="No verified write in this recording")
+                      b {field.name}
+                      span {field.value}
+                if noReads
+                  small No fields read
+                if readsLimited
+                  small Partial view of state reads
+          if showChanges
+            section.block.stateChanges
+              div.boxHead
+                i.ico.output
+                strong State changes
+              div.fields
+                for change in stateChanges key change.uid
+                  div.writeGroup
+                    if change.link
+                      button.writeLink(@click=jump(change.uid)) {change.label}
+                    if change.unchanged
+                      small Unchanged
+                    for field in change.fields key field.key
+                      button.stateField(@click=traceWrite(field.target) title="Highlight the flow that changed this field")
+                        b {field.name}
+                        span
+                          span.prior {field.before}
+                          span.to →
+                          span.nextValue {field.after}
+                          if field.same
+                            small  (same preview)
+                    if change.limited
+                      small Partial view of changes
+          for box in boxes key box.key
+            section.block
+              div.boxHead
+                i(class=box.icon)
+                strong {box.title}
+                button.square(aria-label="Copy JSON" title="Copy JSON" @click=copy(box.key))
+                  i.ico.copy
+              div.code
+                for l in box.lines key l.path
+                  button.codeLine(class:plain=l.plain @click=expand(l.action) style=l.indent title=l.hint)
+                    span.fold {l.arrow}
+                    span.prop {l.name}
+                    span(class=l.kind) {l.value}
+                    if l.writer
+                      span.writeOrigin ← {l.writer}
+          if canFollow
+            button.trace(@click=trace)
+              i.ico.flow
+              | Show in flow
+  if exporting
+    div.shade
+      section.dialog(role="dialog" aria-label="Export trace")
+        h2 Export trace
+        p Save the selected application’s messages, effects, state and history for offline replay.
+        label(for="redact") Hide values for these fields
+        textarea#redact(rows="4" value=mask @input=mask)
+        p Names are comma-separated. Review free text and URLs before sharing the file.
+        div.inline
+          button.ui-button.ui-button-outline(@click=dismiss) Cancel
+          button.ui-button(@click=download) Download JSON
+
+  if testDraft
+    div.shade
+      section.dialog.testDialog(role="dialog" aria-label="Generate test")
+        h2 Generate test
+        p Replay {testCall} with the captured state. Vitest checks the returned effects. No plugins run.
+        label(for="testModule") Module path relative to the test file
+        input#testModule(value=testDraft.module @input=testModule)
+        div.testTarget
+          label Export name
+            input(value=testDraft.symbol @input=testSymbol)
+          label Handler
+            select(@change=testKind)
+              option(value="class" selected=testComponent) Component class
+              option(value="handler" selected=testFunction) Function or instance
+        label(for="testMask") Hide values for these fields
+        textarea#testMask(rows="2" value=mask @input=mask)
+        p Review the import and captured data before running the test.
+        div.inline
+          button.ui-button.ui-button-outline(@click=dismiss) Cancel
+          button.ui-button(@click=downloadTest) Download test

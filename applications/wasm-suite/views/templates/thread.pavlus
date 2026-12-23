@@ -1,0 +1,80 @@
+import Header from "./header.pavlus"
+import Rail from "./rail.pavlus"
+import Quote from "./quote.pavlus"
+
++Header#header(...navigation)
+main.layout
+  +Rail#rail(all=all only=only saved=saved tags=tags)
+  section.middle
+    a.back(href="/") ← Discussions
+    article.card.question
+      div.row
+        a.tag(href=tag.href) #{tag.label}
+        a.export(href="/case/{topic.id}" download) ↓ Save as text
+        button.bare.end(@click=bookmark(topic.id))
+          if bookmarked
+            span ★ Saved
+          else
+            span ☆ Save
+      h1 {topic.title}
+      div.by
+        img.avatar(src=topic.author.photo alt="")
+        b {topic.author.name}
+        time(datetime=topic.created) {topic.time}
+      p.prose {topic.body}
+      if topic.context
+        h4 Environment
+        p.prose {topic.context}
+      if topic.attempt
+        h4 Already tried
+        p.prose {topic.attempt}
+    if solution
+      a.solution(href=solution.url)
+        b ✓ Solution by {solution.author.name}
+        span {solution.body}
+    h2.replies Replies · {replyCount}
+    div.thread
+      for r in replies key r.id
+        article.message(id=r.anchor class:accepted=r.accepted)
+          img.avatar(src=r.author.photo alt="")
+          div.fill
+            div.row
+              b {r.author.name}
+              a.timestamp(href=r.url) {r.time}
+            if r.quote
+              +Quote#source(...r.quote)
+            p.prose {r.body}
+            div.actions
+              button.bare(class:selected=r.liked @click=vote(r.id)) ↑ Helpful · {r.score}
+              button.bare(@click=quote(r.id)) Reply
+              if topic.mine
+                button.bare(@click=accept(r.id))
+                  if r.accepted
+                    span ✓ Solution · Undo
+                  else
+                    span Mark solution
+              else if r.accepted
+                b.success ✓ Solution
+              a.end(href=r.url) #{r.id}
+    form.composer(@submit.prevent=reply(quote.id) data-chat)
+      if quote
+        div.row
+          +Quote#preview(...quote composing)
+          button.bare(type="button" @click=quote) Cancel
+      div.typing {typing}
+      div.row
+        textarea(name="body" placeholder="Reply to this topic…" aria-label="Reply" rows="2" required maxlength="6000")
+        button.btn Send
+      div.row
+        small Enter to send · Shift + Enter for a new line
+        button.bare.end(type="button" data-preview @click=preview) Preview
+  aside.right
+    section.card
+      h3 In this discussion
+      for u in participants key u.id
+        div.person
+          img.avatar(src=u.photo alt="")
+          span {u.name}
+          if u.online
+            i.dot.end(title="Online")
+      a.tag(href=tag.href) More in #{tag.label}

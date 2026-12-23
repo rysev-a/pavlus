@@ -1,0 +1,20 @@
+div.queue-controls
+  strong 100 × 100 = 10 000
+  div(role="group" aria-label="Event delivery")
+    button(type="button" aria-pressed=live @click=live) Live feed
+    button(type="button" aria-pressed=replay @click=replay) After reconnecting
+div.queue-lanes
+  for lane in lanes key lane.title
+    div.queue-lane
+      strong {lane.title}
+      div.queue-depth
+        span Events handled
+        strong {lane.handled}
+      div.queue-depth
+        span Peak depth
+        strong {lane.peak}
+      div.queue-board(aria-hidden="true")
+        for block in lane.blocks key block.id
+          span(class:complete=block.complete)
+      output(class:wrong=lane.overflow) {lane.result}
+div.queue-note(aria-live="polite") {note}

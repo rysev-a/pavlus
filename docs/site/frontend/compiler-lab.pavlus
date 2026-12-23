@@ -1,0 +1,10 @@
+section.example.compiler-lab(id=id)
+  div.sec-head
+    span.part-badge Interactive example
+    a(href=path target="_blank" rel="noopener")
+      | Open in new tab
+      svg(width="15" height="15" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true")
+        path(d="M4 12 12 4M4 4h8v8")
+  h2 {title}
+  p.intro {intro}
+  iframe(title=title loading="lazy" src="{path}?embed")

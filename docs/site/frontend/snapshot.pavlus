@@ -1,0 +1,47 @@
+div.snapshot-card
+  div.snapshot-controls
+    select(aria-label="Snapshot size" @change=size disabled=busy)
+      option(value="0") All sizes
+      option(value="1000") 1,000 rows
+      option(value="10000") 10,000 rows
+      option(value="100000") 100,000 rows
+    select(aria-label="Snapshot change" @change=scenario disabled=busy)
+      option(value="both") Move + edit
+      option(value="edit") Edit only
+      option(value="same") Unchanged
+    button(type="button" @click=run disabled=busy) {label}
+  if compare
+    div.snapshot-summary
+      div.snapshot-line
+        strong Rows
+        strong
+          | TS
+          small Main
+        strong
+          | TS
+          small Worker
+        strong
+          | Wasm
+          small Main
+        strong
+          | Wasm
+          small Worker
+      for item in summary key item.size
+        button.snapshot-line(type="button" aria-pressed=item.active @click=inspect(item.size))
+          span {item.count}
+          for value in item.times key value.key
+            span {value.ms}
+  div.snapshot-results
+    for metric in metrics key metric.id
+      div.snapshot-metric
+        strong {metric.name}
+        for row in metric.rows key row.key
+          div.snapshot-row
+            span {row.name}
+            div.snapshot-track
+              div(style=row.style)
+            b {row.time}
+  div.snapshot-status(role="status") {status}
+  if patches
+    pre
+      code {patches}

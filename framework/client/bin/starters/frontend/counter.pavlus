@@ -1,0 +1,3 @@
+div
+  output Pages read: {pages}
+  button(@click=read) Read a page

@@ -1,0 +1,5 @@
+[
+  { "name": "Owner", "scope": "Entire shop", "access": "Full" },
+  { "name": "Editor", "scope": "Catalog", "access": "Edit" },
+  { "name": "Viewer", "scope": "Catalog", "access": "Read" }
+]

@@ -1,0 +1,10 @@
+<div class="search-fields">
+  <label for="{{inputId}}">{{title}}</label>
+  <input id="{{inputId}}" type="email" @input="input" autocomplete="off" placeholder="maya@example.org">
+  <div class="samples">
+    <button each="samples" type="button" @click="choose(email)">{{label}}</button>
+  </div>
+  <output for="{{inputId}}" aria-live="polite">{{idle}}</output>
+  <div if="counter" class="search-count"><span>{{counter}}</span><strong class="completed">0</strong></div>
+</div>
+<ol></ol>

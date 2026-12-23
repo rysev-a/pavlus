@@ -1,0 +1,32 @@
+.pv-check {
+  display: inline-flex;
+  gap: 11px;
+  align-items: center;
+  color: #253a5e;
+  cursor: pointer;
+  font: 550 14px system-ui;
+}
+.pv-check input {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  margin: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1.5px solid #aebdd6;
+  background: white;
+}
+.pv-check input:checked {
+  background: #2b5ce5;
+  border-color: #2b5ce5;
+}
+.pv-check input:checked::after {
+  content: "";
+  width: 9px;
+  height: 5px;
+  border: solid white;
+  border-width: 0 0 2px 2px;
+  transform: translateY(-1px) rotate(-45deg);
+}

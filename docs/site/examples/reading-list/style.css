@@ -1,0 +1,134 @@
+#app {
+  container-type: inline-size;
+}
+#app .book {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 16px;
+  border: 1px solid #d5dfe9;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px #20356109;
+  font:
+    15px / 1.35 -apple-system,
+    system-ui,
+    sans-serif;
+  color: #152746;
+}
+#app .info {
+  flex: 1;
+  min-width: 0;
+}
+#app .info span {
+  display: block;
+  color: #5d6b83;
+  font-size: 13px;
+  margin-top: 3px;
+}
+#app .cover {
+  flex: none;
+  position: relative;
+  overflow: hidden;
+  width: 48px;
+  height: 66px;
+  background: #136c64;
+  border-radius: 3px 6px 6px 3px;
+  box-shadow:
+    inset 4px 0 #0002,
+    inset 6px 0 #fff2,
+    0 2px 3px #162b4622;
+}
+#app .cover::before {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 26px;
+  border: 1px solid #f9dfa2;
+  border-radius: 50% 50% 0 0;
+  top: 10px;
+  left: 14px;
+  background:
+    radial-gradient(circle at 51% 36%, #ffe4a0 0 4px, transparent 4.5px),
+    linear-gradient(34deg, #80ccaa 40%, transparent 41%),
+    linear-gradient(-34deg, #4a9f85 35%, transparent 36%);
+}
+#app .cover::after {
+  content: "";
+  position: absolute;
+  bottom: 14px;
+  height: 2px;
+  left: 14px;
+  right: 10px;
+  background: #f9dfa2;
+  box-shadow: 0 4px #f9dfa277;
+}
+#app .book:nth-of-type(2) .cover {
+  background: #473e88;
+}
+#app .book:nth-of-type(3) .cover {
+  background: #b24c2d;
+}
+#app button {
+  font:
+    600 13px / 1.4 -apple-system,
+    system-ui,
+    sans-serif;
+  border-radius: 8px;
+  background: #275ad8;
+  color: white;
+  cursor: pointer;
+  border: 1px solid transparent;
+  padding: 9px 13px;
+}
+#app button:hover {
+  filter: brightness(0.92);
+}
+#app .is-read button {
+  background: #dcf6ec;
+  color: #066554;
+  border-color: #79cfba;
+}
+#app .shelf {
+  display: grid;
+  gap: 10px;
+}
+#app .library nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+#app .library article button {
+  color: #234fb5;
+  background: #e2ebff;
+}
+#app .note {
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+#app .note.selected {
+  background: #fff1b7;
+  box-shadow: inset 3px 0 #d58010;
+}
+#app .more {
+  justify-self: start;
+}
+#app button:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+#app [role="alert"] {
+  margin: 0;
+  color: #9e3423;
+}
+@container (max-width: 380px) {
+  #app .book {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 12px;
+  }
+  #app .book button {
+    grid-column: 1 / -1;
+  }
+}

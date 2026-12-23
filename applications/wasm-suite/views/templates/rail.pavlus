@@ -1,0 +1,19 @@
+aside.rail
+  a.btn.wide(href="/new") ＋ New topic
+  nav.tabs
+    a(href="/" class:active=all)
+      i.ico.bubbles
+      span Discussions
+    a(href="/solved" class:active=only)
+      i.ico.check
+      span Solved
+    a(href="/saved" class:active=saved)
+      i.ico.bookmark
+      span Saved
+  h3 Topics by tag
+  nav.tags
+    for t in tags key t.id
+      a(href=t.href class:active=t.active)
+        span.hash #
+        span {t.id}
+        small.end {t.n}

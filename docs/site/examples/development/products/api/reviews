@@ -1,0 +1,5 @@
+[
+  { "product": "Keyboard", "author": "Ava Ellis", "rating": 5 },
+  { "product": "Mouse", "author": "Max Bauer", "rating": 4 },
+  { "product": "USB hub", "author": "Ella Kim", "rating": 5 }
+]

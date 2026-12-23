@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1415" viewBox="0 0 1240 1415" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect x="0" y="0" width="1240" height="1415" fill="#f6f8fa"/>
+<text x="24" y="34" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#1f2430" font-weight="600" xml:space="preserve">6. Match a value</text>
+<text x="1216" y="34" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#667085" text-anchor="end" font-style="italic" xml:space="preserve">match.pavlus — compiled and run by the build with the real compiler</text>
+<rect x="24" y="60" width="330" height="532" rx="10" fill="#ffffff" stroke="#d4d9e0"/>
+<text x="38" y="83" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2430" font-weight="600" xml:space="preserve">1 · the pavlus template</text>
+<text x="340" y="83" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#667085" text-anchor="end" xml:space="preserve">what you write</text>
+<text x="38" y="106" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#1f2430" xml:space="preserve"><tspan fill="#98a2b3"> 1  </tspan><tspan fill="#7c3aed">match</tspan> user.role</text>
+<text x="38" y="123" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#1f2430" xml:space="preserve"><tspan fill="#98a2b3"> 2  </tspan>  <tspan fill="#15803d">&quot;admin&quot;</tspan></text>
+<text x="38" y="140" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#1f2430" xml:space="preserve"><tspan fill="#98a2b3"> 3  </tspan>    <tspan fill="#1d4ed8">strong</tspan> Administrator</text>
+<text x="38" y="157" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#1f2430" xml:space="preserve"><tspan fill="#98a2b3"> 4  </tspan>  <tspan fill="#15803d">&quot;moderator&quot;</tspan></text>
+<text x="38" y="174" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#1f2430" xml:space="preserve"><tspan fill="#98a2b3"> 5  </tspan>    <tspan fill="#1d4ed8">span</tspan> Moderator</text>
+<text x="38" y="191" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#1f2430" xml:space="preserve"><tspan fill="#98a2b3"> 6  </tspan>  <tspan fill="#15803d">&quot;customer&quot;</tspan></text>
+<text x="38" y="208" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#1f2430" xml:space="preserve"><tspan fill="#98a2b3"> 7  </tspan>    <tspan fill="#1d4ed8">span</tspan> Customer</text>
+<text x="38" y="225" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#1f2430" xml:space="preserve"><tspan fill="#98a2b3"> 8  </tspan>  <tspan fill="#1d4ed8">response</tspan>.<tspan fill="#b45309">user_role</tspan></text>
+<text x="38" y="242" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#1f2430" xml:space="preserve"><tspan fill="#98a2b3"> 9  </tspan>    <tspan fill="#1d4ed8">p</tspan> Same role as <tspan fill="#dc2626">{response.name}</tspan></text>
+<text x="38" y="259" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#1f2430" xml:space="preserve"><tspan fill="#98a2b3">10  </tspan>  <tspan fill="#7c3aed">_</tspan></text>
+<text x="38" y="276" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#1f2430" xml:space="preserve"><tspan fill="#98a2b3">11  </tspan>    <tspan fill="#1d4ed8">p</tspan> Unknown role</text>
+<rect x="400" y="60" width="816" height="532" rx="10" fill="#ffffff" stroke="#d4d9e0"/>
+<text x="414" y="83" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2430" font-weight="600" xml:space="preserve">2 · middle data — AST + dependencies</text>
+<text x="1202" y="83" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#667085" text-anchor="end" xml:space="preserve">parser.parse() → analyze.nodeDeps()</text>
+<g transform="translate(408 98) scale(0.7576923076923077)"><path d="M 90.19999999999999 368 C 90.19999999999999 392, 90.19999999999999 392, 90.19999999999999 416" fill="none" stroke="#98a2b3" stroke-width="1.2"/>
+<path d="M 90.19999999999999 238 C 90.19999999999999 275, 90.19999999999999 275, 90.19999999999999 312" fill="none" stroke="#98a2b3" stroke-width="1.2"/>
+<path d="M 288.59999999999997 368 C 288.59999999999997 392, 288.59999999999997 392, 288.59999999999997 416" fill="none" stroke="#98a2b3" stroke-width="1.2"/>
+<path d="M 288.59999999999997 238 C 288.59999999999997 275, 288.59999999999997 275, 288.59999999999997 312" fill="none" stroke="#98a2b3" stroke-width="1.2"/>
+<path d="M 486.99999999999994 368 C 486.99999999999994 392, 486.99999999999994 392, 486.99999999999994 416" fill="none" stroke="#98a2b3" stroke-width="1.2"/>
+<path d="M 486.99999999999994 238 C 486.99999999999994 275, 486.99999999999994 275, 486.99999999999994 312" fill="none" stroke="#98a2b3" stroke-width="1.2"/>
+<path d="M 718.3999999999999 368 C 718.3999999999999 392, 718.3999999999999 392, 718.3999999999999 416" fill="none" stroke="#98a2b3" stroke-width="1.2"/>
+<path d="M 718.3999999999999 238 C 718.3999999999999 275, 718.3999999999999 275, 718.3999999999999 312" fill="none" stroke="#98a2b3" stroke-width="1.2"/>
+<path d="M 949.8 368 C 949.8 392, 949.8 392, 949.8 416" fill="none" stroke="#98a2b3" stroke-width="1.2"/>
+<path d="M 949.8 238 C 949.8 275, 949.8 275, 949.8 312" fill="none" stroke="#98a2b3" stroke-width="1.2"/>
+<path d="M 520 160 C 520 184, 90.19999999999999 184, 90.19999999999999 208" fill="none" stroke="#98a2b3" stroke-width="1.2"/>
+<path d="M 520 160 C 520 184, 288.59999999999997 184, 288.59999999999997 208" fill="none" stroke="#98a2b3" stroke-width="1.2"/>
+<path d="M 520 160 C 520 184, 486.99999999999994 184, 486.99999999999994 208" fill="none" stroke="#98a2b3" stroke-width="1.2"/>
+<path d="M 520 160 C 520 184, 718.3999999999999 184, 718.3999999999999 208" fill="none" stroke="#98a2b3" stroke-width="1.2"/>
+<path d="M 520 160 C 520 184, 949.8 184, 949.8 208" fill="none" stroke="#98a2b3" stroke-width="1.2"/>
+<path d="M 520 30 C 520 67, 520 67, 520 104" fill="none" stroke="#98a2b3" stroke-width="1.2"/>
+<rect x="0" y="416" width="180.39999999999998" height="56" rx="6" fill="#ffffff" stroke="#d4d9e0"/>
+<text x="90.19999999999999" y="433" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#1f2430" text-anchor="middle" font-weight="600" xml:space="preserve">text  Administrator</text>
+<text x="90.19999999999999" y="446" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#52607a" text-anchor="middle" xml:space="preserve">nid 2</text>
+<text x="90.19999999999999" y="459" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#059669" text-anchor="middle" xml:space="preserve">reads: — (reads nothing)</text>
+<rect x="0" y="312" width="180.39999999999998" height="56" rx="6" fill="#ffffff" stroke="#d4d9e0"/>
+<text x="90.19999999999999" y="329" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#1f2430" text-anchor="middle" font-weight="600" xml:space="preserve">el  strong Administrator</text>
+<text x="90.19999999999999" y="342" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#52607a" text-anchor="middle" xml:space="preserve">nid 1</text>
+<text x="90.19999999999999" y="355" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#059669" text-anchor="middle" xml:space="preserve">reads: — (reads nothing)</text>
+<rect x="52.19999999999999" y="208" width="76" height="30" rx="6" fill="none" stroke="#98a2b3" stroke-dasharray="4 3"/>
+<text x="90.19999999999999" y="225" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#1f2430" text-anchor="middle" font-weight="600" xml:space="preserve">&quot;admin&quot;</text>
+<rect x="198.39999999999998" y="416" width="180.39999999999998" height="56" rx="6" fill="#ffffff" stroke="#d4d9e0"/>
+<text x="288.59999999999997" y="433" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#1f2430" text-anchor="middle" font-weight="600" xml:space="preserve">text  Moderator</text>
+<text x="288.59999999999997" y="446" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#52607a" text-anchor="middle" xml:space="preserve">nid 4</text>
+<text x="288.59999999999997" y="459" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#059669" text-anchor="middle" xml:space="preserve">reads: — (reads nothing)</text>
+<rect x="198.39999999999998" y="312" width="180.39999999999998" height="56" rx="6" fill="#ffffff" stroke="#d4d9e0"/>
+<text x="288.59999999999997" y="329" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#1f2430" text-anchor="middle" font-weight="600" xml:space="preserve">el  span Moderator</text>
+<text x="288.59999999999997" y="342" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#52607a" text-anchor="middle" xml:space="preserve">nid 3</text>
+<text x="288.59999999999997" y="355" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#059669" text-anchor="middle" xml:space="preserve">reads: — (reads nothing)</text>
+<rect x="241.29999999999995" y="208" width="94.6" height="30" rx="6" fill="none" stroke="#98a2b3" stroke-dasharray="4 3"/>
+<text x="288.59999999999997" y="225" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#1f2430" text-anchor="middle" font-weight="600" xml:space="preserve">&quot;moderator&quot;</text>
+<rect x="396.79999999999995" y="416" width="180.39999999999998" height="56" rx="6" fill="#ffffff" stroke="#d4d9e0"/>
+<text x="486.99999999999994" y="433" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#1f2430" text-anchor="middle" font-weight="600" xml:space="preserve">text  Customer</text>
+<text x="486.99999999999994" y="446" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#52607a" text-anchor="middle" xml:space="preserve">nid 6</text>
+<text x="486.99999999999994" y="459" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#059669" text-anchor="middle" xml:space="preserve">reads: — (reads nothing)</text>
+<rect x="396.79999999999995" y="312" width="180.39999999999998" height="56" rx="6" fill="#ffffff" stroke="#d4d9e0"/>
+<text x="486.99999999999994" y="329" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#1f2430" text-anchor="middle" font-weight="600" xml:space="preserve">el  span Customer</text>
+<text x="486.99999999999994" y="342" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#52607a" text-anchor="middle" xml:space="preserve">nid 5</text>
+<text x="486.99999999999994" y="355" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#059669" text-anchor="middle" xml:space="preserve">reads: — (reads nothing)</text>
+<rect x="442.99999999999994" y="208" width="88" height="30" rx="6" fill="none" stroke="#98a2b3" stroke-dasharray="4 3"/>
+<text x="486.99999999999994" y="225" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#1f2430" text-anchor="middle" font-weight="600" xml:space="preserve">&quot;customer&quot;</text>
+<rect x="595.1999999999999" y="416" width="246.39999999999998" height="56" rx="6" fill="#ffffff" stroke="#d4d9e0"/>
+<text x="718.3999999999999" y="433" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#1f2430" text-anchor="middle" font-weight="600" xml:space="preserve">text  Same role as {response.…</text>
+<text x="718.3999999999999" y="446" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#52607a" text-anchor="middle" xml:space="preserve">nid 8</text>
+<text x="718.3999999999999" y="459" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#059669" text-anchor="middle" xml:space="preserve">reads: response</text>
+<rect x="595.1999999999999" y="312" width="246.39999999999998" height="56" rx="6" fill="#ffffff" stroke="#d4d9e0"/>
+<text x="718.3999999999999" y="329" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#1f2430" text-anchor="middle" font-weight="600" xml:space="preserve">el  p Same role as {response.…</text>
+<text x="718.3999999999999" y="342" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#52607a" text-anchor="middle" xml:space="preserve">nid 7</text>
+<text x="718.3999999999999" y="355" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#059669" text-anchor="middle" xml:space="preserve">reads: response</text>
+<rect x="647.9999999999999" y="208" width="140.8" height="30" rx="6" fill="none" stroke="#98a2b3" stroke-dasharray="4 3"/>
+<text x="718.3999999999999" y="225" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#1f2430" text-anchor="middle" font-weight="600" xml:space="preserve">response.user_role</text>
+<rect x="859.5999999999999" y="416" width="180.39999999999998" height="56" rx="6" fill="#ffffff" stroke="#d4d9e0"/>
+<text x="949.8" y="433" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#1f2430" text-anchor="middle" font-weight="600" xml:space="preserve">text  Unknown role</text>
+<text x="949.8" y="446" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#52607a" text-anchor="middle" xml:space="preserve">nid 10</text>
+<text x="949.8" y="459" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#059669" text-anchor="middle" xml:space="preserve">reads: — (reads nothing)</text>
+<rect x="859.5999999999999" y="312" width="180.39999999999998" height="56" rx="6" fill="#ffffff" stroke="#d4d9e0"/>
+<text x="949.8" y="329" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#1f2430" text-anchor="middle" font-weight="600" xml:space="preserve">el  p Unknown role</text>
+<text x="949.8" y="342" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#52607a" text-anchor="middle" xml:space="preserve">nid 9</text>
+<text x="949.8" y="355" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#059669" text-anchor="middle" xml:space="preserve">reads: — (reads nothing)</text>
+<rect x="911.8" y="208" width="76" height="30" rx="6" fill="none" stroke="#98a2b3" stroke-dasharray="4 3"/>
+<text x="949.8" y="225" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#1f2430" text-anchor="middle" font-weight="600" xml:space="preserve">_</text>
+<rect x="436.4" y="104" width="167.2" height="56" rx="6" fill="#ffffff" stroke="#d4d9e0"/>
+<text x="520" y="121" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#1f2430" text-anchor="middle" font-weight="600" xml:space="preserve">match  match user.role</text>
+<text x="520" y="134" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#52607a" text-anchor="middle" xml:space="preserve">nid 0</text>
+<text x="520" y="147" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#059669" text-anchor="middle" xml:space="preserve">reads: response, user</text>
+<rect x="482" y="0" width="76" height="30" rx="6" fill="none" stroke="#98a2b3" stroke-dasharray="4 3"/>
+<text x="520" y="17" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#1f2430" text-anchor="middle" font-weight="600" xml:space="preserve">template</text>
+</g>
+<text x="414" y="584" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#667085" text-anchor="start" font-style="italic" xml:space="preserve">(scaled to fit — every box quotes its template line and its dependency set)</text>
+<rect x="24" y="650" width="1192" height="525" rx="10" fill="#0f172a" stroke="#1e293b"/>
+<text x="38" y="673" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" fill="#e2e8f0" font-weight="600" xml:space="preserve">3 · target functions</text>
+<text x="1202" y="673" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#7d8ca6" text-anchor="end" xml:space="preserve">codegen.generate()</text>
+<text x="38" y="694" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#e2e8f0" xml:space="preserve">const meta = { positional: true, passive: true, embeds: {}, outlet: false };</text>
+<text x="38" y="709" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#e2e8f0" xml:space="preserve">function render(state, idSuffix = &quot;&quot;, messagePrefix = &quot;&quot;, env) {</text>
+<text x="38" y="724" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#7d8ca6" xml:space="preserve">  // line 1: match</text>
+<text x="38" y="739" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#e2e8f0" xml:space="preserve">  nodes.push({ t: &quot;marker&quot;, id: idSuffix + &quot;0s&quot; });</text>
+<text x="38" y="754" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#7d8ca6" xml:space="preserve">    // line 3: &lt;strong&gt;</text>
+<text x="38" y="769" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#e2e8f0" xml:space="preserve">    strongChildren.push({ t: &quot;text&quot;, text: &quot;Administrator&quot; });</text>
+<text x="38" y="784" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#e2e8f0" xml:space="preserve">      t: &quot;el&quot;,</text>
+<text x="38" y="799" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#e2e8f0" xml:space="preserve">      events: {},</text>
+<text x="38" y="814" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#7d8ca6" xml:space="preserve">    // line 5: &lt;span&gt;</text>
+<text x="38" y="829" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#e2e8f0" xml:space="preserve">    spanChildren.push({ t: &quot;text&quot;, text: &quot;Moderator&quot; });</text>
+<text x="38" y="844" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#e2e8f0" xml:space="preserve">      t: &quot;el&quot;,</text>
+<text x="38" y="859" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#e2e8f0" xml:space="preserve">      events: {},</text>
+<text x="38" y="874" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#7d8ca6" xml:space="preserve">    // line 7: &lt;span&gt;</text>
+<text x="38" y="889" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#e2e8f0" xml:space="preserve">    spanChildren.push({ t: &quot;text&quot;, text: &quot;Customer&quot; });</text>
+<text x="38" y="904" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#e2e8f0" xml:space="preserve">      t: &quot;el&quot;,</text>
+<text x="38" y="919" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#e2e8f0" xml:space="preserve"> </text>
+<text x="38" y="934" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#e2e8f0" xml:space="preserve">function diff(prev, next, idSuffix = &quot;&quot;, messagePrefix = &quot;&quot;, env) {</text>
+<text x="38" y="949" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#e2e8f0" xml:space="preserve">  if (prev === next) return patches;</text>
+<text x="38" y="964" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#7d8ca6" xml:space="preserve">  // line 1: match (reads: user, response)</text>
+<text x="38" y="979" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#e2e8f0" xml:space="preserve">  if (prev.user !== next.user || prev.response !== next.response) {</text>
+<text x="38" y="994" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#e2e8f0" xml:space="preserve">    const prevBranch = prevValue === &quot;admin&quot; ? 0 : prevValue === &quot;moderator&quot; ? 1 : prevValue === &quot;customer&quot; ? 2 : prevValue === (prev.response)?.user_role ? 3 : 4;</text>
+<text x="38" y="1009" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#e2e8f0" xml:space="preserve">    const nextBranch = nextValue === &quot;admin&quot; ? 0 : nextValue === &quot;moderator&quot; ? 1 : nextValue === &quot;customer&quot; ? 2 : nextValue === (next.response)?.user_role ? 3 : 4;</text>
+<text x="38" y="1024" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#e2e8f0" xml:space="preserve">    if (prevBranch !== nextBranch) {</text>
+<text x="38" y="1039" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#7d8ca6" xml:space="preserve">      // another branch: replace what is between the markers</text>
+<text x="38" y="1054" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#e2e8f0" xml:space="preserve">      if (prevBranch !== -1) patches.push({ op: &quot;clear&quot;, at: [0], end: [0 + 2 + 1 - 1], from: idSuffix + &quot;0s&quot;, to: idSuffix + &quot;0e&quot; });</text>
+<text x="38" y="1069" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#e2e8f0" xml:space="preserve">      if (nextBranch !== -1) {</text>
+<text x="38" y="1084" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#e2e8f0" xml:space="preserve">        if (nextBranch === 0) {</text>
+<text x="38" y="1099" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#7d8ca6" xml:space="preserve">          // line 3: &lt;strong&gt;</text>
+<text x="38" y="1114" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#e2e8f0" xml:space="preserve">          strongChildren.push({ t: &quot;text&quot;, text: &quot;Administrator&quot; });</text>
+<text x="38" y="1129" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#e2e8f0" xml:space="preserve">            t: &quot;el&quot;,</text>
+<text x="38" y="1144" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#e2e8f0" xml:space="preserve">            events: {},</text>
+<text x="38" y="1167" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#667085" text-anchor="start" font-style="italic" xml:space="preserve">full module below — this is the code the browser runs</text>
+<line x1="360" y1="326" x2="394" y2="326" stroke="#98a2b3" stroke-width="1.5"/>
+<polygon points="394,326 385,322 385,330" fill="#98a2b3"/>
+<text x="377" y="316" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#667085" text-anchor="middle" font-style="italic" xml:space="preserve">parse()</text>
+<line x1="808" y1="596" x2="808" y2="646" stroke="#98a2b3" stroke-width="1.5"/>
+<polygon points="808,646 812,637 804,637" fill="#98a2b3"/>
+<text x="822" y="626" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#667085" text-anchor="start" font-style="italic" xml:space="preserve">analyze + codegen</text>
+<rect x="24" y="1233" width="560" height="158" rx="10" fill="#0f172a" stroke="#1e293b"/>
+<text x="38" y="1256" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" fill="#e2e8f0" font-weight="600" xml:space="preserve">render(state) → VNodes</text>
+<text x="570" y="1256" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#7d8ca6" text-anchor="end" xml:space="preserve">real output</text>
+<text x="38" y="1275" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#e2e8f0" xml:space="preserve">marker 0s</text>
+<text x="38" y="1290" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#e2e8f0" xml:space="preserve">el &lt;p&gt;</text>
+<text x="38" y="1305" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#e2e8f0" xml:space="preserve">  text &quot;Same role as Ada&quot;  · #8</text>
+<text x="38" y="1320" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#e2e8f0" xml:space="preserve">marker 0e</text>
+<text x="38" y="1345" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" fill="#d97706" font-weight="600" xml:space="preserve">→ DOM plugin build(vnodes) creates the nodes:</text>
+<text x="38" y="1361" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#e2e8f0" xml:space="preserve">&lt;p&gt;Same role as Ada&lt;/p&gt;</text>
+<rect x="640" y="1233" width="576" height="158" rx="10" fill="#0f172a" stroke="#1e293b"/>
+<text x="654" y="1256" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" fill="#e2e8f0" font-weight="600" xml:space="preserve">diff(prev, next) → patches</text>
+<text x="1202" y="1256" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#7d8ca6" text-anchor="end" xml:space="preserve">step: Rename Ada to Ben</text>
+<text x="654" y="1275" font-family="ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#e2e8f0" xml:space="preserve">{&quot;op&quot;:&quot;text&quot;,&quot;at&quot;:[1,0],&quot;id&quot;:&quot;8&quot;,&quot;text&quot;:&quot;Same role as Ben&quot;}</text>
+<text x="654" y="1381" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#667085" text-anchor="start" font-style="italic" xml:space="preserve">→ DOM plugin apply(patches) touches only these nodes — the DOM effects</text>
+<line x1="284" y1="1179" x2="144" y2="1229" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="5 3"/>
+<polygon points="144,1229 153.8,1229.7 151.1,1222.2" fill="#2563eb"/>
+<text x="298" y="1209" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#667085" text-anchor="start" font-style="italic" xml:space="preserve">view.render(state)</text>
+<line x1="900" y1="1179" x2="780" y2="1229" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="5 3"/>
+<polygon points="780,1229 789.8,1229.2 786.8,1221.8" fill="#7c3aed"/>
+<text x="914" y="1209" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#667085" text-anchor="start" font-style="italic" xml:space="preserve">view.diff(prev, next)</text>
+</svg>

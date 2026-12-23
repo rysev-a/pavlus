@@ -1,0 +1,47 @@
+main.wrap.learn.tutorial
+  div.learn-head
+    div
+      div.eyebrow Frontend · Hands-on guide
+      h1 Build a reading list
+      p Start with one book. Add a shelf, fetch more books and test the behavior.
+    div.next-links
+      a.back(href="guides.html") ← Quick start
+      a.back(href="composition/index.html") Composition →
+  div.course
+    select#chapter-select(aria-label="Choose a lesson")
+      for lesson in lessons key lesson.id
+        option(value=lesson.id) {lesson.number} / {lessons.length} · {lesson.label}
+    nav.lessons.doc-tree(aria-label="Guide chapters")
+      div.group Reading list
+      for lesson in lessons key lesson.id
+        a.item(href="#{lesson.id}") {lesson.label}
+    div.chapter
+      div.lesson-body
+        for lesson in lessons key lesson.id
+          section(hidden="hidden" data-id=lesson.id data-mode=lesson.mode)
+            div.step-no Lesson {lesson.number} of {lessons.length}
+            h2(tabindex="-1") {lesson.title}
+            p
+              +{lesson.prose}#prose
+            div.exercise
+              b Try it
+              div
+                +{lesson.tip}#tip
+            +{lesson.editor}#editor
+            +{lesson.extra}#extra
+      aside.preview
+        div.bar
+          span.live Live preview
+          button.restart#restart(type="button")
+            svg(width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true")
+              path(d="M3 4v6h6M3 10a9 9 0 1 1 1 7")
+            | Reset
+        div.canvas
+          div#app
+          label#failure(hidden="")
+            input#fail(type="checkbox")
+            |  Fail next request
+        details#history
+      div.pager
+        a#prev(href="guides.html") ← Quick start
+        a.cta.primary#next(href="#template") Next →

@@ -1,0 +1,26 @@
+div.line.heading
+  h1 Friends
+  div.tabs
+    a(href="/friends" class:active=all) My friends
+    a(href="/friends?tab=requests" class:active=requests) Requests {count}
+    a(href="/friends?tab=discover" class:active=discover) Discover
+if empty
+  section.empty.card Nothing here yet.
+for p in list key p.id
+  section.card.person
+    a(href=p.url)
+      img.avatar(src=p.src alt="")
+    div.grow
+      a.name(href=p.url) {p.name}
+      small {p.city}
+    if p.accepted
+      a.muted(href=p.chat) Message
+    else
+      if p.incoming
+        button.btn(@click=accept(p.id)) Accept
+        button.muted(@click=disconnect(p.id)) Decline
+      else
+        if p.pending
+          button.muted(@click=disconnect(p.id)) Cancel request
+        else
+          button.btn(@click=connect(p.id)) Add friend

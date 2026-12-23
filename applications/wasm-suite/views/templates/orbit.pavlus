@@ -1,0 +1,125 @@
+import Header from "./header.pavlus"
+
++Header#header(...navigation)
+main.layout
+  aside.rail
+    nav.tabs
+      a(href=me.profile)
+        img.avatar(src=me.photo alt="")
+        span My profile
+      a(href="/orbit" class:active=feed) Feed
+      a(href="/orbit/messages" class:active=messages) Messages
+      a(href="/orbit/people" class:active=friends) People
+      a(href="/orbit/saved" class:active=saved) Saved
+  section.middle
+    if friends
+      h1 People
+      for u in people key u.id
+        div.card.row
+          img.avatar(src=u.photo alt="")
+          a.fill(href=u.profile) {u.name}
+          a(href=u.chat) Message
+          if u.friends
+            small Friends
+          else
+            button.soft(@click=connect(u.id)) {u.rel}
+    else if messages
+      if chat
+        div.card.row
+          img.avatar(src=chat.photo alt="")
+          a(href=chat.profile) {chat.name}
+          if chat.online
+            span.success Online
+        div.card
+          for m in letters key m.id
+            div.bubble(class:mine=m.mine)
+              p.prose {m.body}
+              small {m.time}
+          form.composer(@submit.prevent=send(chat.id) data-chat)
+            div.row
+              textarea(name="body" placeholder="Write a message" rows="2" required)
+              button.btn Send
+      else
+        h1 Messages
+        for u in people key u.id
+          a.card.row(href=u.chat)
+            img.avatar(src=u.photo alt="")
+            b {u.name}
+            span.end Open chat →
+    else
+      if user
+        article.card.profile
+          img.cover(src="/media/forest.jpg" alt="")
+          img.portrait(src=user.photo alt="")
+          h1 {user.name}
+          p {user.bio}
+          if user.self
+            details
+              summary Edit bio
+              form.row(@submit.prevent=bio)
+                input(name="body" value=user.bio required)
+                button.btn Save
+          else
+            div.row
+              a.btn(href=user.chat) Message
+              if user.friends
+                span.success Friends
+              else
+                button.soft(@click=connect(user.id)) {user.rel}
+      else if saved
+        h1 Saved posts
+      else if q
+        h1 Results for “{q}”
+        for u in results key u.id
+          a.card.row(href=u.profile)
+            img.avatar(src=u.photo alt="")
+            b {u.name}
+      else
+        h1 Feed
+      if write
+        form.card.stack(@submit.prevent=publish)
+          div.row
+            img.avatar(src=me.photo alt="")
+            textarea(name="body" placeholder="What’s on your mind?" rows="2" required)
+          div.row
+            select(name="photo" aria-label="Add photo")
+              option(value="") Add a photo
+              for photo in photos key photo
+                option(value=photo) {photo}
+            button.btn.end Publish
+      if empty
+        p.empty No posts yet.
+      for post in posts key post.id
+        article.card.post
+          div.row
+            img.avatar(src=post.author.photo alt="")
+            a(href=post.author.profile) {post.author.name}
+            small.end {post.time}
+          p.prose {post.body}
+          if post.photo
+            img.postpic(src="/media/{post.photo}.jpg" alt=post.photo loading="lazy")
+          div.actions
+            button.soft(@click=like(post.id) class:selected=post.liked) ♥ {post.likes}
+            span {post.count} comments
+            button.bare.end(@click=save(post.id) class:selected=post.saved)
+              if post.saved
+                span ★ Saved
+              else
+                span ☆ Save
+          for c in post.comments key c.id
+            div.by
+              img.avatar(src=c.author.photo alt="")
+              a(href=c.author.profile) {c.author.name}
+              span.prose {c.body}
+          form.row(@submit.prevent=comment(post.id))
+            input(name="body" placeholder="Add a comment" required)
+            button.soft Reply
+  aside.right
+    div.card
+      h3 Conversations
+      for u in people key u.id
+        a.person(href=u.chat)
+          img.avatar(src=u.photo alt="")
+          span {u.name}
+          if u.online
+            i.dot.end

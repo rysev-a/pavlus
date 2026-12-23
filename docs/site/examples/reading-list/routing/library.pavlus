@@ -1,0 +1,5 @@
+section.library
+  nav(aria-label="Choose a book")
+    button(@click=navigate("/books/garden")) The Secret Garden
+    button(@click=navigate("/books/time")) The Time Machine
+  +outlet

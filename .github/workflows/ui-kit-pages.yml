@@ -1,0 +1,89 @@
+name: Pavlus site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "framework/**"
+      - "applications/rubik/**"
+      - "docs/site/**"
+      - "docs/diagrams/data-flow.svg"
+      - "applications/flow-example/**"
+      - "applications/wasm-suite/server/src/**"
+      - "applications/wasm-suite/browser/**"
+      - "applications/wasm-suite/views/templates/**"
+      - "applications/orbit/server/**"
+      - "applications/diagram-programming/app/**"
+      - "package-lock.json"
+      - ".github/workflows/ui-kit-pages.yml"
+  pull_request:
+    paths:
+      - "framework/**"
+      - "applications/rubik/**"
+      - "docs/site/**"
+      - "docs/diagrams/data-flow.svg"
+      - "applications/flow-example/**"
+      - "applications/wasm-suite/server/src/**"
+      - "applications/wasm-suite/browser/**"
+      - "applications/wasm-suite/views/templates/**"
+      - "applications/orbit/server/**"
+      - "applications/diagram-programming/app/**"
+      - "package-lock.json"
+      - ".github/workflows/ui-kit-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: rustup target add wasm32-unknown-unknown
+      - run: npm ci
+      - run: npm run typecheck --workspace @pavlus/docs
+      - run: npm test --workspace @pavlus/docs
+      - run: npm run debug:build
+      - run: npm run docs:build
+        env:
+          PAVLUS_CHROME_EXTENSION_ID: ${{ vars.PAVLUS_CHROME_EXTENSION_ID }}
+      - run: node docs/site/scripts/check-anchors.ts
+      - run: npm run typecheck --workspace @pavlus/ui-kit
+      - run: npm test --workspace @pavlus/ui-kit
+      - name: Build for pavlus.dev
+        run: npm run build --workspace @pavlus/ui-kit
+        env:
+          UI_KIT_BASE: /
+      - name: Rubik's cube (the canvas3d demo) at /rubik/
+        run: |
+          npm run typecheck --workspace rubik
+          npm test --workspace rubik
+          npm run build --workspace rubik
+          cp -r applications/rubik/dist framework/ui-kit/dist/rubik
+        env:
+          BASE: /rubik/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: framework/ui-kit/dist
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

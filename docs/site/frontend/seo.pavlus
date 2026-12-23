@@ -1,0 +1,3 @@
+link(rel="canonical" href=canonical)
+for item in alternatives key item.lang
+  link(rel="alternate" hreflang=item.lang href=item.url)

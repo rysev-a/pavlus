@@ -1,0 +1,51 @@
+main.wrap.walkthrough
+  span.part-badge Backend · Node.js
+  h1 Serve a book from Node.js
+  p.lead Replace the reading list’s sample file with one HTTP route. All you need is Node.js 24 and the Pavlus checkout.
+  h2 Start the API
+  p
+    | From the{gap}
+    a(href="guides.html") quick start
+    |  repository root, run the server and leave it open.
+  +{start}#start
+  p
+    | In a second terminal, request the book. Look for{gap}
+    b The Odyssey
+    |  in the response.
+  +{request}#request
+  h2 Change the response
+  p
+    | Open{gap}
+    code docs/site/examples/reading-list/server.ts
+    | . The route sends{gap}
+    code books.list
+    |  to the handler. Change the book’s title inside{gap}
+    code http.json
+    | , restart the server and repeat the request.
+  +{server}#server
+  h2 Connect the reading list
+  p
+    | Run Vite from the repository root in the second terminal. The example’s Vite configuration forwards{gap}
+    code /books.json
+    |  to your server when you set{gap}
+    code CATALOG_URL
+    | .
+  +{connect}#connect
+  p
+    | Open the URL Vite prints, select{gap}
+    b HTTP
+    |  and click{gap}
+    b Load another book
+    | . Your title should appear on the third card. Try{gap}
+    b Mark read
+    |  on that card.
+  p
+    | Review{gap}
+    a(href="guide.html#http") the frontend request
+    |  or see how{gap}
+    a(href="docs.html#server") a PostgreSQL query
+    |  fits into a handler.
+  div.cta-row
+    a.cta.primary(href="orbit-guide.html") Build Orbit →
+    a.cta(href="workshop.html") Create a user
+    a.cta(href="orbit.html") Trace a post

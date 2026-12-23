@@ -1,0 +1,22 @@
+section.part#why
+  span.part-badge Why Pavlus
+  h2 What belongs in a plugin?
+  div.motivation
+    div.concept
+      b Handlers make decisions
+      p A handler receives the message and state. Given the same inputs it returns the same effects, so a unit test can call it directly.
+    div.concept
+      b Effects describe work
+      p A request effect describes the URL and names the messages for success and failure. The HTTP plugin sends the request and reports the result.
+    div.concept
+      b Templates describe the screen
+      p The compiler tracks which state each part of a template reads. The generated diff can skip unchanged inputs and send a single text patch to the DOM plugin.
+    div.concept
+      b The server can use the same view
+      p A server can turn the result of render(state) into HTML. In the browser, the DOM plugin builds nodes and connects event listeners.
+  div.flow {diagram}
+  figure.review-quote#review
+    blockquote “Pavlus makes one handler easy to test. My biggest concern is what happens when two correct handlers share a plugin.”
+    figcaption
+      strong ChatGPT
+      a(href="about.html#review") Read the full review →

@@ -1,0 +1,39 @@
+main.wrap.learn.introduction
+  div.learn-head
+    div
+      div.eyebrow Frontend · Introduction
+      h1 How Pavlus works
+      p In the Pavlus TypeScript client, a handler is a function that takes a message and the current state. It returns instructions called effects. Plugins carry them out.
+      code.signature
+        | app(
+        b message
+        | ,{gap}
+        b state
+        | ) →{gap}
+        b effects[]
+    a.cta.primary(href="guide.html") Build a reading list →
+  div.lab.intro-lab
+  section.principles
+    h2 Where does the code go?
+    p Start with one question. Does this line describe the screen, make a decision or interact with the outside world?
+    div.responsibilities
+      div
+        code book.pavlus
+        h3 Describe the screen
+        p
+          | The template reads{gap}
+          code \{action\}
+          |  and names the click. It can repeat rows and show a branch. Prepare labels, filters and sorting in TypeScript.
+      div
+        code book.ts
+        h3 Make the decision
+        p A pure handler returns the same effects for the same message and state. You can test a click by calling the handler with two plain objects.
+      div
+        code start.ts
+        h3 Connect the plugins
+        p The core runs the effects in order. A plugin can answer with another message. That’s how a store write leads to a second call to the handler.
+  section.conclusion
+    div
+      h2 Grow one book into a shelf
+      p Give each row a key, reuse the handler and load another book over HTTP.
+    a.cta.primary(href="guide.html") Start the guide →

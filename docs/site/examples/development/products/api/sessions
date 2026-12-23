@@ -1,0 +1,5 @@
+[
+  { "user": "Maya Chen", "browser": "Firefox", "status": "Active" },
+  { "user": "Noah Silva", "browser": "Chrome", "status": "Active" },
+  { "user": "Noah Silva", "browser": "Safari", "status": "Expired" }
+]

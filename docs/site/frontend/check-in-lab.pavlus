@@ -1,0 +1,19 @@
+div.lifetime-choices(role="group" aria-label="Reply order")
+  button(type="button" aria-pressed=fridayFirst @click=friday) Friday first
+  button(type="button" aria-pressed=saturdayFirst @click=saturday) Saturday first
+div.lifetime-result(aria-live="polite" aria-atomic="true")
+  table
+    thead
+      tr
+        th(scope="col") Reply from
+        th(scope="col") Write every reply
+        th(scope="col") Check the show
+    tbody
+      for row in rows key row.index
+        tr
+          th(scope="row") {row.show}
+          td(class:wrong-show={row.wrongShow}) {row.direct}
+          td {row.checked}
+  div.engine-note
+    span(aria-hidden=fridayFirst) Friday’s reply overwrites 12 with 4. Checking the show keeps Saturday at 12.
+    span(aria-hidden=saturdayFirst) Both finish at 12. Look at the first row. The direct write briefly shows Friday’s 4 guests on Saturday’s screen.

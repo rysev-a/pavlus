@@ -1,0 +1,1892 @@
+/* Visual Programming: the plot fills the window; the palette, the inspector,
+   the program and the status float on top of it. */
+
+.vp {
+  --vp-bg: #0e1116;
+  --vp-panel: #161b23;
+  --vp-panel-2: #1d242f;
+  --vp-line: #2b3442;
+  --vp-text: #e6ebf4;
+  --vp-dim: #8b96a8;
+  --vp-value: #7aa2f7;
+  --vp-math: #9ece6a;
+  --vp-pipe: #bb9af7;
+  --vp-logic: #e0af68;
+  --vp-cyan: #7dcfff;
+  --vp-fn: #6bd7c8;
+  --vp-show: #ff9e64;
+  --vp-err: #f7768e;
+  --vp-link: #565f76;
+  /* the quiet hues of the links: the cool two ride above the warm two */
+  --vp-e1: #6f8fc9;
+  --vp-e2: #5fa39b;
+  --vp-e3: #b18e6b;
+  --vp-e4: #a583a8;
+
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--vp-bg);
+  color: var(--vp-text);
+  font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  user-select: none;
+}
+
+/* ---- the board ---- */
+
+.vp-board {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+
+.vp-cv {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: default;
+}
+
+.vp-cv.is-pan {
+  cursor: grabbing;
+}
+
+.vp-bg {
+  fill: transparent;
+  /* the cloth must take a press however the engine feels about a transparent
+     fill (older Safari misses it): all means every pointer over the rect */
+  pointer-events: all;
+}
+
+/* ---- the links ---- */
+
+.vp-e {
+  stroke: var(--vp-link);
+  stroke-width: 1.5;
+}
+
+.vp-e--h0 {
+  stroke: var(--vp-e1);
+}
+
+.vp-e--h1 {
+  stroke: var(--vp-e2);
+}
+
+.vp-e--h2 {
+  stroke: var(--vp-e3);
+}
+
+.vp-e--h3 {
+  stroke: var(--vp-e4);
+}
+
+.vp-e.is-sel {
+  stroke: var(--vp-value);
+}
+
+.vp-e__hit {
+  stroke: transparent;
+  stroke-width: 10;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.vp-e__hit:hover {
+  stroke: var(--vp-value);
+  stroke-width: 2.5;
+}
+
+/* while something is dragged the links stay out of the way of the landing */
+.vp-cv.is-drag .vp-e__hit {
+  pointer-events: none;
+}
+
+/* the pin at each end of a link: above the blocks, in the link's hue */
+.vp-pin {
+  stroke: var(--vp-bg);
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+.vp-pin--h0 {
+  fill: var(--vp-e1);
+}
+
+.vp-pin--h1 {
+  fill: var(--vp-e2);
+}
+
+.vp-pin--h2 {
+  fill: var(--vp-e3);
+}
+
+.vp-pin--h3 {
+  fill: var(--vp-e4);
+}
+
+.vp-pin.is-sel {
+  fill: var(--vp-value);
+}
+
+.vp-link {
+  stroke: var(--vp-value);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+  pointer-events: none;
+}
+
+/* ---- the nodes ---- */
+
+.vp-n {
+  cursor: grab;
+}
+
+.vp-n__box {
+  fill: var(--vp-panel);
+  stroke: var(--vp-line);
+}
+
+.vp-n:hover .vp-n__box,
+.vp-n.is-sel .vp-n__box {
+  stroke: var(--vp-dim);
+}
+
+.vp-n.is-sel .vp-n__box {
+  stroke-width: 1.5;
+}
+
+.vp-n__bar {
+  fill: var(--vp-dim);
+}
+
+.vp-n--value .vp-n__bar {
+  fill: var(--vp-value);
+}
+
+.vp-n--math .vp-n__bar {
+  fill: var(--vp-math);
+}
+
+.vp-n--pipeline .vp-n__bar {
+  fill: var(--vp-pipe);
+}
+
+.vp-n--logic .vp-n__bar {
+  fill: var(--vp-logic);
+}
+
+.vp-n--text .vp-n__bar {
+  fill: var(--vp-cyan);
+}
+
+.vp-n--func .vp-n__bar {
+  fill: var(--vp-fn);
+}
+
+.vp-n--show .vp-n__bar {
+  fill: var(--vp-show);
+}
+
+.vp-n__title {
+  fill: var(--vp-text);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.vp-n--math .vp-n__title,
+.vp-n--pipeline .vp-n__title {
+  fill: var(--vp-dim);
+  font-weight: 500;
+}
+
+.vp-n__expr {
+  fill: var(--vp-dim);
+  font-size: 9px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+.vp-n__val {
+  fill: var(--vp-value);
+  font-size: 10.5px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+.vp-n--show .vp-n__val {
+  fill: var(--vp-show);
+  font-size: 11px;
+}
+
+.vp-n__val--err {
+  fill: var(--vp-err);
+}
+
+.vp-n__pin {
+  fill: var(--vp-dim);
+  font-size: 9px;
+}
+
+.vp-n__pin--out {
+  fill: var(--vp-dim);
+}
+
+.vp-port {
+  fill: var(--vp-panel-2);
+  stroke: var(--vp-dim);
+  stroke-width: 1;
+}
+
+.vp-port--out {
+  stroke: var(--vp-value);
+}
+
+.vp-port:hover {
+  stroke: var(--vp-text);
+}
+
+.vp-n.is-err .vp-n__box {
+  stroke: var(--vp-err);
+}
+
+.vp-n__del {
+  cursor: pointer;
+}
+
+.vp-n__del circle {
+  fill: var(--vp-panel-2);
+  stroke: var(--vp-line);
+}
+
+.vp-n__del text {
+  fill: var(--vp-dim);
+  font-size: 10px;
+}
+
+.vp-n__del:hover text {
+  fill: var(--vp-err);
+}
+
+/* ---- the panel of the library ---- */
+
+.vp-side {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 176px;
+  background: var(--vp-panel);
+  border-right: 1px solid var(--vp-line);
+  box-shadow: 12px 0 32px rgba(0, 0, 0, 0.3);
+  overflow-y: auto;
+  overflow-x: hidden;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+}
+
+/* the drawer hidden: a class on the root, the switcher at the left asks it back */
+.vp.is-side-off .vp-side {
+  display: none;
+}
+
+/* the edge of the drawer: a thin strip taken to draw the panel wider or narrower */
+.vp-side__grip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 6px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.vp-side__grip:hover {
+  background: var(--vp-line);
+}
+
+/* the foot of the drawer: the Clear of the plot lives here now */
+.vp-side__foot {
+  margin-top: auto;
+  padding: 10px 12px;
+  border-top: 1px solid var(--vp-line);
+}
+
+/* the switcher of the panels: a small float hung from the top middle — a
+   mark per panel, pressed to show or hide it for real */
+
+.vp-pan {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--vp-panel);
+  border: 1px solid var(--vp-line);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  padding: 4px 8px 4px 6px;
+  z-index: 6;
+}
+
+.vp-pan__drag {
+  position: relative;
+  width: 12px;
+  height: 24px;
+  cursor: grab;
+  flex: none;
+}
+
+.vp-pan__drag::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  width: 3px;
+  height: 16px;
+  transform: translateY(-50%);
+  border-radius: 2px;
+  background: var(--vp-line);
+}
+
+.vp-pan__btn {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--vp-dim);
+  font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  width: 28px;
+  height: 28px;
+  box-sizing: border-box;
+  padding: 0;
+  cursor: pointer;
+  flex: none;
+}
+
+.vp-pan__btn:hover {
+  color: var(--vp-text);
+  background: var(--vp-panel-2);
+  border-color: var(--vp-line);
+}
+
+.vp-pan__btn.is-on {
+  color: var(--vp-text);
+  border-color: var(--vp-line);
+  background: var(--vp-panel-2);
+}
+
+.vp-pan__btn.is-off {
+  opacity: 0.55;
+}
+
+/* the words of the switcher's marks, told while they are hovered */
+.vp-pan [data-tip]:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--vp-panel);
+  border: 1px solid var(--vp-line);
+  border-radius: 6px;
+  color: var(--vp-text);
+  font: 500 11px/1.2 ui-sans-serif, system-ui, sans-serif;
+  padding: 5px 8px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.vp-side__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 10px 10px 8px 12px;
+  border-bottom: 1px solid var(--vp-line);
+}
+
+/* the logo: the mark of the plot, the only word the drawer wears */
+.vp-logo {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  box-sizing: border-box;
+  border: 1px solid var(--vp-line);
+  border-radius: 9px;
+  background: var(--vp-panel-2);
+  color: var(--vp-math);
+  font: 700 16px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  flex: none;
+}
+
+/* ---- the floating library on the top: a tab per family, its tiles below */
+
+.vp-lib {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: clamp(420px, calc(100vw - 420px), 680px);
+  background: var(--vp-panel);
+  border: 1px solid var(--vp-line);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  padding: 6px 8px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 3;
+}
+
+/* the handles: a strip on the top carries the panel, an edge draws it wide */
+
+.vp-lib__drag {
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 10px;
+  cursor: grab;
+}
+
+.vp-lib__drag::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 3px;
+  width: 28px;
+  height: 3px;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: var(--vp-line);
+}
+
+.vp-lib__size {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 10px;
+  cursor: ew-resize;
+}
+
+.vp-lib__size::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 2px;
+  width: 3px;
+  height: 24px;
+  transform: translateY(-50%);
+  border-radius: 2px;
+  background: var(--vp-line);
+}
+
+.vp-lib__tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.vp-lib__tab {
+  appearance: none;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--vp-dim);
+  font: 600 11px/1 ui-sans-serif, system-ui, sans-serif;
+  border-radius: 7px;
+  padding: 5px 9px;
+  cursor: pointer;
+}
+
+.vp-lib__tab:hover {
+  color: var(--vp-text);
+  background: var(--vp-panel-2);
+}
+
+.vp-lib__tab.is-on {
+  color: var(--vp-text);
+  background: var(--vp-panel-2);
+  border-color: var(--vp-line);
+}
+
+.vp-lib__items {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* a hair between the family tabs and the marks switcher */
+.vp-lib__sep {
+  flex: none;
+  width: 1px;
+  height: 18px;
+  margin: 0 3px;
+  background: var(--vp-line);
+}
+
+/* the marks switcher: four sets to compare, A through D */
+.vp-lib__var {
+  appearance: none;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--vp-dim);
+  font: 700 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  cursor: pointer;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+
+.vp-lib__var:hover {
+  color: var(--vp-text);
+  background: var(--vp-panel-2);
+}
+
+.vp-lib__var.is-on {
+  color: var(--vp-text);
+  border-color: var(--vp-line);
+  background: var(--vp-panel-2);
+}
+
+/* the turning button: bars standing to stand the panel tall, bars lying to
+   lay it flat; it sits at the head of the tabs row */
+.vp-lib__turn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--vp-dim);
+  font: 700 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  border-radius: 7px;
+  padding: 5px 8px;
+  cursor: pointer;
+  letter-spacing: -0.12em;
+}
+
+.vp-lib__turn:hover {
+  color: var(--vp-text);
+  background: var(--vp-panel-2);
+}
+
+/* standing tall: a narrow column of family icons, and the one family's tiles
+   open in a flyout beside it — the tiles keep the pointer, the panel itself
+   stays where the drag strip carried it */
+.vp-lib.is-vert {
+  box-sizing: border-box;
+  width: 56px;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 4px 6px;
+}
+
+.vp-lib.is-vert .vp-lib__drag {
+  left: 8px;
+  right: 8px;
+}
+
+.vp-lib.is-vert .vp-lib__tabs {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 2px;
+}
+
+.vp-lib.is-vert .vp-lib__turn {
+  width: 40px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.vp-lib.is-vert .vp-lib__tab {
+  width: 40px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font: 700 14px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.vp-lib.is-vert .vp-lib__items {
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 6px;
+  width: 52px;
+  flex-direction: column;
+  align-items: center;
+  flex-wrap: nowrap;
+  background: var(--vp-panel);
+  border: 1px solid var(--vp-line);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  padding: 6px;
+}
+
+.vp-lib.is-vert .vp-add {
+  width: 40px;
+  justify-content: center;
+  padding: 0;
+}
+
+.vp-lib.is-vert .vp-lib__sep {
+  width: 22px;
+  height: 1px;
+  margin: 3px 0;
+}
+
+
+/* the learn menu: a heading with the two fold marks, then a section per
+   family of exercises — a heading folds its own rows, the marks pull all */
+.vp-side__learn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border-bottom: 1px solid var(--vp-line);
+  padding: 9px 10px 9px 14px;
+}
+
+.vp-side__learn__t {
+  flex: 1;
+  color: var(--vp-value);
+  font: 700 11px/1 ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.vp-side__fold {
+  appearance: none;
+  border: 1px solid var(--vp-line);
+  border-radius: 6px;
+  background: none;
+  color: var(--vp-dim);
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  flex: none;
+  cursor: pointer;
+  font: 700 13px/1 ui-monospace, "SF Mono", Menlo, monospace;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vp-side__fold:hover {
+  color: var(--vp-value);
+}
+
+.vp-learn {
+  display: flex;
+  flex-direction: column;
+  padding: 2px 10px 12px;
+  gap: 1px;
+}
+
+.vp-learn__cat {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: var(--vp-dim);
+  font: 600 10px/1 ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 9px 2px 5px;
+  cursor: pointer;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.vp-learn__cat:hover {
+  color: var(--vp-text);
+}
+
+.vp-learn__cat.is-closed .vp-learn__count {
+  color: var(--vp-line);
+}
+
+.vp-learn__name {
+  flex: 1;
+}
+
+.vp-learn__count {
+  color: var(--vp-dim);
+  font: 10px/1 ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+.vp-learn__cat:hover .vp-learn__count {
+  color: var(--vp-text);
+}
+
+.vp-learn__row {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: var(--vp-text);
+  font: 11.5px/1.3 ui-sans-serif, system-ui, sans-serif;
+  text-align: left;
+  padding: 3px 6px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+
+.vp-learn__row:hover {
+  background: var(--vp-panel-2);
+}
+
+.vp-learn__row.is-done {
+  color: var(--vp-dim);
+}
+
+.vp-learn__row.is-active {
+  background: var(--vp-panel-2);
+}
+
+.vp-learn__num {
+  color: var(--vp-dim);
+  font: 10px/1 ui-monospace, "SF Mono", Menlo, monospace;
+  min-width: 21px;
+  flex: none;
+}
+
+.vp-learn__ttl {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vp-learn__check {
+  color: var(--vp-math);
+  flex: none;
+}
+
+/* a tile of the library: the mark of the node, the group's color on the
+   strip at its left edge — a plain click adds it, a drag carries it */
+.vp-add {
+  appearance: none;
+  border: 1px solid var(--vp-line);
+  border-radius: 8px;
+  background: var(--vp-panel-2);
+  color: var(--vp-text);
+  cursor: pointer;
+  position: relative;
+  height: 30px;
+  padding: 0 10px 0 12px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  user-select: none;
+}
+
+.vp-add::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 1.5px;
+  background: var(--pc, var(--vp-dim));
+}
+
+.vp-add:hover {
+  border-color: var(--pc, var(--vp-dim));
+}
+
+/* the tile the wizard points at: it breathes while the shown step waits */
+.vp-add.is-wiz {
+  border-color: var(--pc, var(--vp-show));
+  animation: vp-wiz-pulse 0.9s ease-in-out infinite;
+}
+
+/* the small names: a tab or a tile says its full name on a hover */
+.vp-lib [data-tip] {
+  position: relative;
+}
+
+.vp-lib [data-tip]:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--vp-panel);
+  border: 1px solid var(--vp-line);
+  border-radius: 6px;
+  color: var(--vp-text);
+  font: 11px/1.3 ui-sans-serif, system-ui, sans-serif;
+  padding: 4px 7px;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* standing tall, the names open to the right of the marks */
+.vp-lib.is-vert [data-tip]:hover::after {
+  top: 50%;
+  left: calc(100% + 8px);
+  transform: translateY(-50%);
+}
+
+/* the solid set: the family's colour fills the tile, the mark turns dark */
+.vp-lib--duo .vp-add {
+  border-color: transparent;
+  background: var(--pc, var(--vp-panel-2));
+}
+
+.vp-lib--duo .vp-add::before {
+  display: none;
+}
+
+.vp-lib--duo .vp-pal__glyph {
+  color: #10141b;
+}
+
+.vp-lib--duo .vp-add:hover {
+  border-color: rgba(230, 235, 244, 0.5);
+}
+
+@keyframes vp-wiz-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 158, 100, 0.55);
+  }
+
+  50% {
+    box-shadow: 0 0 0 6px rgba(255, 158, 100, 0);
+  }
+}
+
+.vp-add:active {
+  background: var(--vp-bg);
+}
+
+.vp-add--pipe {
+  border-color: rgba(187, 154, 247, 0.45);
+}
+
+.vp-pal__chip--value {
+  --pc: var(--vp-value);
+}
+
+.vp-pal__chip--math {
+  --pc: var(--vp-math);
+}
+
+.vp-pal__chip--pipeline {
+  --pc: var(--vp-pipe);
+}
+
+.vp-pal__chip--logic {
+  --pc: var(--vp-logic);
+}
+
+.vp-pal__chip--text {
+  --pc: var(--vp-cyan);
+}
+
+.vp-pal__chip--func {
+  --pc: var(--vp-fn);
+}
+
+.vp-pal__chip--show {
+  --pc: var(--vp-show);
+}
+
+/* the mark on a tile: the group's color carries over from the chip class */
+.vp-pal__glyph {
+  font: 700 12px/1 ui-monospace, "SF Mono", Menlo, monospace;
+  color: var(--pc, var(--vp-dim));
+}
+
+/* the node carried from the library: see where it lands, touch nothing */
+.vp-ghost {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.vp-ghost .vp-n__box {
+  stroke-dasharray: 5 4;
+}
+
+/* ---- the cells and rows on the nodes ---- */
+
+.vp-cell {
+  fill: var(--vp-panel-2);
+  stroke: var(--vp-line);
+}
+
+.vp-cell--str {
+  stroke: var(--vp-cyan);
+}
+
+.vp-cell__t {
+  fill: var(--vp-text);
+  font-size: 8.5px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+.vp-cell__more {
+  fill: var(--vp-dim);
+  font-size: 10px;
+}
+
+.vp-n__objval {
+  fill: var(--vp-value);
+  font-size: 9px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+/* ---- the Function's preview: the button on the block, the dotted frame ---- */
+
+.vp-n__pv {
+  cursor: pointer;
+}
+
+.vp-n__pv circle {
+  fill: var(--vp-panel-2);
+  stroke: var(--vp-line);
+}
+
+.vp-n__pv text {
+  fill: var(--vp-dim);
+  font-size: 10px;
+}
+
+.vp-n__pv:hover circle {
+  stroke: var(--vp-fn);
+}
+
+.vp-n__pv:hover text {
+  fill: var(--vp-fn);
+}
+
+/* the frame: a panel the pointer passes through, so the plot pans under it */
+.vp-pv {
+  fill: rgba(22, 27, 35, 0.6);
+  stroke: var(--vp-line);
+  stroke-width: 1.2;
+  stroke-dasharray: 7 5;
+  pointer-events: none;
+}
+
+.vp-pv__c,
+.vp-pv__name {
+  pointer-events: none;
+}
+
+.vp-pv__name {
+  fill: var(--vp-fn);
+  font-size: 10px;
+}
+
+/* a block in a frame is quiet: the press falls through to the cloth, so the
+   plot still pans over the picture — only the buttons of the Functions
+   answer */
+.vp-pv__c .vp-n,
+.vp-pv__c .vp-e,
+.vp-pv__c .vp-pin {
+  pointer-events: none;
+}
+
+.vp-pv__c .vp-n__pv,
+.vp-pv__c .vp-pv__x,
+.vp-pv__x {
+  pointer-events: all;
+  cursor: pointer;
+}
+
+.vp-pv__x circle {
+  fill: var(--vp-panel-2);
+  stroke: var(--vp-line);
+}
+
+.vp-pv__x:hover circle {
+  stroke: var(--vp-fn);
+}
+
+.vp-pv__x text {
+  fill: var(--vp-dim);
+  font-size: 10px;
+}
+
+/* the dots of the interface: an input on the left wall, the answer on the
+   right one */
+.vp-pv__port {
+  fill: var(--vp-fn);
+  stroke: none;
+  pointer-events: none;
+}
+
+.vp-pv__port--out {
+  fill: var(--vp-show);
+}
+
+/* ---- the loose stubs on a Function's inputs: dotted, held by nothing ---- */
+
+.vp-stub {
+  stroke: var(--vp-link);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+  pointer-events: none;
+}
+
+.vp-stub__end {
+  fill: var(--vp-panel-2);
+  stroke: var(--vp-dim);
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+/* ---- the minimap: an HTML layer pinned to the right bottom corner, clear of
+   the drawer that folds from the left ---- */
+
+.vp-map {
+  position: absolute;
+  right: 12px;
+  bottom: 34px;
+  width: 156px;
+  height: 104px;
+  background: rgba(22, 27, 35, 0.88);
+  /* an outline, not a border: the map's own pixels are what a drag reads */
+  outline: 1px solid var(--vp-line);
+  border-radius: 8px;
+  z-index: 2;
+  cursor: pointer;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.vp-map__dot {
+  position: absolute;
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.vp-map__e {
+  position: absolute;
+  height: 1px;
+  background: var(--vp-line);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+.vp-map__view {
+  position: absolute;
+  border: 1px solid var(--vp-text);
+  background: rgba(230, 235, 244, 0.08);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+/* ---- the bread crumbs: the trail of boards, each one a way back ---- */
+
+.vp-crumb {
+  position: absolute;
+  top: 64px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--vp-panel);
+  border: 1px solid var(--vp-line);
+  border-radius: 999px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  padding: 4px 12px 4px 5px;
+  z-index: 3;
+  max-width: min(70vw, 640px);
+}
+
+.vp-crumb__back {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid var(--vp-line);
+  background: var(--vp-panel);
+  color: var(--vp-text);
+  font: 12px/1 ui-sans-serif, system-ui, sans-serif;
+  cursor: pointer;
+  flex: none;
+}
+
+.vp-crumb__back:hover {
+  border-color: var(--vp-dim);
+}
+
+.vp-crumb__go,
+.vp-crumb__cur {
+  appearance: none;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: none;
+  font: 11px/1 ui-sans-serif, system-ui, sans-serif;
+  padding: 0 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 140px;
+}
+
+.vp-crumb__go {
+  color: var(--vp-dim);
+  border-color: var(--vp-line);
+  cursor: pointer;
+}
+
+.vp-crumb__go:hover {
+  color: var(--vp-text);
+  border-color: var(--vp-dim);
+}
+
+.vp-crumb__cur {
+  color: var(--vp-text);
+  background: var(--vp-panel-2);
+  cursor: default;
+}
+
+.vp-crumb__hint {
+  color: var(--vp-dim);
+  font: 11px/1.3 ui-sans-serif, system-ui, sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-left: 4px;
+}
+
+.vp-compose {
+  appearance: none;
+  border: 1px dashed var(--vp-line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--vp-dim);
+  font: 11px/1 ui-sans-serif, system-ui, sans-serif;
+  padding: 7px 9px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.vp-compose:hover {
+  color: var(--vp-text);
+  border-color: var(--vp-dim);
+}
+
+/* ---- the pills: Learn, Clear, Check, Solution ---- */
+
+.vp-act {
+  appearance: none;
+  border: 1px solid var(--vp-line);
+  border-radius: 8px;
+  background: var(--vp-panel);
+  color: var(--vp-dim);
+  font: 11px/1 ui-sans-serif, system-ui, sans-serif;
+  padding: 5px 9px;
+  cursor: pointer;
+}
+
+.vp-act:hover {
+  color: var(--vp-text);
+}
+
+.vp-act[aria-pressed="true"] {
+  color: var(--vp-text);
+  border-color: var(--vp-dim);
+}
+
+/* ---- the inspector ---- */
+
+.vp-ins {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  width: 250px;
+  background: var(--vp-panel);
+  border: 1px solid var(--vp-line);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.vp-ins__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vp-ins__id {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.vp-ins__type {
+  flex: none;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--vp-dim);
+  background: var(--vp-panel-2);
+  border: 1px solid var(--vp-line);
+  border-radius: 999px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+
+.vp-ins__title {
+  margin: 0;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vp-x {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: var(--vp-dim);
+  font-size: 15px;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.vp-x:hover {
+  color: var(--vp-text);
+}
+
+.vp-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vp-row__key {
+  color: var(--vp-dim);
+  font-size: 11px;
+}
+
+.vp-in {
+  appearance: none;
+  border: 1px solid var(--vp-line);
+  border-radius: 8px;
+  background: var(--vp-bg);
+  color: var(--vp-text);
+  font: 12.5px/1.3 ui-monospace, "SF Mono", Menlo, monospace;
+  padding: 7px 9px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.vp-in:focus {
+  outline: none;
+  border-color: var(--vp-value);
+}
+
+.vp-in--bad,
+.vp-in--bad:focus {
+  border-color: var(--vp-err);
+}
+
+.vp-rowline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.vp-plus {
+  appearance: none;
+  border: 1px solid var(--vp-line);
+  border-radius: 6px;
+  background: var(--vp-panel-2);
+  color: var(--vp-text);
+  font: 600 12px/1 ui-sans-serif, system-ui, sans-serif;
+  width: 22px;
+  height: 20px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.vp-plus:hover {
+  border-color: var(--vp-dim);
+}
+
+.vp-cellrow,
+.vp-kv {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.vp-in--cell,
+.vp-in--k,
+.vp-in--v {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 5px 6px;
+  font-size: 11.5px;
+  text-align: center;
+}
+
+.vp-in--k {
+  flex: 0 0 84px;
+}
+
+.vp-cellrow .vp-x,
+.vp-kv .vp-x {
+  font-size: 13px;
+  padding: 0 2px;
+}
+
+.vp-fnp {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vp-fnp__row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.vp-fnp__name {
+  flex: 0 0 16px;
+  color: var(--vp-text);
+  font: 600 12px/1 ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+.vp-fnp__types {
+  display: flex;
+  gap: 2px;
+}
+
+.vp-chip {
+  appearance: none;
+  border: 1px solid var(--vp-line);
+  border-radius: 6px;
+  background: var(--vp-panel-2);
+  color: var(--vp-dim);
+  font: 600 10px/1 ui-sans-serif, system-ui, sans-serif;
+  padding: 5px 6px;
+  cursor: pointer;
+}
+
+.vp-chip:hover {
+  border-color: var(--vp-dim);
+  color: var(--vp-text);
+}
+
+.vp-chip.is-on {
+  border-color: var(--vp-value);
+  background: var(--vp-bg);
+  color: var(--vp-text);
+}
+
+.vp-in--ex {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 5px 6px;
+  font-size: 11.5px;
+}
+
+.vp-hint {
+  margin: 0;
+  color: var(--vp-dim);
+  font-size: 11px;
+}
+
+.vp-err {
+  margin: 0;
+  color: var(--vp-err);
+  font-size: 11.5px;
+}
+
+.vp-out {
+  margin: 2px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.vp-out__val {
+  font: 13px/1.3 ui-monospace, "SF Mono", Menlo, monospace;
+  color: var(--vp-show);
+  word-break: break-all;
+}
+
+.vp-ins__link {
+  margin: 0;
+  color: var(--vp-dim);
+  font-size: 12px;
+}
+
+.vp-del {
+  appearance: none;
+  border: 1px solid rgba(247, 118, 142, 0.4);
+  border-radius: 8px;
+  background: none;
+  color: var(--vp-err);
+  font: 12px/1 ui-sans-serif, system-ui, sans-serif;
+  padding: 7px 10px;
+  cursor: pointer;
+}
+
+.vp-del:hover {
+  background: rgba(247, 118, 142, 0.1);
+}
+
+/* ---- the exercise card and the list of exercises ---- */
+
+.vp-task {
+  position: absolute;
+  bottom: 44px;
+  left: 50%;
+  width: 400px;
+  max-height: min(86vh, 720px);
+  overflow-y: auto;
+  background: var(--vp-panel);
+  border: 1px solid var(--vp-line);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 2;
+  /* it hangs from the bottom middle: the transform is the card's own, set
+     from the state, so a drag of the header moves it from wherever it is */
+}
+
+.vp-task__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.vp-task__head:active {
+  cursor: grabbing;
+}
+
+.vp-task__brief {
+  margin: 0;
+  font-size: 12.5px;
+}
+
+.vp-task__hint {
+  margin: 0;
+  color: var(--vp-dim);
+  font-size: 11.5px;
+}
+
+.vp-task__row {
+  display: flex;
+  gap: 6px;
+}
+
+.vp-task__res {
+  margin: 0;
+  padding: 7px 9px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.vp-task__res.is-right {
+  background: rgba(158, 206, 106, 0.13);
+  border: 1px solid rgba(158, 206, 106, 0.55);
+  color: var(--vp-math);
+  font-weight: 600;
+}
+
+.vp-task__res.is-wrong {
+  background: rgba(224, 108, 117, 0.1);
+  border: 1px solid rgba(224, 108, 117, 0.45);
+  color: #e06c75;
+}
+
+/* the algorithm's and the solution's windows: the two stand apart, each with
+   its own header for a handle and its own transform for a place. The
+   solution's sits at the right, over the minimap's top; the algorithm's
+   hangs at the left, its edge set from the state (it clears the drawer) */
+.vp-sol {
+  position: absolute;
+  right: 16px;
+  bottom: 156px;
+  width: 400px;
+  max-height: min(86vh, 720px);
+  overflow-y: auto;
+  background: var(--vp-panel);
+  border: 1px solid var(--vp-line);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 2;
+}
+
+.vp-demo {
+  position: absolute;
+  bottom: 156px;
+  width: 400px;
+  max-height: min(86vh, 720px);
+  overflow-y: auto;
+  background: var(--vp-panel);
+  border: 1px solid var(--vp-line);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 2;
+}
+
+.vp-sol__head,
+.vp-demo__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.vp-sol__head:active,
+.vp-demo__head:active {
+  cursor: grabbing;
+}
+
+.vp-sol__head strong,
+.vp-demo__head strong {
+  font-size: 12.5px;
+}
+
+/* ---- the guided build: the solution, one block a step ---- */
+
+.vp-build {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.vp-build__step {
+  color: var(--vp-dim);
+  font: 11px/1 ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+.vp-build__why {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--vp-text);
+}
+
+.vp-build__io {
+  margin: 0;
+  font: 11px/1.4 ui-monospace, "SF Mono", Menlo, monospace;
+  color: var(--vp-dim);
+  background: var(--vp-panel-2);
+  border: 1px solid var(--vp-line);
+  border-radius: 6px;
+  padding: 5px 7px;
+  word-break: break-all;
+}
+
+.vp-build__io strong {
+  color: var(--vp-text);
+  font-weight: 600;
+  margin-right: 6px;
+}
+
+.vp-build__bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* the solution's window when the walkthrough is not running: a word and a way in */
+
+.vp-solhint {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.vp-solhint__t {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--vp-dim);
+}
+
+/* ---- the demo of the exercise: the algorithm, a frame at a time ---- */
+
+.vp-demo__view {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.vp-demo__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--vp-panel-2);
+  border: 1px solid var(--vp-line);
+  border-radius: 8px;
+}
+
+.vp-cell {
+  fill: var(--vp-panel);
+  stroke: var(--vp-link);
+  stroke-width: 1;
+}
+
+.vp-cell.is-cmp {
+  stroke: var(--vp-value);
+  fill: rgba(122, 162, 247, 0.12);
+}
+
+.vp-cell.is-swap {
+  stroke: var(--vp-show);
+  fill: rgba(255, 158, 100, 0.16);
+}
+
+.vp-cell.is-hot {
+  stroke: var(--vp-show);
+  fill: rgba(255, 158, 100, 0.22);
+}
+
+.vp-cell.is-done {
+  stroke: var(--vp-math);
+  fill: rgba(158, 206, 106, 0.12);
+}
+
+.vp-cell.is-pick {
+  stroke: var(--vp-pipe);
+  fill: rgba(187, 154, 247, 0.18);
+}
+
+.vp-dot {
+  fill: var(--vp-panel);
+  stroke: var(--vp-link);
+  stroke-width: 1.5;
+}
+
+.vp-dot.is-cmp {
+  stroke: var(--vp-value);
+}
+
+.vp-dot.is-swap {
+  stroke: var(--vp-show);
+}
+
+.vp-dot.is-hot {
+  stroke: var(--vp-show);
+  fill: rgba(255, 158, 100, 0.25);
+}
+
+.vp-dot.is-done {
+  stroke: var(--vp-math);
+  fill: rgba(158, 206, 106, 0.16);
+}
+
+.vp-dot.is-pick {
+  stroke: var(--vp-pipe);
+  fill: rgba(187, 154, 247, 0.2);
+}
+
+.vp-wire {
+  stroke: var(--vp-link);
+  stroke-width: 1.2;
+  fill: none;
+}
+
+.vp-wire.is-done {
+  stroke: var(--vp-math);
+}
+
+.vp-dt {
+  fill: var(--vp-text);
+  font: 11px/1 ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+.vp-dt--dim {
+  fill: var(--vp-dim);
+}
+
+.vp-dt--var {
+  fill: var(--vp-math);
+}
+
+.vp-dt--ptr {
+  fill: var(--vp-value);
+  font-weight: 700;
+}
+
+.vp-demo__bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.vp-demo__btn {
+  appearance: none;
+  border: 1px solid var(--vp-line);
+  background: none;
+  color: var(--vp-text);
+  font: 11px/1 ui-sans-serif, system-ui, sans-serif;
+  border-radius: 6px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.vp-demo__btn:hover {
+  background: var(--vp-panel-2);
+}
+
+.vp-demo__btn.is-off {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* the labeled Next: the one button the walkthrough is read by */
+.vp-demo__btn--go {
+  border-color: var(--vp-value);
+  color: var(--vp-value);
+  font-weight: 600;
+  padding: 4px 10px;
+}
+
+.vp-demo__btn--go:hover {
+  background: rgba(122, 162, 247, 0.14);
+}
+
+/* ✦ Show: the wizard, in the accent of the shown family of the plot */
+.vp-demo__btn--wiz {
+  border-color: var(--vp-show);
+  color: var(--vp-show);
+}
+
+.vp-demo__btn--wiz:hover {
+  background: rgba(255, 158, 100, 0.12);
+}
+
+/* the run's own beat: play and pause wear the green of a moving scheme */
+.vp-demo__btn--run {
+  color: var(--vp-math);
+  border-color: var(--vp-math);
+}
+
+.vp-demo__step {
+  margin-left: auto;
+  color: var(--vp-dim);
+  font: 11px/1 ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+.vp-demo__say {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--vp-text);
+}
+
+/* ---- the wizard: a light that falls on the thing itself ---- */
+
+/* the block, the port, or the empty spot the shown step means: no drawn
+   cursor — the element wears the light, so it cannot miss */
+.vp-n.is-wiz .vp-n__box {
+  stroke: var(--vp-show);
+  stroke-width: 2;
+}
+
+.vp-port.is-wiz {
+  stroke: var(--vp-show);
+  fill: rgba(255, 158, 100, 0.3);
+  animation: vp-wiz-pulse 0.9s ease-in-out infinite;
+}
+
+.vp-wiz-spot__box {
+  fill: rgba(255, 158, 100, 0.07);
+  stroke: var(--vp-show);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.vp-wiz-spot__t {
+  fill: var(--vp-show);
+  font: 700 12px/1 ui-monospace, "SF Mono", Menlo, monospace;
+  opacity: 0.75;
+}
+
+/* the wizard's words, pinned beside the thing it lights */
+.vp-wiz-tip {
+  position: absolute;
+  z-index: 30;
+  max-width: 230px;
+  pointer-events: none;
+  background: var(--vp-panel);
+  border: 1px solid var(--vp-show);
+  border-radius: 8px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  padding: 7px 9px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--vp-text);
+}
+
+/* ---- the status line ---- */
+
+.vp-status {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 14px;
+  background: linear-gradient(to top, rgba(14, 17, 22, 0.92), rgba(14, 17, 22, 0));
+  font-size: 11.5px;
+  color: var(--vp-dim);
+  pointer-events: none;
+}
+
+.vp-status__msg {
+  color: var(--vp-dim);
+}
+
+@media (max-width: 900px) {
+  .vp-task {
+    width: min(400px, calc(100vw - 32px));
+  }
+}

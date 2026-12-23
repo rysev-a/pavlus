@@ -1,0 +1,44 @@
+header
+  strong Pavlus Playground
+  select(aria-label="Captured call" @change=select)
+    for call in calls key call.index
+      option(value=call.index selected=call.active) {call.label}
+  button(@click=reset) Reset
+  button(@click=close aria-label="Close Playground") Close
+if error
+  div.error(role="alert") {error}
+main
+  section
+    label Local state
+      textarea(rows="13" spellcheck="false" value=state @input=edit("state"))
+    label Message
+      textarea(rows="7" spellcheck="false" value=message @input=edit("message"))
+    div.tools
+      button(@click=preview) Preview state
+      button.primary(@click=run) Run message
+  section.preview
+    strong Live preview
+    iframe(title="Isolated component" sandbox="allow-same-origin allow-forms")
+    small Only local store writes run. Other effects wait for a simulated reply.
+  section
+    strong Effects
+    if empty
+      small Run a message or interact with the preview.
+    for turn in turns key turn.index
+      details(open=turn.latest)
+        summary {turn.title}
+        pre {turn.output}
+        button(@click=export(turn.index)) Export test
+    for reply in replies key reply.index
+      button.reply(@click=reply(reply.index)) {reply.label}
+    if hasReplies
+      label Simulated reply payload
+        textarea(rows="4" value=payload @input=edit("payload"))
+footer
+  b Vitest
+  input(aria-label="Import path" value=module @input=edit("module"))
+  input(aria-label="Export name" value=symbol @input=edit("symbol"))
+  select(aria-label="Export kind" @change=edit("kind"))
+    option(value="class" selected=isClass) Component class
+    option(value="handler" selected=isHandler) Function or instance
+  small Review fixtures before sharing.

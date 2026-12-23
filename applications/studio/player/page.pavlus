@@ -1,0 +1,27 @@
+div.demo
+  if current
+    div.address
+      i(data-icon="lock")
+      span {path}
+    div.content
+      if pending
+        i.spinner
+      h2 {title}
+      if member
+        p Signed in as {email}
+      if notice
+        p.good(role="status") {notice}
+      if error
+        p.bad(role="alert") {error}
+      if form
+        form(@submit.prevent=submit novalidate autocomplete="off")
+          label Email
+            input(type="email" autocomplete="off" value=email @input=emailInput maxlength="128" disabled=busy)
+          if passwordField
+            label Password
+              input(type="password" value=password @input=passwordInput maxlength="128" autocomplete="new-password" disabled=busy)
+          button.primary(type="submit" disabled=busy) {submit}
+      for action in links key action.id
+        button.textlink(@click=act(action.id) disabled=busy) {action.label}
+      if form
+        small Demo only · demo@example.com / pavlus

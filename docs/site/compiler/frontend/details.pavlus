@@ -1,0 +1,71 @@
+div.app
+  header.top
+    h1 How Pavlus compiles a template
+    div#views.views(role="tablist" aria-label="Diagram")
+      for diagram in diagrams key diagram.id
+        button(type="button" role="tab" id=diagram.id aria-selected=diagram.selected data-view=diagram.index title=diagram.about @click=view(diagram.index)) {diagram.title}
+  nav#lessons.lessons(aria-label="Lessons, from simple to hard")
+    select(aria-label="Template" @change=pickLesson)
+      for item in lessons key item.id
+        option(value=item.index selected={item.active}) {item.number} · {item.title}
+    for item in lessons key item.id
+      button(type="button" id=item.id data-lesson=item.index aria-current=item.current @click=lesson(item.index))
+        b {item.number}
+        | {item.title}
+    button#write.write(type="button" @click=write) Write your own
+  section#say.say(aria-live="polite")
+    div.words
+      p.where
+        span(class="phase p-{step.phase}") {phase}
+        span {position}
+        code {step.by}
+      h2 {step.title}
+      p.tell
+    if step.key
+      aside.key
+        em Main idea
+        p
+  div.legend
+    span#about {diagram.about}
+    ul
+      li.r-tag tag
+      li.r-attr attribute
+      li.r-text static text
+      li.r-hole from the state
+      li.r-event event
+      li.r-block if / for
+      li.r-comp component
+  main#stage.stage(data-view=diagram.id)
+  footer.dock
+    div.buttons
+      button#back(type="button" aria-label="One step back" disabled={start} @click=back) ◀︎
+      button#play.play(type="button" aria-label=playLabel @click=play) {playIcon}
+      button#next(type="button" aria-label="One step forward" disabled={end} @click=next) ▶︎
+      button#speed.speed(type="button" title="Speed" aria-label="Speed" @click=speed) {speed}
+      button#idea.idea(type="button" disabled={noIdea} @click=idea) Next idea
+    div.line
+      div#track.track
+        for chapter in chapters key chapter.at
+          div.ch(style=chapter.style)
+            button(type="button" data-go=chapter.at class:is-here={chapter.active} @click=go(chapter.at)) {chapter.title}
+            div.ticks
+              for tick in chapter.ticks key tick.number
+                span(class=tick.css)
+      input#scrub(type="range" min="0" max=max step="1" value=at aria-label="Step" aria-valuetext=step.title @input=scrub)
+if draft
+  dialog#writer.writer(aria-labelledby="writer-title" @cancel=close)
+    h2#writer-title Write your own template
+    p The real compiler runs in this page. Change the template and the two states, then walk through what it does with them.
+    label(for="own-template") Template
+    textarea#own-template(spellcheck="false" rows="9" value=draft.template @input=edit("template"))
+    div.two-fields
+      div
+        label(for="own-state") First state
+        textarea#own-state(spellcheck="false" rows="7" value=draft.state @input=edit("state"))
+      div
+        label(for="own-next") Next state
+        textarea#own-next(spellcheck="false" rows="7" value=draft.next @input=edit("next"))
+    p#own-error.err(role="alert") {draft.error}
+    div.acts
+      button#own-close(type="button" @click=close) Close
+      button#own-go.main(type="button" @click=build) Build the steps

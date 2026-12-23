@@ -1,0 +1,107 @@
+.route-demo {
+  container-type: inline-size;
+  font: 14px/1.5 system-ui, sans-serif;
+  color: #142547;
+  background: white;
+}
+.route-demo * { box-sizing: border-box; }
+.route-demo .admin { display: grid; grid-template-columns: 180px minmax(0, 1fr); }
+.route-demo nav { display: flex; flex-wrap: wrap; gap: 4px; padding: 10px; }
+.route-demo .market nav { border-bottom: 1px solid #dae3f3; }
+.route-demo aside { background: #142946; }
+.route-demo aside nav { flex-direction: column; }
+.route-demo button {
+  background: #edf3ff;
+  color: #204bb6;
+  font: 600 14px/1.5 system-ui, sans-serif;
+  padding: 7px 10px;
+  cursor: pointer;
+  border: none;
+  border-radius: 6px;
+  text-align: left;
+}
+.route-demo nav button { background: transparent; }
+.route-demo .market nav button:last-child { margin-left: auto; }
+.route-demo button:hover { background: #dee9ff; }
+.route-demo button:is([aria-current], [type=submit]) { background: #2251db; color: white; }
+.route-demo .sheet { padding: 16px; overflow-x: auto; }
+.route-demo .sheet strong { font-size: 18px; margin-right: 12px; }
+.route-demo .sheet code { font-size: 12px; color: #506889; }
+.route-demo table { margin: 12px 0 0; width: 100%; text-align: left; border-collapse: collapse; }
+.route-demo :is(td, th) { padding: 10px 6px; border-bottom: 1px solid #dae3f3; }
+.route-demo th { font-size: 13px; color: #506889; }
+.route-demo form { display: grid; gap: 12px; margin-top: 12px; }
+.route-demo label { font-weight: 600; }
+.route-demo input { display: block; width: 100%; margin-top: 4px; padding: 8px; border: 1px solid #b9c9e2; border-radius: 6px; font: inherit; font-weight: 400; }
+.route-demo input[type=hidden] { display: none; }
+.route-demo form button + button { margin-left: 8px; }
+.route-demo aside .view-site {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  color: #a9d8ff;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid #334c6c;
+}
+.route-demo aside .view-site::after { content: "↗"; font-size: 17px; line-height: 1; }
+.route-demo aside .view-site:hover { background: #243f63; color: white; }
+.route-demo aside .view-site:focus-visible { outline: 2px solid #a9d8ff; outline-offset: -3px; }
+.route-demo aside strong {
+  display: block;
+  padding: 21px 12px 6px;
+  color: #b5c9e6;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .015em;
+}
+.route-demo aside button { color: #e6efff; }
+.route-demo aside button:hover { background: #243f63; }
+.route-demo aside button[aria-current] { background: #285ce5; }
+.route-demo .admin .sheet { background: #f5f8fc; }
+.route-demo .admin table {
+  border-collapse: separate;
+  border-spacing: 0;
+  background: white;
+  border: 1px solid #dce4ef;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.route-demo .admin :is(th,td) { padding: 9px 12px; }
+.route-demo .admin th { background: #eaf0f8; font-size: 12px; }
+.route-demo .admin td { overflow-wrap: anywhere; }
+.route-demo .admin tbody tr:last-child td { border-bottom: none; }
+.route-demo .admin tbody tr:hover { background: #f7faff; }
+.route-demo .actions { white-space: nowrap; text-align: right; width: 1%; }
+.route-demo .actions button { padding: 7px; vertical-align: middle; }
+.route-demo .actions button + button { margin-left: 6px; }
+.route-demo .actions button::before {
+  content: "";
+  display: block;
+  width: 17px;
+  height: 17px;
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+.route-demo .edit {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M4 16 16.5 3.5a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4'/%3E%3C/svg%3E");
+}
+.route-demo .remove {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7'/%3E%3C/svg%3E");
+  background: #fff0ef;
+  color: #b52e39;
+}
+.route-demo .remove:hover { background: #ffdad8; }
+@container (max-width: 620px) {
+  .route-demo .admin { grid-template-columns: minmax(0, 1fr); }
+  .route-demo aside nav { flex-direction: row; }
+  .route-demo aside .view-site { padding: 8px 14px; }
+  .route-demo aside strong { display: none; }
+  .route-demo .admin :is(th,td) { padding: 9px 5px; }
+  .route-demo .admin th { white-space: nowrap; }
+  .route-demo .admin table { font-size: 13px; }
+  .route-demo .admin .actions { min-width: 80px; }
+  .route-demo .market nav button:last-child { margin-left: 0; }
+  .route-demo .sheet { padding: 10px; }
+}

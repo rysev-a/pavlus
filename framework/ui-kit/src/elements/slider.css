@@ -1,0 +1,43 @@
+.pv-slider {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: min(100%, 258px);
+}
+.pv-slider input {
+  appearance: none;
+  flex: 1;
+  min-width: 40px;
+  height: 7px;
+  border-radius: 10px;
+  cursor: pointer;
+  background: linear-gradient(to right, #2b59e8 var(--pct), #dce4f1 var(--pct));
+}
+.pv-slider input::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  background: white;
+  border-radius: 50%;
+  border: 5px solid #2b59e8;
+  box-shadow: 0 1px 5px #2548a53d;
+}
+.pv-slider input::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  background: white;
+  border: 5px solid #2b59e8;
+  border-radius: 50%;
+}
+.pv-slider output {
+  min-width: 48px;
+  color: #204ed4;
+  background: #e6eeff;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font:
+    600 13px ui-monospace,
+    monospace;
+  text-align: center;
+}

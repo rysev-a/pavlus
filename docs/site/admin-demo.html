@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <base href="/app/">
+    <title>Shop</title>
+  <style>* { box-sizing: border-box; }
+body { margin: 0; color: #122745; background: #f5f8ff; font: 15px/1.5 system-ui, sans-serif; }
+main { margin: 6vh auto; width: min(760px, 94%); background: white; border: 1px solid #d9e3f2; border-radius: 14px; overflow: hidden; box-shadow: 0 8px 28px #1939640a; }
+nav, header { display: flex; align-items: center; padding: 18px 24px; gap: 8px; }
+nav { border-bottom: 1px solid #d9e3f2; padding-block: 12px; flex-wrap: wrap; }
+nav a[data-area="public"] + a[data-area="admin"] { margin-left: auto; }
+@media (max-width: 560px) {
+  nav { gap: 4px; }
+  nav a { font-size: 13px; padding: 6px 8px; }
+}
+a { padding: 7px 14px; font-size: 14px; font-weight: 600; color: #435b80; border-radius: 8px; text-decoration: none; }
+a:hover { background: #f4f7fb; }
+a[aria-current] { color: #194dc5; background: #e8efff; }
+header { justify-content: space-between; flex-wrap: wrap; }
+h1 { margin: 0; letter-spacing: -.035em; font-size: 24px; }
+code { font-size: 13px; color: #506786; }
+#result { padding: 0 24px 24px; }
+table { border-spacing: 0; width: 100%; text-align: left; font-variant-numeric: tabular-nums; }
+th, td { padding: 10px 12px; overflow-wrap: anywhere; }
+th { background: #f4f7fb; font-weight: 600; font-size: 13px; color: #435b80; }
+td { border-top: 1px solid #e3eaf5; }
+main:has(a[href="products"][aria-current]) tr > :not(:first-child) { text-align: right; }
+@media (max-width: 500px) {
+  nav, header, #result { padding-inline: 12px; }
+  th, td { padding: 9px 5px; font-size: 13px; }
+  h1 { font-size: 20px; }
+  code { font-size: 12px; }
+}
+body.embedded { background: white; }
+.embedded main { margin: 0; width: 100%; border: 0; box-shadow: none; }</style></head>
+  <body>
+    <main>
+      <nav aria-label="Shop pages">
+        <a href="products" data-area="public" data-table="products" data-url="/api/products">Products</a>
+        <a href="shops" data-area="public" data-table="shops" data-url="/api/shops">Shops</a>
+        <a href="admin/users" data-area="admin" data-table="users" data-url="/api/users">Users</a>
+        <a href="admin/roles" data-area="admin" data-table="roles" data-url="/api/roles">Roles</a>
+        <a href="admin/permissions" data-area="admin" data-table="permissions" data-url="/api/permissions">Permissions</a>
+      </nav>
+      <header>
+        <h1></h1>
+        <code id="path"></code>
+      </header>
+      <div id="result" aria-live="polite"></div>
+    </main>
+    <script>(function(){function e(e,t){let n=e.trim().replace(/\s+/g,` `);if(n.match(/^(\d+(?:\.\d+)?) ms$/)&&t.ms)return e.replace(` ms`,` `+t.ms);let r=n.match(/^(\d+ \/ \d+) complete$/);if(r)return t[`{count} complete`].replace(`{count}`,r[1]);let i=n.match(/^Pages read: (\d+)$/);return i&&t[`Pages read: {pages}`]?t[`Pages read: {pages}`].replace(`{pages}`,i[1]):Object.hasOwn(t,n)?e.replace(e.trim(),()=>t[n]):e}var t=[`aria-label`,`placeholder`,`alt`,`title`];function n(n){let r=window.pavlusLabels;if(!r)return;let i=t=>e(t,r);window.pavlusLabel=i;let a=new WeakMap;function o(e){if(e instanceof Text){if(!e.parentElement||e.parentElement.closest(`script,style,pre,code,kbd,samp,textarea,template,.hl,.line,[translate=no],.locale-picker`)||a.get(e)===e.data)return;let t=i(e.data);t!==e.data&&(a.set(e,t),e.data=t)}else if(e instanceof Element&&!e.closest(`script,style,pre,code,kbd,samp,textarea,template,.hl,.line,[translate=no],.locale-picker`)){for(let n of t){let t=e.getAttribute(n);t!==null&&i(t)!==t&&e.setAttribute(n,i(t))}e.childNodes.forEach(o)}}let s=new MutationObserver(e=>{for(let t of e)t.type===`characterData`?o(t.target):t.addedNodes.forEach(o)});s.observe(document.body,{childList:!0,subtree:!0,characterData:!0}),n?.addEventListener(`abort`,()=>{s.disconnect(),delete window.pavlusLabel},{once:!0})}document.body.classList.toggle(`embedded`,window.self!==window.top),n();var r={products:[{label:`Name`,value:e=>e.name},{label:`Price`,value:e=>`$`+e.price.toFixed(2)},{label:`Stock`,value:e=>e.stock}],shops:[{label:`Shop`,value:e=>e.name},{label:`City`,value:e=>e.city},{label:`Email`,value:e=>e.email}],users:[{label:`User`,value:e=>e.name},{label:`Role`,value:e=>e.role},{label:`Status`,value:e=>e.status}],roles:[{label:`Role`,value:e=>e.name},{label:`Scope`,value:e=>e.scope},{label:`Access`,value:e=>e.access}],permissions:[{label:`Action`,value:e=>e.action},{label:`Resource`,value:e=>e.resource},{label:`Allowed roles`,value:e=>e.roles}],customers:[{label:`Customer`,value:e=>e.name},{label:`City`,value:e=>e.city},{label:`Reviews`,value:e=>e.reviews}],orders:[{label:`Order`,value:e=>e.number},{label:`Shop`,value:e=>e.shop},{label:`Status`,value:e=>e.status}],categories:[{label:`Category`,value:e=>e.name},{label:`Products`,value:e=>e.products},{label:`Stock`,value:e=>e.stock}],brands:[{label:`Brand`,value:e=>e.name},{label:`Product`,value:e=>e.product},{label:`Warranty (months)`,value:e=>e.warranty}],reviews:[{label:`Product`,value:e=>e.product},{label:`Author`,value:e=>e.author},{label:`Rating`,value:e=>e.rating}],sessions:[{label:`User`,value:e=>e.user},{label:`Browser`,value:e=>e.browser},{label:`Status`,value:e=>e.status}],warehouses:[{label:`Warehouse`,value:e=>e.name},{label:`City`,value:e=>e.city},{label:`Stock`,value:e=>e.stock}],deliveries:[{label:`Delivery`,value:e=>e.number},{label:`Destination`,value:e=>e.destination},{label:`Status`,value:e=>e.status}],transfers:[{label:`From`,value:e=>e.from},{label:`To`,value:e=>e.to},{label:`Units`,value:e=>e.units}]};function i(e){let t=Array.from(document.querySelectorAll(`a[data-table]`)),n;async function i(){n?.abort();let i=location.pathname.replace(/\/$/,``),a=t.find(e=>e.pathname===i);if(!a)return e.message(`Page not found`);for(let e of t)e.removeAttribute(`aria-current`);a.setAttribute(`aria-current`,`page`),document.title=a.textContent,e.heading(a.textContent,a.dataset.area,i),e.message(`Loading data…`),n=new AbortController;let{signal:o}=n;try{let t=await fetch(a.dataset.url,{signal:o});if(!t.ok)throw Error(`HTTP `+t.status);let n=await t.json();o.aborted||e.table(n,r[a.dataset.table])}catch{o.aborted||e.message(`Could not load this table. Try again.`)}}for(let e of t)e.addEventListener(`click`,t=>{t.button!==0||t.ctrlKey||t.metaKey||t.shiftKey||t.altKey||(t.preventDefault(),(location.search||e.pathname!==location.pathname.replace(/\/$/,``))&&history.pushState(null,``,e.href),i())});window.addEventListener(`popstate`,i),i()}function a(e,t){let n=document.createElement(`table`),r=n.createTHead().insertRow();for(let e of t){let t=document.createElement(`th`);t.textContent=e.label,r.append(t)}let i=n.createTBody();for(let n of e){let e=i.insertRow();for(let r of t)e.insertCell().textContent=r.value(n)}return n}var o=document.getElementById(`result`);function s(e,t,n){document.querySelector(`h1`).textContent=e,document.getElementById(`path`).textContent=n}function c(e){o.textContent=e}function l(e,t){o.replaceChildren(a(e,t))}i({heading:s,message:c,table:l})})();</script></body>
+</html>

@@ -1,0 +1,3 @@
+button.pv-switch(type="button" role="switch" aria-checked=checked @click=toggle)
+  span {text.label}
+  i(aria-hidden="true")

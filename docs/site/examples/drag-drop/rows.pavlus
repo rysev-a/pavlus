@@ -1,0 +1,9 @@
+div
+  ol(aria-live="polite" @reorder=reorder)
+    for row in rows key row.id
+      li(draggable="true" data-drag-key=row.id)
+        span.grip(aria-hidden="true")
+        span {row.name}
+        button(type="button" data-drag-step="up" aria-label=labels.up)
+        button(type="button" data-drag-step="down" aria-label=labels.down)
+  button(@click=reset) {labels.reset}

@@ -1,0 +1,5 @@
+[
+  { "name": "Keyboards", "products": 1, "stock": 12 },
+  { "name": "Mice", "products": 1, "stock": 8 },
+  { "name": "Hubs", "products": 1, "stock": 0 }
+]

@@ -1,0 +1,562 @@
+div.wrap.development
+  div.layout
+    aside.menu.doc-tree#menu(aria-label="Development")
+      div.group Start here
+      a.item(href="#engine") Application development from scratch
+      div.group Step 1 · Products
+      a.item(href="#products") Load products on click
+      a.item(href="#product-files") Set up the files
+      a.item(href="#product-script") Write the JavaScript
+      a.item(href="#run-products") Run locally
+      div.group Step 2 · Two tables
+      a.item(href="#tables") Add shops
+      a.item(href="#table-files") Give each table a home
+      a.item(href="#reuse-tables") Share the code
+      div.group Step 3 · Routing
+      a.item(href="#routing") Give each table a URL
+      a.item(href="#route-files") Create the page
+      a.item(href="#route-changes") Follow the URL
+      a.item(href="#route-test") Try a slow connection
+      div.group Step 4 · Admin
+      a.item(href="#admin") Add three admin tables
+      a.item(href="#admin-data") Describe the columns
+      a.item(href="#admin-routes") Share the router
+      div.group Step 5 · Redesign
+      a.item(href="#redesign") Two table styles
+      a.item(href="#redesign-dom") Change the markup
+      div.group Step 6 · Managing records
+      a.item(href="#nested-pages") Two pages named Users
+      a.item(href="#page-list") Group pages by path
+      a.item(href="#page-menu") Build the menu
+      a.item(href="#records") Create, edit and delete
+      a.item(href="#shop-result") Preview and explorer
+      a.item(href="#maintenance") Where is the click handled?
+      div.group Part 2
+      a.item(href="#part-2") A new architecture for the shop
+      div.group Step 7 · Products
+      a.item(href="#table-template") Products table
+      a.item(href="#shared-store") Application business logic
+      div.group Step 8 · The engine
+      a.item(href="#modules") How run works
+      a.item(href="#app-tests") Test the application logic
+      div.group Step 9 · Routing
+      a.item(href="#shop-router") Storefront and administration
+      div.group Part 3 · Advanced
+      a.item(href="#part-3") Build the Pavlus message loop
+      a.item(href="#search-delay") Wait for a pause
+      a.item(href="#search-abort") Cancel a request
+      a.item(href="#search-queue") Queue messages
+      a.item(href="#core-dispatch") Route effects
+      a.item(href="#core-state") Data from plugins
+      a.item(href="#core-lifetime") Close the search
+      a.item(href="#core-compose") Compose handlers
+      a.item(href="#pavlus-core") From run to createApp
+    main.content
+      section.page-head#engine
+        span.part-badge Step 1 · Plain JavaScript
+        h1 Application development from scratch
+        p.lead On my first day at a small shop, the owner asks, “Can you give me a button that shows the price of each product and how many we have left?”
+        p Try each version right here in the browser. We’ll start with plain HTML, JavaScript and a little JSON. Each new request from the owner will give us a reason to change the code.
+      section#products
+        h2 Load products on click
+        p Open the Network tab in your browser’s developer tools, then click Load products. Find GET /api/products and look at its response. Each object in the array becomes one row in the table.
+        div.product-example
+          div.product-flow
+            span Click the button
+            span(aria-hidden="true") →
+            code GET /api/products
+            span(aria-hidden="true") →
+            span Show the table
+          div#app(data-url="/api/products")
+          noscript Enable JavaScript to try the example.
+        p Click again. The browser requests the list again and replaces the previous table. How many times did we create the button?
+      section#product-files
+        h2 Set up the files
+        p Create a folder called shop with two folders inside it, app and api. Save this page as app/index.html. The empty div is where our app will appear. Its data-url tells the button where to request products.
+        +{productHtml}#productHtml
+        p GET /api/products returns a JSON array. For the local preview, save the sample response as shop/api/products with no file extension. This lets you try the request before the shop has a backend.
+        +{productData}#productData
+      section#product-script
+        h2 Write the JavaScript
+        p Save this file next to index.html. Read it in two passes. First, follow what runs when the page opens. Then follow what runs on each click.
+        +{productScript}#productScript
+        dl.product-notes
+          dt On page load
+          dd We find the element with ID app, create a button and an empty result area, then append both. addEventListener registers our function for later. No request has gone out yet.
+          dt On click
+          dd The listener disables the button and calls fetch. The URL comes from data-url in the HTML. We check the HTTP status, then await response.json() to read the array.
+          dt On success
+          dd We build a table in memory. Each product gets a row with three cells. textContent treats names as plain text. replaceChildren puts the finished table into the result area and leaves the button in place.
+          dt On failure
+          dd If the request fails or the response contains invalid JSON, catch shows an error. The finally block enables the button after either outcome.
+      section#run-products
+        h2 Run locally
+        p Open the shop folder in your editor and start its static preview. Visit /app/ over HTTP and click Load products. The browser requests /api/products from the same site.
+        details
+          summary No preview in your editor?
+          p If you have Python 3, run this command from shop and open http://localhost:8000/app/. Leave it running as you work. It just serves the files you save.
+          +{productServer}#productServer
+        p Change the USB hub stock from 0 to 5 in your sample response. Save and click again. Now temporarily rename api/products and retry. What appears in place of the table when the request fails?
+        a(href="#tables") Next step · Add shops →
+      section#tables
+        span.part-badge Step 2 · Two tables
+        h2 Add shops
+        p.lead The owner opens a second shop. “Can I look up the email for each shop next to our product list?”
+        p Load shops first, then products. Click either button again. Watch which request appears in the Network tab and which table stays on screen.
+        div.product-example
+          div.product-flow
+            span Products
+            span(aria-hidden="true") →
+            code GET /api/products
+          div.table-host#product-table(data-url="/api/products")
+          div.product-flow
+            span Shops
+            span(aria-hidden="true") →
+            code GET /api/shops
+          div.table-host#shop-table(data-url="/api/shops")
+        p We could copy the first click listener and change the URL and the columns. Now imagine we want a Retry button after a failed request. How many listeners would we have to edit?
+      section#table-files
+        h2 Give each table a home
+        p Keep /api/products from Step 1 and add a second endpoint, /api/shops. Save this page as app/tables.html. Each table has its own div and its own request URL.
+        +{tablesHtml}#tablesHtml
+        p Save this response as shop/api/shops with no file extension. A shop has a name, a city and an email address. Our old loop expects a name, a price and a stock count.
+        +{shopData}#shopData
+      section#reuse-tables
+        h2 Share the code
+        p Put the table and column definitions in grid.js. Put the buttons and click listeners in tables.js. This way another screen can import the table without creating buttons.
+        h3 How do we draw a row?
+        p The old loop created three cells by hand. Now we pass in a list of columns. Each column has a label for the heading and a function that reads one value from an item.
+        +{createTable}#createTable
+        h3 What happens on a click?
+        p Start tables.js by importing the names we exported from grid.js. Each call to mountTable creates a button and result area. The listener remembers its own elements while the other request is in flight.
+        +{mountTable}#mountTable
+        h3 What changes between tables?
+        p Call mountTable twice. Only the products call knows how to display a price. The shop columns use the same loop to display text.
+        +{tableCalls}#tableCalls
+        details
+          summary Show the complete tables.js
+          +{tablesScript}#tablesScript
+        h3 Try a change
+        p Open /app/tables.html in the same preview. Swap the City and Email entries in grid.js, save and reload. The headings and cells move together. What code did you leave untouched?
+        p Temporarily change the shops URL to /api/missing in tables.html and reload. Try both buttons. Can you still load products when the shops request fails? Restore /api/shops and try again.
+        a(href="#routing") Next step · Give each table a URL →
+      section#routing
+        span.part-badge Step 3 · Routing
+        h2 Give each table a URL
+        p.lead “Can I send a colleague a link that opens the shops table?” Right now both people see two buttons. The address tells us nothing about which table they need.
+        p Open either link in a new tab. Switch tables, refresh the page, then use Back and Forward. Each address should open the right table immediately.
+        div.catalog-links
+          a(href="../app/products" target="_blank" rel="noopener") /app/products ↗
+          a(href="../app/shops" target="_blank" rel="noopener") /app/shops ↗
+        iframe.catalog-demo(title="Products and shops" loading="lazy" src="../app/step-3/products")
+        p Try the same links inside the preview. The path beside the heading belongs to the preview. Your browser’s address bar still points to this lesson.
+      section#route-files
+        h2 Create the page
+        p Start with ordinary links. When a colleague opens /app/shops, the browser needs a page before any JavaScript can run. A static preview opens index.html inside that folder.
+        p Inside app, create two folders called products and shops. Save the same HTML below as index.html in each one. Keep the original app/index.html from Step 1.
+        +{catalogHtml}#catalogHtml
+        p Each link has two addresses. The browser uses href to open a page such as /app/shops. Our code uses data-url to fetch its rows from /api/shops. The base element resolves the links and router.js relative to /app/.
+        h3 Match a path to a table
+        p Create router.js beside grid.js in app. Each entry pairs a link with its columns. For /app/shops?city=Riga, location.pathname gives us /app/shops. We also trim a final slash.
+        +{routeList}#routeList
+      section#route-changes
+        h2 Follow the URL
+        p Add showPage to router.js. It reads the current address, marks the active link and loads just that table. There is no separate variable for the selected tab.
+        +{showPage}#showPage
+        h3 What if products arrive late?
+        p Imagine you open Products on a slow connection and immediately switch to Shops. Both requests write into the same result area. A late product response could replace the shops table.
+        p Each request gets a signal. When the route changes, abort cancels the previous request. Its handler checks the signal before showing either rows or an error. The new request can finish independently.
+        +{loadPage}#loadPage
+        h3 Can we switch tables without reloading the page?
+        p Ordinary links reload the whole document. We already have the page and the code to draw either table. Let’s keep them and fetch only the rows we need.
+        dl.product-notes
+          dt Open or refresh
+          dd The last line calls showPage once. A direct visit to /app/shops immediately sends GET /api/shops.
+          dt Click a link
+          dd For a regular click, preventDefault keeps the current document open. pushState changes the address and adds a history entry. It does not fire popstate, so we call showPage ourselves.
+          dt Back or Forward
+          dd The browser restores the address and fires popstate. We read that address again. Adding another history entry here would make Back unreliable.
+        +{navigatePage}#navigatePage
+        details
+          summary Show the complete router.js
+          +{routerScript}#routerScript
+      section#route-test
+        h2 Try a slow connection
+        p Open /app/shops in your preview and wait for the table. In the Network tab, choose a slow connection. Click Products and immediately switch back to Shops. Look for the cancelled request to /api/products. Which rows do you see?
+        p Press Back, then refresh. Both actions should show products. Compare the requests in the Network tab. Which action also loads the HTML?
+        h3 What got harder to test?
+        p We know the rule now. If the owner is looking at shops, a late reply with products must leave the shops table alone.
+        p To check that one rule we just opened a page, slowed down the network and timed two clicks. Could we give a function the current page and the incoming reply, then check its decision before it touches the table?
+        a(href="#admin") Next step · Add an admin view →
+      section#admin
+        span.part-badge Step 4 · Admin
+        h2 Add three admin tables
+        p.lead The manager asks, “Maya can invite people, but Noah can’t. Can I check who has access and why?”
+        p Start in Users and find Noah. Look up his role in Roles, then find Invite people in Permissions. Which role would he need?
+        iframe.catalog-demo.admin-demo(title="Shop before the redesign" loading="lazy" src="../app/step-4/admin/users")
+        p The three tables show different parts of the same answer. Noah is an Editor. Editors can change prices. Only the Owner can invite people.
+        p This exercise uses sample data. An admin link changes what the browser shows. A real service must also check access before returning private data or accepting changes.
+      section#admin-data
+        h2 Describe the columns
+        p Keep the two existing responses. Save these three in shop/api, one file per request. Use the names users, roles and permissions with no extension.
+        +{userData}#userData
+        +{roleData}#roleData
+        +{permissionData}#permissionData
+        p A user has a role. A role has a scope. A permission lists the roles allowed to perform an action. Can we reuse the same row loop for all three?
+        p Copy the two column lists from grid.js into a new file, app/columns.js. Add three more lists. Each name matches a link in the page we’ll build next. Keep createTable in grid.js.
+        +{allColumns}#allColumns
+        p Try swapping the Role and Status entries in users. The other four tables use their own lists, so their headings stay in place.
+      section#admin-routes
+        h2 Share the router
+        p We now have five addresses. A link tells us which page to open, which API to call and which columns to use. The area tells us whether the page belongs to the public shop or the admin view.
+        +{adminLinks}#adminLinks
+        p Save the same HTML as index.html in app/products, app/shops, app/admin/users, app/admin/roles and app/admin/permissions. The base element keeps all five pages pointing to the same scripts in app.
+        details
+          summary Show the complete HTML
+          +{adminHtml}#adminHtml
+        h3 Which parts change when we add a page?
+        p In Step 3 we listed each link again in JavaScript. In app/routes.js, read the links once from the page. The selected link already knows its table name and request URL.
+        +{adminMatch}#adminMatch
+        p The router still cancels a late request. Now it asks the view to draw a heading, show a message or display rows. The view is just an object with those three functions.
+        +{adminFetch}#adminFetch
+        details
+          summary Show the complete routes.js
+          +{adminScript}#adminScript
+        p Save this first view as app/plain.js. It connects those three calls to the nodes we already have.
+        +{plainView}#plainView
+        p Open /app/admin/users and switch to Permissions. Watch the request in the Network tab. Select Products, then press Back. How many different click handlers did we have to write?
+        a(href="#redesign") Next step · The designers change the layout →
+      section#redesign
+        span.part-badge Step 5 · Redesign
+        h2 Two table styles
+        p.lead The designers want more space between products so shoppers can scan prices. The manager wants compact rows, a dark header and badges so she can compare access at a glance.
+        p Start with the old page. Where would you put a class on a table cell? Search index.html for a cell. There are none. JavaScript creates every one after the response arrives.
+        dl.product-notes
+          dt Page
+          dd Split the navigation into two groups. Put the area label, title and address inside a new panel.
+          dt View
+          dd The old result element is gone. Update the heading, loading message, error message and table wrapper together.
+          dt Table
+          dd Add classes to the header, rows and cells. Wrap each value in a span so the admin stylesheet can turn the last column into badges.
+      section#redesign-dom
+        h2 Change the markup
+        p Replace the page shell at all five addresses. The links keep their data attributes. The new page loads shop.css and view.js.
+        +{shopHtml}#shopHtml
+        h3 Follow one change through the functions
+        p If we change just the HTML, the old functions still look for #result. The new view looks inside the panel instead. Its heading function sets the area class before we show any rows.
+        +{styledView}#styledView
+        p In app/table.js, update the row loop. The span holds the value and the cell still belongs to the table. We use textContent so a name from the API stays plain text.
+        +{styledRow}#styledRow
+        details
+          summary Show the complete table.js
+          +{styledTable}#styledTable
+        h3 One table, two sets of rules
+        p In app/shop.css, target the public and admin classes on the panel. The public rows have space between them. The admin rows share borders and use the span for the last column.
+        +{shopRules}#shopRules
+        details
+          summary Show the complete shop.css
+          +{shopStyles}#shopStyles
+        p The requests, browser history and column definitions still work. We changed four files for a visual request. What would happen if each table had its own copy of this code?
+        iframe.catalog-demo.styled-demo(title="Shop after the redesign" loading="lazy" src="../app/products")
+        a(href="#nested-pages") Next step · Grow from five pages to fourteen →
+      section#nested-pages
+        span.part-badge Step 6 · Managing records
+        h2 Two pages named Users
+        p.lead “A customer left a review. Where can I see their profile?” I open Users and find only the people who work here. The manager wants a second Users page for customers.
+        p We now have 14 pages. Seven belong to the market, four manage access and three track stock. Try the two Users links. Which part of the address tells you whose records you’re looking at?
+        div.page-pair
+          a(href="../market/users" target="_blank" rel="noopener")
+            strong Customer profiles ↗
+            code /market/users
+            span Name, city and reviews
+            code GET /api/customers
+          a(href="../admin/auth/users" target="_blank" rel="noopener")
+            strong Staff accounts ↗
+            code /admin/auth/users
+            span Name, role and status
+            code GET /api/users
+        p If we kept just the last part of the address, both pages would be users. Our router already compares the whole path. We can keep it and give each link its own table.
+        a(href="#shop-result") Try all 14 pages in the preview →
+      section#page-list
+        h2 Group pages by path
+        p In Step 5 we wrote every link by hand. Imagine adding a page and having to edit the same menu in fourteen HTML files. Let’s keep the list in one file, app/pages.js.
+        +{pageList}#pageList
+        p Find the two entries with the path users. Combine the prefix of each group with the path of the page. The title is what we print on the link. The table tells us which response and columns to use.
+        h3 Follow one row
+        p For /market/users the table is customers, so the browser requests /api/customers. Save this sample response as shop/api/customers.
+        +{customerData}#customerData
+        p Add these columns inside the existing columns object in app/columns.js. Read the first object above. Which three values will the first row show?
+        +{customerColumns}#customerColumns
+        p The first row shows Ava Ellis, Oslo and 5. On /admin/auth/users the table is users, so we reuse the columns from Step 4. We can change the customer columns without changing the staff table.
+      section#page-menu
+        h2 Build the menu
+        p Keep the panel from Step 5. Replace the links with an empty nav and put the API prefix on it. The base now points to the site root so a link works from any depth.
+        +{directoryHtml}#directoryHtml
+        p Save this loop in app/menu.js. The outer loop creates one group for each prefix. The inner loop creates the same links our router already understands.
+        +{menuScript}#menuScript
+        p Load menu.js before editor.js. The editor replaces view.js and starts the same router. Which links would the router find if the menu had not been built yet?
+        details
+          summary Show the navigation styles in menu.css
+          +{menuStyles}#menuStyles
+        p Try a direct link, then switch to the other section in the same tab. Press Back and refresh. Check the address, the highlighted link and the column headings.
+        div.catalog-links
+          a(href="../market/shops" target="_blank" rel="noopener") /market/shops ↗
+          a(href="../admin/auth/roles" target="_blank" rel="noopener") /admin/auth/roles ↗
+      section#records
+        h2 Create, edit and delete
+        p The manager wants to correct a price, add a warehouse and remove an expired session. Each of the 14 lists now needs two more pages. We can reuse one form if we know the table and the record ID.
+        div.catalog-links
+          a(href="../market/products?new" target="_blank" rel="noopener") /market/products?new ↗
+          a(href="../market/products?edit=1" target="_blank" rel="noopener") /market/products?edit=1 ↗
+        p Open both links. The first form is empty. The second shows the keyboard. Delete the first row in the preview, then edit the mouse. Its ID stays 2 even though it moved up a row.
+        p In editor.js we add buttons to each row. Only products get a restock button. Find the three things its click handler does.
+        +{editActions}#editActions
+        details
+          summary How the form reads and saves fields
+          p The sample rows have the same field order as the columns. We use the first API row to choose input types. A real API should provide stable IDs and an explicit field schema.
+          +{editForm}#editForm
+      section#shop-result
+        h2 Preview and explorer
+        p Start on the market’s Users page. Click the request above the preview to open its response in the explorer. Switch to Users under /admin/auth and watch the request, rows and open file change together.
+        p Open Products, create a product, restock it and edit its price. Switch to Shops and back. Delete the new row. The API only serves sample data. Changes live in this preview until reload and are separate in each tab.
+        p Where does the data come from? Open routes.js and find fetch. It reads the URL that menu.js put on the link. The request button shows the original JSON. The editor overlays local changes after each response.
+        div.shop-workspace
+          div.shop-toolbar
+            strong Live preview
+            button#show-response(type="button") GET /api/customers
+            a#open-shop(href="../market/users" target="_blank" rel="noopener") Open in new tab ↗
+          iframe#shop-preview(title="Finished shop" loading="lazy" src="../market/users")
+          +{shopFiles}#shopFiles
+        h3 Run the full example locally
+        p Keep the static preview from Step 1. Save the JavaScript and CSS files in shop/app and the sample responses in shop/api. Keep the response filenames exactly as shown.
+        p For each path you want to open directly, save a copy of the same HTML in its folder. For example, copy the explorer’s index.html to shop/market/users/index.html and shop/admin/auth/users/index.html. Leave the original Step 1 page in place.
+        p Open /market/users in the preview. A click changes the address inside the running app. A refresh asks for the HTML at that address again. Try refreshing a page before you copy its HTML. Why does only the refresh fail?
+        h3 Try a change
+        p Move Reviews to the top of the market group in pages.js. Rename the last column of customers in columns.js. Which files did you leave untouched?
+      section#maintenance
+        h2 Where is the click handled?
+        p The designer wants the actions under the product name. Open index.html in the explorer and look for the buttons. The page ends at an empty results container. table.js builds the cells, editor.js adds the buttons, and menu.css styles them.
+        p Trace one click on Restock +1. The button helper attaches a listener. A callback inside draw changes the stock, saves the rows and rebuilds the table. The original button is gone. Which node should a test click a second time?
+        p Try testing that the stock goes from 0 to 2. We have to open a route, wait for the API, find the row twice and read the cell. Moving the buttons can break a selector even when the arithmetic is correct. What happens when orders also need a Ship button?
+        a(href="#part-2") Part 2 · A new architecture for the shop →
+      section#part-2
+        span.part-badge Part 2
+        h2 A new architecture for the shop
+        p.lead The manager asks for one button. “Once an order is ready, let me ship it. And make sure I can’t ship it twice.”
+        p Our shop has grown from one button to 14 tables with their own forms and actions. Even the developers who built it have to trace a click across several files. Where do we decide whether an order can ship? What redraws the row? Which copy of the order will we see when we come back?
+        p The rule fits in one line. The test has to open Orders, wait for the rows, find a ready order, click Ship, wait for the table to rebuild and look for the button again. A small feature now takes longer to trace and test than to write.
+        p Let’s start over with the first task from the shop owner. We need a table of products and a Load button. This time we want to test what happens on a click without opening a browser.
+        a(href="#table-template") Next · Build the products table →
+      section#table-template
+        span.part-badge Step 7 · Products
+        h2 Products table
+        p The table starts empty. Click Load below it. Click again. The same three products appear once each.
+        div.products-panel#products-demo(data-url="/api/")
+        p Writing a function to build every table by hand gets repetitive. Let’s use a small template engine. We describe the structure in HTML and put variables where the values change.
+        +{tableTemplate}#tableTemplate
+        p The each attribute repeats the row for every product. The template engine fills in the name, price and stock for that row. The @click attribute tells the button to send load.
+        details
+          summary How the template engine works
+          p During the build, core/templating.js reads table.html and writes table.js. Open both files in the explorer below. Find the row with each in the HTML and the corresponding map call in JavaScript. The browser only needs the generated function.
+          +{templatingExample}#templatingExample
+      section#shared-store
+        h2 Application business logic
+        p In the new architecture, we separate business logic from browser APIs. The app function decides what to do and returns instructions called effects. Separate modules send HTTP requests and update the DOM.
+        p We can change the markup or switch HTTP clients without rewriting the business logic. We can also test user scenarios without complex mocks. To check what happens when someone clicks Load, pass the load message to app and check that it returns an effect asking http to fetch products.
+        +{appLayer}#appLayer
+        p When http sends loaded, the app returns two effects. Store keeps the original numbers. The row function builds a description of each row with prices like $24.50. The dom effect tells the browser to replace the rows in tbody.
+      section#modules
+        span.part-badge Step 8 · The engine
+        h2 How run works
+        p Each module uses subscribe to receive the next function and handle to run an effect. Read the first if statement. When the effect type is dom, the engine passes its payload to dom.handle. This step uses dom, store and http.
+        +{engineLayer}#engineLayer
+        h3 Start with init
+        p Call run once to connect the modules. It returns next. Send init through next to display the empty table. Which line in app.js tells dom what to draw?
+        +{mainLayer}#mainLayer
+        div.shop-workspace#layers-result
+          div.shop-toolbar
+            strong Live preview
+            button(type="button") GET /api/products
+          div.products-panel#layers-preview(data-url="/api/")
+          +{layerFiles}#layerFiles
+        p The app chooses the key. For products, this[key] = data means this.products = data. The store saves the value without sending another message.
+        details
+          summary http.js · Load data
+          +{httpLayer}#httpLayer
+        details
+          summary store.js · Keep data
+          +{storeLayer}#storeLayer
+        details
+          summary dom.js · Apply DOM node updates
+          p On init, Dom replaces the contents of the root container. The create method builds the button and binds its click to load. On loaded, the target is tbody, so only the rows change. The header and button stay in place.
+          +{domLayer}#domLayer
+      section#app-tests
+        h2 Test the application logic
+        p The tests are now simple and easy to read. Each one shows the message we send to app and the exact effects we expect back. We can check all three scenarios without starting the engine or mocking the browser.
+        +{appTests}#appTests
+        p The files are in docs/site/examples/development/layers. Run the tests from the repository root.
+        +{testCommand}#testCommand
+        h3 What gets easier with this architecture?
+        p Designers can change the HTML and CSS classes in the template. Developers can add actions and tests while the DOM module handles event listeners and updates the interface.
+        p Next, we’ll see how much easier it is to add features and maintain the application as it grows. The system stays stable, predictable and easy to understand.
+      section#shop-router
+        span.part-badge Step 9 · Routing
+        h2 Storefront and administration
+        p The storefront and the admin area share two lists. Customers switch between Products and Shops in the top menu. Administrators use the side menu. Select the pencil to edit a record or the trash icon to remove it.
+        p Open Administration, edit a price and save. Select View site at the top of the sidebar to check the price. Try the same with a shop’s city. Both views read from one Store. Changes last until you reload the page. The demo only reads from the API.
+        div.shop-workspace
+          div.shop-toolbar
+            strong Live preview
+          div.route-demo#routed-preview(data-url="/api/")
+        h3 Start with two empty lists
+        p Start with `Application.handle` in `app.js`. Each line pairs a message `id` with a method. For example, `init` calls `this.init()`. Its first two effects prepare the product and shop lists. The third asks the router for the current address.
+        +{routeStart}#routeStart
+        h3 How clicking a menu item opens another page
+        p On the storefront, open Products and click Shops. The menu sends `go` with the path `/market/shops`. `Application.go` returns a `router` effect. `Router` updates the `shop` parameter in the URL without reloading the page, then sends `route` with the new path.
+        p `Application.route` looks up `/market/shops` in `routes` and reads the list from `this.store.shops`. If `list.loaded` is `true`, the app displays the saved list. Otherwise it requests `/api/shops`. For `/market/products`, the same method checks `this.store.products`. Try Back and Forward to see the menu and table follow the URL.
+        +{routePaths}#routePaths
+        details
+          summary engine.js · Connect the router
+          +{routeEngine}#routeEngine
+        p In `main.js` we pass `router` to `run` alongside `dom`, `store` and `http`. The engine calls `router.subscribe(next)` to receive messages and `router.handle(payload)` to run routing effects.
+        details
+          summary router.js · Read and update the URL
+          +{routeHandler}#routeHandler
+        h3 Which list arrived?
+        p Open `/market/products` for the first time. The app asks for products and names the reply `load.products`. For shops the same handler sends `load.shops`. The `id` in the effect becomes the `id` of the next message.
+        +{routeRequest}#routeRequest
+        +{routeHttp}#routeHttp
+        p What if we switch to shops before the products arrive? The app stores the products and checks the current route before drawing. The shops stay on screen.
+        +{routeReply}#routeReply
+        h3 Edit once, see the change in both views
+        p Follow the `save` message from `handle` to `this.save(payload)`. The `save` method updates one row. Both `save` and `remove` call `update`, which returns two effects to store the list and refresh the table.
+        +{routeEdit}#routeEdit
+        h3 Test the business rules
+        p What happens when an administrator saves a new price? Give `Application` a store with one product and send `save`. The form sends text. The store should receive a number, and the original product should stay unchanged.
+        +{routeTests}#routeTests
+        p We only call `Application.handle`. The test inspects the effects without running them. We can check each scenario this way, from opening a page to deleting the last shop. Try changing the area to `market`. The same message should return an empty array.
+        p Run the tests from the repository root. Open `app.test.ts` below to see how the tests cover navigation, late responses and changes to both lists.
+        +{routeCheck}#routeCheck
+        h3 Project files
+        p
+          span Open the file
+          button.layout-file(type="button" translate="no") templates/layout.html
+          span . The menu goes into the menu slot. The table and the edit form share the records container. Only navigation rebuilds the layout. Editing a row leaves the menu in place.
+        div.shop-workspace#routed-result
+          +{routedFiles}#routedFiles
+        h3 What we built in Part 2
+        p We started with one button and a table. Now the storefront and admin area share data, support four routes and keep edits when we switch pages. We reused the template engine and added routing as a separate module.
+        p This separation makes the code easier to read, extend and maintain. Designers can change the HTML. Developers can follow a message to its method, change a rule and test it without touching event listeners or network code.
+      section.advanced#part-3
+        span.part-badge Part 3 · Advanced
+        h2 Build the Pavlus message loop
+        p A user types an email address. We want to show the matching person. What if the user corrects the address while the first search is still running? A slow reply for Maya could replace the faster result for Noah.
+        p Select `maya@example.org`. When `search` appears, select `noah@example.org`. Watch for `abort` in the log. The newest event is at the top. Try typing quickly or clearing the field during a search.
+        div#email-demo
+        p The demo simulates a three-second response for Maya and half a second for Noah. Addresses stay in your browser.
+      section.advanced#search-delay
+        span.part-badge Step 10 · Debounce
+        h2 Wait until typing stops
+        p Use the HTML template engine from step 9. On `init`, the application sends the form to `Dom`. The binding `@input="input"` sends the current value in `payload`. A sample button sends `choose`, which fills the field and calls the same method.
+        +{searchTemplate}#searchTemplate
+        p Each keystroke sends `input`. Clear the previous timer and cancel any active request immediately. If the field is empty, stop here. Otherwise start a new 350 ms timer. Only the last timer sends `search`. This is called debounce.
+        p As before, `type` selects the module and `payload` carries its instructions. Follow the messages from `input` to `search` to `result`. Only the status and log change while you type, so the input keeps its focus.
+        +{searchApp}#searchApp
+        details
+          summary app.js · Update the status and log
+          +{searchShow}#searchShow
+        p Type a second character after 300 ms. The timer for the first character has 50 ms left. Calling `clearTimeout` stops it, so the search starts 350 ms after the second character.
+        +{searchTimer}#searchTimer
+      section.advanced#search-abort
+        span.part-badge Step 11 · AbortController
+        h2 Cancel the previous request
+        p Once the timer fires, clearing it cannot stop a request. Give each search its own `AbortController` and pass its `signal` to `fetch`. On the next input, call `abort()` before waiting for another pause.
+        p In this example the API returns a user or `null`. The preview passes a local lookup function in place of `findUser`. Both accept the same signal.
+        +{searchHttp}#searchHttp
+        p Each call keeps its own signal. Even if a cancelled search returns data, `signal.aborted` prevents it from sending a result. A real network failure still sends `failed`.
+      section.advanced#search-queue
+        span.part-badge Step 12 · The queue
+        h2 Process one message at a time
+        h3 Do we need a queue for 10,000 events?
+        p Imagine a live dashboard with 100 blocks. Each block receives 100 readings in one minute. That gives the application 10,000 messages. Can we just call `next` for each one?
+        p Yes, if each call finishes before the next event arrives. The same applies when you draw a line or drag an object. The browser can send many pointer events without nesting their handlers.
+        p Now imagine the connection drops for a minute. When it returns, the dashboard has 10,000 readings in a local buffer. After each update, the application acknowledges it. The buffer immediately calls `next` with the next reading, while the previous call is still running.
+        p Switch to After reconnecting. Both runs process the same data. Each square turns blue when its block has received all 100 readings.
+        div#queue-lab
+        p The acknowledgement already comes last. Moving it earlier would send it before the update. With direct calls, each acknowledgement adds another call to the stack. A long enough chain fills the stack. The exact limit depends on the browser.
+        p With a queue, `next` saves the incoming message and returns. The current update finishes, then the loop takes the next message. During replay, at most two calls to `next` are open. The first runs the loop. The second adds a message and returns.
+        h3 Add a queue to run
+        +{searchEngine}#searchEngine
+        p Back in our search, `run` works like a small event loop. While `running` is true, a call to `next` only adds a message to the queue. The same loop handles it after the current effects finish.
+        p Our loop runs synchronously. The browser has to wait for it to finish before it can repaint. For expensive work, process a batch at a time and yield to the browser between batches.
+        h3 Connect the modules
+        p Compare `main.js` with step 9. We still give `Application` a `Store` and send `init` through `next`. This form needs a timer and has no routes. The preview supplies translated labels and a local search function.
+        +{searchMain}#searchMain
+        h3 Make the first response arrive last
+        p In `search.test.ts` we start two searches and resolve the second one first. Even if the first request ignores cancellation, the second name stays on screen. Run the test from the repository root.
+        +{searchCheck}#searchCheck
+        p The preview runs the same code you just built. The queue keeps messages in order, the timer waits for a pause, and the HTTP module cancels the previous request. The queue alone cannot control which response arrives first.
+      section.advanced#core-dispatch
+        span.part-badge Step 13 · Effects
+        h2 How does the engine choose a module?
+        p Look at the four conditions inside `run`. We edited the loop to add the timer. Would we need to edit it again to run the shop with its router? Both applications already give us a list of modules by name.
+        p Give each effect two fields. In Pavlus, `plugin` names the recipient and `type` names the operation. For example, the timer understands both `start` and `clear`. The engine only needs to know where to send the effect.
+        +{coreDeliver}#coreDeliver
+        h3 Keep the search from step 12
+        p Our old effects carry the recipient in `type` and the operation in `payload.op`. The store has just one operation, `set`. Translate the effects as they leave `Application`. The rules for typing, cancelling and displaying a result stay in one place.
+        +{coreEffect}#coreEffect
+        p Follow one effect. The engine finds `plugins.timer` and calls `handle`. When the timer fires, it sends `search` back through `dispatch`. This is the same function we called `next` in step 12.
+      section.advanced#core-state
+        span.part-badge Step 14 · State
+        h2 What can the application read?
+        p Before the application handles a message, the engine calls each plugin’s `injectMessage` method if it has one. The store returns the current data. We registered it as `store`, so the search reads the pending email and log from `message.injected.store`.
+        +{coreState}#coreState
+        p Add a counter starting at zero. Each write creates a new object. A handler that read zero keeps that snapshot while the next message can already see one. The engine does not copy or freeze our data. We must also replace any arrays we change, as we did with `entries`.
+        +{coreSnapshot}#coreSnapshot
+        p In `@pavlus/core`, the application receives one message and returns a list of effects. A second plugin could supply its own data, such as a list of active requests in `message.injected.http`.
+        +{coreContract}#coreContract
+        +{coreSearch}#coreSearch
+      section.advanced#core-lifetime
+        span.part-badge Step 15 · Lifetime
+        h2 What happens when we close the search?
+        p Close the form while a request is running. The search owns its timer and request. Other parts of the application may still be loading data.
+        p At startup, `init` gives each module a function for sending replies. The adapter passes the payload of each effect to the module’s `handle` method.
+        +{coreConnect}#coreConnect
+        p The close button sends `search.close`. The application clears the search timer, cancels the request and removes the form.
+        +{coreClose}#coreClose
+        p The HTTP module checks `signal.aborted` before sending a reply. The engine keeps processing messages, including results from unrelated background tasks.
+      section.advanced#core-compose
+        span.part-badge Step 16 · Composition
+        h2 One reply, two decisions
+        p Count completed searches. A reply with no match still counts. A cancelled request or a network failure does not. Which message already tells us that a search finished successfully?
+        +{coreCount}#coreCount
+        p Only `result` reaches the counter. The search decides which name to show. The counter decides which number to show. Both read the same snapshot and return effects. We join their lists in the order we want the engine to execute them.
+        +{coreCompose}#coreCompose
+        p If the count is two, both handlers see two. The next message sees three after the store runs the effect. Test both decisions in one call, without a timer, a request or a browser.
+        +{coreTest}#coreTest
+      section.advanced#pavlus-core
+        span.part-badge Step 17 · Pavlus Core
+        h2 From run to createApp
+        p Our `createApp` connects the modules, sends the first message and returns a handle. Use `dispatch` to send the next message.
+        +{coreLoop}#coreLoop
+        p The queue now uses an index. A reply can extend the list while we read it. What if two modules keep replying to each other? The stack stays small, but the loop never ends. Like Pavlus, this example stops before processing message 10,001 in a single pass.
+        h3 Run the search on the real core
+        p The preview below imports `createApp` from `@pavlus/core`. Both engines accept the same options. The package also handles startup failures and holds incoming messages until all plugins finish initialization.
+        +{coreMain}#coreMain
+        p Select Maya, wait for `search` in the log and select Noah. Only Noah’s reply should count. Now start another search and close the form while it is loading. Reopen it and check that the counter starts at zero.
+        div.shop-workspace#core-demo
+          div.shop-toolbar
+            strong @pavlus/core
+            button(type="button" aria-expanded="true" aria-controls="core-preview")
+              span.close-search Close search
+              span.open-search Open search
+          div#core-preview
+          div.search-stopped(hidden) Search closed. The next session starts with an empty log.
+        h3 Read the source
+        p Open `framework/core/src/engine.ts`. At startup, `initPlugins` initializes the plugins. Then `dispatch` queues each message, `processQueue` takes them in order and `handleMessage` calls the application and runs its effects.
+        div.shop-workspace#core-files
+          +{coreFiles}#coreFiles
+        p Run the tests from the repository root. They check late replies, closing and reopening the search, and the message limit on both engines.
+        +{coreCommand}#coreCommand
+        h3 What stays the same?
+        p We started with a button. A click, a timer and a network reply now enter the application the same way, as messages. The application reads state and decides what should happen. The engine executes those decisions in order. That is why we could change the queue, the store and the lifetime of a request while keeping the search rules intact.

@@ -1,0 +1,15 @@
+div.shop-ide
+  div.shop-files
+    strong File explorer
+    for folder in roots key folder.path
+      +{folder.tree}#folder
+  div.shop-source
+    div.shop-filename
+      code(id=pathId) {initial}
+      select(id=selectId aria-label="Choose a project file" translate="no")
+        for group in folders key group.name
+          optgroup(label=group.name)
+            for file in group.files key file.path
+              option(value=file.path) {file.label}
+      button(id=copyId type="button") Copy
+    +{sourceFiles}#sourceFiles

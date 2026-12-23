@@ -1,0 +1,24 @@
+header.top
+  div.bar
+    a.brand(href=home)
+      i.logo {mark}
+      span {brand}
+    form.search(action=search method="get" role="search")
+      input(name="q" type="search" value=q placeholder=placeholder aria-label="Search")
+    span.signal Live
+    details.dropdown(data-pv-document)
+      summary(aria-label="Switch application") Apps
+      nav
+        a(href="/") Nodum
+        a(href="/orbit") Orbit
+        a(href="/forge") Forge
+        a(href="/crm") Pipeline
+    details.dropdown(data-pv-document)
+      summary(aria-label="Switch profile")
+        img.avatar(src=me.photo alt=me.name)
+      nav
+        small Demo profiles
+        for u in users key u.id
+          a(href="/as/{u.id}" class:current=u.self)
+            img.avatar(src=u.photo alt="")
+            span {u.name}

@@ -1,0 +1,54 @@
+header.site .locale-picker {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #eef2fa;
+}
+header.site .locale-picker :is(a, button) {
+  display: grid;
+  place-items: center;
+  min-width: 37px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  font: 650 13px/1 system-ui;
+  color: #405577;
+  background: transparent;
+  cursor: pointer;
+}
+header.site .locale-picker :is(a, button):hover {
+  background: #ffffffa6;
+  color: #164ac5;
+}
+header.site .locale-picker :is([aria-current="page"], [aria-pressed="true"]) {
+  color: #164ac5;
+  background: white;
+  box-shadow: 0 1px 4px #16387626;
+  cursor: default;
+}
+header.site .locale-picker :focus-visible {
+  outline: 2px solid #2958dd;
+  outline-offset: 1px;
+}
+@media (max-width: 750px) {
+  html:not(.ui-kit) header.site #site-links a[href^="https://github.com"] {
+    display: none;
+  }
+  header.site #site-links {
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  header.site .locale-picker :is(a, button) {
+    min-width: 30px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 540px) {
+  html:not(.ui-kit) header.site a.brand {
+    font-size: 0;
+    gap: 0;
+  }
+}

@@ -1,0 +1,11 @@
+nav.site-map(aria-labelledby="explore")
+  h2#explore Explore Pavlus
+  div.site-map-grid
+    for group in groups key group.title
+      section
+        h3 {group.title}
+        for item in group.items key item.href
+          a(href=item.href)
+            | {item.label}
+            svg(viewBox="0 0 16 16" aria-hidden="true")
+              path(d="M3 8h10m-4-4 4 4-4 4")

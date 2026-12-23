@@ -1,0 +1,30 @@
+* { box-sizing: border-box; }
+body { margin: 0; color: #122745; background: #f5f8ff; font: 15px/1.5 system-ui, sans-serif; }
+main { margin: 6vh auto; width: min(760px, 94%); background: white; border: 1px solid #d9e3f2; border-radius: 14px; overflow: hidden; box-shadow: 0 8px 28px #1939640a; }
+nav, header { display: flex; align-items: center; padding: 18px 24px; gap: 8px; }
+nav { border-bottom: 1px solid #d9e3f2; padding-block: 12px; flex-wrap: wrap; }
+nav a[data-area="public"] + a[data-area="admin"] { margin-left: auto; }
+@media (max-width: 560px) {
+  nav { gap: 4px; }
+  nav a { font-size: 13px; padding: 6px 8px; }
+}
+a { padding: 7px 14px; font-size: 14px; font-weight: 600; color: #435b80; border-radius: 8px; text-decoration: none; }
+a:hover { background: #f4f7fb; }
+a[aria-current] { color: #194dc5; background: #e8efff; }
+header { justify-content: space-between; flex-wrap: wrap; }
+h1 { margin: 0; letter-spacing: -.035em; font-size: 24px; }
+code { font-size: 13px; color: #506786; }
+#result { padding: 0 24px 24px; }
+table { border-spacing: 0; width: 100%; text-align: left; font-variant-numeric: tabular-nums; }
+th, td { padding: 10px 12px; overflow-wrap: anywhere; }
+th { background: #f4f7fb; font-weight: 600; font-size: 13px; color: #435b80; }
+td { border-top: 1px solid #e3eaf5; }
+main:has(a[href="products"][aria-current]) tr > :not(:first-child) { text-align: right; }
+@media (max-width: 500px) {
+  nav, header, #result { padding-inline: 12px; }
+  th, td { padding: 9px 5px; font-size: 13px; }
+  h1 { font-size: 20px; }
+  code { font-size: 12px; }
+}
+body.embedded { background: white; }
+.embedded main { margin: 0; width: 100%; border: 0; box-shadow: none; }

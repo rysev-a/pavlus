@@ -1,0 +1,11 @@
+div
+  div.actions
+    button(@click=add) Add
+    if rows.length
+      button(@click=edit) Edit first
+      button(@click=move) Last to first
+      button(@click=remove) Remove first
+    button(@click=reset) Reset
+  ol(aria-live="polite")
+    for row in rows key row.id
+      li {row.name}

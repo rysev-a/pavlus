@@ -1,0 +1,5 @@
+[
+  { "number": "M-104", "shop": "Pine", "status": "Ready" },
+  { "number": "M-103", "shop": "Orbit", "status": "In transit" },
+  { "number": "M-102", "shop": "Pine", "status": "Delivered" }
+]

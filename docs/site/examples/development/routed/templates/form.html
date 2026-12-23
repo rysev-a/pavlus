@@ -1,0 +1,12 @@
+<form @submit="save">
+  <input type="hidden" name="index" value="{{index}}">
+  <label>Name <input name="name" value="{{name}}" required></label>
+  <label if="products">Price <input type="number" name="price" value="{{price}}" min="0" step="0.01" required></label>
+  <label if="products">Stock <input type="number" name="stock" value="{{stock}}" min="0" step="1" required></label>
+  <label if="shops">City <input name="city" value="{{city}}" required></label>
+  <label if="shops">Email <input type="email" name="email" value="{{email}}" required></label>
+  <div>
+    <button type="submit">Save</button>
+    <button type="button" @click="cancel">Cancel</button>
+  </div>
+</form>

@@ -1,0 +1,35 @@
+main
+  header
+    div.brand
+      i.mark(aria-hidden="true")
+      b Pavlus
+      span Rust lab
+    span.status
+  h1 One shared counter
+  p.intro Change the count in this tab or from a TCP client. Both send messages to the same Rust function.
+  section.live#counter(aria-label="Shared counter")
+    div.controls
+      button.step(@click=decrement aria-label="Subtract one") −
+      output#count(aria-label="Current count") {count}
+      button.step(@click=increment aria-label="Add one") +
+    button.reset(@click=reset) Reset to zero
+  div.lower
+    section
+      div.kicker Terminal · TCP
+      h2 Send a command
+      p Open a connection and type a command on each line. Watch the counter above.
+      pre
+        code nc 127.0.0.1 5203
+        code ADD 5
+        code GET
+        code RESET
+    section
+      div.kicker Browser · WebAssembly
+      h2 Preview an effect
+      p Try a different amount in your browser. The shared counter stays unchanged.
+      button#start(@click=preview) Load preview
+      div#sandbox(hidden)
+        label(for="delta") Amount to add
+        input#delta(type="range" min="-10" max="10" value="5")
+        div#trace(aria-live="polite")
+  div#notice(role="status")

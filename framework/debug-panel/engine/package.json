@@ -1,0 +1,25 @@
+{
+  "name": "@pavlus/devtools",
+  "version": "0.0.1",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./mod.ts",
+    "./dispatch": "./dispatch.ts",
+    "./host": "./host.ts",
+    "./scope": "./scope.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5"
+  },
+  "dependencies": {
+    "@pavlus/core": "*"
+  }
+}

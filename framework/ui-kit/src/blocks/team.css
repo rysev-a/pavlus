@@ -1,0 +1,47 @@
+.pv-team {
+  font: 14px system-ui;
+  color: #172d50;
+  width: min(100%, 360px);
+}
+.pv-team h3 {
+  margin: 0 0 14px;
+  font-size: 17px;
+  letter-spacing: -0.4px;
+}
+.pv-team .member {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid #e5ecf5;
+}
+.pv-team .member span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-weight: 650;
+  font-size: 12px;
+  color: #933f24;
+  background: #ffe5cb;
+}
+.pv-team .member span[data-person="1"] {
+  background: #e2ecff;
+  color: #244cbd;
+}
+.pv-team .member span[data-person="2"] {
+  background: #f1e4ff;
+  color: #7144bd;
+}
+.pv-team .member strong {
+  font-weight: 560;
+}
+.pv-team .pv-select {
+  margin-left: auto;
+}
+.pv-team .pv-select select {
+  min-width: 94px;
+  padding: 7px 30px 7px 10px;
+  font-size: 13px;
+}

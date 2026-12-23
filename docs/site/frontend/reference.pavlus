@@ -1,0 +1,648 @@
+div.wrap
+  div.layout
+    aside.menu.doc-tree#menu(aria-label="Documentation overview")
+      div.group On this page
+      a.item(href="#quick-start") Quick start
+      a.item(href="#framework") Framework map
+      a.item(href="#server") Node.js server
+      a.item(href="#migration") Upgrading to 3.0
+      div.group Template engine
+      a.item(href="#part1") Compiler pipeline
+      a.item(href="#compiler-diagrams") Compiler diagrams
+      a.item(href="#text") Variables
+      a.item(href="#attributes") Attributes
+      a.item(href="#events") Events
+      a.item(href="#if") Conditions
+      a.item(href="#match") Match a value
+      a.item(href="#for") List rendering
+      a.item(href="#keyed-lists") Keyed lists
+      a.item(href="#components") Components and routing
+      a.item(href="#nested-rows") Nested rows
+      div.group Core
+      a.item(href="#core") Message loop
+      a.item(href="modules.html") Data flow
+      a.item(href="#core-source") Source walkthrough
+      a.item(href="#core-counter") Counter example
+      a.item(href="#core-users") User list example
+      a.item(href="#purity") Purity
+      a.item(href="#glossary") Glossary
+      div.group Plugins
+      a.item(href="#plugins") Plugin interface
+      a.item(href="#plugin-dom") DOM
+      a.item(href="#plugin-http") HTTP
+      a.item(href="#plugin-store") Store
+      a.item(href="#plugin-logger") Logger
+      a.item(href="#plugin-time") Time
+      a.item(href="#plugin-ws") WebSockets
+      a.item(href="#plugin-custom") Custom plugins
+    main.content
+      section.page-head
+        span.part-badge Pavlus {version}
+        h1 Documentation
+        p#learn
+          | Pavlus handlers take a message and the current state and return effects. Plugins carry out those effects and can send new messages.{gap}
+          a(href="intro.html") Follow a click
+          | .
+        section#quick-start
+          h2 Quick start
+          p
+            | Use Git, Node.js 24 and npm. Choose a starter below or run{gap}
+            code npx pavlus new
+            |  in an installed checkout for an interactive setup.
+          div.starter-options(role="radiogroup" aria-label="Project type")
+            for option in starters key option.id
+              label
+                input(type="radio" name="starter" value=option.id checked=option.frontend)
+                span {option.label}
+          for starter in starters key starter.id
+            div.starter(data-project=starter.id)
+              div.try-it
+                div.codecard.terminal
+                  div.codecard-title
+                    span Terminal
+                    span.copy-commands
+                  pre
+                    code
+                      +{starter.commands}#commands
+                if starter.frontend
+                  div.preview.codecard
+                    div.codecard-title Live preview
+                    div#app
+                else
+                  div.codecard
+                    div.codecard-title GET /api/hello
+                    pre
+                      code
+                        +{greeting}#response
+              if starter.frontend
+                p
+                  | Open the local URL Vite prints. Click{gap}
+                  b Read a page
+                  |  and watch the count increase.{gap}
+                  a(href="guides.html") Edit the counter template →
+              else
+                if starter.fullstack
+                  p
+                    | Open the printed URL and click{gap}
+                    b Say hello
+                    | . The browser fetches the greeting from the same Node.js server.
+                else
+                  p
+                    | Open the printed API URL to see the JSON response. Change the greeting in{gap}
+                    code backend/main.ts
+                    | .
+          p.starter-note
+            | The CLI installs dependencies and links to this checkout. Keep it in place. Use{gap}
+            code --dry-run
+            |  to preview files or{gap}
+            code --skip-install
+            |  to install later.
+        +{directory}#directory
+        section#server.example
+          span.part-badge @pavlus/server
+          h2 A request in Node.js
+          p
+            | The HTTP plugin matches{gap}
+            code GET /projects
+            |  to{gap}
+            code projects.list
+            | . Pavlus carries the request context through the query so the reply goes back to the right browser.
+          div.stack
+            +{routes}#routes
+            +{handler}#handler
+          p
+            | The PostgreSQL plugin sends{gap}
+            code projects.listed
+            |  with the rows or{gap}
+            code projects.failed
+            |  on error. The handler replies with JSON and status 200 or 503.
+          p
+            | With Docker running, start the{gap}
+            a(href="{repo}/tree/main/applications/flow-example") example
+            |  from the repository root. Open the printed URL and select{gap}
+            b Load projects
+            | .
+          +{terminal}#terminal
+          p#orbit
+            a(href="modules.html") Trace the request
+            |  ·{gap}
+            a(href="backend.html") Try a smaller API
+            |  ·{gap}
+            a(href="orbit-guide.html") Build Orbit
+            |  ·{gap}
+            a(href="rust.html") Explore Rust and Wasm
+        section#migration.migration
+          span.part-badge Upgrading from 2.x
+          h2 Child state in 3.0
+          p
+            | A child’s{gap}
+            code store.update()
+            |  now receives its own stored value. In a board with keyed cards,{gap}
+            code card.7.rename
+            |  can edit the title of card 7. A board title or dirty flag belongs in a board handler.
+          +{card}#card
+          p
+            | A successful change sends{gap}
+            code card.7.renamed
+            |  to the board. The card receives{gap}
+            code renamed
+            | . A no-op sends no reply. A handler at the root still receives the full root draft.
+          p
+            | Plugin work follows component lifetimes. Two keyed cards can each send an HTTP request named{gap}
+            code save
+            | . Removing one card cancels its request and drops late replies. Choose{gap}
+            code latest
+            | ,{gap}
+            code first
+            | ,{gap}
+            code parallel
+            |  or{gap}
+            code queue
+            |  for repeated requests within one scope.
+          a(href="composition/index.html") Step through a card save →
+      section.part#part1
+        span.part-badge part I
+        h2 From a template to two pure functions
+        p
+          | When you import a{gap}
+          code .pavlus
+          |  file, the Vite plugin calls{gap}
+          code parser.parse()
+          |  to turn indentation into a tree.{gap}
+          code analyze.nodeDeps()
+          |  records what each node reads. The compiler uses those dependencies to skip unchanged branches.
+        p
+          | Try renaming Lin, moving the row or keeping the same state. Compare the HTML from{gap}
+          code render
+          |  with the patches from{gap}
+          code diff
+          | .
+        +{pipeline}#pipeline
+      +{diagrams}#diagrams
+      for example in examples key example.id
+        section.example(id=example.id)
+          div.sec-head
+            span.part-badge part I · example {example.number}
+            h2 {example.title}
+          p.intro
+            +{example.intro}#intro
+          +{example.figure}#figure
+          ul.notes
+            for note in example.notes key note.id
+              li
+                +{note.body}#body
+        if example.keyed
+          +{lists}#lists
+      section.example#components
+        div.sec-head
+          span.part-badge part I · composition
+          h2 Components and routing
+        p.intro
+          | A template embeds another component with{gap}
+          code +Name#instance(props)
+          | : the props are expressions on the parent's state and become the child template's state;{gap}
+          code ...expr
+          |  spreads one. Events inside the child are prefixed with the instance name automatically —{gap}
+          code @click=select(user.id)
+          |  in the{gap}
+          code users
+          |  instance reaches the parent as{gap}
+          code users.select
+          | . One name ties the three layers together:{gap}
+          code users
+          |  in the template,{gap}
+          code users
+          |  in the parent's{gap}
+          code children
+          | ,{gap}
+          code users
+          |  in the state.
+        p.intro
+          | A parent can handle{gap}
+          code users.select
+          |  by name or use{gap}
+          code "users.*"
+          |  for a group of messages, including{gap}
+          code users.7.select
+          | . A{gap}
+          code Component
+          |  tries the exact method first, then the longest matching prefix, then{gap}
+          code "*"
+          | . The child still receives its local message. Function components can match IDs directly in application code.
+        p.intro
+          | Pages that replace each other are routes, not embeds: the shell's template embeds the sidebar and leaves the page to{gap}
+          code +outlet
+          | , and a{gap}
+          code routing
+          |  table says which page shows at which path. Each entry is a child like any other (its own state key, its own message prefix), plus the route in its state; the pages below it — the projects list, the two editors — load their data in{gap}
+          code enter
+          | ; a store write answers{gap}
+          code paint
+          | .
+        div.grid2
+          +{shell}#shell
+          +{table}#table
+        p.intro
+          | The embed can also be a{gap}
+          em value in the state
+          |  (
+          code +\{expr\}#instance
+          | ): the dashboard swaps its users list for a table at runtime, and{gap}
+          code diff
+          |  compares the component by identity — a different value is{gap}
+          code clear
+          |  +{gap}
+          code insert
+          | , the same value diffs only its props. This is also how routed pages work: the shell's{gap}
+          code +outlet
+          |  renders whatever page the router selected.
+        +{embed}#embed
+        p.intro
+          | During capture, the parent passes a local message and state slice to its child. As the effects bubble back, the parent can add a store path, DOM address or reply prefix.{gap}
+          a(href="composition/index.html") Follow a card save through both directions
+          |  or{gap}
+          a(href="{repo}/blob/main/framework/docs/child-views.md") read the child view contract
+          | .
+      +{nested}#nested
+      section.part#core
+        span.part-badge part II · core
+        h2 How the core runs an application
+        p.intro
+          | The application takes a message and the current state and returns a list of effects. The engine sends each effect to the plugin named in it. A store write can request a reply with{gap}
+          code onSuccess: "paint"
+          | . When the value changes, the store sends both snapshots back to the application. The paint handler computes the patches with{gap}
+          code view.diff(prev, next)
+          | .
+        h3 Messages and effects
+        +{concept}#concept
+        h3#core-live Trace a user session
+        p.intro Play the session to see a user load the list, edit a row and remove another. Green dots mark store writes. Select any dot to jump to that point in the session.
+        +{demo}#demo
+        h3#core-source From a message to its effects
+        p The engine handles one message at a time. A plugin can send a reply while handling its effect. That reply waits in the queue until all effects of the current message finish.
+        +{handleMessage}#handleMessage
+        h3#core-counter Update a counter
+        p
+          | Clicking Increment sends{gap}
+          code inc
+          | . The store writes the new count and sends{gap}
+          code paint
+          | . The handler calls the compiled view’s{gap}
+          code diff
+          |  and the DOM plugin applies the resulting text patch. The diagram shows the patch generated by this template.
+        +{counterDiagram}#counterDiagram
+        div.grid2
+          +{counterTemplate}#counterTemplate
+          +{counterCode}#counterCode
+        pre.patches
+          code
+            +{counterJson}#counterJson
+        h3#core-users Load a list and remove a user
+        p
+          | On{gap}
+          code mounted
+          |  the app sets the loading flag and requests{gap}
+          code /api/users
+          | . The HTTP plugin sends{gap}
+          code loaded
+          |  with the response or{gap}
+          code failed
+          |  on error. Each handler updates the store and asks for a paint. Clicking Clara’s row removes it locally while Ann and Bob keep their existing DOM nodes.
+        +{usersDiagram}#usersDiagram
+        div.grid2
+          +{usersTemplate}#usersTemplate
+          +{usersCode}#usersCode
+        div(data-example="users-demo")
+        h3#purity The purity contract
+        ul.pure-list
+          li Keep handlers deterministic. Give them the same message and state and expect equivalent effects.
+          li Ask a plugin to read the clock, fetch data or update the DOM.
+          li Preserve unchanged references so the compiled view can skip work.
+          li Store changing values in the store. A component instance can handle many messages.
+        h3#glossary Glossary
+        table.t
+          tbody
+            tr
+              th Term
+              th Meaning
+            tr
+              td
+                b Message
+              td
+                | Input of the app:{gap}
+                code \{ id, payload?, event?, ctx? \}
+                | . Plain data.
+            tr
+              td
+                b Effect
+              td
+                | Output of the app:{gap}
+                code \{ plugin, type, … \}
+                | . A request for a plugin to act.
+            tr
+              td
+                b Effector
+              td
+                | A plugin's typed effect builder:{gap}
+                code store.set(…)
+                | ,{gap}
+                code http.request(…)
+                | .
+            tr
+              td
+                b Plugin
+              td Owns side effects and its own state; turns the outside world into messages.
+            tr
+              td
+                b Component
+              td
+                | A function or class instance mapping{gap}
+                code (message, state)
+                |  to effects; may have a{gap}
+                code view
+                | ,{gap}
+                code children
+                | ,{gap}
+                code routing
+                | .
+            tr
+              td
+                b Handler
+              td A component method that matches a message ID by name or wildcard.
+            tr
+              td
+                b View
+              td
+                | A compiled template:{gap}
+                code \{ render, diff, meta \}
+                | .
+            tr
+              td
+                b VNode
+              td
+                | What{gap}
+                code render
+                |  returns:{gap}
+                code el
+                | ,{gap}
+                code text
+                |  or{gap}
+                code marker
+                |  nodes with ids where patched.
+            tr
+              td
+                b Patch
+              td
+                | What{gap}
+                code diff
+                |  returns: one of eight DOM operations as data.
+            tr
+              td
+                b Marker
+              td
+                | An empty comment node delimiting an{gap}
+                code if
+                | ,{gap}
+                code for
+                |  or embed block.
+            tr
+              td
+                b Guard
+              td
+                | The{gap}
+                code prev.x !== next.x
+                |  check the compiler emits to skip unchanged subtrees.
+      section.part#plugins
+        span.part-badge part III · plugins
+        h2 How plugins handle effects
+        p.intro
+          | Each effect names the plugin that handles it. Register plugins once in{gap}
+          code createApp
+          | . For example, an HTTP plugin can load the data, a store plugin can keep it and a DOM plugin can apply the view’s patches.
+        h3#plugin-store The store plugin: state as data
+        p
+          | Use{gap}
+          code set
+          | ,{gap}
+          code merge
+          | ,{gap}
+          code remove
+          |  or{gap}
+          code update
+          |  to change state. Unchanged branches keep their references, so the compiled view can skip them. The store records inverse effects for undo, keeping up to 1,000 changes by default. Configure this limit with{gap}
+          code maxHistory
+          | . A write that changes nothing skips the success message.
+        table.t
+          tbody
+            tr
+              th Effect
+              th What it does
+            tr
+              td
+                code store.set(path, value)
+              td
+                | Sets the value at{gap}
+                code path
+                | , creating missing parents.
+            tr
+              td
+                code store.merge(path, obj)
+              td
+                | Shallow-merges into the object at{gap}
+                code path
+                | .
+            tr
+              td
+                code store.update(recipe, options?)
+              td Edits a draft scoped to the current component. An optional path selects a deeper value.
+            tr
+              td
+                code store.remove(path)
+              td Removes the value; an array element is spliced out.
+            tr
+              td
+                code store.undo(steps?)
+              td Applies the recorded inverse of the last changes.
+            tr
+              td
+                code store.restoreTo(ts)
+              td
+                | Undoes everything recorded after{gap}
+                code ts
+                |  (time travel).
+        +{scopedUpdate}#scopedUpdate
+        +{undo}#undo
+        h3#plugin-http The http plugin: requests are effects, replies are messages
+        p
+          | Each child can use the same local request{gap}
+          code id
+          | . For example, cards 7 and 8 can both save with{gap}
+          code id: "save"
+          | . A second save on card 7 replaces only its own pending request. Removing card 7 cancels its requests and timers.
+        p
+          | Choose{gap}
+          code concurrency
+          |  per ID. The default{gap}
+          code latest
+          |  replaces pending work,{gap}
+          code first
+          |  ignores repeats while busy,{gap}
+          code parallel
+          |  lets every request run and{gap}
+          code queue
+          |  runs them in order. Add{gap}
+          code debounce: 300
+          |  to a search request to wait for a pause in typing. Completed requests send{gap}
+          code onSuccess
+          |  or{gap}
+          code onError
+          | . Cancelled requests send neither.
+        +{storeSurface}#storeSurface
+        +{fetchCode}#fetchCode
+        h3#plugin-dom The dom plugin: the only imperative code
+        p
+          | Mounting renders the view into the container between two comment markers and registers every node id. Updates interpret the eight patch ops. Events are never inline functions: the template's{gap}
+          code @click=remove(user.id)
+          |  is data (
+          code \{ id: "remove", payload: user.id \}
+          | ); one stable listener per element and event type reads the{gap}
+          em latest
+          |  message data and dispatches it — so re-binding is a map write, and{gap}
+          code diff
+          |  can compare handlers by value.
+        table.t
+          tbody
+            tr
+              th Patch op
+              th Meaning
+            tr
+              td
+                code text
+              td Replace a text node's content.
+            tr
+              td
+                code attr
+                |  /{gap}
+                code rmAttr
+              td Set or remove an attribute (value/checked mirror properties too).
+            tr
+              td
+                code handler
+              td Rebind an event's message data.
+            tr
+              td
+                code insert
+              td Insert rendered vnodes before a node (new branch, new list item).
+            tr
+              td
+                code clear
+              td Empty the range between two markers (a branch switch).
+            tr
+              td
+                code remove
+                |  /{gap}
+                code move
+              td Remove or reorder a sibling range (keyed list reconciliation).
+        +{listeners}#listeners
+        +{domPatches}#domPatches
+        p.intro
+          | To repaint after a store write, set{gap}
+          code onSuccess
+          |  to a handler name. That handler receives{gap}
+          code \{ prev, next \}
+          |  and returns{gap}
+          code DomPlugin.update(view.diff(prev, next))
+          | . Embedded children produce patches relative to their own views. Each parent adds the child’s address as those patches travel up to the root.
+        +{write}#write
+        +{paint}#paint
+        h3#plugin-logger The logger plugin: even logs are effects
+        p
+          | A handler that needs to say something returns a{gap}
+          code log.info(…)
+          |  effect — plain data, checked by the same tests as everything else. The logger plugin writes it to the console, or to any{gap}
+          code sink
+          | : the frontend tests collect the log lines of an app in an array instead of spying on{gap}
+          code console
+          | .
+        +{log}#log
+        +{logger}#logger
+        h3#plugin-time The time plugin: the clock is a plugin too
+        p
+          code time.now("clockRead")
+          |  returns an effect. The time plugin sends{gap}
+          code clockRead
+          |  with the current time in milliseconds. Use{gap}
+          code setTimeout
+          |  for a delay or{gap}
+          code setInterval
+          |  for repeated work. Starting another timer with the same ID in the same scope replaces it. Use{gap}
+          code cancel
+          |  for one timer or{gap}
+          code cancelAll
+          |  for the scope.
+        +{time}#time
+        h3#plugin-ws The ws plugin: WebSockets as messages
+        p
+          | A connection is identified by id:{gap}
+          code ws.connect(\{ id, url, onOpen, onMessage, onClose \})
+          |  opens it, and every frame arrives as a message — JSON frames parsed, plain text as strings.{gap}
+          code ws.send
+          |  is an effect like any other,{gap}
+          code ws.close
+          |  closes; connecting again with the same id in the same scope replaces the old socket.
+        p
+          | A child can return{gap}
+          code ws.subscribe(\{ topic: "messages", onMessage: "received" \})
+          |  to listen on the shared{gap}
+          code live
+          |  socket. The server receives a subscribe frame for the first listener and an unsubscribe frame when the last one leaves. Incoming{gap}
+          code \{ topic, payload \}
+          |  frames reach each active child at its own address.
+        +{ws}#ws
+        +{frames}#frames
+        h3#plugin-custom Your own plugin
+        p.intro
+          | Give the plugin a{gap}
+          code name
+          |  and a{gap}
+          code handle(effect, dispatch)
+          |  method. Use{gap}
+          code init
+          |  to acquire resources and{gap}
+          code dispose
+          |  to release resources.
+        div.grid2
+          +{plugin}#plugin
+          +{context}#context
+        p.intro
+          | Plugin names must be unique. The core rejects effects sent to an unknown plugin. Supply{gap}
+          code getState
+          |  explicitly or let the core use the first plugin that provides it. Call{gap}
+          code dispatch(message)
+          |  to send a reply. The application decides which effects run next.
+        +{custom}#custom
+        p.intro Here the application asks the random number plugin to roll a die. The rolled handler decides where to store the result.
+        +{usage}#usage
+        p.intro To persist a theme, ask the store to reply when the theme changes. The application handles that reply and returns a separate effect for local storage. Both plugins can be reused independently.
+        +{persistence}#persistence
+        p.intro Test a plugin by passing a callback that collects its replies.
+        +{test}#test
+        p.intro
+          strong Checklist for a new plugin:
+          |  pick a unique{gap}
+          code name
+          |  (it is the routing key); type your effects as{gap}
+          code MyEffect = Effect & \{ plugin: "…", type: … \}
+          | ; export an effector helper per effect type (like{gap}
+          code store.set
+          | ); do the dirty work in{gap}
+          code handle
+          |  and answer with{gap}
+          code dispatch(message)
+          | ; use{gap}
+          code dispose
+          |  to clean up. Register it in the{gap}
+          code plugins
+          |  array of{gap}
+          code createApp()
+          |  — order matters only for who owns the state.

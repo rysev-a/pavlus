@@ -1,0 +1,36 @@
+.pv-segments {
+  display: inline-flex;
+  background: #e9eef8;
+  padding: 4px;
+  border-radius: 12px;
+  max-width: 100%;
+}
+.pv-segments button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: 600 13px system-ui;
+  border: 0;
+  border-radius: 9px;
+  color: #536786;
+  background: none;
+  padding: 9px clamp(7px, 1vw, 14px);
+  cursor: pointer;
+}
+.pv-segments svg {
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.65;
+  fill: none;
+  width: 17px;
+}
+.pv-segments button[aria-pressed="true"] {
+  color: #2455d9;
+  background: white;
+  box-shadow: 0 1px 4px #173a7421;
+}
+.pv-segments button:hover {
+  color: #1847be;
+}

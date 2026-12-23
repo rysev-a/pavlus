@@ -1,0 +1,23 @@
+{
+  "name": "@pavlus/studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5200 --strictPort",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "compile": "node compile.ts",
+    "test:browser": "node tests/browser.mjs"
+  },
+  "dependencies": {
+    "@pavlus/client": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.5",
+    "vitest": "^5.0.5"
+  }
+}

@@ -1,0 +1,8 @@
+details(open)
+  summary(translate="no") {name}
+  for file in files key file.path
+    button(type="button" data-file=file.path data-change=file.status aria-pressed=file.active translate="no")
+      small {file.kind}
+      span {file.name}
+  for folder in nested key folder.path
+    +{folder.tree}#nested

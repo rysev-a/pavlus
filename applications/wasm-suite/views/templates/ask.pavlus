@@ -1,0 +1,24 @@
+import Header from "./header.pavlus"
+import Rail from "./rail.pavlus"
+import Community from "./community.pavlus"
+
++Header#header(...navigation)
+main.layout
+  +Rail#rail(all=all only=only saved=saved tags=tags)
+  section.middle
+    a.back(href="/") ← Discussions
+    h1 Start a topic
+    form.card.stack(@submit.prevent=ask)
+      label Question
+        input(name="title" placeholder="What are you trying to solve?" required maxlength="140")
+      label Topic tag
+        input(name="tag" placeholder="e.g. rust" required maxlength="32")
+      label Details
+        textarea(name="body" placeholder="Describe the problem and expected result." rows="5" required)
+      label Environment
+        input(name="context" placeholder="Optional · tools, versions or setup")
+      label What have you tried?
+        textarea(name="attempt" rows="3" placeholder="Optional · what changed, and what didn’t?")
+      small Public discussion. Leave out passwords and private data.
+      button.btn Publish topic
+  +Community#community(online=online topics=topics solved=solved users=users)

@@ -1,0 +1,18 @@
+<table>
+  <thead>
+    <tr>
+      <th each="columns">{{label}}</th>
+      <th if="admin" class="actions">Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr each="rows">
+      <td each="cells">{{value}}</td>
+      <td if="admin" class="actions">
+        <button class="edit" type="button" aria-label="Edit" title="Edit" @click="edit(index)"></button>
+        <button class="remove" type="button" aria-label="Remove" title="Remove" @click="remove(index)"></button>
+      </td>
+    </tr>
+    <tr if="empty"><td colspan="{{columnCount}}">No records</td></tr>
+  </tbody>
+</table>

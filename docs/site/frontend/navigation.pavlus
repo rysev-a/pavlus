@@ -1,0 +1,25 @@
+header.site
+  div.site-row
+    a.brand(href=home aria-label=homeLabel)
+      svg(width="23" height="24" viewBox="0 0 24 24" fill="#2958dd" aria-hidden="true")
+        path(d="M0 5 12 0l12 5-12 5zM0 8l12 5 12-5v4l-12 5-12-5zM0 15l12 5 12-5v4l-12 5-12-5z")
+      | Pavlus
+    nav#site-links(aria-label="Pavlus")
+      for link in links key link.href
+        a(href=link.href aria-current=link.current class:on={link.active}) {link.label}
+    if languages
+      div.locale-picker(role="group" aria-label=languageLabel)
+        for option in languages key option.id
+          button(type="button" lang=option.id aria-label=option.name title=option.name aria-pressed=option.selected @click=language(option.id)) {option.short}
+  if showSectionRow
+    div.section-row
+      if outline
+        button.outline-toggle(type="button" popovertarget=outline aria-controls=outline aria-label="Contents" title="Contents")
+          svg(width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true")
+            rect(x="2" y="3" width="16" height="14" rx="2")
+            path(d="M8 3v14M4.6 7h1M4.6 10h1")
+          span Contents
+      if sections
+        nav.section-links(aria-label=sectionLabel)
+          for part in sections key part.href
+            a(href=part.href aria-current=part.current class:on={part.active}) {part.label}

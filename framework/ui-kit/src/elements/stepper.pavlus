@@ -1,0 +1,4 @@
+div.pv-stepper(role="group" aria-label=text.quantity)
+  button(type="button" aria-label=text.less disabled={atMin} @click=decrease) −
+  output(aria-live="polite") {count}
+  button(type="button" aria-label=text.more disabled={atMax} @click=increase) +

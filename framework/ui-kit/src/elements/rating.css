@@ -1,0 +1,27 @@
+.pv-rating {
+  display: inline-flex;
+  gap: 3px;
+}
+.pv-rating button {
+  padding: 4px;
+  color: #d9e2f0;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  line-height: 0;
+}
+.pv-rating svg {
+  width: 27px;
+  height: 27px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.pv-rating .filled {
+  color: #ffb124;
+}
+.pv-rating button:hover {
+  transform: translateY(-2px);
+  color: #e99800;
+}

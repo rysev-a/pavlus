@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "target":"ES2022", "module":"ESNext", "moduleResolution":"Bundler",
+    "lib":["ES2023", "DOM", "DOM.Iterable"],
+    "strict":true, "noEmit":true, "allowImportingTsExtensions":true, "allowArbitraryExtensions":true,
+    "erasableSyntaxOnly":true, "skipLibCheck":true, "types":["node","vite/client","@pavlus/client/env"]
+  },
+  "include":["**/*.ts"]
+}

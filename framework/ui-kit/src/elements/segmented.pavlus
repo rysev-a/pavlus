@@ -1,0 +1,6 @@
+div.pv-segments(role="group" aria-label=text.view)
+  for item in choices key item.id
+    button(type="button" aria-pressed=item.active @click=choose(item.id))
+      svg(viewBox="0 0 20 20" aria-hidden="true")
+        path(d=item.icon)
+      | {item.name}

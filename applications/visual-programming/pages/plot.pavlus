@@ -1,0 +1,212 @@
+// Visual Programming: a small switcher hung from the top middle asks any of
+// the panels in or out (the learn drawer, the exercise's three windows — the
+// ask, the algorithm's demo, the solution — and the library), the learn
+// drawer folds out of the left edge, and the inspector and the status line
+// float above the plot. The plot itself is svg, mounted into #vp by the app;
+// the minimap is the small layer pinned beside it.
+
+div.vp(class:is-side-off={sideClosed})
+  nav.vp-pan(style=panStyle aria-label="The panels of the plot")
+    i.vp-pan__drag(aria-label="Move the switcher" title="Drag to move the switcher" @pointerdown=panDown)
+    for b in panBtns key b.id
+      button(class="{b.cls}" type="button" aria-pressed=b.on aria-label=b.tip data-tip=b.tip @click=panToggle(b.id)) {b.glyph}
+  aside.vp-side(style=sideStyle)
+    i.vp-side__grip(aria-label="Drag to resize the panel" @pointerdown=sideDown)
+    header.vp-side__head
+      span.vp-logo(aria-hidden="true") λ
+      button.vp-x(type="button" aria-label="Hide the panel" @click=toggleSide) «
+    header.vp-side__learn
+      span.vp-side__learn__t Learn
+      button.vp-side__fold(type="button" aria-label="Collapse every section" title="Collapse all" @click=collapseAll) −
+      button.vp-side__fold(type="button" aria-label="Expand every section" title="Expand all" @click=expandAll) +
+    div.vp-learn(role="toolbar" aria-label="The exercises")
+      for gp in exGroups key gp.name
+        button(class="{gp.cls}" type="button" aria-expanded=gp.open @click=toggleExCat(gp.name))
+          span.vp-learn__name {gp.name}
+          span.vp-learn__count {gp.count}
+        if gp.open
+          for r in gp.rows key r.id
+            button(class="vp-learn__row {r.cls}" type="button" @click=startEx(r.id))
+              span.vp-learn__num {r.num}
+              span.vp-learn__ttl {r.title}
+              span.vp-learn__check {r.mark}
+    footer.vp-side__foot
+      button.vp-act(type="button" @click=clearAll) Clear
+  div.vp-board(id="vp")
+  div(class="{libCls}" style=libStyle)
+    i.vp-lib__drag(aria-label="Move the library" title="Drag to move the library" @pointerdown=libDown)
+    if libHoriz
+      i.vp-lib__size(aria-label="Resize the library" title="Drag to make the library wider or narrower" @pointerdown=libSize)
+    nav.vp-lib__tabs(aria-label="The families of the library")
+      button.vp-lib__turn(type="button" aria-label=libTurnLbl data-tip=libTurnLbl @click=libTurn) {libGlyph}
+      for t in libTabs key t.name
+        button(class="{t.cls}" type="button" aria-expanded=t.active aria-label=t.name data-tip=t.tip @click=palTab(t.name)) {t.lbl}
+      i.vp-lib__sep
+      for v in libVars key v.id
+        button(class="{v.cls}" type="button" aria-label=v.name data-tip=v.tip @click=libVar(v.id)) {v.lbl}
+    div.vp-lib__items
+      for t in libItems key t.k
+        button(class="{t.cls}" type="button" aria-label=t.label data-tip=t.tip @pointerdown=palDown(t.k) @click=add(t.k))
+          b.vp-pal__glyph {t.glyph}
+  if crumbTrail
+    div.vp-crumb(style=crumbStyle)
+      button.vp-crumb__back(type="button" aria-label="Back to the board above" @click=exitFn) ←
+      for c in crumbs key c.level
+        button(class="{c.cls}" type="button" aria-label=c.name title=c.name @click=crumbGo(c.level)) {c.name}
+      span.vp-crumb__hint In blocks are the inputs, the Out is the answer
+  div.vp-map(id="vp-map" aria-label="The minimap: click or drag it to move the view" @pointerdown=mapDown)
+    for l in map.lines key l.id
+      i.vp-map__e(style=l.style)
+    for d in map.dots key d.id
+      i.vp-map__dot(style=d.style)
+    i.vp-map__view(style=map.view)
+  if task.show
+    aside.vp-task(style=taskStyle)
+      header.vp-task__head(@pointerdown=taskDown)
+        strong {task.title}
+        button.vp-x(type="button" aria-label="Leave the exercise" @click=stopEx) ×
+      p.vp-task__brief {task.brief}
+      if task.hint
+        p.vp-task__hint {task.hint}
+      div.vp-task__row
+        button.vp-act(type="button" @click=checkEx) Check
+        button.vp-act(type="button" @click=solveEx) Solution
+      if task.resText
+        p(class="vp-task__res {task.resCls}") {task.resText}
+    if demoOn
+      aside.vp-demo(style=demoStyle)
+        header.vp-demo__head(@pointerdown=demoDown)
+          strong The algorithm
+          button.vp-x(type="button" aria-label="Hide the demo" @click=panToggle("algo")) ×
+        div.vp-demo__view
+          svg.vp-demo__svg(viewBox=task.demoBox)
+            for r in task.demoRects key r.k
+              rect(class="{r.cls}" x=r.x y=r.y width=r.w height=r.h rx="7")
+            for l in task.demoLines key l.k
+              line(class="{l.cls}" x1=l.x1 y1=l.y1 x2=l.x2 y2=l.y2)
+            for c in task.demoCircles key c.k
+              circle(class="{c.cls}" cx=c.cx cy=c.cy r=c.r)
+            for t in task.demoTexts key t.k
+              text(class="{t.cls}" x=t.x y=t.y text-anchor="{t.anchor}") {t.s}
+          div.vp-demo__bar
+            button.vp-demo__btn(class:is-off={task.demoFirst} type="button" aria-label="First step" @click=demoHome) «
+            button.vp-demo__btn(class:is-off={task.demoFirst} type="button" aria-label="One step back" @click=demoBack) ‹
+            if task.demoPlaying
+              button.vp-demo__btn.vp-demo__btn--run(type="button" aria-label="Pause the demo" @click=demoToggle) ❚❚
+            if task.demoPaused
+              button.vp-demo__btn.vp-demo__btn--run(type="button" aria-label="Play the demo" @click=demoToggle) ▶
+            button.vp-demo__btn(class:is-off={task.demoLast} type="button" aria-label="One step forward" @click=demoNext) ›
+            button.vp-demo__btn(class:is-off={task.demoLast} type="button" aria-label="Last step" @click=demoEnd) »
+            span.vp-demo__step {task.demoStep}
+          p.vp-demo__say {task.demoSay}
+    if solShow
+      aside.vp-sol(style=solStyle)
+        header.vp-sol__head(@pointerdown=solDown)
+          strong The solution
+          button.vp-x(type="button" aria-label="Hide the solution" @click=panToggle("sol")) ×
+        if build.on
+          div.vp-build
+            span.vp-build__step Step {build.k} of {build.n}
+            p.vp-build__why {build.why}
+            if build.hasIO
+              p.vp-build__io
+                strong {build.name}
+                span · in {build.input} → out {build.out}
+            div.vp-build__bar
+              button.vp-demo__btn(class:is-off={build.first} type="button" aria-label="Back to the empty plot" @click=buildHome) «
+              button.vp-demo__btn(class:is-off={build.first} type="button" aria-label="One step back" @click=buildBack) ‹
+              button.vp-demo__btn.vp-demo__btn--go(type="button" aria-label="Place the next block" @click=buildNext) Next ›
+              button.vp-demo__btn(type="button" aria-label="Place every block left" @click=buildEnd) »
+              button.vp-demo__btn.vp-demo__btn--wiz(type="button" aria-label="Show how this step goes" @click=wizShow) ✦ Show
+        else if hasBuild
+          div.vp-solhint
+            p.vp-solhint__t The solution builds piece by piece — the simple blocks first, then the Functions out of them, every wire of its own step.
+            button.vp-act(type="button" @click=solveEx) Start building ›
+        else
+          div.vp-solhint
+            p.vp-solhint__t This solution lands on the plot whole — study the links, then try it yourself.
+            button.vp-act(type="button" @click=solveEx) Show the scheme
+    if wizTip
+      div.vp-wiz-tip(style=wizTip.style) {wizTip.text}
+  if ins.open
+    aside.vp-ins
+      header.vp-ins__head
+        div.vp-ins__id
+          if ins.typeLabel
+            span.vp-ins__type {ins.typeLabel}
+          h2.vp-ins__title {ins.title}
+        button.vp-x(type="button" aria-label="Close" @click=closeIns) ×
+      if ins.isNum
+        label.vp-row
+          span.vp-row__key Number
+          input.vp-in(type="text" inputmode="decimal" value=ins.numDraft @input=setNum)
+      if ins.isList
+        div.vp-rowline
+          span.vp-row__key Items
+          button.vp-plus(type="button" aria-label="Add an item" @click=addItem) +
+        for c in ins.cells key c.id
+          div.vp-cellrow
+            input.vp-in.vp-in--cell(value=c.text @input=setItem(c.i) aria-label="An item of the array")
+            button.vp-x(type="button" aria-label="Remove this item" @click=removeItem(c.i)) ×
+        p.vp-hint Numbers stay numbers; words are words, "quoted" keeps spaces.
+      if ins.isStr
+        label.vp-row
+          span.vp-row__key Text
+          input.vp-in(type="text" value=ins.textDraft @input=setText)
+      if ins.isObj
+        div.vp-rowline
+          span.vp-row__key Fields
+          button.vp-plus(type="button" aria-label="Add a field" @click=addField) +
+        for r in ins.rows key r.id
+          div.vp-kv
+            input.vp-in.vp-in--k(value=r.k placeholder="key" @input=setKey(r.i) aria-label="The key of a field")
+            input.vp-in.vp-in--v(value=r.v placeholder="value" @input=setVal(r.i) aria-label="The value of a field")
+            button.vp-x(type="button" aria-label="Remove this field" @click=removeField(r.i)) ×
+        p.vp-hint A number stays a number; anything else is words.
+      if ins.isFn
+        div.vp-fnp
+          div.vp-rowline
+            span.vp-row__key Inputs
+          for p in ins.params key p.id
+            div.vp-fnp__row
+              span.vp-fnp__name {p.name}
+              span.vp-fnp__types
+                for t in p.types key t.id
+                  button.vp-chip(class:is-on={t.on} type="button" aria-label=t.tip @click=setFnType(t.id)) {t.lbl}
+              input.vp-in.vp-in--ex(value=p.ex placeholder="example" aria-label="An example this input answers with" @input=setFnEx(p.i))
+          p.vp-hint The kind each input takes, and a sample it answers with while you compose.
+      if ins.isExpr
+        label.vp-row
+          span.vp-row__key f of {ins.exprNames}
+          input.vp-in(class:vp-in--bad={ins.exprErr} type="text" value=ins.exprDraft @input=setExpr)
+        if ins.exprErr
+          p.vp-err {ins.exprErr}
+        p.vp-hint {ins.exprHint}
+      if ins.isJoin
+        label.vp-row
+          span.vp-row__key Separator
+          input.vp-in(type="text" value=ins.sepDraft @input=setSep)
+      if ins.isSplit
+        label.vp-row
+          span.vp-row__key Delimiter
+          input.vp-in(type="text" value=ins.delimDraft @input=setDelim)
+      if ins.isSlice
+        label.vp-row
+          span.vp-row__key From
+          input.vp-in(type="text" inputmode="decimal" value=ins.fromDraft @input=setFrom)
+        label.vp-row
+          span.vp-row__key To (empty: to the end)
+          input.vp-in(type="text" inputmode="decimal" value=ins.toDraft @input=setTo)
+      if ins.fnOpen
+        button.vp-compose(type="button" @click=openFn(ins.id)) Compose — double-click also steps in
+      if ins.isLink
+        p.vp-ins__link {ins.link}
+      if ins.err
+        p.vp-err(role="alert") {ins.err}
+      p.vp-out
+        span.vp-row__key Output
+        span.vp-out__val {ins.out}
+      button.vp-del(type="button" @click=removeSel) Remove
+  footer.vp-status(role="status")
+    span.vp-status__msg {message}
+    span.vp-status__hint the wheel pans · shift or cmd + wheel zooms · drag the cloth or the minimap · the switcher at the top asks the panels in or out

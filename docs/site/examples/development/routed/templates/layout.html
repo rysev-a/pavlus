@@ -1,0 +1,13 @@
+<div class="{{area}}">
+  <aside if="admin">
+    <a class="view-site" href="{{siteUrl}}" @click="go(sitePath)">View site</a>
+    <strong>Administration</strong>
+    <slot name="menu"></slot>
+  </aside>
+  <slot if="market" name="menu"></slot>
+  <div class="sheet">
+    <strong>{{title}}</strong>
+    <code>{{path}}</code>
+    <div class="records"></div>
+  </div>
+</div>

@@ -1,0 +1,21 @@
+div.pv-avatars
+  for person in people key person.name
+    svg(viewBox="0 0 56 56" role="img" aria-label=person.name)
+      rect(width="56" height="56" fill=person.back)
+      path(d=person.hairBack fill=person.hair)
+      path(d="M5 57Q6 43 23 42H33Q50 43 51 57" fill=person.shirt)
+      path(d="M23 35H33V44Q28 51 23 44Z" fill=person.skin)
+      circle(cx="15" cy="27" r="3" fill=person.skin)
+      circle(cx="41" cy="27" r="3" fill=person.skin)
+      rect(x="15" y="12" width="26" height="29" rx="13" fill=person.skin)
+      path(d=person.fringe fill=person.hair)
+      g(fill="#212338")
+        circle(cx="23" cy="27" r="1.5")
+        circle(cx="34" cy="27" r="1.5")
+      path(d="M25 33Q28 36 31 33" stroke="#382539" stroke-width="1.6" stroke-linecap="round" fill="none")
+      if person.glasses
+        path(d="M18 25h9v5h-9ZM30 25h9v5h-9ZM27 27h3" stroke="#252742" stroke-width="1.4" fill="none")
+  if expanded
+    span(title="Leo Park") LP
+    span(title="Bea Cruz") BC
+  button(type="button" aria-expanded=open aria-label=text.more @click=expand) {more}

@@ -1,0 +1,374 @@
+{
+  "size": 1000,
+  "warmups": 10,
+  "runs": 40,
+  "edits": 11,
+  "snapshot": [
+    {
+      "name": "Pavlus Wasm",
+      "version": "3.2.0",
+      "insert": 1.57,
+      "edit": 0.13182,
+      "move": 0.175,
+      "clear": 0.19
+    },
+    {
+      "name": "Angular",
+      "version": "22.3.4",
+      "insert": 0.445,
+      "edit": 0.03591,
+      "move": 0.04,
+      "clear": 0.115
+    },
+    {
+      "name": "Pavlus",
+      "version": "3.2.0",
+      "insert": 0.265,
+      "edit": 0.03773,
+      "move": 0.0975,
+      "clear": 0.0325
+    },
+    {
+      "name": "React",
+      "version": "19.3.1",
+      "insert": 0.2475,
+      "edit": 0.06773,
+      "move": 0.94,
+      "clear": 0.19
+    },
+    {
+      "name": "Solid",
+      "version": "1.9.21",
+      "insert": 1.4325,
+      "edit": 0.7025,
+      "move": 0.9725,
+      "clear": 0.1
+    },
+    {
+      "name": "Svelte",
+      "version": "5.61.1",
+      "insert": 0.5925,
+      "edit": 0.05045,
+      "move": 0.085,
+      "clear": 0.105
+    },
+    {
+      "name": "Vue",
+      "version": "3.5.48",
+      "insert": 0.215,
+      "edit": 0.06136,
+      "move": 0.095,
+      "clear": 0.085
+    }
+  ],
+  "targeted": [
+    {
+      "name": "Pavlus Wasm",
+      "version": "3.2.0",
+      "insert": 0.32,
+      "edit": 0.00182,
+      "move": 0.005,
+      "clear": 0.04
+    },
+    {
+      "name": "Angular",
+      "version": "22.3.4",
+      "insert": 0.445,
+      "edit": 0.03636,
+      "move": 0.04,
+      "clear": 0.115
+    },
+    {
+      "name": "Pavlus",
+      "version": "3.2.0",
+      "insert": 0.265,
+      "edit": 0.00273,
+      "move": 0.005,
+      "clear": 0.035
+    },
+    {
+      "name": "React",
+      "version": "19.3.1",
+      "insert": 0.245,
+      "edit": 0.07114,
+      "move": 0.955,
+      "clear": 0.19
+    },
+    {
+      "name": "Solid",
+      "version": "1.9.21",
+      "insert": 1.445,
+      "edit": 0.00045,
+      "move": 0.975,
+      "clear": 0.085
+    },
+    {
+      "name": "Svelte",
+      "version": "5.61.1",
+      "insert": 2.24,
+      "edit": 0.00545,
+      "move": 0.9975,
+      "clear": 0.1525
+    },
+    {
+      "name": "Vue",
+      "version": "3.5.48",
+      "insert": 0.21,
+      "edit": 0.06205,
+      "move": 0.09,
+      "clear": 0.085
+    }
+  ],
+  "nativeClear": 0.03,
+  "browser": "Chromium 159.0.8154.6",
+  "cpu": "Apple M4",
+  "platform": "darwin arm64",
+  "larger": [
+    {
+      "size": 10000,
+      "warmups": 4,
+      "runs": 15,
+      "edits": 11,
+      "snapshot": [
+        {
+          "name": "Pavlus Wasm",
+          "version": "3.2.0",
+          "insert": 18.32,
+          "edit": 1.34364,
+          "move": 1.77,
+          "clear": 1.92
+        },
+        {
+          "name": "Angular",
+          "version": "22.3.4",
+          "insert": 4.61,
+          "edit": 0.37909,
+          "move": 0.44,
+          "clear": 1.19
+        },
+        {
+          "name": "Pavlus",
+          "version": "3.2.0",
+          "insert": 2.98,
+          "edit": 0.56773,
+          "move": 1.28,
+          "clear": 0.315
+        },
+        {
+          "name": "React",
+          "version": "19.3.1",
+          "insert": 2.485,
+          "edit": 0.74318,
+          "move": 149.48,
+          "clear": 1.955
+        },
+        {
+          "name": "Solid",
+          "version": "1.9.21",
+          "insert": 14.82,
+          "edit": 7.44773,
+          "move": 9.98,
+          "clear": 0.865
+        },
+        {
+          "name": "Svelte",
+          "version": "5.61.1",
+          "insert": 6.665,
+          "edit": 0.72909,
+          "move": 1.085,
+          "clear": 1.645
+        },
+        {
+          "name": "Vue",
+          "version": "3.5.48",
+          "insert": 2.18,
+          "edit": 0.67182,
+          "move": 1.1,
+          "clear": 0.875
+        }
+      ],
+      "targeted": [
+        {
+          "name": "Pavlus Wasm",
+          "version": "3.2.0",
+          "insert": 3.255,
+          "edit": 0.00455,
+          "move": 0.01,
+          "clear": 0.385
+        },
+        {
+          "name": "Angular",
+          "version": "22.3.4",
+          "insert": 4.715,
+          "edit": 0.38364,
+          "move": 0.44,
+          "clear": 1.145
+        },
+        {
+          "name": "Pavlus",
+          "version": "3.2.0",
+          "insert": 3.03,
+          "edit": 0.00682,
+          "move": 0.015,
+          "clear": 0.315
+        },
+        {
+          "name": "React",
+          "version": "19.3.1",
+          "insert": 2.505,
+          "edit": 0.68955,
+          "move": 95.665,
+          "clear": 3.59
+        },
+        {
+          "name": "Solid",
+          "version": "1.9.21",
+          "insert": 15.625,
+          "edit": 0.00136,
+          "move": 10.535,
+          "clear": 1.645
+        },
+        {
+          "name": "Svelte",
+          "version": "5.61.1",
+          "insert": 126.29,
+          "edit": 0.07136,
+          "move": 41.76,
+          "clear": 2.945
+        },
+        {
+          "name": "Vue",
+          "version": "3.5.48",
+          "insert": 2.24,
+          "edit": 0.665,
+          "move": 1.095,
+          "clear": 0.86
+        }
+      ],
+      "nativeClear": 0.31
+    },
+    {
+      "size": 100000,
+      "warmups": 2,
+      "runs": 7,
+      "edits": 11,
+      "snapshot": [
+        {
+          "name": "Pavlus Wasm",
+          "version": "3.2.0",
+          "insert": 204.195,
+          "edit": 14.79727,
+          "move": 19.32,
+          "clear": 20.325
+        },
+        {
+          "name": "Angular",
+          "version": "22.3.4",
+          "insert": 55.265,
+          "edit": 3.75227,
+          "move": 4.59,
+          "clear": 12.475
+        },
+        {
+          "name": "Pavlus",
+          "version": "3.2.0",
+          "insert": 39.415,
+          "edit": 10.16545,
+          "move": 21.3,
+          "clear": 3.29
+        },
+        {
+          "name": "React",
+          "version": "19.3.1",
+          "insert": 41.205,
+          "edit": 9.60182,
+          "move": 11629.735,
+          "clear": 211.305
+        },
+        {
+          "name": "Solid",
+          "version": "1.9.21",
+          "insert": 184.43,
+          "edit": 75.49227,
+          "move": 106.205,
+          "clear": 8.73
+        },
+        {
+          "name": "Svelte",
+          "version": "5.61.1",
+          "insert": 95.075,
+          "edit": 17.29,
+          "move": 25.095,
+          "clear": 20.48
+        },
+        {
+          "name": "Vue",
+          "version": "3.5.48",
+          "insert": 24.82,
+          "edit": 9.195,
+          "move": 13.49,
+          "clear": 8.98
+        }
+      ],
+      "targeted": [
+        {
+          "name": "Pavlus Wasm",
+          "version": "3.2.0",
+          "insert": 34.02,
+          "edit": 0.03318,
+          "move": 0.1,
+          "clear": 3.875
+        },
+        {
+          "name": "Angular",
+          "version": "22.3.4",
+          "insert": 53.98,
+          "edit": 3.79455,
+          "move": 4.525,
+          "clear": 12.595
+        },
+        {
+          "name": "Pavlus",
+          "version": "3.2.0",
+          "insert": 43.33,
+          "edit": 0.035,
+          "move": 0.09,
+          "clear": 3.29
+        },
+        {
+          "name": "React",
+          "version": "19.3.1",
+          "insert": 32.195,
+          "edit": 10.58,
+          "move": 14899.085,
+          "clear": 34.185
+        },
+        {
+          "name": "Solid",
+          "version": "1.9.21",
+          "insert": 182.29,
+          "edit": 0.00273,
+          "move": 106.825,
+          "clear": 8.75
+        },
+        {
+          "name": "Svelte",
+          "version": "5.61.1",
+          "insert": 10089.295,
+          "edit": 3.65227,
+          "move": 2980.41,
+          "clear": 38.7
+        },
+        {
+          "name": "Vue",
+          "version": "3.5.48",
+          "insert": 24.64,
+          "edit": 8.26227,
+          "move": 12.835,
+          "clear": 8.7
+        }
+      ],
+      "nativeClear": 3.325
+    }
+  ]
+}

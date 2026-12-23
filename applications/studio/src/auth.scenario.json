@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "name": "Authentication",
+  "nodes": [
+    { "id":"start", "kind":"start", "name":"App started", "path":"", "x":470, "y":29,
+      "actions":[{"id":"next","label":"Start","to":"check"}] },
+    { "id":"check", "kind":"check", "name":"Check session", "path":"", "x":470, "y":154,
+      "actions":[{"id":"guest","label":"Guest","to":"login"},{"id":"member","label":"Signed in","to":"dashboard"}] },
+    { "id":"login", "kind":"login", "name":"Login page", "path":"/login", "x":470, "y":350,
+      "actions":[{"id":"submit","label":"Sign in","to":"authenticate"},{"id":"register","label":"Sign up","to":"signup"},{"id":"forgot","label":"Forgot password","to":"recovery"}] },
+    { "id":"signup", "kind":"signup", "name":"Create account", "path":"/register", "x":114, "y":202,
+      "actions":[{"id":"success","label":"Registered","to":"login"},{"id":"back","label":"Back to login","to":"login"}] },
+    { "id":"recovery", "kind":"recovery", "name":"Reset password", "path":"/reset", "x":114, "y":497,
+      "actions":[{"id":"success","label":"Reset sent","to":"login"},{"id":"back","label":"Back to login","to":"login"}] },
+    { "id":"authenticate", "kind":"request", "name":"Authenticate", "path":"", "x":470, "y":548,
+      "actions":[{"id":"success","label":"Success","to":"save"},{"id":"error","label":"Error","to":"login"}] },
+    { "id":"save", "kind":"save", "name":"Save session", "path":"", "x":826, "y":548,
+      "actions":[{"id":"next","label":"Continue","to":"dashboard"}] },
+    { "id":"dashboard", "kind":"dashboard", "name":"Dashboard", "path":"/dashboard", "x":826, "y":154,
+      "actions":[{"id":"logout","label":"Log out","to":"logout"},{"id":"expired","label":"Session expired","to":"logout"}] },
+    { "id":"logout", "kind":"logout", "name":"Clear session", "path":"", "x":826, "y":350,
+      "actions":[{"id":"next","label":"Continue","to":"login"}] }
+  ]
+}

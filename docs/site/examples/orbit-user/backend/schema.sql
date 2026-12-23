@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS users (
+  id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  name text NOT NULL CHECK (length(name) BETWEEN 1 AND 60),
+  city text NOT NULL CHECK (length(city) BETWEEN 1 AND 60)
+);

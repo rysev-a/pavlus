@@ -1,0 +1,33 @@
+section.hero
+  div.pitch
+    a.release(href=releaseUrl) Pavlus {version} · Release notes ↗
+    h1
+      | Build apps you can
+      span
+        |  trace.
+    p.lead Write pure handlers in TypeScript or Rust. Follow a click through the browser, your server and PostgreSQL, then see exactly what changes on screen.
+    div.cta-row
+      a.cta.primary(href="guides.html") Get started →
+      a.cta(href="#flow-demo") Run the demo
+    code.contract app(message) → effects[]
+  a.overview(href="modules.html" aria-label="Watch GET /projects travel through the runtime")
+    img(width="1600" height="900" alt="A browser click travels through the client, server and PostgreSQL, then back to the project list" src=image)
+    span
+      strong GET /projects
+      b Explore all {callCount} calls →
+nav.benefits(aria-label="Why Pavlus")
+  a(href="guide.html")
+    svg(viewBox="0 0 24 24" aria-hidden="true")
+      path(d="M8 5L2 12l6 7m8-14 6 7-6 7M14 3l-4 18")
+    h2 Test a handler directly
+    p Pass in a message and state. Assert the effects it returns before connecting a browser or database.
+  a(href="docs.html#keyed-lists")
+    svg(viewBox="0 0 24 24" aria-hidden="true")
+      path(d="M4 5h10M4 12h10M4 19h10M18 8l3-3-3-3M21 5v10a4 4 0 0 1-4 4")
+    h2 Update only what changed
+    p Move one row and edit another in a list of 1,000. Inspect the two patches produced by the compiled view.
+  a(href="devtools.html")
+    svg(viewBox="0 0 24 24" aria-hidden="true")
+      path(d="M9 2h6v6H9zM2 16h6v6H2zm14 0h6v6h-6zM12 8v4M5 16v-4h14v4")
+    h2 Trace an async reply
+    p See which child sent a request, what the parent added and which effect triggered the next message.

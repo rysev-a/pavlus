@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.DS_Store
+
+# the original teamUP, cloned for reference while the port was written
+applications/team-up/for-research/
+
+/docs/site/devtools/panel.*
+/output/

@@ -1,0 +1,27 @@
+{
+  "name": "flow-example",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env dev.ts",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "build": "vite build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "node --env-file-if-exists=.env tests/browser.ts"
+  },
+  "dependencies": {
+    "@pavlus/client": "*",
+    "@pavlus/server": "*",
+    "pg": "^8.16.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.15.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.5",
+    "vitest": "^5.0.5"
+  }
+}

@@ -1,0 +1,7 @@
+div.project-list
+  button.load-projects(@click=load) Load projects
+  if error
+    p(role="alert") {error}
+  ul(aria-live="polite")
+    for project in projects key project.id
+      li {project.name}

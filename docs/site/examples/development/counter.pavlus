@@ -1,0 +1,6 @@
+div.counter-controls
+  button(type="button" @click=decrement) −1
+  output(aria-live="polite") {count}
+  button.primary(type="button" @click=increment) +1
+  button(type="button" @click=reset) Reset
+  button(type="button" @click=report) Log count

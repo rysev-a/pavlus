@@ -1,0 +1,16 @@
+section.directory#framework
+  h2 Framework map
+  p Pick a runtime to see its source, examples and plugins.
+  for area in areas key area.path
+    article
+      div
+        a.part-name(href=area.guide) {area.title} →
+        p {area.text}
+        a.part-path(href=area.source)
+          code {area.path}
+          |  ↗
+      div.package
+        b {area.name}
+        div.plugin-list
+          for plugin in area.plugins key plugin.name
+            a(href=plugin.url) {plugin.name}

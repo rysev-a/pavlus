@@ -1,0 +1,5 @@
+[
+  { "action": "View products", "resource": "Products", "roles": "Owner, Editor, Viewer" },
+  { "action": "Change prices", "resource": "Products", "roles": "Owner, Editor" },
+  { "action": "Invite people", "resource": "Users", "roles": "Owner" }
+]

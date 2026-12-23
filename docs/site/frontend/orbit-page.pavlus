@@ -1,0 +1,23 @@
+main.wrap.orbit
+  div.orbit-title
+    +{mark}#mark
+    h1 Build Orbit with Pavlus
+    details
+      summary Run locally
+      div
+        | From the Pavlus repository root, with Node.js 24 and Docker Compose running{gap}
+        pre
+          +{terminal}#terminal
+        |  Open{gap}
+        a(href="http://127.0.0.1:5201/") Alex’s feed
+        |  and{gap}
+        a(href="http://127.0.0.1:5201/demo/2") Mira’s feed
+        |  in separate browser profiles.{gap}
+        a(href="https://github.com/rysev-a/pavlus/tree/main/applications/orbit") Browse the project ↗
+  p.orbit-lead
+    | Like or save the photo as Mira. See what changes in Alex’s feed while he writes a draft.{gap}
+    a(href="orbit-guide.html") Read the full build guide →
+    |  ·{gap}
+    a(href="workshop.html") Create a user in the live workshop →
+  div#orbit-demo
+  p.orbit-note Offline example · The walkthrough uses Orbit’s real posts handler and template diff with simulated database results.

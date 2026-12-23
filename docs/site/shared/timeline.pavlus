@@ -1,0 +1,16 @@
+section.timeline(aria-label="Walkthrough")
+  div.transport
+    button#play(aria-keyshortcuts="Space" class:running={playing} @click=toggle) {label}
+    input#scrub(type="range" aria-label="Step" min="1" max={total} value={position} aria-valuetext={summary} @pointerdown=stop @input=scrub)
+    span#count {count}
+    select#speed(aria-label="Speed" @change=speed)
+      option(value=".5") 0.5×
+      option(value="1" selected="selected") 1×
+      option(value="2") 2×
+  div.caption(aria-live="polite")
+    h2#action {title}
+    p#explain {description}
+    // Reserve the tallest caption, even as the browser changes width.
+    for caption in captions key caption.index
+      h2(aria-hidden="true") {caption.title}
+      p(aria-hidden="true") {caption.description}

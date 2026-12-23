@@ -1,0 +1,2403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Practice URL routing · Pavlus</title>
+<meta name="description" content="Practice nested routes, parameters, query strings and fragments in a working Pavlus app.">
+<style>
+:root {
+  --ink: #1f2430; --muted: #667085; --faint: #98a2b3;
+  --border: #d4d9e0; --bg: #fbfcfe; --panel: #ffffff;
+  --msg: #2563eb; --effect: #7c3aed; --state: #059669; --dom: #d97706; --net: #0ea5e9;
+  --code-bg: #0f172a; --code-text: #e2e8f0; --accent: #4f46e5;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.65 -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; color: var(--ink); background: var(--bg); }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 28px; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1 { font-size: 40px; line-height: 1.15; margin: 0 0 12px; letter-spacing: -0.02em; }
+h2 { font-size: 27px; margin: 0 0 8px; letter-spacing: -0.01em; }
+h3 { font-size: 16px; margin: 28px 0 10px; color: var(--ink); }
+p { margin: 8px 0 14px; }
+.hero { padding: 56px 0 36px; }
+.hero .lead { font-size: 18px; color: var(--muted); max-width: 860px; }
+#why .flow { white-space: pre; background: var(--code-bg); color: var(--code-text); font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; line-height: 1.5; padding: 18px 22px; border-radius: 12px; margin: 22px 0 0; overflow-x: auto; }
+.layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 36px; align-items: start; }
+@media (max-width: 1080px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+.content { min-width:0; overflow-wrap:anywhere; }
+@media (max-width:710px) {
+  .wrap { padding:0 14px; }
+  h1 { font-size:32px; }
+  h2 { font-size:23px; }
+  table.t { display:block; overflow-x:auto; }
+}
+.part { margin: 56px 0 0; padding: 34px 0 6px; border-top: 2px solid var(--border); }
+.part-badge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); background: #eef2ff; border: 1px solid #dfe3ff; padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+.sec-head { margin-bottom: 6px; }
+section.example { margin: 48px 0; padding-top: 8px; }
+figure.diagram { margin: 18px 0 8px; }
+figure.diagram svg { width: 100%; height: auto; display: block; background: #f6f8fa; border: 1px solid var(--border); border-radius: 14px; }
+figcaption { font-size: 12.5px; color: var(--muted); padding: 8px 4px 0; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; align-items: start; }
+.stack { display: grid; grid-template-columns:minmax(0,1fr); gap: 16px; align-content: start; }
+@media (max-width: 980px) { .grid2, .grid3 { grid-template-columns: minmax(0,1fr); } }
+.codecard { min-width: 0; overflow-wrap: anywhere; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--panel); }
+.codecard-title { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; font-weight: 700; color: var(--muted); padding: 9px 14px; border-bottom: 1px solid var(--border); background: #f2f5f9; }
+.codecard pre { margin: 0; padding: 13px 14px; background: var(--code-bg); color: var(--code-text); font: 12px/1.55 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-y: auto; max-height: 420px; }
+.codecard pre.scroll { max-height: 560px; }
+.codecard .tiny { font-size: 11.5px; color: var(--muted); margin: 8px 12px; }
+pre code.hl { display: block; }
+pre code.hl .line { display: block; min-height: 1.55em; counter-increment: ln; }
+pre code.hl .line::before { content: counter(ln); display: inline-block; width: 3ch; margin-right: 14px; text-align: right; color: #52607a; user-select: none; }
+.codecard pre code.hl .line { position: relative; padding-inline-start: calc(7ch + 14px); text-indent: -4ch; }
+.codecard pre code.hl .line::before { position: absolute; inset-inline-start: 0; text-indent: 0; }
+pre.patches { margin: 10px 0 0; padding: 14px 16px; background: var(--code-bg); color: var(--code-text); font: 12px/1.6 ui-monospace, Menlo, monospace; border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.steps-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.step-btn { font: 12.5px -apple-system, 'Segoe UI', sans-serif; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel); color: var(--ink); cursor: pointer; }
+.step-btn:hover { border-color: var(--accent); }
+.step-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.steps-note { font-size: 12.5px; color: var(--muted); }
+.steps-note code { color: var(--accent); margin-left:4px; }
+ul.notes { margin: 14px 0 0; padding-left: 20px; font-size: 13.5px; color: var(--muted); }
+ul.notes li { margin: 4px 0; }
+ul.notes code, p code, .tiny code, td code, li code { font-family: ui-monospace, Menlo, monospace; font-size: 0.92em; background: #eef1f6; border: 1px solid #e2e6ee; border-radius: 5px; padding: 1px 5px; color: var(--ink); }
+table.t { width:100%; max-width:100%; border-collapse: collapse; margin: 12px 0; font-size: 13.5px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; }
+table.t th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: #f2f5f9; }
+table.t th, table.t td { padding: 9px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+table.t tr:last-child td { border-bottom: none; }
+.pure-list { padding-left: 20px; }
+.concept-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 20px 0 0; }
+@media (max-width: 980px) { .concept-grid { grid-template-columns: 1fr; } }
+.concept { border: 1px solid var(--border); border-radius: 12px; background: var(--panel); padding: 14px 16px; }
+.concept b { font-size: 14px; }
+.concept p { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+.concept .k { display:block; font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: var(--accent); }
+footer.site { margin: 64px 0 0; border-top: 1px solid var(--border); padding: 26px 0 46px; font-size: 13px; color: var(--muted); }
+.site a.brand { color: var(--ink); }
+.site nav a.on { color: var(--accent); font-weight: 600; }
+.page-head { padding: 44px 0 4px; }
+.page-head .lead { color: var(--muted); font-size: 15.5px; max-width: 900px; margin: 10px 0 0; }
+.motivation { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 22px 0 0; }
+@media (max-width: 980px) { .motivation { grid-template-columns: 1fr; } }
+.cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
+.cta { display: inline-block; padding: 10px 18px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); font-weight: 600; font-size: 14px; }
+.cta.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.cta:hover { text-decoration: none; border-color: var(--accent); }
+.flowviz { border: 1px solid var(--border); border-radius: 14px; background: #f6f8fa; overflow: hidden; }
+.flowviz > svg { width: 100%; height: auto; display: block; }
+.fv-bar { display: flex; gap: 8px; align-items: center; padding: 10px 14px; background: var(--panel); border-top: 1px solid var(--border); flex-wrap: wrap; }
+.fv-btn { font: 12.5px -apple-system, 'Segoe UI', sans-serif; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel); color: var(--ink); cursor: pointer; }
+.fv-btn:hover { border-color: var(--accent); }
+.fv-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.fv-caption { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; padding: 10px 16px 14px; background: var(--panel); border-top: 1px solid var(--border); font-size: 13.5px; color: var(--muted); min-height: 92px; }
+.fv-counter { font-weight: 700; color: var(--ink); font-size: 12px; white-space: nowrap; }
+.fv-label { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--accent); }
+/* hero flowviz: one svg — the toy browser and the server are drawn into it */
+.fv-phase { font-size: 11px; font-weight: 700; color: var(--accent); background: #eef2ff; border: 1px solid #dfe3ff; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+/* the server inside the svg flashes green while the browser talks to it */
+rect[data-node="server"].on { stroke: #16a34a; }
+/* the step dots live inside the svg's devtools — clickable svg circles */
+#fv-dots-g circle { cursor: pointer; }
+#fv-dots-g circle.on { fill: #6366f1; stroke: #6366f1; }
+:root {
+  --ink: #142644;
+  --muted: #52647e;
+  --accent: #245bd7;
+  --border: #d6e0ee;
+  --bg: #f7f9fd;
+  --mono: ui-monospace, Menlo, Consolas, monospace;
+}
+.learn {
+  max-width: 1220px;
+  padding-bottom: 40px;
+}
+.introduction {
+  max-width: 1140px;
+}
+.learn button {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+  border: 0;
+}
+.learn :focus-visible {
+  outline: 3px solid #6f9af4;
+  outline-offset: 3px;
+}
+.learn h1 {
+  font-size: clamp(34px, 4vw, 48px);
+  letter-spacing: -1.9px;
+  margin: 9px 0;
+}
+.learn h2 {
+  font-size: 24px;
+  line-height: 1.28;
+  letter-spacing: -0.6px;
+}
+.learn h3 {
+  font-size: 17px;
+  margin: 6px 0;
+  letter-spacing: -0.25px;
+}
+.learn p {
+  color: var(--muted);
+  line-height: 1.58;
+  margin: 6px 0 0;
+}
+.learn code {
+  font-family: var(--mono);
+}
+.learn p code,
+.learn .exercise code {
+  font-size: 0.91em;
+  color: #244474;
+  overflow-wrap: anywhere;
+}
+.learn-head,
+.bar,
+.reading-state,
+.conclusion,
+.pager,
+.filebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.learn-head {
+  padding: 40px 0 30px;
+}
+.learn-head p {
+  font-size: 17px;
+  max-width: 660px;
+}
+.learn-head > a,
+.conclusion a {
+  flex: none;
+  font-weight: 650;
+}
+.eyebrow,
+.step-no {
+  color: var(--accent);
+  font-size: 12px;
+  letter-spacing: 1.2px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.lab,
+.chapter .preview,
+.editor,
+.conclusion {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 4px 12px #20356107;
+  overflow: hidden;
+  background: white;
+}
+.intro-lab {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+}
+.preview {
+  min-width: 0;
+}
+.intro-lab .preview {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border);
+}
+.bar {
+  background: #fff;
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.live,
+.restart {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.live:before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: #068872;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #dff6ef;
+}
+.learn .restart {
+  font-size: 13px;
+  color: var(--muted);
+  padding: 3px;
+}
+.learn .restart:hover {
+  color: var(--accent);
+}
+.canvas {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+  background: radial-gradient(#d0dcf1 1px, transparent 1px) #f1f6ff;
+  background-size: 18px 18px;
+  padding: 26px;
+}
+.shelf-label {
+  font-size: 19px;
+  font-weight: 680;
+  letter-spacing: -0.45px;
+  margin-bottom: 12px;
+}
+.reading-state {
+  margin-top: 16px;
+  font-size: 14px;
+  color: #405572;
+  font-weight: 550;
+}
+.reading-state code {
+  color: #116352;
+  background: #e1f6ed;
+  padding: 2px 8px;
+  border-radius: 5px;
+  font-size: 13px;
+}
+#prompt {
+  border-top: 1px solid var(--border);
+  padding: 14px 20px;
+  margin: 0;
+  font-size: 14px;
+  min-height: 74px;
+}
+.inspect {
+  min-width: 0;
+  padding: 24px 28px;
+}
+.flow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 26px;
+  margin: 20px 0 16px;
+}
+.flow button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  position: relative;
+  padding: 11px 0;
+  font-size: 13px;
+  font-weight: 650;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.flow button:nth-child(1) {
+  --color: #245bd7;
+}
+.flow button:nth-child(2) {
+  --color: #7843cf;
+}
+.flow button:nth-child(3) {
+  --color: #008270;
+}
+.flow button:nth-child(4) {
+  --color: #b45e11;
+}
+.flow svg {
+  color: var(--color);
+}
+.flow button:hover,
+.flow [aria-pressed="true"] {
+  border-color: var(--color);
+  color: var(--color);
+  background: color-mix(in srgb, var(--color) 7%, white);
+}
+.flow button:not(:last-child):after {
+  content: "→";
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  width: 28px;
+  transform: translateY(-50%);
+  color: #6885b0;
+  font-size: 19px;
+}
+.phase-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.phase-copy > div {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+.phase-copy [aria-hidden="true"] {
+  visibility: hidden;
+}
+.phase-copy p {
+  font-size: 14.5px;
+  margin: 0;
+}
+.phase-copy pre,
+.editor pre,
+#events pre {
+  background: #101d31;
+  color: #ddeaff;
+  line-height: 1.65;
+  font-size: 13px;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.phase-copy pre {
+  border-radius: 9px;
+  margin-top: 17px;
+  padding: 13px 14px;
+}
+#result {
+  display: block;
+  white-space: pre-wrap;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 10px 0 0;
+  color: #315179;
+  font: 12px / 1.5 var(--mono);
+  height: 64px;
+}
+.principles {
+  margin: 38px 0;
+}
+.responsibilities {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  margin-top: 22px;
+}
+.responsibilities > div {
+  border-top: 2px solid #86aafb;
+  padding-top: 14px;
+}
+.responsibilities > div:nth-child(2) {
+  border-color: #b19bea;
+}
+.responsibilities > div:nth-child(3) {
+  border-color: #6ecbb6;
+}
+.responsibilities code {
+  font-size: 13px;
+  color: var(--muted);
+}
+.conclusion {
+  padding: 22px 26px;
+  background: #eff4ff;
+}
+.conclusion h2 {
+  font-size: 21px;
+  margin: 0;
+}
+.learn .back {
+  font-size: 14px;
+}
+.chapter .preview {
+  position: sticky;
+  top: var(--docs-offset);
+}
+.tutorial .learn-head {
+  flex-wrap: wrap;
+}
+@media (min-width: 1081px) {
+  .learn.tutorial {
+    max-width: 1280px;
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 0 36px;
+    align-items: start;
+  }
+  .tutorial .course { display: contents; }
+  .tutorial .learn-head, .tutorial .chapter { grid-column: 2; }
+  .tutorial .lessons { grid-column: 1; grid-row: 1 / 3; }
+}
+.chapter {
+  display: grid;
+  grid-template-columns: minmax(0, 1.34fr) minmax(0, 1fr);
+  gap: 18px 24px;
+  align-items: start;
+  min-width: 0;
+}
+.chapter h2 {
+  font-size: 26px;
+  margin: 5px 0 12px;
+}
+.chapter h2:focus {
+  outline: none;
+}
+.chapter .canvas {
+  padding: 16px;
+}
+.chapter .preview {
+  max-height: calc(100vh - var(--docs-offset) - 16px);
+  overflow: auto;
+}
+.chapter .bar {
+  padding: 10px 16px;
+}
+.chapter .exercise {
+  margin: 18px 0;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 14px;
+  color: #365478;
+  padding: 13px 16px;
+  background: #edf3ff;
+  border-left: 3px solid #5688f5;
+  border-radius: 0 8px 8px 0;
+}
+.exercise > b {
+  flex: none;
+  color: #214fae;
+}
+.editor {
+  border-radius: 11px;
+  border-color: #1b2b45;
+  margin: 18px 0;
+}
+.filebar {
+  gap: 4px;
+  padding: 0 10px 0 12px;
+  background: #1a2c46;
+}
+.files {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.filebar button {
+  color: #bdcdea;
+  font-weight: 600;
+  font-size: 12.5px;
+  padding: 12px 0 10px;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+.filebar button:hover,
+.filebar button[aria-pressed="true"] {
+  color: white;
+  border-color: #80b0ff;
+}
+.filebar .copy {
+  color: #a6caff;
+  font-weight: 550;
+  min-width: 52px;
+}
+.editor pre {
+  position: relative;
+  padding: 13px 0;
+  max-height: 365px;
+  overflow: auto;
+  white-space: normal;
+  scrollbar-color: #506888 transparent;
+  scrollbar-width: thin;
+}
+.src-line {
+  display: block;
+  padding: 0 13px 0 45px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-height: 1.65em;
+  position: relative;
+}
+.src-line:before {
+  content: attr(data-num);
+  position: absolute;
+  left: 0;
+  width: 31px;
+  text-align: right;
+  color: #8aa2c1;
+  font-size: 12px;
+  user-select: none;
+}
+.src-line.focus {
+  background: #1e3b62;
+  box-shadow: inset 3px 0 #83b3ff;
+}
+#history {
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+}
+#history summary {
+  padding: 12px 15px;
+  cursor: pointer;
+  font-weight: 620;
+}
+#event-count {
+  display: inline-block;
+  background: #ebf1ff;
+  color: #2351ae;
+  font: 600 12px / 1.5 var(--mono);
+  padding: 1px 6px;
+  border-radius: 5px;
+  margin-left: 5px;
+}
+#events {
+  max-height: 260px;
+  overflow: auto;
+}
+#events summary {
+  font: 12px / 1.55 var(--mono);
+  color: #264c85;
+  border-top: 1px solid #e6ecf5;
+  overflow-wrap: anywhere;
+}
+#events:empty::after {
+  display: block;
+  content: "Use the preview to see messages and effects.";
+  font-size: 13px;
+  padding: 0 15px 14px;
+  color: var(--muted);
+}
+#events pre {
+  padding: 12px;
+  font-size: 12px;
+}
+#failure {
+  margin-top: 12px;
+  font-size: 14px;
+  cursor: pointer;
+}
+#failure input {
+  accent-color: var(--accent);
+}
+.route {
+  display: grid;
+  gap: 10px;
+}
+.route b {
+  font-size: 14px;
+  color: #1c519e;
+  display: block;
+}
+.route code {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.route p {
+  font-size: 14px;
+  margin: 0;
+}
+.pager {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--border);
+  padding: 18px 0;
+  font-size: 14px;
+}
+.next-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 14px;
+}
+@media (max-width: 900px) {
+  .learn-head {
+    padding: 24px 0;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .intro-lab {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .intro-lab .preview {
+    border: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .inspect {
+    padding: 18px 20px;
+  }
+  .canvas {
+    padding: 18px 20px;
+  }
+  .chapter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chapter .preview {
+    position: static;
+    max-height: none;
+    grid-row: 2;
+  }
+  .chapter .lesson-body {
+    display: contents;
+  }
+  .lesson-body section:not([hidden]) {
+    display: contents;
+  }
+  .step-no {
+    display: none;
+  }
+  .chapter {
+    gap: 12px;
+  }
+  .chapter h2,
+  .chapter p,
+  .chapter .exercise,
+  .chapter .editor {
+    margin: 0;
+  }
+  .chapter .preview {
+    grid-row: 4;
+  }
+  .responsibilities {
+    gap: 16px;
+  }
+}
+@media (max-width: 650px) {
+  .wrap.learn {
+    padding: 0 15px 26px;
+  }
+  .learn h1 {
+    font-size: 32px;
+    letter-spacing: -1.2px;
+  }
+  .learn h2 {
+    font-size: 22px;
+  }
+  .learn-head p {
+    font-size: 16px;
+  }
+  .learn-head,
+  .conclusion {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .inspect,
+  .canvas,
+  .conclusion {
+    padding: 16px;
+  }
+  .flow {
+    gap: 17px;
+  }
+  .flow button {
+    font-size: 12px;
+  }
+  .flow button:not(:last-child):after {
+    width: 19px;
+    font-size: 15px;
+  }
+  .responsibilities {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chapter .exercise {
+    display: block;
+  }
+  .exercise > b {
+    display: block;
+  }
+  .pager .cta {
+    padding: 8px 10px;
+  }
+  .chapter .preview {
+    grid-column: 1;
+  }
+  .src-line {
+    padding-left: 37px;
+    font-size: 12px;
+  }
+  .src-line:before {
+    width: 26px;
+  }
+}
+.signature {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 4px 10px;
+  background: #eff3ff;
+  border-radius: 6px;
+  color: #294060;
+  font-size: 14px;
+}
+.signature b:first-child {
+  color: #1854c4;
+}
+.signature b:nth-child(2) {
+  color: #00725e;
+}
+.signature b:last-child {
+  color: #7441bc;
+}
+#chapter-select {
+  display: none;
+}
+.files {
+  flex-wrap: wrap;
+  column-gap: 13px;
+  row-gap: 0;
+}
+@media (max-width: 1080px) {
+  .tutorial .lessons {
+    display: none;
+  }
+  #chapter-select {
+    display: block;
+    width: 100%;
+    font-size: 15px;
+    font-weight: 600;
+    min-height: 42px;
+    border: 1px solid #c5d3eb;
+    background: white;
+    color: #1c4fae;
+    cursor: pointer;
+    border-radius: 8px;
+    padding: 6px 12px;
+  }
+}
+@media (max-width: 390px) {
+  .signature {
+    font-size: 12px;
+  }
+  .flow button {
+    font-size: 11px;
+  }
+}
+
+#app {
+  container-type: inline-size;
+}
+#app .book {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 16px;
+  border: 1px solid #d5dfe9;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px #20356109;
+  font:
+    15px / 1.35 -apple-system,
+    system-ui,
+    sans-serif;
+  color: #152746;
+}
+#app .info {
+  flex: 1;
+  min-width: 0;
+}
+#app .info span {
+  display: block;
+  color: #5d6b83;
+  font-size: 13px;
+  margin-top: 3px;
+}
+#app .cover {
+  flex: none;
+  position: relative;
+  overflow: hidden;
+  width: 48px;
+  height: 66px;
+  background: #136c64;
+  border-radius: 3px 6px 6px 3px;
+  box-shadow:
+    inset 4px 0 #0002,
+    inset 6px 0 #fff2,
+    0 2px 3px #162b4622;
+}
+#app .cover::before {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 26px;
+  border: 1px solid #f9dfa2;
+  border-radius: 50% 50% 0 0;
+  top: 10px;
+  left: 14px;
+  background:
+    radial-gradient(circle at 51% 36%, #ffe4a0 0 4px, transparent 4.5px),
+    linear-gradient(34deg, #80ccaa 40%, transparent 41%),
+    linear-gradient(-34deg, #4a9f85 35%, transparent 36%);
+}
+#app .cover::after {
+  content: "";
+  position: absolute;
+  bottom: 14px;
+  height: 2px;
+  left: 14px;
+  right: 10px;
+  background: #f9dfa2;
+  box-shadow: 0 4px #f9dfa277;
+}
+#app .book:nth-of-type(2) .cover {
+  background: #473e88;
+}
+#app .book:nth-of-type(3) .cover {
+  background: #b24c2d;
+}
+#app button {
+  font:
+    600 13px / 1.4 -apple-system,
+    system-ui,
+    sans-serif;
+  border-radius: 8px;
+  background: #275ad8;
+  color: white;
+  cursor: pointer;
+  border: 1px solid transparent;
+  padding: 9px 13px;
+}
+#app button:hover {
+  filter: brightness(0.92);
+}
+#app .is-read button {
+  background: #dcf6ec;
+  color: #066554;
+  border-color: #79cfba;
+}
+#app .shelf {
+  display: grid;
+  gap: 10px;
+}
+#app .library nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+#app .library article button {
+  color: #234fb5;
+  background: #e2ebff;
+}
+#app .note {
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+#app .note.selected {
+  background: #fff1b7;
+  box-shadow: inset 3px 0 #d58010;
+}
+#app .more {
+  justify-self: start;
+}
+#app button:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+#app [role="alert"] {
+  margin: 0;
+  color: #9e3423;
+}
+@container (max-width: 380px) {
+  #app .book {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 12px;
+  }
+  #app .book button {
+    grid-column: 1 / -1;
+  }
+}.routing .learn-head {
+  padding: 26px 0 22px;
+}
+.routing .learn-head p {
+  max-width: 740px;
+}
+.practice {
+  padding: 18px 22px;
+}
+.task,
+.feedback,
+#address,
+.location,
+.location label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.task select,
+.location {
+  font: 600 14px / 1.5 system-ui;
+  color: #25436c;
+  background: #f4f8ff;
+  border: 1px solid #c5d5ec;
+  border-radius: 9px;
+}
+.task select {
+  cursor: pointer;
+  padding: 7px;
+  min-width: 195px;
+}
+.task #instruction {
+  flex: 1;
+  line-height: 1.45;
+}
+.task #hint,
+.feedback button,
+.router-demo .restart {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#address {
+  margin: 14px 0 9px;
+  gap: 10px;
+}
+.location {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  font: 15px var(--mono);
+  gap: 0;
+}
+.location:focus-within {
+  box-shadow: 0 0 0 3px #dce8ff;
+  border-color: #79a5ff;
+}
+.location label {
+  gap: 8px;
+  color: #456080;
+  padding: 13px 15px;
+  overflow-wrap: anywhere;
+}
+.location svg {
+  flex: none;
+}
+.location textarea {
+  align-self: stretch;
+  border: 0;
+  border-left: 1px solid #c5d5ec;
+  color: #104abd;
+  background: white;
+  font: 600 15px var(--mono);
+  padding: 13px 14px;
+  min-width: 0;
+  flex: 1;
+}
+.location textarea:focus-visible {
+  outline: none;
+}
+.routing .submit {
+  color: white;
+  background: #235ad8;
+  border-radius: 9px;
+  font-weight: 650;
+  padding: 10px 24px;
+}
+.routing .submit:hover {
+  background: #133eaf;
+}
+.feedback {
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--muted);
+}
+.feedback .solved {
+  color: #067465;
+  font-weight: 600;
+}
+.routed,
+.how {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  align-items: stretch;
+  gap: 20px;
+  margin-top: 20px;
+}
+.router-demo .bar,
+.inspector .bar {
+  padding: 12px 20px;
+  min-height: 53px;
+}
+.inspector .bar h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.router-demo {
+  display: flex;
+  flex-direction: column;
+}
+.router-demo > p {
+  font-size: 14px;
+  padding: 12px 20px;
+  margin: 0;
+  border-top: 1px solid var(--border);
+}
+#outlet {
+  padding: 18px 22px;
+  justify-content: start;
+  min-height: 325px;
+}
+#outlet nav {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#outlet button {
+  padding: 8px 13px;
+  border: 1px solid #bacded;
+  background: #fff;
+  color: #194dc5;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+#outlet button:hover {
+  border-color: #235ad8;
+  background: #ecf3ff;
+}
+#outlet .library > nav {
+  margin-bottom: 14px;
+}
+#outlet article,
+#outlet .library > .content {
+  background: white;
+  border: 1px solid #c5d5ed;
+  border-radius: 12px;
+  box-shadow: 0 3px 8px #2c43620a;
+  overflow: hidden;
+}
+#outlet article nav {
+  border-bottom: 1px solid var(--border);
+  padding: 6px 12px;
+}
+#outlet article nav button {
+  border: 0;
+}
+#outlet .content {
+  padding: 16px;
+}
+#outlet .content h3 {
+  margin: 0 0 4px;
+  font-size: 19px;
+}
+#outlet p {
+  margin: 0;
+  font-size: 14px;
+}
+.note {
+  font-size: 14px;
+  padding: 7px 12px;
+  margin-top: 7px;
+  background: #f6f8fc;
+  border-left: 3px solid #bdcbe2;
+  border-radius: 4px;
+}
+.note.selected {
+  color: #806000;
+  background: #fff6cd;
+  border-color: #d6a11f;
+}
+.match-key,
+#match-list > div {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 0.65fr 1.65fr 20px 1.3fr;
+  gap: 6px;
+  margin: 0 19px;
+  font-size: 14px;
+}
+.match-key {
+  color: var(--muted);
+  font-weight: 550;
+  font-size: 12px;
+  padding: 12px 0 4px;
+}
+#match-list {
+  min-height: 120px;
+}
+#match-list > div {
+  border-bottom: 1px solid #edf1f8;
+  padding: 8px 0;
+}
+#match-list code {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  color: #184dbc;
+}
+#match-list code:last-child {
+  color: #006e63;
+}
+#match-list span {
+  color: #839ecc;
+}
+#fields {
+  margin: 12px 18px 18px;
+  background: #101d31;
+  color: #b9cdf4;
+  font-size: 13px;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  padding: 13px 16px;
+  gap: 5px 16px;
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+}
+#fields code:nth-child(even) {
+  color: #8eebc7;
+}
+.how {
+  border-top: 1px solid var(--border);
+  margin-top: 30px;
+  padding: 26px 0;
+  gap: 26px;
+}
+.how .editor {
+  margin: 0;
+}
+.how p {
+  margin-top: 12px;
+}
+.how b {
+  color: #213759;
+}
+@media (max-width: 950px) {
+  .routed,
+  .how {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .routing .learn-head {
+    gap: 8px;
+  }
+  .task {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 9px;
+  }
+  #instruction {
+    min-width: 100%;
+    order: 3;
+  }
+  .practice {
+    padding: 14px;
+  }
+  #outlet {
+    min-height: 310px;
+  }
+}
+@media (max-width: 670px) {
+  .location {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .location label {
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+  .location textarea {
+    border: none;
+    border-top: 1px solid var(--border);
+    padding: 12px;
+    font-size: 14px;
+  }
+  #address {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+  .routing .submit {
+    padding: 8px;
+    align-self: end;
+  }
+  .feedback {
+    align-items: start;
+    gap: 5px;
+    flex-direction: column;
+  }
+  .feedback button,
+  .task #hint {
+    padding-left: 0;
+    font-size: 13px;
+  }
+  .task select {
+    font-size: 13px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .match-key,
+  #match-list > div {
+    margin: 0 10px;
+    font-size: 12px;
+    grid-template-columns: 52px minmax(0, 1.15fr) 12px minmax(0, 1fr);
+  }
+  #match-list code {
+    font-size: 12px;
+  }
+  #fields {
+    margin: 10px;
+    font-size: 12px;
+    gap: 5px 10px;
+    padding: 12px;
+  }
+  #outlet {
+    padding: 12px;
+  }
+  #outlet nav {
+    gap: 6px;
+  }
+  #outlet button {
+    padding: 7px 8px;
+    font-size: 13px;
+  }
+}
+.location textarea {
+  field-sizing: content;
+  min-height: 46px;
+  max-height: 120px;
+  line-height: 20px;
+  resize: none;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 670px) {
+  .location textarea {
+    min-height: 64px;
+  }
+}
+
+.learning-path {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0 26px;
+}
+.learning-path a {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border: 1px solid #d5def0;
+  border-radius: 12px;
+  background: #fff;
+  padding: 16px;
+  color: #162946;
+  line-height: 1.4;
+}
+.learning-path a:hover {
+  border-color: #7292ec;
+  background: #f5f8ff;
+  text-decoration: none;
+}
+.learning-path span {
+  flex: none;
+  white-space: nowrap;
+  color: #2754cd;
+  background: #edf2ff;
+  border-radius: 7px;
+  padding: 5px 7px;
+  font:
+    600 13px ui-monospace,
+    monospace;
+}
+.learning-path b {
+  font-size: 16px;
+}
+.learning-path small {
+  display: block;
+  color: #546781;
+  margin-top: 3px;
+  font-size: 14px;
+}
+@media (max-width: 980px) {
+  .learning-path {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 650px) {
+  .learning-path {
+    grid-template-columns: 1fr;
+  }
+}
+@media (min-width: 711px) and (max-width: 1080px) {
+  .content [id] {
+    scroll-margin-top: 116px;
+  }
+}
+
+footer.site nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+}
+header.site,
+nav.section-links {
+  color: #152747;
+  border-bottom: 1px solid #d6e0ee;
+  background: #fff;
+  font:
+    500 14px/1.35 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+header.site {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  flex: none;
+  min-width: 0;
+}
+header.site .site-row,
+header.site nav,
+nav.section-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+header.site .site-row {
+  max-width: 1280px;
+  min-height: 58px;
+  margin: auto;
+  padding: 8px clamp(12px, 2.4vw, 28px);
+  gap: clamp(10px, 2vw, 28px);
+}
+header.site nav {
+  flex: 1;
+}
+header.site a,
+nav.section-links :is(a, button) {
+  text-decoration: none;
+  font-weight: 600;
+  white-space: nowrap;
+  letter-spacing: normal;
+  color: #405577;
+  border-radius: 7px;
+  padding: 7px 10px;
+}
+header.site a:hover,
+header.site button:hover,
+nav.section-links :is(a, button):hover {
+  color: #153fb0;
+  background: #f2f6ff;
+  text-decoration: none;
+}
+header.site nav a.on,
+nav.section-links :is(a.on, button[aria-pressed="true"]) {
+  background: #e8efff;
+  color: #164ac5;
+}
+header.site a.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: -0.7px;
+  font-size: 19px;
+  color: #152747;
+  font-weight: 800;
+  padding: 0;
+}
+header.site #site-links a:last-child {
+  margin-left: auto;
+}
+header.site .section-row {
+  background: #f6f9ff;
+  border-top: 1px solid #e2e8f4;
+}
+nav.section-links {
+  background: #f6f9ff;
+  justify-content: safe center;
+  padding: 5px;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+nav.section-links button {
+  display: inline-flex;
+  align-items: center;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+nav.section-links :is(a, button) {
+  padding: 4px 10px;
+}
+header.site nav.section-links {
+  max-width: 1280px;
+  margin: auto;
+  padding: 6px clamp(12px, 2.4vw, 28px);
+  justify-content: flex-start;
+  border: none;
+  font-size: inherit;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  scrollbar-width: none;
+}
+header.site nav.section-links.more-left {
+  --start: transparent;
+}
+header.site nav.section-links.more-right {
+  --end: transparent;
+}
+header.site nav.section-links:is(.more-left, .more-right) {
+  mask-image: linear-gradient(
+    to right,
+    var(--start, black),
+    black 18px,
+    black calc(100% - 18px),
+    var(--end, black)
+  );
+}
+header.site .section-links a:focus-visible {
+  outline-offset: -2px;
+}
+body.fullstage {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.fullstage .app {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+html.embedded header.site {
+  display: none;
+}
+html.embedded .fullstage {
+  grid-template-rows: minmax(0, 1fr);
+}
+@media (max-width: 990px) {
+  header.site nav.section-links {
+    font-size: 13px;
+    gap: 1px;
+  }
+}
+@media (max-width: 840px) {
+  header.site nav.section-links {
+    padding: 5px 12px;
+    gap: 0;
+  }
+  header.site .section-links a {
+    padding-inline: 5px;
+  }
+  header.site .site-row {
+    gap: 10px;
+    padding: 7px 12px;
+    min-height: 50px;
+  }
+  header.site nav,
+  nav.section-links {
+    font-size: 13px;
+    gap: 2px;
+  }
+  header.site .site-row nav a {
+    padding: 7px;
+  }
+}
+@media (min-width: 620px) and (max-width: 780px) {
+  header.site nav.section-links {
+    font-size: 12px;
+  }
+}
+@media (max-width: 619px) {
+  header.site .site-row {
+    padding: 6px 9px;
+    gap: 7px;
+  }
+  header.site nav.section-links {
+    padding-inline: 9px;
+  }
+  header.site #site-links {
+    justify-content: space-between;
+    font-size: 12px;
+    gap: 0;
+  }
+  header.site #site-links a {
+    padding-inline: 4px;
+    margin-left: 0;
+  }
+  nav.section-links :is(a, button) {
+    padding: 5px;
+    font-size: 12px;
+  }
+  header.site .section-links a {
+    font-size: 13px;
+  }
+}
+@media (max-width: 430px) {
+  header.site a.brand {
+    font-size: 0;
+    gap: 0;
+  }
+}
+@media (max-width: 355px) {
+  header.site #site-links {
+    font-size: 11px;
+  }
+  header.site #site-links a {
+    padding-inline: 3px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  header.site {
+    view-transition-name: pavlus-header;
+  }
+  ::view-transition-group(root),
+  ::view-transition-group(pavlus-header) {
+    animation-duration: 120ms;
+  }
+}
+.dark header.site,
+.dark nav.section-links {
+  background: #121c30;
+  border-color: #273c5a;
+  color: #c5d6ef;
+}
+.dark header.site a,
+.dark header.site a.brand,
+.dark nav.section-links :is(a, button) {
+  color: #c5d6ef;
+}
+.dark header.site a.on,
+.dark header.site a:hover,
+.dark nav.section-links :is(a.on, a:hover, button:hover) {
+  background: #233e67;
+  color: #cbdfff;
+}
+
+:root {
+  --accent: #2456d9;
+  --ink: #122745;
+  --muted: #50647f;
+  --border: #d9e3f2;
+  --bg: #fff;
+  --code-bg: #11233e;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+h1,
+h2,
+.learn h1 {
+  letter-spacing: -0.036em;
+}
+.cta-row {
+  gap: 10px;
+  margin-top: 22px;
+}
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.35;
+  min-height: 44px;
+  border-radius: 9px;
+  color: var(--ink);
+  padding: 11px 18px;
+  font-weight: 650;
+}
+.cta.primary {
+  box-shadow:
+    0 2px 3px #18308312,
+    inset 0 1px 0 #ffffff35;
+}
+.cta.primary:hover {
+  background: #163eb4;
+}
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.35fr);
+  gap: clamp(24px, 4vw, 70px);
+  align-items: center;
+  padding: clamp(48px, 6.6vw, 104px) 0;
+}
+.release {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--accent);
+  letter-spacing: 0.01em;
+}
+.hero h1 {
+  font-weight: 760;
+  color: #10203c;
+  font-size: clamp(40px, 4.7vw, 65px);
+  letter-spacing: -0.052em;
+  line-height: 1.04;
+  margin: 16px 0 18px;
+}
+.hero h1 span {
+  color: var(--accent);
+}
+.hero .lead {
+  font-size: clamp(16px, 1.38vw, 19px);
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  max-width: 49ch;
+  margin: 0;
+}
+.pitch .contract {
+  display: block;
+  color: #567091;
+  background: none;
+  padding: 0;
+  border: none;
+  font-size: 13px;
+  letter-spacing: -0.025em;
+  margin-top: 18px;
+}
+.hero .overview {
+  border: 1px solid #d5dfef;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #f3f6fb;
+  box-shadow:
+    0 18px 58px -22px #274f9e30,
+    0 2px 3px #223a6f07;
+  transition: box-shadow 0.16s;
+}
+.hero .overview:hover {
+  box-shadow: 0 12px 35px -10px #274f9e40;
+  text-decoration: none;
+}
+.hero .overview img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.hero .overview span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-top: 1px solid var(--border);
+  background: white;
+  font-size: 13px;
+}
+.overview strong,
+.part-path code {
+  font:
+    500 12px ui-monospace,
+    Menlo,
+    monospace;
+  color: #506481;
+}
+.benefits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 5vw, 85px);
+  border-block: 1px solid var(--border);
+  padding: 38px 0;
+  margin-bottom: 56px;
+}
+.benefits a {
+  color: var(--ink);
+}
+.benefits a:hover {
+  text-decoration: none;
+}
+.benefits a:hover h2 {
+  color: var(--accent);
+}
+.benefits svg {
+  stroke: var(--accent);
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  width: 26px;
+  height: 26px;
+}
+.benefits h2 {
+  font-size: 20px;
+  margin: 12px 0 6px;
+  line-height: 1.3;
+}
+.benefits p,
+.directory p,
+.portal p {
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.58;
+}
+.portal {
+  max-width: 1060px;
+  padding-top: 48px;
+  padding-bottom: 72px;
+}
+.portal-intro p {
+  font-size: 18px;
+  max-width: 740px;
+}
+.portal p {
+  max-width: 80ch;
+  margin: 10px 0 18px;
+}
+.portal h2,
+.directory h2 {
+  margin-top: 42px;
+}
+.portal pre {
+  background: #102440;
+  color: #e3efff;
+  border: 0;
+  border-radius: 12px;
+  padding: 20px;
+  line-height: 1.65;
+  overflow: auto;
+  max-width: 100%;
+}
+.portal pre code {
+  background: none;
+  color: inherit;
+  padding: 0;
+}
+.screen img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  margin-top: 32px;
+  box-shadow: 0 8px 36px #19395710;
+}
+.install-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.install-grid article {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.install-grid h3 {
+  margin: 0;
+  font-size: 21px;
+}
+.install-grid .cta {
+  margin-top: auto;
+  color: var(--accent);
+}
+.directory {
+  margin-bottom: 28px;
+}
+.directory article {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 24px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.directory .part-name {
+  font-size: 17px;
+  font-weight: 690;
+}
+.directory p {
+  margin-bottom: 8px;
+}
+.directory .package b {
+  font:
+    600 14px ui-monospace,
+    Menlo,
+    monospace;
+}
+.plugin-list {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.plugin-list a {
+  background: #f2f6fe;
+  color: #234694;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font:
+    12px/1.3 ui-monospace,
+    Menlo,
+    monospace;
+}
+.page-head {
+  padding-top: 36px;
+}
+.part-badge,
+.learn .eyebrow {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  color: var(--accent);
+  letter-spacing: 0.085em;
+  font:
+    650 12px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  text-transform: uppercase;
+  padding: 0;
+  margin: 0 0 10px;
+}
+html {
+  --docs-offset: 116px;
+  scroll-padding-top: var(--docs-offset);
+}
+html:not(:has(.section-row nav, .menu.doc-tree[popover])) {
+  --docs-offset: 74px;
+}
+@media (max-width: 840px) {
+  html:has(.section-row) {
+    --docs-offset: 100px;
+  }
+}
+@media (max-width: 940px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 40px 0;
+  }
+  .pitch {
+    max-width: 660px;
+  }
+  .hero h1 br {
+    display: none;
+  }
+  .hero h1 br + span:before {
+    content: " ";
+  }
+  .hero h1 {
+    font-size: clamp(36px, 6vw, 53px);
+  }
+  .hero .lead {
+    max-width: 62ch;
+  }
+  .benefits h2 {
+    font-size: 18px;
+  }
+  .benefits {
+    gap: 18px;
+  }
+  .benefits p {
+    font-size: 14px;
+  }
+}
+@media (max-width: 710px) {
+  .benefits,
+  .install-grid,
+  .directory article {
+    grid-template-columns: 1fr;
+  }
+  .benefits {
+    padding: 24px 0;
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+  .benefits a {
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    column-gap: 12px;
+  }
+  .benefits p {
+    grid-column: 2;
+  }
+  .benefits h2 {
+    margin-top: 0;
+  }
+  .hero .overview span {
+    padding: 10px;
+    font-size: 12px;
+  }
+  .hero h1 br {
+    display: block;
+  }
+  .hero h1 br + span:before {
+    content: "";
+  }
+  .hero .cta {
+    padding-inline: 13px;
+  }
+  .portal {
+    padding-top: 30px;
+  }
+  .directory article {
+    gap: 14px;
+  }
+}
+
+.migration {
+  margin: 40px 0;
+}
+.migration .part-badge {
+  margin-bottom: 8px;
+}
+.migration h2 {
+  margin-top: 0;
+}
+.portal button.cta {
+  cursor: pointer;
+  font-family: inherit;
+}
+.portal output {
+  align-self: center;
+  min-width: 3ch;
+  text-align: center;
+  font:
+    700 20px ui-monospace,
+    monospace;
+}
+
+/* Shared reference and guide outlines. */
+.menu.doc-tree,
+.lessons.doc-tree {
+  position: sticky;
+  top: var(--docs-offset);
+  max-height: calc(100dvh - var(--docs-offset) - 16px);
+  margin-top: 40px;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding-bottom: 20px;
+}
+.doc-tree .group {
+  color: #506786;
+  font-size: 11px;
+  font-weight: 720;
+  line-height: 1.6;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 20px 0 5px;
+}
+.doc-tree .group:first-child {
+  margin-top: 0;
+}
+.doc-tree a.item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 8px 5px 14px;
+  margin-left: 2px;
+  border-left: 2px solid #dce5f2;
+  color: #263d60;
+  font-size: 14px;
+  line-height: 1.45;
+  letter-spacing: normal;
+  text-decoration: none;
+}
+.doc-tree a.item:hover {
+  background: #f5f8ff;
+  color: #1649cd;
+  border-color: #9ab8fe;
+}
+.doc-tree
+  a.item:is(
+    [aria-current="page"],
+    [aria-current="step"],
+    [aria-current="location"]
+  ) {
+  border-color: #2958dd;
+  color: #194dc5;
+  background: #edf3ff;
+  font-weight: 650;
+}
+.outline-toggle,
+.section-row:has(.outline-toggle:only-child) {
+  display: none;
+}
+@media (max-width: 1080px) {
+  /* Keep the vertical links available even when scripts are disabled. */
+  .menu.doc-tree {
+    position: static;
+    max-height: 45dvh;
+    margin: 16px 0 0;
+  }
+  html:has(.menu.doc-tree[popover]) .section-row {
+    display: flex;
+    padding-left: clamp(12px, 2.4vw, 28px);
+  }
+  html:has(.menu.doc-tree[popover]) .outline-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-block: 3px;
+    min-height: 28px;
+    padding: 0 9px;
+    border: 1px solid #d5deec;
+    border-radius: 7px;
+    background: white;
+    color: #344f78;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  header.site .outline-toggle + nav.section-links {
+    padding-left: 10px;
+  }
+  html:has(.menu.doc-tree:popover-open) .outline-toggle {
+    background: #e8efff;
+    color: #164ac5;
+    border-color: #9ab8fe;
+  }
+  .menu.doc-tree[popover] {
+    position: fixed;
+    inset: calc(var(--docs-offset) - 6px) auto auto clamp(12px, 2.4vw, 28px);
+    width: min(320px, 100% - 24px);
+    max-height: calc(100dvh - var(--docs-offset) - 8px);
+    margin: 0;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--ink);
+    background: white;
+    box-shadow: 0 8px 32px #19396426;
+    overscroll-behavior: contain;
+  }
+  .menu.doc-tree a.item {
+    padding-block: 8px;
+  }
+}
+@media (max-width: 840px) {
+  .outline-toggle:not(:only-child) span {
+    display: none;
+  }
+}
+
+/* The landing directory follows the same order as the primary navigation. */
+.site-map {
+  margin: 0 0 56px;
+}
+.site-map-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #f6f9ff, #fff 140px);
+}
+.site-map-grid section {
+  padding: clamp(16px, 2vw, 30px);
+}
+.site-map-grid section + section {
+  border-inline-start: 1px solid var(--border);
+}
+.site-map h3 {
+  font-size: 19px;
+  line-height: 1.4;
+  letter-spacing: -0.025em;
+  margin: 0 0 10px;
+}
+.site-map a {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 500;
+  color: #405777;
+  margin-inline: -9px;
+  padding: 8px 9px;
+  border-radius: 7px;
+}
+.site-map svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: #8297b6;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.site-map a:is(:hover, :focus-visible) {
+  color: #174acc;
+  background: #e8f0ff;
+  text-decoration: none;
+}
+.site-map a:is(:hover, :focus-visible) svg {
+  stroke: currentColor;
+}
+@media (max-width: 920px) {
+  .site-map-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .site-map-grid section:nth-child(odd) {
+    border-inline-start: 0;
+  }
+  .site-map-grid section:nth-child(n + 3) {
+    border-top: 1px solid var(--border);
+  }
+}
+@media (max-width: 520px) {
+  .site-map-grid {
+    grid-template-columns: 1fr;
+  }
+  .site-map-grid section + section {
+    border-inline-start: 0;
+    border-top: 1px solid var(--border);
+  }
+}
+
+.wrap h1:not(.hero h1),
+.learn h1,
+.orbit-reader h1,
+.rust-intro h1 {
+  font-size: clamp(30px, 3.5vw, 40px);
+  line-height: 1.15;
+  color: var(--ink);
+  letter-spacing: -0.036em;
+}
+
+/* One palette for source, live snippets and the component library. */
+:root {
+  --code-bg: var(--syntax-bg);
+  --code-text: var(--syntax-ink);
+  --syntax-bg: #102139;
+  --syntax-ink: #e3edff;
+  --syntax-keyword: #dbb5ff;
+  --syntax-string: #8be8c0;
+  --syntax-number: #ffc286;
+  --syntax-name: #8eccff;
+  --syntax-type: #ffd597;
+  --syntax-expression: #a7dcff;
+  --syntax-muted: #9fb3d0;
+  --syntax-font: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.render-result,
+.fileCard:not(.active) {
+  --syntax-keyword: #71409d;
+  --syntax-string: #006a57;
+  --syntax-number: #97460a;
+  --syntax-name: #164eb3;
+  --syntax-type: #87450b;
+  --syntax-expression: #254ea1;
+  --syntax-muted: #526886;
+}
+.tk-kw,
+.tk-evt,
+.k-tok-keyword,
+.k-tok-event {
+  color: var(--syntax-keyword);
+}
+.tk-str,
+.k-tok-string {
+  color: var(--syntax-string);
+}
+.tk-num,
+.k-tok-number {
+  color: var(--syntax-number);
+}
+.tk-com,
+.k-tok-comment {
+  color: var(--syntax-muted);
+  font-style: italic;
+}
+.tk-tag,
+.tk-key,
+.tk-fn,
+.k-tok-tag,
+.k-tok-prop {
+  color: var(--syntax-name);
+}
+.tk-type,
+.tk-attr,
+.k-tok-type,
+.k-tok-attr {
+  color: var(--syntax-type);
+}
+.tk-expr,
+.k-tok-expr {
+  color: var(--syntax-expression);
+}
+.tk-punc {
+  color: var(--syntax-muted);
+}
+pre code.hl .line::before {
+  color: var(--syntax-muted);
+  opacity: 1;
+}
+.codecard pre,
+.portal .codecard pre,
+.workshop #offline pre {
+  font: 13px/1.6 var(--syntax-font);
+  color: var(--syntax-ink);
+  background: var(--syntax-bg);
+  tab-size: 2;
+}
+.portal .codecard pre {
+  border-radius: 0;
+}
+.workshop #offline pre {
+  padding: 14px;
+  white-space: pre-wrap;
+  border-radius: 10px;
+}
+
+/* The editors keep a dark source panel across workspace themes. */
+.k-template .fs-code,
+.k-template .vb-code {
+  color: var(--syntax-ink);
+  background: var(--syntax-bg);
+}
+
+</style>
+</head>
+<body>
+<header class="site"><div class="site-row"><a class="brand" href="index.html" aria-label="Pavlus home"><svg width="23" height="24" viewBox="0 0 24 24" fill="#2958dd" aria-hidden="true"><path d="M0 5 12 0l12 5-12 5zM0 8l12 5 12-5v4l-12 5-12-5zM0 15l12 5 12-5v4l-12 5-12-5z"></path></svg>Pavlus</a><nav id="site-links" aria-label="Pavlus"><a href="guides.html" aria-current="page" class="on">Guides</a><a href="docs.html">Docs</a><a href="../ui-kit">UI kit</a><a href="devtools.html">DevTools</a><a href="https://github.com/rysev-a/pavlus">GitHub ↗</a></nav></div><div class="section-row"><nav class="section-links" aria-label="Guide sections"><a href="guides.html">Quick start</a><a href="guide.html">Reading list</a><a href="drag-drop.html">Drag and drop</a><a href="composition/index.html">Composition</a><a href="routing.html" aria-current="page" class="on">Routing</a><a href="backend.html">Backend</a><a href="orbit-guide.html">Orbit</a></nav></div></header><script>(function(){function e(e){return e===`docs.html`||e===`index.html`?`docs`:`docs/`+e.replace(/(?:\/index)?\.html$/,``)}function t(t,n,r){if(!t||/^[#?\/]|^[a-z]+:/i.test(t))return t;let i=new URL(t,`https://site.invalid/docs/`+n);return i.pathname.startsWith(`/ui-kit`)||/^\/(?:app|market|admin)\//.test(i.pathname)?r+i.pathname.slice(1)+i.search+i.hash:!i.pathname.startsWith(`/docs/`)||!i.pathname.endsWith(`.html`)||i.pathname.startsWith(`/docs/devtools/`)?t:r+e(i.pathname.slice(6))+i.search+i.hash}var n=class{registry;injectors=new Map;initialKeys;late=new Map;dispatch;pending;constructor(e,t){if(this.dispatch=t,!e||typeof e!=`object`||Array.isArray(e)||e instanceof Map)throw TypeError(`pavlus: pass plugins as an object, e.g. { store, dom }`);this.registry=Object.assign(Object.create(null),e),this.initialKeys=Object.keys(this.registry);for(let e of this.initialKeys){let t=this.registry[e];t.injectMessage&&this.injectors.set(e,t)}}init(e,t){t.init?.(this.dispatch)}handle(e){let t=this.registry[e.plugin];if(!t)throw Error(`pavlus: no plugin "${e.plugin}" for effect "${e.type}"`);t.handle(e,this.dispatch)}inject(e){if(!this.injectors.size)return e;let t=Object.create(null);for(let[n,r]of this.injectors)t[n]=r.injectMessage(e);return{...e,injected:t}}initialize(e){let t=this.pending,n=[];this.pending=n;try{e()}finally{this.pending=t}for(let e of n)t?t.push(e):e()}start(e){let t=[];try{this.initialize(()=>{for(let e of this.initialKeys){let n=this.registry[e];t.push(n),this.init(e,n)}}),e?.()}catch(e){throw this.rollback(t),e}}use(e,t){if(typeof e!=`string`||typeof t?.handle!=`function`)throw TypeError(`pavlus: use(name, plugin) expects a key and a plugin`);if(Object.hasOwn(this.registry,e))throw Error(`pavlus: duplicate plugin "${e}"`);this.registry[e]=t,t.injectMessage&&this.injectors.set(e,t);let n=()=>{this.late.get(e)===n&&(delete this.registry[e],this.late.delete(e),this.injectors.delete(e),t.dispose?.())};this.late.set(e,n);try{this.initialize(()=>this.init(e,t))}catch(e){try{n()}catch{}throw e}return n}rollback(e){for(let t of this.late.keys())e.push(this.registry[t]);this.late.clear(),this.injectors.clear();for(let e of Object.keys(this.registry))delete this.registry[e];for(let t of e.reverse())try{t.dispose?.()}catch{}}},r=class{app;plugins;queue=[];limit;running=!1;started=!1;startupFailure;constructor(e,t,r={}){this.app=e,this.limit=r.maxMessagesPerTick??1e4,this.plugins=new n(t,this.dispatch)}start(e){return this.initPlugins(e),this}initPlugins(e){if(!this.started){if(this.startupFailure)throw this.startupFailure.error;this.started=!0;try{this.plugins.start(e&&(()=>this.dispatch(e)))}catch(e){throw this.started=!1,this.startupFailure={error:e},e}}}dispatch=e=>{this.started||this.initPlugins(),this.plugins.pending?this.plugins.pending.push(()=>this.dispatch(e)):(this.queue.push(e),this.running||this.processQueue())};processQueue(){this.running=!0;try{for(let e=0;e<this.queue.length;e++){if(e>=this.limit)throw Error(`pavlus: more than ${this.limit} messages in one tick (message loop?)`);this.handleMessage(this.queue[e])}}finally{this.queue.length=0,this.running=!1}}handleMessage(e){let t=this.app(this.plugins.inject(e));for(let e of t)this.plugins.handle(e)}perform=e=>{if(this.started||this.initPlugins(),this.plugins.pending)this.plugins.pending.push(()=>this.perform(e));else{if(this.running)return this.plugins.handle(e);this.running=!0;try{this.plugins.handle(e)}catch(e){throw this.queue.length=0,e}finally{this.running=!1}this.queue.length&&this.processQueue()}};use=(e,t)=>(this.started||this.initPlugins(),this.plugins.use(e,t))};function i(e){return new r(e.app,e.plugins,e)}function a(e){return i(e).start(e.init)}var o=new WeakMap;function s(e){return e&&o.get(e)}var c=new WeakMap;function l(e){return e&&c.get(e)}function u(e){let t=new Map;function n(n){let r=t.get(n);if(r)return r;let i=new Map,a=()=>{n?.removeEventListener(`abort`,a),t.delete(n);let r=[...i.values()];i.clear();for(let t of r)e(t)};n?.addEventListener(`abort`,a,{once:!0});let o={items:i,clear:a};return t.set(n,o),o}function r(n,r){let i=t.get(s(n)?.signal);if(!i||!i.items.has(r))return;let a=i.items.get(r);i.items.delete(r),i.items.size||i.clear(),e(a)}return{get(e,n){return t.get(s(e)?.signal)?.items.get(n)},set(t,i,a){r(t,i);let o=s(t)?.signal;o?.aborted?e(a):n(o).items.set(i,a)},remove:r,clear(e){t.get(s(e)?.signal)?.clear()},get empty(){return t.size===0},*values(){for(let{items:e}of t.values())yield*e.values()},ids(){return[...t.values()].flatMap(({items:e})=>[...e.keys()])},dispose(){for(let e of[...t.values()])e.clear()}}}var d={listen:e=>({plugin:`router`,type:`listen`,onChange:e}),navigate:(e,t={})=>({plugin:`router`,type:`navigate`,url:e,...t.replace!==void 0&&{replace:t.replace},...t.absolute!==void 0&&{absolute:t.absolute}}),back:()=>({plugin:`router`,type:`back`}),forward:()=>({plugin:`router`,type:`forward`})},f=(e,t)=>e.path===t.path&&e.search===t.search&&e.hash===t.hash;function p(e={}){let t=e.window??globalThis.window,n=u(e=>e()),r=()=>({path:t.location.pathname,search:t.location.search,hash:t.location.hash});return{handle(i,a){switch(i.type){case`listen`:{n.remove(a,`popstate`);let e,o=()=>{let t=r();if(e!==void 0&&f(e,t))return;let n=e===void 0;e=t,a({id:i.onChange,payload:t},l(a)?.trace&&{type:n?`location`:`popstate`,subscription:!n||void 0})};return t.addEventListener(`popstate`,o),n.set(a,`popstate`,()=>t.removeEventListener(`popstate`,o)),o()}case`navigate`:if(e.navigation===`document`){let e=new URL(i.url,t.location.href);if(e.origin!==t.location.origin||e.protocol!==t.location.protocol||![`http:`,`https:`,`file:`].includes(e.protocol))throw Error(`Document navigation must stay on the same origin`);i.replace?t.location.replace(e.href):t.location.assign(e.href);return}return i.replace?t.history.replaceState(null,``,i.url):t.history.pushState(null,``,i.url),t.dispatchEvent(new PopStateEvent(`popstate`));case`back`:return t.history.back();case`forward`:return t.history.forward()}},dispose(){n.dispose()}}}var m=e=>({plugin:`navigation`,type:e});function h({id:e,payload:t}){switch(e){case`start`:return[...t?[{...d.navigate(String(t),{replace:!0}),plugin:`address`}]:[],d.listen(`route`),{plugin:`labels`,type:`observe`}];case`link`:return[d.navigate(String(t))];case`route`:{let{path:e,search:n,hash:r}=t,i=e.match(/\/docs\/(guide\/routing(?:\/.*)?)$/)?.[1];return[{...m(`sync`),lesson:i,search:n,hash:r}]}case`resize`:return[m(`center`)];case`scroll`:return[m(`edges`)];default:return[]}}function g(e){let t=e.parentElement,n=t.getBoundingClientRect(),r=e.getBoundingClientRect();(r.top<n.top||r.bottom>n.bottom)&&(t.scrollTop+=r.top-n.top-(n.height-r.height)/2)}function _(e){let t=document.querySelector(`.menu.doc-tree`);if(!t||!(`showPopover`in t))return;let n=matchMedia(`(max-width: 1080px)`),r=()=>{let e=t.querySelector(`a[aria-current]`);e&&g(e)},i=()=>{t.popover=n.matches?`auto`:null,n.matches||r()};i(),n.addEventListener(`change`,i,{signal:e}),t.addEventListener(`toggle`,()=>{t.matches(`:popover-open`)&&r()},{signal:e}),t.addEventListener(`click`,({target:e})=>{t.popover&&e instanceof Element&&e.closest(`a[href]`)&&t.hidePopover()},{signal:e})}function v(e,t){let n=e.trim().replace(/\s+/g,` `);if(n.match(/^(\d+(?:\.\d+)?) ms$/)&&t.ms)return e.replace(` ms`,` `+t.ms);let r=n.match(/^(\d+ \/ \d+) complete$/);if(r)return t[`{count} complete`].replace(`{count}`,r[1]);let i=n.match(/^Pages read: (\d+)$/);return i&&t[`Pages read: {pages}`]?t[`Pages read: {pages}`].replace(`{pages}`,i[1]):Object.hasOwn(t,n)?e.replace(e.trim(),()=>t[n]):e}var y=[`aria-label`,`placeholder`,`alt`,`title`];function b(e){let t=window.pavlusLabels;if(!t)return;let n=e=>v(e,t);window.pavlusLabel=n;let r=new WeakMap;function i(e){if(e instanceof Text){if(!e.parentElement||e.parentElement.closest(`script,style,pre,code,kbd,samp,textarea,template,.hl,.line,[translate=no],.locale-picker`)||r.get(e)===e.data)return;let t=n(e.data);t!==e.data&&(r.set(e,t),e.data=t)}else if(e instanceof Element&&!e.closest(`script,style,pre,code,kbd,samp,textarea,template,.hl,.line,[translate=no],.locale-picker`)){for(let t of y){let r=e.getAttribute(t);r!==null&&n(r)!==r&&e.setAttribute(t,n(r))}e.childNodes.forEach(i)}}let a=new MutationObserver(e=>{for(let t of e)t.type===`characterData`?i(t.target):t.addedNodes.forEach(i)});a.observe(document.body,{childList:!0,subtree:!0,characterData:!0}),e?.addEventListener(`abort`,()=>{a.disconnect(),delete window.pavlusLabel},{once:!0})}var x=new AbortController,S={init(e){let n=x.signal;document.querySelector(`.outline-toggle`)&&document.addEventListener(`DOMContentLoaded`,()=>_(n),{once:!0,signal:n});let{page:r,root:i}=document.body.dataset;if(r&&i){let e=e=>{let n=e.getAttribute(`href`);if(!n||!e.matches(`a`))return;let a=t(n,r,i);n!==a&&e.setAttribute(`href`,a)},a=new MutationObserver(t=>{for(let n of t){n.type===`attributes`&&e(n.target);for(let t of n.addedNodes)t instanceof Element&&(e(t),t.querySelectorAll(`a[href]`).forEach(e))}});a.observe(document.body,{subtree:!0,childList:!0,attributeFilter:[`href`]}),n?.addEventListener(`abort`,()=>a.disconnect(),{once:!0})}let a=document.querySelector(`header.site .section-links`);if(document.addEventListener(`click`,t=>{let n=t.target;if(!(n instanceof Element))return;let r=n.closest(`a[href]`);if(!(r instanceof HTMLAnchorElement)||t.defaultPrevented||t.button!==0||t.metaKey||t.ctrlKey||t.shiftKey||t.altKey||r.hasAttribute(`download`)||r.target&&r.target!==`_self`)return;let i=new URL(r.href);i.origin===location.origin&&i.protocol===location.protocol&&[`http:`,`https:`,`file:`].includes(i.protocol)&&(t.preventDefault(),r.matches(`.locale-picker [aria-current="page"]`)||e({id:`link`,payload:i.href}))},{signal:n}),!a)return;let o=new ResizeObserver(()=>e({id:`resize`}));o.observe(a),n?.addEventListener(`abort`,()=>o.disconnect(),{once:!0}),a.addEventListener(`scroll`,()=>e({id:`scroll`}),{signal:n}),window.addEventListener(`resize`,()=>e({id:`resize`}),{signal:n})},handle(e){if(e.type===`sync`){for(let t of document.querySelectorAll(`.locale-picker a`))e.lesson&&(t.pathname=t.pathname.slice(0,t.pathname.indexOf(`/docs/`)+6)+String(e.lesson)),t.search=String(e.search),t.hash=String(e.hash);return}let t=document.querySelector(`header.site .section-links`);if(t){if(e.type===`center`&&t.scrollWidth>t.clientWidth){let e=t.querySelector(`[aria-current="page"]`)?.getBoundingClientRect(),n=t.getBoundingClientRect();e&&(e.left<n.left||e.right>n.right)&&(t.scrollLeft+=e.left-n.left+(e.width-n.width)/2)}t.classList.toggle(`more-left`,t.scrollLeft>1),t.classList.toggle(`more-right`,t.scrollWidth-t.clientWidth>t.scrollLeft+1)}}},C={handle(e){e.type===`observe`&&b(x.signal)}},{page:w,root:T}=document.body.dataset,E=w&&T&&w!==`index.html`?T+e(w):void 0,D=E&&location.pathname===E+`/`,O=p({navigation:`document`}),k=p();a({init:{id:`start`,payload:D?E+location.search+location.hash:void 0},app:h,plugins:{router:O,address:k,navigation:S,labels:C}})})();</script>
+<main class="wrap learn routing"><div class="learn-head"><div><div class="eyebrow">Frontend · Routing</div><h1>Practice URL routing</h1><p>The guide owns the first part of the URL. Edit the rest to choose a book, open its notes and change what you see.</p></div><a href="composition/index.html" class="back">← Composition</a></div><section class="lab practice"><div class="task"><select id="practice" aria-label="Routing exercise"></select><div id="instruction"></div><button id="hint" type="button">Show example</button></div><form id="address"><div class="location"><label for="suffix" title="Fixed guide prefix"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg><span id="prefix"></span></label><textarea id="suffix" rows="1" aria-label="Editable URL" aria-describedby="instruction" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea></div><button class="submit">Go →</button></form><div class="feedback"><output id="feedback" aria-live="polite"></output><button id="advance" type="button">Next exercise →</button></div></section><div class="routed"><section class="lab router-demo"><div class="bar"><span class="live">Live app</span><button id="reset-route" class="restart">Reset URL</button></div><div id="outlet" class="canvas"></div><p>Click a book or a tab to navigate. Use your browser’s Back and Forward buttons to replay the changes.</p></section><section class="lab inspector"><div class="bar"><h2>How Pavlus matches this URL</h2></div><div class="match-key"><span>Parent</span><span>Pattern</span><span></span><span>Path left</span></div><div id="match-list"></div><div id="fields"></div></section></div><div class="how"><section><h2>How nested routes work</h2><p><b>1. Match the prefix.</b> The guide routes its fixed prefix to Library. The remaining <code>path</code> goes to the next component. Each <code>+outlet</code> renders the child selected by its parent.</p><p><b>2. Capture the book.</b> <code>/books/:id</code> takes the next two segments. The child receives the ID in <code>route.params.id</code>. Everything matched so far becomes <code>route.base</code>.</p><p><b>3. Navigate from the child.</b> Book can ask for <code>navigate("/notes")</code>. Pavlus adds the book’s base. The child never needs to know where this guide is hosted.</p><p><b>4. Read the rest.</b> The query and fragment travel in <code>search</code> and <code>hash</code>. They can change the view while the same page stays mounted. An unmatched path reaches <code>*</code>.</p><p><b>Try a different prefix.</b> <a href="guide.html#start">Run the reading list locally</a> and choose <b>Routing</b>. In <code>main.ts</code> the same components run under <code>/guide/routing</code>. Only the parent needs to know that prefix.</p></section><div id="route-source"><div class="editor"><div class="filebar"><div class="files"><button type="button">routes.ts</button><button type="button">library.pavlus</button><button type="button">book.pavlus</button><button type="button">pages.ts</button><button type="button">mount.ts</button><button type="button">main.ts</button></div><button class="copy">Copy</button></div><pre tabindex="0" aria-label="routing/routes.ts"><code><span class="src-line" data-num="1"><span class="tk-kw">import</span> {</span>
+<span class="src-line" data-num="2">  <span class="tk-type">Component</span>,</span>
+<span class="src-line" data-num="3">  <span class="tk-kw">type</span> <span class="tk-type">Message</span>,</span>
+<span class="src-line" data-num="4">  <span class="tk-kw">type</span> <span class="tk-type">Route</span>,</span>
+<span class="src-line" data-num="5">  <span class="tk-kw">type</span> <span class="tk-type">Routing</span>,</span>
+<span class="src-line" data-num="6">  viewOf,</span>
+<span class="src-line" data-num="7">} <span class="tk-kw">from</span> <span class="tk-str">"@pavlus/client"</span>;</span>
+<span class="src-line" data-num="8"><span class="tk-kw">import</span> { <span class="tk-type">DomPlugin</span> } <span class="tk-kw">from</span> <span class="tk-str">"@pavlus/client/plugins/dom"</span>;</span>
+<span class="src-line" data-num="9"><span class="tk-kw">import</span> bookView <span class="tk-kw">from</span> <span class="tk-str">"./book.pavlus"</span>;</span>
+<span class="src-line" data-num="10"><span class="tk-kw">import</span> guideView <span class="tk-kw">from</span> <span class="tk-str">"./guide.pavlus"</span>;</span>
+<span class="src-line" data-num="11"><span class="tk-kw">import</span> home <span class="tk-kw">from</span> <span class="tk-str">"./home.pavlus"</span>;</span>
+<span class="src-line" data-num="12"><span class="tk-kw">import</span> libraryView <span class="tk-kw">from</span> <span class="tk-str">"./library.pavlus"</span>;</span>
+<span class="src-line" data-num="13"><span class="tk-kw">import</span> missing <span class="tk-kw">from</span> <span class="tk-str">"./missing.pavlus"</span>;</span>
+<span class="src-line" data-num="14"><span class="tk-kw">import</span> { notes, overview } <span class="tk-kw">from</span> <span class="tk-str">"./pages.ts"</span>;</span>
+<span class="src-line" data-num="15"></span>
+<span class="src-line" data-num="16"><span class="tk-kw">class</span> <span class="tk-type">Book</span> <span class="tk-kw">extends</span> <span class="tk-type">Component</span> {</span>
+<span class="src-line" data-num="17">  override view = bookView;</span>
+<span class="src-line focus" data-num="18">  override <span class="tk-key">routing</span>: <span class="tk-type">Routing</span> = {</span>
+<span class="src-line" data-num="19">    <span class="tk-str">"/"</span>: { <span class="tk-key">view</span>: overview },</span>
+<span class="src-line focus" data-num="20">    <span class="tk-str">"/notes"</span>: { <span class="tk-key">view</span>: notes },</span>
+<span class="src-line" data-num="21">    <span class="tk-str">"*"</span>: { <span class="tk-key">view</span>: missing },</span>
+<span class="src-line" data-num="22">  };</span>
+<span class="src-line" data-num="23">}</span>
+<span class="src-line" data-num="24"></span>
+<span class="src-line" data-num="25"><span class="tk-kw">class</span> <span class="tk-type">Library</span> <span class="tk-kw">extends</span> <span class="tk-type">Component</span> {</span>
+<span class="src-line" data-num="26">  override view = libraryView;</span>
+<span class="src-line focus" data-num="27">  override <span class="tk-key">routing</span>: <span class="tk-type">Routing</span> = {</span>
+<span class="src-line" data-num="28">    <span class="tk-str">"/"</span>: { <span class="tk-key">view</span>: home },</span>
+<span class="src-line focus" data-num="29">    <span class="tk-str">"/books/:id"</span>: { <span class="tk-key">name</span>: <span class="tk-str">"book"</span>, <span class="tk-key">component</span>: <span class="tk-kw">new</span> <span class="tk-fn">Book</span>() },</span>
+<span class="src-line" data-num="30">    <span class="tk-str">"*"</span>: { <span class="tk-key">view</span>: missing },</span>
+<span class="src-line" data-num="31">  };</span>
+<span class="src-line" data-num="32">}</span>
+<span class="src-line" data-num="33"></span>
+<span class="src-line" data-num="34"><span class="tk-kw">export</span> <span class="tk-kw">type</span> <span class="tk-type">State</span> = { <span class="tk-key">route</span>: <span class="tk-type">Route</span> | <span class="tk-kw">null</span> };</span>
+<span class="src-line" data-num="35"></span>
+<span class="src-line" data-num="36"><span class="tk-kw">export</span> <span class="tk-kw">class</span> <span class="tk-type">Guide</span> <span class="tk-kw">extends</span> <span class="tk-type">Component</span>&lt;<span class="tk-type">State</span>&gt; {</span>
+<span class="src-line" data-num="37">  override view = guideView;</span>
+<span class="src-line focus" data-num="38">  override <span class="tk-key">routing</span>: <span class="tk-type">Routing</span>;</span>
+<span class="src-line" data-num="39"></span>
+<span class="src-line" data-num="40">  <span class="tk-fn">constructor</span>(<span class="tk-key">prefix</span>: string) {</span>
+<span class="src-line" data-num="41">    <span class="tk-kw">super</span>();</span>
+<span class="src-line" data-num="42">    <span class="tk-kw">this</span>.routing = {</span>
+<span class="src-line focus" data-num="43">      [prefix]: { <span class="tk-key">name</span>: <span class="tk-str">"library"</span>, <span class="tk-key">component</span>: <span class="tk-kw">new</span> <span class="tk-fn">Library</span>() },</span>
+<span class="src-line" data-num="44">    };</span>
+<span class="src-line" data-num="45">  }</span>
+<span class="src-line" data-num="46"></span>
+<span class="src-line" data-num="47">  <span class="tk-fn">paint</span>(<span class="tk-key">message</span>: <span class="tk-type">Message</span>) {</span>
+<span class="src-line" data-num="48">    <span class="tk-kw">const</span> { prev, next } = message.payload <span class="tk-kw">as</span> { <span class="tk-key">prev</span>: <span class="tk-type">State</span>; <span class="tk-key">next</span>: <span class="tk-type">State</span> };</span>
+<span class="src-line" data-num="49">    <span class="tk-kw">return</span> [<span class="tk-type">DomPlugin</span>.<span class="tk-fn">update</span>(<span class="tk-fn">viewOf</span>(<span class="tk-kw">this</span>)!.<span class="tk-fn">diff</span>(prev, next))];</span>
+<span class="src-line" data-num="50">  }</span>
+<span class="src-line" data-num="51">}</span></code></pre><pre tabindex="0" aria-label="routing/library.pavlus"><code><span class="src-line" data-num="1"><span class="tk-tag">section</span>.<span class="tk-attr">library</span></span>
+<span class="src-line" data-num="2">  <span class="tk-tag">nav</span><span class="tk-punc">(</span><span class="tk-attr">aria-label</span><span class="tk-punc">=</span><span class="tk-str">"</span><span class="tk-str">Choose a book</span><span class="tk-str">"</span><span class="tk-punc">)</span></span>
+<span class="src-line focus" data-num="3">    <span class="tk-tag">button</span><span class="tk-punc">(</span><span class="tk-evt">@click</span><span class="tk-punc">=</span><span class="tk-expr">navigate</span>(<span class="tk-str">"</span><span class="tk-str">/books/garden</span><span class="tk-str">"</span>)<span class="tk-punc">)</span> The Secret Garden</span>
+<span class="src-line focus" data-num="4">    <span class="tk-tag">button</span><span class="tk-punc">(</span><span class="tk-evt">@click</span><span class="tk-punc">=</span><span class="tk-expr">navigate</span>(<span class="tk-str">"</span><span class="tk-str">/books/time</span><span class="tk-str">"</span>)<span class="tk-punc">)</span> The Time Machine</span>
+<span class="src-line focus" data-num="5">  <span class="tk-tag">+outlet</span></span></code></pre><pre tabindex="0" aria-label="routing/book.pavlus"><code><span class="src-line" data-num="1"><span class="tk-tag">article</span></span>
+<span class="src-line" data-num="2">  <span class="tk-tag">nav</span><span class="tk-punc">(</span><span class="tk-attr">aria-label</span><span class="tk-punc">=</span><span class="tk-str">"</span><span class="tk-str">Book sections</span><span class="tk-str">"</span><span class="tk-punc">)</span></span>
+<span class="src-line focus" data-num="3">    <span class="tk-tag">button</span><span class="tk-punc">(</span><span class="tk-evt">@click</span><span class="tk-punc">=</span><span class="tk-expr">navigate</span>(<span class="tk-str">"</span><span class="tk-str">/</span><span class="tk-str">"</span>)<span class="tk-punc">)</span> Overview</span>
+<span class="src-line focus" data-num="4">    <span class="tk-tag">button</span><span class="tk-punc">(</span><span class="tk-evt">@click</span><span class="tk-punc">=</span><span class="tk-expr">navigate</span>(<span class="tk-str">"</span><span class="tk-str">/notes</span><span class="tk-str">"</span>)<span class="tk-punc">)</span> Notes</span>
+<span class="src-line focus" data-num="5">  <span class="tk-tag">+outlet</span></span></code></pre><pre tabindex="0" aria-label="routing/pages.ts"><code><span class="src-line" data-num="1"><span class="tk-kw">import</span> { <span class="tk-kw">type</span> <span class="tk-type">Route</span>, viewOf } <span class="tk-kw">from</span> <span class="tk-str">"@pavlus/client"</span>;</span>
+<span class="src-line" data-num="2"><span class="tk-kw">import</span> content <span class="tk-kw">from</span> <span class="tk-str">"./content.pavlus"</span>;</span>
+<span class="src-line" data-num="3"></span>
+<span class="src-line" data-num="4"><span class="tk-kw">const</span> books = <span class="tk-kw">new</span> <span class="tk-fn">Map</span>([</span>
+<span class="src-line" data-num="5">  [</span>
+<span class="src-line" data-num="6">    <span class="tk-str">"garden"</span>,</span>
+<span class="src-line" data-num="7">    {</span>
+<span class="src-line" data-num="8">      <span class="tk-key">title</span>: <span class="tk-str">"The Secret Garden"</span>,</span>
+<span class="src-line" data-num="9">      <span class="tk-key">description</span>: <span class="tk-str">"Mary explores a hidden garden in Yorkshire."</span>,</span>
+<span class="src-line" data-num="10">      <span class="tk-key">place</span>: <span class="tk-str">"Yorkshire"</span>,</span>
+<span class="src-line" data-num="11">      <span class="tk-key">theme</span>: <span class="tk-str">"Friendship"</span>,</span>
+<span class="src-line" data-num="12">    },</span>
+<span class="src-line" data-num="13">  ],</span>
+<span class="src-line" data-num="14">  [</span>
+<span class="src-line" data-num="15">    <span class="tk-str">"time"</span>,</span>
+<span class="src-line" data-num="16">    {</span>
+<span class="src-line" data-num="17">      <span class="tk-key">title</span>: <span class="tk-str">"The Time Machine"</span>,</span>
+<span class="src-line" data-num="18">      <span class="tk-key">description</span>: <span class="tk-str">"A traveller visits the distant future."</span>,</span>
+<span class="src-line" data-num="19">      <span class="tk-key">place</span>: <span class="tk-str">"London"</span>,</span>
+<span class="src-line" data-num="20">      <span class="tk-key">theme</span>: <span class="tk-str">"Time travel"</span>,</span>
+<span class="src-line" data-num="21">    },</span>
+<span class="src-line" data-num="22">  ],</span>
+<span class="src-line" data-num="23">]);</span>
+<span class="src-line" data-num="24"></span>
+<span class="src-line" data-num="25"><span class="tk-kw">function</span> <span class="tk-fn">describe</span>(<span class="tk-key">route</span>: <span class="tk-type">Route</span>) {</span>
+<span class="src-line focus" data-num="26">  <span class="tk-kw">const</span> id = route.params.id;</span>
+<span class="src-line" data-num="27">  <span class="tk-kw">return</span> (</span>
+<span class="src-line" data-num="28">    books.<span class="tk-kw">get</span>(id) ?? {</span>
+<span class="src-line" data-num="29">      <span class="tk-key">title</span>: <span class="tk-str">`Book ${id}`</span>,</span>
+<span class="src-line" data-num="30">      <span class="tk-key">description</span>: <span class="tk-str">"This ID matches the pattern but has no catalog entry."</span>,</span>
+<span class="src-line" data-num="31">    }</span>
+<span class="src-line" data-num="32">  );</span>
+<span class="src-line" data-num="33">}</span>
+<span class="src-line" data-num="34"></span>
+<span class="src-line" data-num="35"><span class="tk-kw">export</span> <span class="tk-kw">const</span> overview = <span class="tk-fn">viewOf</span>(content, {</span>
+<span class="src-line" data-num="36">  <span class="tk-key">select</span>: ({ route }: { <span class="tk-key">route</span>: <span class="tk-type">Route</span> }) =&gt; <span class="tk-fn">describe</span>(route),</span>
+<span class="src-line" data-num="37">})!;</span>
+<span class="src-line" data-num="38"></span>
+<span class="src-line" data-num="39"><span class="tk-kw">export</span> <span class="tk-kw">const</span> notes = <span class="tk-fn">viewOf</span>(content, {</span>
+<span class="src-line" data-num="40">  <span class="tk-fn">select</span>({ route }: { <span class="tk-key">route</span>: <span class="tk-type">Route</span> }) {</span>
+<span class="src-line" data-num="41">    <span class="tk-kw">const</span> book = <span class="tk-fn">describe</span>(route);</span>
+<span class="src-line" data-num="42">    <span class="tk-kw">if</span> (!(<span class="tk-str">"place"</span> <span class="tk-kw">in</span> book)) <span class="tk-kw">return</span> book;</span>
+<span class="src-line focus" data-num="43">    <span class="tk-kw">const</span> newest = <span class="tk-kw">new</span> <span class="tk-fn">URLSearchParams</span>(route.search).<span class="tk-kw">get</span>(<span class="tk-str">"sort"</span>) === <span class="tk-str">"newest"</span>;</span>
+<span class="src-line" data-num="44">    <span class="tk-kw">const</span> rows = [</span>
+<span class="src-line" data-num="45">      { <span class="tk-key">id</span>: <span class="tk-str">"setting"</span>, <span class="tk-key">text</span>: <span class="tk-str">`Setting · ${book.place}`</span> },</span>
+<span class="src-line" data-num="46">      { <span class="tk-key">id</span>: <span class="tk-str">"theme"</span>, <span class="tk-key">text</span>: <span class="tk-str">`Theme · ${book.theme}`</span> },</span>
+<span class="src-line" data-num="47">    ];</span>
+<span class="src-line" data-num="48">    <span class="tk-kw">if</span> (newest) rows.<span class="tk-fn">reverse</span>();</span>
+<span class="src-line" data-num="49">    <span class="tk-kw">return</span> {</span>
+<span class="src-line" data-num="50">      <span class="tk-key">title</span>: book.title,</span>
+<span class="src-line" data-num="51">      <span class="tk-key">order</span>: newest ? <span class="tk-str">"Newest first"</span> : <span class="tk-str">"Oldest first"</span>,</span>
+<span class="src-line" data-num="52">      <span class="tk-key">notes</span>: rows.<span class="tk-fn">map</span>((row) =&gt; ({</span>
+<span class="src-line" data-num="53">        ...row,</span>
+<span class="src-line focus" data-num="54">        <span class="tk-key">selected</span>: route.hash === <span class="tk-str">"#"</span> + row.id,</span>
+<span class="src-line" data-num="55">      })),</span>
+<span class="src-line" data-num="56">    };</span>
+<span class="src-line" data-num="57">  },</span>
+<span class="src-line" data-num="58">})!;</span></code></pre><pre tabindex="0" aria-label="routing/mount.ts"><code><span class="src-line focus" data-num="1"><span class="tk-kw">import</span> { createApp, paintOnWrite, <span class="tk-kw">type</span> <span class="tk-type">Route</span> } <span class="tk-kw">from</span> <span class="tk-str">"@pavlus/client"</span>;</span>
+<span class="src-line" data-num="2"><span class="tk-kw">import</span> { <span class="tk-type">DomPlugin</span> } <span class="tk-kw">from</span> <span class="tk-str">"@pavlus/client/plugins/dom"</span>;</span>
+<span class="src-line focus" data-num="3"><span class="tk-kw">import</span> { createRouterPlugin } <span class="tk-kw">from</span> <span class="tk-str">"@pavlus/client/plugins/router"</span>;</span>
+<span class="src-line" data-num="4"><span class="tk-kw">import</span> { createStorePlugin } <span class="tk-kw">from</span> <span class="tk-str">"@pavlus/client/plugins/store"</span>;</span>
+<span class="src-line" data-num="5"><span class="tk-kw">import</span> { <span class="tk-type">Guide</span>, <span class="tk-kw">type</span> <span class="tk-type">State</span> } <span class="tk-kw">from</span> <span class="tk-str">"./routes.ts"</span>;</span>
+<span class="src-line" data-num="6"></span>
+<span class="src-line" data-num="7"><span class="tk-kw">export</span> <span class="tk-kw">function</span> <span class="tk-fn">mountGuide</span>(</span>
+<span class="src-line" data-num="8">  <span class="tk-key">target</span>: <span class="tk-type">Element</span>,</span>
+<span class="src-line" data-num="9">  <span class="tk-key">guide</span>: <span class="tk-type">Guide</span>,</span>
+<span class="src-line" data-num="10">  inspect?: (<span class="tk-key">route</span>: <span class="tk-type">Route</span>) =&gt; <span class="tk-kw">void</span>,</span>
+<span class="src-line focus" data-num="11">  router = <span class="tk-fn">createRouterPlugin</span>(),</span>
+<span class="src-line" data-num="12">) {</span>
+<span class="src-line" data-num="13">  <span class="tk-kw">return</span> createApp&lt;<span class="tk-type">State</span>&gt;({</span>
+<span class="src-line" data-num="14">    <span class="tk-key">mount</span>: target,</span>
+<span class="src-line focus" data-num="15">    <span class="tk-key">app</span>: <span class="tk-fn">paintOnWrite</span>(guide),</span>
+<span class="src-line" data-num="16">    <span class="tk-key">plugins</span>: {</span>
+<span class="src-line" data-num="17">      <span class="tk-key">dom</span>: <span class="tk-kw">new</span> <span class="tk-fn">DomPlugin</span>(),</span>
+<span class="src-line" data-num="18">      <span class="tk-key">store</span>: createStorePlugin&lt;<span class="tk-type">State</span>&gt;({ <span class="tk-key">route</span>: <span class="tk-kw">null</span> }),</span>
+<span class="src-line" data-num="19">      router,</span>
+<span class="src-line" data-num="20">    },</span>
+<span class="src-line" data-num="21">    <span class="tk-fn">onStep</span>(message) {</span>
+<span class="src-line" data-num="22">      <span class="tk-kw">if</span> (message.id === <span class="tk-str">"paint"</span>) {</span>
+<span class="src-line" data-num="23">        <span class="tk-kw">const</span> { next } = message.payload <span class="tk-kw">as</span> { <span class="tk-key">next</span>: <span class="tk-type">State</span> };</span>
+<span class="src-line" data-num="24">        <span class="tk-kw">if</span> (next.route) inspect?.(next.route);</span>
+<span class="src-line" data-num="25">      }</span>
+<span class="src-line" data-num="26">    },</span>
+<span class="src-line" data-num="27">  });</span>
+<span class="src-line" data-num="28">}</span></code></pre><pre tabindex="0" aria-label="main.ts"><code><span class="src-line" data-num="1"><span class="tk-kw">import</span> { mountGuide } <span class="tk-kw">from</span> <span class="tk-str">"./routing/mount.ts"</span>;</span>
+<span class="src-line" data-num="2"><span class="tk-kw">import</span> { <span class="tk-type">Guide</span> } <span class="tk-kw">from</span> <span class="tk-str">"./routing/routes.ts"</span>;</span>
+<span class="src-line" data-num="3"><span class="tk-kw">import</span> { openBook, openShelf } <span class="tk-kw">from</span> <span class="tk-str">"./start.ts"</span>;</span>
+<span class="src-line" data-num="4"></span>
+<span class="src-line" data-num="5"><span class="tk-kw">const</span> target = document.<span class="tk-fn">querySelector</span>(<span class="tk-str">"#app"</span>)!;</span>
+<span class="src-line" data-num="6"><span class="tk-kw">const</span> demo = <span class="tk-kw">new</span> <span class="tk-fn">URLSearchParams</span>(location.search).<span class="tk-kw">get</span>(<span class="tk-str">"demo"</span>);</span>
+<span class="src-line focus" data-num="7"><span class="tk-kw">const</span> prefix = <span class="tk-str">"/guide/routing"</span>;</span>
+<span class="src-line" data-num="8"></span>
+<span class="src-line" data-num="9"><span class="tk-kw">if</span> (location.pathname === prefix || location.pathname.<span class="tk-fn">startsWith</span>(prefix + <span class="tk-str">"/"</span>))</span>
+<span class="src-line focus" data-num="10">  <span class="tk-fn">mountGuide</span>(target, <span class="tk-kw">new</span> <span class="tk-fn">Guide</span>(prefix));</span>
+<span class="src-line" data-num="11"><span class="tk-kw">else</span> <span class="tk-kw">if</span> (demo === <span class="tk-str">"shelf"</span>) <span class="tk-fn">openShelf</span>(target, <span class="tk-kw">false</span>);</span>
+<span class="src-line" data-num="12"><span class="tk-kw">else</span> <span class="tk-kw">if</span> (demo === <span class="tk-str">"catalog"</span>) <span class="tk-fn">openShelf</span>(target, <span class="tk-kw">true</span>);</span>
+<span class="src-line" data-num="13"><span class="tk-kw">else</span> <span class="tk-fn">openBook</span>(target);</span></code></pre></div></div></div><div class="cta-row"><a href="backend.html" class="cta primary">Build a book API →</a></div></main>
+<footer class="site"><div class="wrap"><nav aria-label="More documentation"><a href="about.html">About Pavlus</a><a href="guides.html">Guides</a><a href="docs.html#keyed-lists">How rows update</a><a href="docs.html">Docs</a><a href="https://github.com/rysev-a/pavlus">Source on GitHub ↗</a></nav><p>Pavlus 0.0.1 · MIT license</p></div></footer>
+<script>(function(){var e=new WeakMap;function t(t){if(typeof t==`function`){if(typeof t.prototype?.dispatch==`function`)throw Error(`pavlus: ${t.name} is a class: pass an instance (new ${t.name}()), not the class`);return t}if(typeof t!=`object`||!t||typeof t.dispatch!=`function`){let e=t===null||typeof t!=`object`&&typeof t!=`function`?String(t):Object.getPrototypeOf(t)===Object.prototype?`a plain object (defineComponent is gone: write a class that extends Component)`:`an instance of ${Object.getPrototypeOf(t)?.constructor?.name??`an unknown class`}, which does not extend Component`;throw Error(`pavlus: a component is a function or an instance of a class extending Component, got ${e}`)}let n=e.get(t);return n||(n=(e,n)=>t.dispatch(e,n),e.set(t,n)),n}var n=e=>e?.onSuccess===void 0?{}:{onSuccess:e.onSuccess},r=e=>e.length>=2&&(typeof e[0]==`string`||Array.isArray(e[0]))?[e[0],e[1],e[2]]:[``,e[0],e[1]],i={set:((...e)=>{let[t,i,a]=r(e);return{plugin:`store`,type:`set`,path:t,value:i,...n(a)}}),merge:((...e)=>{let[t,i,a]=r(e);return{plugin:`store`,type:`merge`,path:t,value:i,...n(a)}}),insert:((e,t,r,i)=>({plugin:`store`,type:`insert`,path:e,index:t,value:r,...n(i)})),move:((e,t,r,i)=>({plugin:`store`,type:`move`,path:e,from:t,to:r,...n(i)})),remove:((e,t)=>({plugin:`store`,type:`remove`,path:e,...n(t)})),update:((e,t)=>({plugin:`store`,type:`update`,...t?.path===void 0?{}:{path:t.path},recipe:e,...n(t)})),undo:((e,t)=>({plugin:`store`,type:`undo`,...e===void 0?{}:{steps:e},...n(t)})),restoreTo:((e,t)=>({plugin:`store`,type:`restoreTo`,timestamp:e,...n(t)}))},a=Symbol(`pavlus.owner`),o;function s(e,t,n,r){return o?.visitChild?.(e,t,n,r)}function c(e,t){if(o){let n=e;n[a]=[t,...n[a]??[]]}return e}function l(e){o&&(o.handled||=e)}function u(e){return o?.plugins?.[e]?.replies}function d(e,t){let n=o;o=t;try{return e()}finally{o=n}}function f(e){return e[a]}function p(e){if(!e[a])return e;let{[a]:t,...n}=e;return n}function m(){let e=new AbortController,t=new Map,n=new Map;function r(e){let t=[];if(e.every(e=>e.branch))for(let n of e){let{key:e,collection:r}=n.branch;if(t.push(e),r)break}let r=JSON.stringify(t),i=n.get(r);return i||n.set(r,i={id:r,keys:t,names:new Set}),i}function i(e){let r=t.get(e);if(!r)return;t.delete(e);let{group:i}=r;i.names.delete(e),i.names.size||n.delete(i.id),r.controller.abort()}function a(e){let n=e.map(e=>e.name).join(`.`),a=t.get(n);if(a)return{scope:n,signal:a.controller.signal};let o=new AbortController,{signal:s}=o,c=r(e);c.names.add(n),t.set(n,{controller:o,path:e,group:c});for(let t of e)if(t.signal){if(t.signal.aborted){i(n);break}t.signal.addEventListener(`abort`,()=>i(n),{once:!0,signal:s})}return{scope:n,signal:s,created:!0}}function o(e,t,n){let r=n;for(let n=0;n<t.length;n++){let a=t[n];if(a.active&&!a.active(r)){i(e);return}n+1<t.length&&(r=a.select(r))}}function s(e,t,n){for(let r of e){if(t=t?.[r],n=n?.[r],Object.is(t,n))return!0;if(t==null||n==null)return!1}return!1}function c(e,r,i){for(let{keys:a,names:c}of n.values())if(s(a,e,r))i&&c.has(i)&&o(i,t.get(i).path,r);else for(let e of c)o(e,t.get(e).path,r)}function l(e){for(let n of t.keys())(n===e||n.startsWith(e+`.`))&&i(n)}let u;function d(e,n){let r=n?.created&&!n.signal.aborted?n.scope:void 0;if(u!==e){let n=u;u=e,t.size&&c(n,e,r)}else if(r!==void 0){let n=t.get(r);n&&o(r,n.path,e)}}return{get size(){return t.size},signal:e.signal,acquire:a,sync:d,releaseScope:l,rollback(){for(let e of t.keys())i(e);e.abort()}}}var h=new WeakMap;function g(e,t,n){return h.set(e,{signal:t,scope:n}),e}function _(e){return e&&h.get(e)}var v=new WeakMap;function y(e){return e&&v.get(e)}function ee(e,t){let n=v.get(e);n&&v.set(t,n);let r=_(e);return r&&g(t,r.signal,r.scope),t}function b(e,t,n){let r=e=>e.getAttribute(`data-drag-key`),i=t=>{let n=t.target?.closest?.(`[data-drag-key]`);return n?.parentElement===e?n:null},a=null,o=null,s=null;function c(e){s!==e&&(s?.removeAttribute(`data-drop-target`),s=e,s?.setAttribute(`data-drop-target`,``))}function l(){c(null),a?.removeAttribute(`data-dragging`),a?.removeEventListener(`dragend`,l),a=null,o=null}function u(e,t,i){let a=r(t),o=r(i);a!==null&&o!==null&&a!==o&&n(e,{fromKey:a,toKey:o})}e.addEventListener(`dragstart`,e=>{l();let n=i(e);if(!t()||!n||e.target!==n)return;let s=e.dataTransfer;s&&(s.setData(`text/plain`,`move`),s.effectAllowed=`move`),a=n,o=r(n),n.setAttribute(`data-dragging`,``),n.addEventListener(`dragend`,l,{once:!0})}),e.addEventListener(`dragover`,n=>{if(!t()||a?.parentElement!==e)return;let r=i(n);c(r===a?null:r),r&&n.preventDefault()}),e.addEventListener(`dragleave`,t=>{let n=t.relatedTarget;n&&`nodeType`in n&&e.contains(n)||c(null)}),e.addEventListener(`drop`,n=>{let s=a,c=i(n),d=o;l(),t()&&s?.parentElement===e&&c&&(n.preventDefault(),r(s)===d&&u(n,s,c))}),e.addEventListener(`click`,e=>{let n=i(e);if(!t()||!n)return;let r=e.target.closest(`[data-drag-step]`);if(!r||!n.contains(r))return;let a=r.getAttribute(`data-drag-step`),o=a===`up`?n.previousElementSibling:a===`down`?n.nextElementSibling:null;o&&(u(e,n,o),r.isConnected&&((a===`up`?n.previousElementSibling:n.nextElementSibling)?r:n.querySelector(a===`up`?`[data-drag-step="down"]`:`[data-drag-step="up"]`))?.focus({preventScroll:!0}))})}function x(e){let t=new Map;function n(n){let r=t.get(n);if(r)return r;let i=new Map,a=()=>{n?.removeEventListener(`abort`,a),t.delete(n);let r=[...i.values()];i.clear();for(let t of r)e(t)};n?.addEventListener(`abort`,a,{once:!0});let o={items:i,clear:a};return t.set(n,o),o}function r(n,r){let i=t.get(_(n)?.signal);if(!i||!i.items.has(r))return;let a=i.items.get(r);i.items.delete(r),i.items.size||i.clear(),e(a)}return{get(e,n){return t.get(_(e)?.signal)?.items.get(n)},set(t,i,a){r(t,i);let o=_(t)?.signal;o?.aborted?e(a):n(o).items.set(i,a)},remove:r,clear(e){t.get(_(e)?.signal)?.clear()},get empty(){return t.size===0},*values(){for(let{items:e}of t.values())yield*e.values()},ids(){return[...t.values()].flatMap(({items:e})=>[...e.keys()])},dispose(){for(let e of[...t.values()])e.clear()}}}var te=`pavlus`,ne=`/pavlus`;function re(e){for(;e;e=e.parent)if(!e.active)return!1;return!0}function ie(e){return{active:!0,positional:e.meta?.positional,passive:e.meta?.passive}}var ae=Symbol(`pavlus.address`),S=class e{doc;instances=new Map;lives=new WeakMap;lists=new WeakMap;listening=new WeakMap;tracked;serial=0;describe(e){let t=e.localName||`element`,n=this.tracked?.get(e)?.id;return(e.id?t+`#`+e.id.slice(0,100):t)+(n?` · `+n:``)}inspectElement(e){let t=this.tracked?.get(e);if(!t||!re(t.life))return;let n=this.listening.get(e);return{label:this.describe(e),createdBy:t.createdBy,updatedBy:t.updatedBy,listeners:Array.from(n?.msgs??[],([e,t])=>({type:e,message:t.id,registeredBy:n?.origins?.get(e)}))}}readState=()=>void 0;bindState(e){this.readState=e}dispatch;resources=x(e=>e());offPointer;cancelPointer;pressed;primaryDown=!0;offDragStart;offDown;changesBetween;constructor(e={}){this.changesBetween=e.changesBetween,this.doc=e.document??globalThis.document}static mount(e,t,n={}){return{plugin:`dom`,type:`mount`,target:e,view:t,...n.onMounted!==void 0&&{onMounted:n.onMounted}}}static unmount(e){return{plugin:`dom`,type:`unmount`,target:e}}static commit(e){return{plugin:`dom`,type:`commit`,target:e}}static update(e,t){return{plugin:`dom`,type:`update`,patches:e,target:t}}static scopePatches(e,t){let n=e=>t.ids===void 0?e:t.ids+e,r=e=>t.ns===void 0?e:{...e,id:t.ns+e.id},i=e=>e.map(e=>{if(e.t===`marker`)return{...e,id:n(e.id)};if(e.t===`text`)return e.id===void 0?e:{...e,id:n(e.id)};let a=t.ns===void 0||Object.keys(e.events).length===0?e.events:Object.fromEntries(Object.entries(e.events).map(([e,t])=>[e,r(t)]));return{...e,...e.listPrefix?{listPrefix:n(e.listPrefix)}:{},id:e.id===void 0?void 0:n(e.id),events:a,children:i(e.children)}}),a=e=>`parent`in e?{parent:n(e.parent)}:{before:n(e.before)};return e.map(e=>{switch(e.op){case`clearChildren`:case`text`:case`attr`:case`rmAttr`:case`handler`:return e.op===`handler`?{...e,id:n(e.id),msg:r(e.msg)}:{...e,id:n(e.id)};case`insert`:return{...e,...a(e),nodes:i(e.nodes)};case`clear`:return{...e,from:n(e.from),to:n(e.to)};case`remove`:return{...e,from:n(e.from),to:n(e.to)};case`move`:return{...e,from:n(e.from),to:n(e.to),...a(e)}}})}static focus(e){return{plugin:`dom`,type:`focus`,target:e}}static blur(e){return{plugin:`dom`,type:`blur`,target:e}}static watch(e,t){return{plugin:`dom`,type:`watch`,selector:e,onSuccess:t}}static wheel(e,t){return{plugin:`dom`,type:`wheel`,selector:e,onSuccess:t}}static drag(e,t){return{plugin:`dom`,type:`drag`,onSuccess:e,...t?{rel:t}:{}}}mount(t,n,r={}){let i=r.dispatch??this.dispatch,a=this.resolve(t);this.instances.has(a)&&this.unmount(a);let o=`state`in r?r.state:this.readState(),s=n.render(o),c=e.serverRender(a),l={container:a,start:c?.start??this.doc.createComment(`pavlus`),end:c?.end??this.doc.createComment(`/pavlus`),view:n,life:ie(n),state:o},u=_(i)?.signal;if(u){let e=()=>{this.instances.get(a)===l&&this.unmount(a)};u.addEventListener(`abort`,e,{once:!0}),l.unbind=()=>u.removeEventListener(`abort`,e)}if(c)try{let e=c.start.nextSibling;for(let t of s)e=this.adopt(t,e,a,l.life,y(i)?.trace?.origin);e!==c.end&&this.mismatch(`extra content after the render`),this.instances.set(a,l),r.onMounted&&i?.({id:r.onMounted});return}catch(e){if(!(e instanceof oe))throw e;console.warn(`pavlus/dom: the server render does not match the view (${e.message}); rendering afresh`),l.life.active=!1,this.removeRange(c.start,c.end,!0),l.life=ie(n),l.start=this.doc.createComment(te),l.end=this.doc.createComment(ne)}a.appendChild(l.start);for(let e of s)a.appendChild(this.build(e,l.life,null,y(i)?.trace?.origin));a.appendChild(l.end),this.instances.set(a,l),r.onMounted&&i?.({id:r.onMounted})}unmount(e){let t=this.resolve(e),n=this.instances.get(t);n&&(n.unbind?.(),n.life.active=!1,this.removeRange(n.start,n.end,!0),this.instances.delete(t))}update(e,t,n){this.apply(t,this.instanceFor(e),n)}instanceFor(e){let t;if(e===void 0){if(this.instances.size!==1)throw Error(`pavlus/dom: an update without a target needs exactly one mount, found ${this.instances.size}`);t=this.instances.values().next().value}else{let n=typeof e==`string`?this.doc.querySelector(e):e;t=n?this.instances.get(n):void 0}if(!t)throw Error(`pavlus/dom: nothing mounted at "${String(e)}"`);return t}focus(e){this.elementAt(e)?.focus()}blur(e){this.elementAt(e)?.blur()}stats(){let e={nodes:0,listeners:0};for(let t of this.instances.values())this.visit(t,t=>{e.nodes++,e.listeners+=this.listening.get(t)?.msgs.size??0});return{mounts:this.instances.size,...e}}init(e){if(this.dispatch=e,y(e)?.trace&&(this.tracked=new WeakMap),!this.doc)return;let t=e=>{let t=e.target,n=e.dataTransfer;n&&t?.closest?.(`[data-vb-drag]`)&&(n.setData(`text/plain`,`vb`),n.effectAllowed=`copyMove`)};this.doc.addEventListener(`dragstart`,t),this.offDragStart=()=>this.doc.removeEventListener(`dragstart`,t);let n=e=>{let t=e;this.primaryDown=t.isPrimary!==!1,this.primaryDown&&typeof t.clientX==`number`&&(this.pressed={x:t.clientX,y:t.clientY})};this.doc.addEventListener(`pointerdown`,n,!0),this.offDown=()=>this.doc.removeEventListener(`pointerdown`,n,!0)}handle(e,t){switch(e.type){case`mount`:return this.mount(e.target,e.view,{onMounted:e.onMounted,dispatch:t});case`unmount`:return this.unmount(e.target);case`commit`:{let n=this.instanceFor(e.target),r=this.readState();if(n.state===r)return;let i=this.changesBetween?.(n.state,r),a=n.view.diff(n.state,r,i);a.length&&this.apply(a,n,y(t)?.trace?.origin),n.state=r;return}case`update`:return this.update(e.target,e.patches,y(t)?.trace?.origin);case`focus`:return this.focus(e.target);case`blur`:return this.blur(e.target);case`watch`:return this.watchEffect(e,t);case`wheel`:return this.wheelEffect(e,t);case`drag`:return this.dragEffect(e,t)}}dispose(){for(let e of[...this.instances.keys()])this.unmount(e);this.offDragStart?.(),this.offDown?.(),this.resources.dispose(),this.offPointer?.(),this.cancelPointer=void 0,this.dispatch=void 0,this.tracked=void 0}watchEffect(e,t){this.resources.remove(t,`watch:`+e.selector);let n=this.doc.querySelector(e.selector),r=this.doc.defaultView;if(!n||!r)return;let i=``,a=()=>{let r=n.getBoundingClientRect(),a={w:Math.round(r.width),h:Math.round(r.height)},o=`${a.w}x${a.h}`;if(o===i||a.w===0||a.h===0)return;let s=!i;i=o,t({id:e.onSuccess,payload:a},y(t)?.trace&&{type:s?`measure`:`resize`,label:this.describe(n),subscription:!s||void 0})};a(),r.addEventListener(`resize`,a);let o=r.ResizeObserver,s=o?new o(a):void 0;s?.observe(n),this.resources.set(t,`watch:`+e.selector,()=>{r.removeEventListener(`resize`,a),s?.disconnect()})}wheelEffect(e,t){this.resources.remove(t,`wheel`);let n=this.doc;if(!n)return;let r=n=>{let r=n,i=r.target?.closest?.(e.selector);if(!i)return;r.preventDefault();let a=i.getBoundingClientRect();t({id:e.onSuccess,payload:{dx:r.deltaX,dy:r.deltaY,x:r.clientX-a.left,y:r.clientY-a.top,w:a.width,h:a.height,zoom:r.shiftKey||r.ctrlKey||r.metaKey}},y(t)?.trace&&{type:`wheel`,label:this.describe(i),subscription:!0})};n.addEventListener(`wheel`,r,{passive:!1,capture:!0});let i=0,a,o=e=>({x:(e[0].clientX+e[1].clientX)/2,y:(e[0].clientY+e[1].clientY)/2}),s=e=>Math.hypot(e[0].clientX-e[1].clientX,e[0].clientY-e[1].clientY),c=e=>{let t=e.touches;i=t.length===2?s(t):0,a=t.length===2?o(t):void 0,t.length===2&&this.cancelPointer?.()},l=n=>{let r=n.touches;if(r.length!==2){i=0,a=void 0;return}let c=r[0].target?.closest?.(e.selector);if(!c)return;n.preventDefault();let l=s(r),u=o(r);if(i>0&&l>0){let n=c.getBoundingClientRect();t({id:e.onSuccess,payload:{dy:-Math.log(l/i)/.0018,x:(a??u).x-n.left,y:(a??u).y-n.top,mx:u.x-(a??u).x,my:u.y-(a??u).y,w:n.width,h:n.height,zoom:!0}},y(t)?.trace&&{type:`pinch`,label:this.describe(c),subscription:!0})}i=l,a=u},u=e=>{let t=e.touches;i=t.length===2?s(t):0,a=t.length===2?o(t):void 0};n.addEventListener(`touchstart`,c,{passive:!0}),n.addEventListener(`touchmove`,l,{passive:!1}),n.addEventListener(`touchend`,u,{passive:!0}),n.addEventListener(`touchcancel`,u,{passive:!0}),this.resources.set(t,`wheel`,()=>{n.removeEventListener(`wheel`,r,{capture:!0}),n.removeEventListener(`touchstart`,c),n.removeEventListener(`touchmove`,l),n.removeEventListener(`touchend`,u),n.removeEventListener(`touchcancel`,u)})}dragEffect(e,t){if(!this.primaryDown)return;this.offPointer?.();let n=this.doc,r=n?.defaultView;if(!n||!r)return;let i=(r,i,a=!1)=>{let o=(n.elementFromPoint?.(r.clientX,r.clientY))?.closest?.(`[data-drop]`)?.getAttribute(`data-drop`),s=e.rel?n.querySelector(e.rel)?.getBoundingClientRect():void 0;t({id:e.onSuccess,payload:{x:r.clientX,y:r.clientY,done:i,...a?{cancel:!0}:{},over:o??null,...s?{rx:r.clientX-s.left,ry:r.clientY-s.top,inside:r.clientX>=s.left&&r.clientX<=s.right&&r.clientY>=s.top&&r.clientY<=s.bottom}:{}}},y(t)?.trace&&{type:a?`pointercancel`:i?`pointerup`:`pointermove`,label:e.rel,subscription:!0})},a,o=e=>{e.isPrimary!==!1&&(a=e,i(e,!1))};this.pressed&&=(i({clientX:this.pressed.x,clientY:this.pressed.y},!1),a={clientX:this.pressed.x,clientY:this.pressed.y},void 0);let s=e=>{e.isPrimary!==!1&&(i(e,!0,e.type===`pointercancel`),this.offPointer?.(),this.offPointer=void 0,this.cancelPointer=void 0)};this.cancelPointer=()=>{a&&i(a,!0,!0),this.offPointer?.(),this.offPointer=void 0,this.cancelPointer=void 0},r.addEventListener(`pointermove`,o),r.addEventListener(`pointerup`,s),r.addEventListener(`pointercancel`,s);let c=()=>{_(t)?.signal?.removeEventListener(`abort`,c),this.offPointer===c&&(this.offPointer=void 0,this.cancelPointer=void 0),r.removeEventListener(`pointermove`,o),r.removeEventListener(`pointerup`,s),r.removeEventListener(`pointercancel`,s)};this.offPointer=c,_(t)?.signal?.addEventListener(`abort`,c,{once:!0})}resolve(e){let t=typeof e==`string`?this.doc.querySelector(e):e;if(!t)throw Error(`pavlus/dom: target "${String(e)}" not found`);return t}elementAt(e){return typeof e==`string`?this.doc.querySelector(e):e}static PROPS=new Set([`value`,`checked`,`selected`]);static writeAttr(t,n,r){r===null?t.removeAttribute(n):t.setAttribute(n,r),e.PROPS.has(n)&&n in t&&(t[n]=n===`value`?r??``:r!==null)}static snapshot(e){let t=e.target,n={type:e.type};return t&&`value`in t&&typeof t.value==`string`&&(n.value=t.value),t&&`checked`in t&&typeof t.checked==`boolean`&&(n.checked=t.checked),`key`in e&&(n.key=e.key),n}setHandler(t,n,r,i,a){let o=this.listening.get(n);if(o||this.listening.set(n,o={msgs:new Map,fns:new Map}),o.msgs.set(r,i),a?(o.origins??=new Map).set(r,a):o.origins?.delete(r),o.fns.has(r))return;let s=(i,a)=>{if(!re(t))return;let s=o.msgs.get(r);s.prevent&&i.preventDefault(),s.stop&&i.stopPropagation(),this.dispatch?.({id:s.id,payload:a??s.payload,event:e.snapshot(i)},y(this.dispatch)?.trace&&{type:i.type,label:this.describe(n),subscription:o.origins?.get(r)??!0,detail:{target:this.describe(i.target&&`localName`in i.target?i.target:n),listener:this.describe(n),trusted:i.isTrusted}})};o.fns.set(r,s),r===`reorder`&&b(n,()=>re(t),s),n.addEventListener(r,s)}childLife(e,t,n=!1){if(e.passive&&!this.tracked)return e;let r={active:!0,parent:e,positional:e.positional};return(n?this.lists:this.lives).set(t,r),r}mark(e,t,n,r){this.tracked?.set(t,{life:n,id:++this.serial,createdBy:r}),!n.positional&&e.id!==void 0&&(t[ae]=e.id)}build(t,n,r,i){let a;if(t.t===`text`)a=this.doc.createTextNode(t.text);else if(t.t===`marker`)a=this.doc.createComment(``);else{let o=e.create(this.doc,t.tag,r);n=this.childLife(n,o);let s=e.childNs(t.tag,r);for(let n in t.attrs)Object.hasOwn(t.attrs,n)&&e.writeAttr(o,n,t.attrs[n]);for(let e in t.events)Object.hasOwn(t.events,e)&&this.setHandler(n,o,e,t.events[e],i);let c=t.children.length===1&&t.children[0];if(n.positional&&!this.tracked&&c&&c.t===`text`&&c.text)o.textContent=c.text;else{let e=t.listPrefix?this.childLife(n,o,!0):n;for(let n of t.children)o.appendChild(this.build(n,e,s,i))}a=o}return this.mark(t,a,n,i),a}static SVG_NS=`http://www.w3.org/2000/svg`;static MATH_NS=`http://www.w3.org/1998/Math/MathML`;static create(t,n,r){return n===`svg`?t.createElementNS(e.SVG_NS,n):n===`math`?t.createElementNS(e.MATH_NS,n):r===e.SVG_NS||r===e.MATH_NS?t.createElementNS(r,n):t.createElement(n)}static childNs(t,n){return t===`svg`?e.SVG_NS:t===`math`?e.MATH_NS:t===`foreignObject`?null:n}static serverRender(e){let t=null;for(let n of e.childNodes){if(n.nodeType!==8)continue;let e=n.data;if(e===`pavlus`)t=n;else if(e===`/pavlus`&&t)return{start:t,end:n}}return null}mismatch(e){throw new oe(e)}adopt(e,t,n,r,i){let a;if(e.t===`text`){if(e.text===``)return a=n.insertBefore(this.doc.createTextNode(``),t),this.mark(e,a,r,i),t;t&&t.nodeType===3||this.mismatch(`expected text "${e.text}"`);let o=t;o.data!==e.text&&(o.data.startsWith(e.text)||this.mismatch(`text "${o.data}" is not "${e.text}"`),o.splitText(e.text.length)),a=o}else if(e.t===`marker`)t&&t.nodeType===8||this.mismatch(`expected a marker (${e.id})`),a=t;else{t&&t.nodeType===1&&t.localName===e.tag||this.mismatch(`expected <${e.tag}>`);let n=t;r=this.childLife(r,n);for(let[t,a]of Object.entries(e.events))this.setHandler(r,n,t,a,i);let o=n.firstChild,s=e.listPrefix?this.childLife(r,n,!0):r;for(let t of e.children)o=this.adopt(t,o,n,s,i);o&&e.children.length===0&&this.slotRender(n,o)&&(o=null),o&&this.mismatch(`extra content in <${e.tag}>`),a=n}return this.mark(e,a,r,i),a.nextSibling}slotRender(e,t){if(t.nodeType!==8||t.data!==`pavlus`)return!1;let n=e.lastChild;return n!==t&&n!==null&&n.nodeType===8&&n.data===`/pavlus`}removeRange(e,t,n){let r=n?e:e.nextSibling,i=n?t.nextSibling:t;for(;r&&r!==i;){let e=r.nextSibling,t=this.lives.get(r);t&&(t.active=!1),r.parentNode?.removeChild(r),r=e}}visit(e,t){for(let n=e.start.nextSibling;n&&n!==e.end;n=n.nextSibling){let e=this.doc.createTreeWalker(n);for(let r=n;r;r=e.nextNode())if(t(r))return r}}locate(e,t){let n=e.container;for(let r=0;r<t.length;r++){let i=t[r],a;if(r===0){a=e.start.nextSibling;for(let t=0;t<i&&a&&a!==e.end;t++)a=a.nextSibling}else a=i===0?n.firstChild:n.childNodes.item(i);if(!a||a===e.end)throw Error(`pavlus/dom: invalid path `+t.join(`.`));n=a}return n}get(e,t){let n=this.visit(e,e=>e[ae]===t);if(!n)throw Error(`pavlus/dom: unknown node id "${t}"`);return n}insert(t,n,r,i,a){let o=this.lists.get(n)??this.lives.get(n)??t.life,s=n.nodeType===1?e.childNs(n.localName,n.namespaceURI):null;if(i.length===1){let e=this.build(i[0],o,s,a);return n.insertBefore(e,r),e}let c=this.doc.createDocumentFragment();for(let e of i)c.appendChild(this.build(e,o,s,a));let l=c.firstChild;return n.insertBefore(c,r),l}move(e,t,n,r){let i=t;for(;i;){let t=i.nextSibling;if(e.insertBefore(i,r),i===n)return;i=t}}applyRows(e,t,n,r){let i=t[n],a=i.at,o=this.locate(e,a),{start:s,width:c}=i.rows,l=t=>{if(!a.length)return this.locate(e,[t]);let n=t===0?o.firstChild:o.childNodes.item(t);if(!n)throw Error(`pavlus/dom: invalid row position `+t);return n},u=e=>s+c*e,d=[],f=n;for(;f<t.length;f++){let e=t[f],r=e.rows;if(!r||f>n&&r.first||r.start!==s||e.at?.length!==a.length||!a.every((t,n)=>t===e.at[n]))break;let i=r.source===void 0?null:r.last?o.lastChild:l(u(r.source)),p=i&&(r.span??c)>1?l(u(r.source)+(r.span??c)-1):i,m=`parent`in e||r.before===void 0||r.before===-1?null:l(u(r.before));d.push({p:e,from:i,to:p,ref:m})}let p=null;for(let{p:t,from:n,to:i,ref:a}of d){let s=t.rows.before===-1?p:a;t.op===`remove`?this.removeRange(n,i,!0):t.op===`move`?this.move(o,n,i,s):t.op===`insert`&&(p=this.insert(e,o,s,t.nodes,r))}let m=this.tracked?.get(o);return m&&(m.updatedBy=r),f}apply(t,n,r){for(let i=0;i<t.length;i++){let a=t[i],o=n.life.positional?a.at:void 0;if(o&&a.rows){i=this.applyRows(n,t,i,r)-1;continue}let s=o?this.locate(n,o):this.get(n,`id`in a?a.id:`from`in a?a.from:`parent`in a?a.parent:a.before),c=(`id`in a||`parent`in a)&&s.nodeType===1?s:s.parentNode,l=c&&this.tracked?.get(c);switch(l&&(l.updatedBy=r),a.op){case`text`:s.textContent=a.text;break;case`attr`:e.writeAttr(s,a.name,a.value);break;case`rmAttr`:e.writeAttr(s,a.name,null);break;case`handler`:this.setHandler(this.lives.get(s)??n.life,s,a.event,a.msg,r);break;case`clearChildren`:{let e=this.lists.get(s);e&&(e.active=!1,this.childLife(e.parent,s,!0)),s.replaceChildren();break}case`insert`:{let e=`before`in a?s:null;this.insert(n,e?e.parentNode:s,e,a.nodes,r);break}case`clear`:case`remove`:this.removeRange(s,o?this.locate(n,a.end):this.get(n,a.to),a.op===`remove`);break;case`move`:{let e=`before`in a?this.get(n,a.before):null,t=`parent`in a?this.get(n,a.parent):e.parentNode;this.move(t,s,this.get(n,a.to),e);break}}}}},oe=class extends Error{},se=new Map(Object.entries({audio:{onSuccess:!0,onError:!0,onChange:!0,onEnded:!0},canvas:{onSuccess:!0,onError:!0,onChange:!0,onFrame:!0},canvas3d:{onError:!0},document:{onSuccess:!0,onError:!0,onMessage:!0},dom:{onMounted:!0,onSuccess:!0},geolocation:{onSuccess:!0,onError:!0,onChange:!0},http:{onSuccess:!0,onError:!0},localstorage:{onSuccess:!0},logger:{},router:{onChange:!0},serviceworker:{onSuccess:!0,onError:!0,onMessage:!0,onChange:!0},store:{onSuccess:!0},svg:{onMounted:!0,onError:!0,onSuccess:!0},time:{replyTo:!0},video:{onSuccess:!0,onError:!0,onChange:!0},ws:{onOpen:!0,onClose:!0,onMessage:!0,onError:!0}}).map(([e,t])=>[e,Object.keys(t)])),ce=[`replyTo`,`onSuccess`,`onError`,`onOpen`,`onMessage`,`onClose`,`onChange`];function le(e){return u(e)??se.get(e)??ce}var ue={listen:e=>({plugin:`router`,type:`listen`,onChange:e}),navigate:(e,t={})=>({plugin:`router`,type:`navigate`,url:e,...t.replace!==void 0&&{replace:t.replace},...t.absolute!==void 0&&{absolute:t.absolute}}),back:()=>({plugin:`router`,type:`back`}),forward:()=>({plugin:`router`,type:`forward`})},C=e=>e.split(`/`).filter(Boolean);function de(e,t){if(t.name)return t.name;if(e===`*`)return`fallback`;let n=C(e).filter(e=>!e.startsWith(`:`)),r=n[n.length-1]??C(e).pop()?.slice(1);return r?r.replace(/[^\w$]/g,`_`):`index`}function w(e){if(!e||typeof e!=`object`)return null;let t=e;return{path:t.path??`/`,base:t.base??``,params:t.params??{},search:t.search??``,hash:t.hash??``}}function T(e,t){let n=C(t.path);if(e===`*`)return{params:{},route:{...t,params:{...t.params}}};let r=C(e);if(r.length===0)return n.length===0?{params:{},route:{...t}}:null;if(n.length<r.length)return null;let i={};for(let e=0;e<r.length;e++)if(r[e].startsWith(`:`))i[r[e].slice(1)]=decodeURIComponent(n[e]);else if(r[e]!==n[e])return null;let a=n.slice(r.length);return{params:i,route:{path:a.length?`/${a.join(`/`)}`:`/`,base:`${t.base}/${n.slice(0,r.length).join(`/`)}`,params:{...t.params,...i},search:t.search,hash:t.hash}}}function E(e,t){let n=null,r=-1;for(let[i,a]of Object.entries(e)){if(i===`*`)continue;let e=T(i,t),o=C(i).length;e&&o>r&&(n={pattern:i,name:de(i,a),spec:a,route:e.route},r=o)}if(!n&&e[`*`]){let r=T(`*`,t);n={pattern:`*`,name:de(`*`,e[`*`]),spec:e[`*`],route:r.route}}return n}var D=e=>typeof e==`object`&&!!e;function fe(e){if(D(e))return typeof e.render==`function`?e:D(e.view)&&typeof e.view.render==`function`?e.view:void 0}function O(e,t){return e.select?e.select(t):e.component}var pe=new WeakMap,me=(e,t)=>e===t||e!==null&&t!==null&&e.path===t.path&&e.base===t.base&&e.search===t.search&&e.hash===t.hash&&he(e.params,t.params),he=(e,t)=>{let n=Object.keys(e);return n.length===Object.keys(t).length&&n.every(n=>e[n]===t[n])};function ge(e,t,n){let r=pe.get(e);if(r&&r.state===t&&me(r.route,n))return r.out;let i=e.key===void 0?t:t?.[e.key],a={...D(i)?i:{},...e.props?.(t)??{},route:n};return pe.set(e,{state:t,route:n,out:a}),a}function k(e,t){let n=D(e)?e.routing:void 0;if(!n)throw Error("pavlus: +outlet needs a component with a `routing` table; mount the component, not only its view");let r=w(t?.route);if(!r)return null;let i=E(n,r);if(!i)return null;let a=O(i.spec,t),o=i.spec.view??fe(a);if(!o)throw Error(`pavlus: routing entry "${i.pattern}" has neither a view nor a component with one`);return{name:i.name,view:o,component:a,state:ge(i.spec,t,i.route)}}var _e=new Set([`view`,`children`,`routing`,`dispatch`]),A=e=>typeof e==`object`&&!!e,j=null,M=``;function ve(e,t,n){if(_e.has(t)||t.startsWith(`_`)||t in Object.prototype)return;let r=e,i=n?void 0:r[t];if(typeof i==`function`)return i;if(!t||t.startsWith(`#`)||t.startsWith(`.`)||t.endsWith(`.`)||t.includes(`..`))return;for(let e=t.lastIndexOf(`.`);e>0;e=t.lastIndexOf(`.`,e-1)){let n=r[t.slice(0,e+1)+`*`];if(typeof n==`function`)return n}let a=r[`*`];return typeof a==`function`?a:void 0}var ye=new WeakMap,be=(e,t)=>{let n=Object.keys(e);return n.length===Object.keys(t).length&&n.every(n=>e[n]===t[n])};function xe(e,t,n){let r=ye.get(e);if(r&&r.base===t&&be(r.extra,n))return r.out;let i=typeof t==`object`&&t?{...t,...n}:{...n};return ye.set(e,{base:t,extra:n,out:i}),i}function N(e,t={}){let n=`render`in e?e:e.view;if(!n)return typeof e.create==`function`?e:void 0;if(typeof n.create==`function`){let t=n;return{...t,create:(n,r)=>t.create({...n,o:e},r)}}if(t.key===void 0&&t.select===void 0&&t.props===void 0&&t.ns===void 0)return`render`in e?e:{...n,render:(t,r=``,i=``)=>n.render(t,r,i,e),diff:(t,r,i=``,a=``)=>n.diff(t,r,i,a,e)};let r=t.key,i=t.select??(r===void 0?e=>e:e=>e?.[r]),a=t.ns??(r===void 0?``:`${r}.`),o=e=>{let n=i(e);return t.props?xe(t.props,n,t.props(e)):n};return{...n,render:(t,r=``,i=``,s)=>n.render(o(t),r,a,e),diff:(t,r,i=``,s=``,c)=>n.diff(o(t),o(r),typeof i==`string`?i:``,a,e)}}function Se(e,t,n,r){if(t.active&&!t.active(n))return null;let i=t.select?t.select(n):t.component;return i?Fe(e,i,{key:t.key,each:t.each,props:t.props,active:t.select?e=>(!t.active||t.active(e))&&t.select(e)===i:t.active,signal:ke.get(t),scope:r}):null}function Ce(e,t){return e+(t===`/`?``:t)||`/`}function we(e,t,n,r,i,a){let o=O(n,r);if(!o)return null;let s=w(r?.route),c=(s?T(t,s):null)?.route??null,l=c?c.base:`${s?.base??``}${t===`*`||t===`/`?``:t}`,u=Fe(e,o,{key:n.key,select:e=>{let r=w(e?.route);return ge(n,e,r?T(t,r)?.route??null:null)},active:e=>{let r=w(e?.route),i=r&&E(a,r);return i?.pattern===t&&!!c&&i.route.base===c.base&&O(n,e)===o},scope:i});return(e,t)=>u(e,t).map(e=>e.plugin===`router`&&e.type===`navigate`&&!e.absolute&&typeof e.url==`string`?{...e,url:Ce(l,e.url),absolute:!0}:e)}function Te(e,t){let n=[],r=[],i=e,a=t;for(;A(i)&&A(i.routing);){let e=w(a?.route);if(!e)break;let t=E(i.routing,e);if(!t)break;let o=O(t.spec,a),s=ge(t.spec,a,t.route);r=[...r,t.name],n.push({names:r,component:o,state:s,route:t.route}),i=o,a=s}return n}var Ee=(e,t)=>e.path===t.path&&e.base===t.base&&JSON.stringify(e.params)===JSON.stringify(t.params);function De(e,t,n,r){let i=Te(t,n),a=Te(t,r),o=[],s=0;for(;s<i.length&&s<a.length&&i[s].names.at(-1)===a[s].names.at(-1);)s++;for(let t=i.length-1;t>=s;t--){let r=i[t];o.push(...e({id:`${r.names.join(`.`)}.leave`,payload:r.route},n))}for(let t=s;t<a.length;t++){let n=a[t];o.push(...e({id:`${n.names.join(`.`)}.enter`,payload:n.route},r))}if(s>0&&s===i.length&&s===a.length){let t=a[s-1];Ee(t.route,i[s-1].route)||o.push(...e({id:`${t.names.join(`.`)}.enter`,payload:t.route},r))}return o}var Oe=new WeakMap,ke=new WeakMap;function Ae(e){let t=Oe.get(e);if(t)return t;let n=e.children??{},r=new Map;for(let[t,i]of Object.entries(e.routing??{})){let e=de(t,i);if(r.has(e)||Object.hasOwn(n,e))throw Error(`pavlus: two children named "${e}" (routing "${t}"); give one a \`name\``);r.set(e,{pattern:t,spec:i})}return Oe.set(e,t={children:n,routed:r}),t}var je=Symbol(`pavlus.resolveHandler`),P=class{static resolveHandler=je;[je](e,t=!1){return ve(this,e,t)}dispatch(e,t){let n=j!==null&&M===``;n&&j.receive(``,e);let{children:r,routed:a}=Ae(this),o=this.view?.meta?.embeds??{},s=this.view?.meta?.outlet,c=s===!1||s===void 0?void 0:`/${s}`,u=e=>Object.hasOwn(r,e)||a.has(e),d=e=>{if(Object.hasOwn(r,e))return Se(e,r[e],t,o[e]);let n=a.get(e);return n?we(e,n.pattern,n.spec,t,c,this.routing):null},f={send:(e,n,r)=>{if(!u(e))throw Error(`pavlus: no child "${e}" to send "${n}" to`);return d(e)?.({id:`${e}.${n}`,payload:r},t)??[]},setRoute:e=>{let n={...w(e)??{path:`/`,search:``,hash:``},base:``,params:{}};if(me(A(t)?w(t.route):null,n))return[];let r={...A(t)?t:{},route:n};return[i.set(`route`,n),...De((e,t)=>this.dispatch(e,t),this,t,r)]}},p=[],m=this[je](e.id);if(m){l(!0);let n=m.call(this,e,t,f);if(!Array.isArray(n))throw Error(`pavlus: handler "${e.id}" must return an array of effects`);p.push(...n)}let h=e.id.indexOf(`.`),g=h>0?e.id.slice(0,h):``,_=g&&u(g)?d(g):null;return _&&p.push(..._(e,t)),!m&&!_&&(l(!!this.routing&&e.id===`routeChanged`),p.push(...this.#e(e,f))),n&&j.emit(``,e,p),p}#e(e,t){let{id:n,payload:r}=e;if(n.slice(n.lastIndexOf(`.`)+1)===`navigate`&&typeof r==`string`)return[ue.navigate(r)];if(this.routing){if(n===`mounted`)return[ue.listen(`routeChanged`)];if(n===`routeChanged`)return t.setRoute(r)}return[]}};function Me(e,n){let r=t(e);return(e,t)=>n(r(e,t),e,t)}function Ne(e){let t=N(e),n=Me(e,e=>e.map(e=>e.plugin===`store`&&e.onSuccess===void 0?{...e,onSuccess:`paint`}:e));return t===void 0?n:Object.assign(n,{view:t})}function Pe(e,t,n,r){let i={...e};for(let n of le(e.plugin)){let r=e[n];typeof r==`string`&&(i[n]=t+r)}if(e.plugin===`store`&&n.length&&(`path`in e||e.type===`update`)){let t=e.path??[];i.path=typeof t==`string`?(t?[...n,t]:n).join(`.`):[...n,...t]}return e.plugin===`dom`&&e.type===`update`&&e.target===void 0&&r!==void 0&&(i.patches=S.scopePatches(e.patches,{ids:r,ns:t})),i}function Fe(e,n,r={}){let i=t(n),a=r.key,o=r.each;if(o!==void 0&&(a!==void 0||r.select!==void 0))throw Error(`pavlus: namespace("${e}"): each cannot be combined with key or select`);let l=`${e}.`;return(t,u)=>{if(!t.id.startsWith(l)||r.signal?.aborted||r.active&&!r.active(u))return[];let d=t.id.slice(l.length),f=e,p=a===void 0?[]:[a],m=r.scope,h=r.select??(e=>a===void 0?e:e?.[a]);if(o!==void 0){let e=d.indexOf(`.`);if(e<=0||e===d.length-1)return[];let t=d.slice(0,e);d=d.slice(e+1),f+=`.${t}`,p=[o,t],m?.startsWith(`#`)&&(m=`#${t}${m.slice(1)}`),h=e=>{let n=e?.[o];return n&&Object.hasOwn(n,t)?n[t]:void 0}}let g=e=>{let t=h(e);return!r.props||o!==void 0&&t==null?t:xe(r.props,t,r.props(e))},_=g(u);if(o!==void 0&&_==null)return[];let v={...t,id:d};if(t.origin===`store`&&Le(t.payload)){let{prev:e,next:n,changes:i}=t.payload,a=!r.select&&!r.props&&i&&Ie(i,p);v.payload={prev:g(e),next:g(n),...a?{changes:a}:{}}}let y=o!==void 0||a!==void 0&&_!=null,ee={name:f,select:g,branch:r.active||r.select||r.props||!p.length?void 0:{key:p[0],collection:o!==void 0},signal:r.signal,active:e=>(!r.active||r.active(e))&&(!y||h(e)!=null)},b=M,x=b?`${b}.${f}`:f;M=x;try{j?.receive(x,v);let e=s(f,v,_,n),t;try{t=i(v,e?e.state:_)}finally{e&&(t=e(t??[]))}let r=t.map(e=>c(Pe(e,f+`.`,p,m),ee));return j?.emit(x,v,r),r}finally{M=b}}}function Ie(e,t){let n=[];for(let r of e){let e=typeof r.path==`string`?r.path.split(`.`):r.path;if(!t.every((t,n)=>String(e[n])===t))return;let i=e.slice(t.length);n.push({...r,path:typeof r.path==`string`?i.join(`.`):i})}return n}function Le(e){let t=e;return typeof e==`object`&&!!e&&`prev`in t&&`next`in t}var Re=class{registry;injectors=new Map;initialKeys;late=new Map;dispatch;pending;constructor(e,t){if(this.dispatch=t,!e||typeof e!=`object`||Array.isArray(e)||e instanceof Map)throw TypeError(`pavlus: pass plugins as an object, e.g. { store, dom }`);this.registry=Object.assign(Object.create(null),e),this.initialKeys=Object.keys(this.registry);for(let e of this.initialKeys){let t=this.registry[e];t.injectMessage&&this.injectors.set(e,t)}}init(e,t){t.init?.(this.dispatch)}handle(e){let t=this.registry[e.plugin];if(!t)throw Error(`pavlus: no plugin "${e.plugin}" for effect "${e.type}"`);t.handle(e,this.dispatch)}inject(e){if(!this.injectors.size)return e;let t=Object.create(null);for(let[n,r]of this.injectors)t[n]=r.injectMessage(e);return{...e,injected:t}}initialize(e){let t=this.pending,n=[];this.pending=n;try{e()}finally{this.pending=t}for(let e of n)t?t.push(e):e()}start(e){let t=[];try{this.initialize(()=>{for(let e of this.initialKeys){let n=this.registry[e];t.push(n),this.init(e,n)}}),e?.()}catch(e){throw this.rollback(t),e}}use(e,t){if(typeof e!=`string`||typeof t?.handle!=`function`)throw TypeError(`pavlus: use(name, plugin) expects a key and a plugin`);if(Object.hasOwn(this.registry,e))throw Error(`pavlus: duplicate plugin "${e}"`);this.registry[e]=t,t.injectMessage&&this.injectors.set(e,t);let n=()=>{this.late.get(e)===n&&(delete this.registry[e],this.late.delete(e),this.injectors.delete(e),t.dispose?.())};this.late.set(e,n);try{this.initialize(()=>this.init(e,t))}catch(e){try{n()}catch{}throw e}return n}rollback(e){for(let t of this.late.keys())e.push(this.registry[t]);this.late.clear(),this.injectors.clear();for(let e of Object.keys(this.registry))delete this.registry[e];for(let t of e.reverse())try{t.dispose?.()}catch{}}},ze=class{app;plugins;queue=[];limit;running=!1;started=!1;startupFailure;constructor(e,t,n={}){this.app=e,this.limit=n.maxMessagesPerTick??1e4,this.plugins=new Re(t,this.dispatch)}start(e){return this.initPlugins(e),this}initPlugins(e){if(!this.started){if(this.startupFailure)throw this.startupFailure.error;this.started=!0;try{this.plugins.start(e&&(()=>this.dispatch(e)))}catch(e){throw this.started=!1,this.startupFailure={error:e},e}}}dispatch=e=>{this.started||this.initPlugins(),this.plugins.pending?this.plugins.pending.push(()=>this.dispatch(e)):(this.queue.push(e),this.running||this.processQueue())};processQueue(){this.running=!0;try{for(let e=0;e<this.queue.length;e++){if(e>=this.limit)throw Error(`pavlus: more than ${this.limit} messages in one tick (message loop?)`);this.handleMessage(this.queue[e])}}finally{this.queue.length=0,this.running=!1}}handleMessage(e){let t=this.app(this.plugins.inject(e));for(let e of t)this.plugins.handle(e)}perform=e=>{if(this.started||this.initPlugins(),this.plugins.pending)this.plugins.pending.push(()=>this.perform(e));else{if(this.running)return this.plugins.handle(e);this.running=!0;try{this.plugins.handle(e)}catch(e){throw this.queue.length=0,e}finally{this.running=!1}this.queue.length&&this.processQueue()}};use=(e,t)=>(this.started||this.initPlugins(),this.plugins.use(e,t))},Be=Symbol(`host reply`);function Ve(e){return Object.values(e).find(e=>`getState`in e&&typeof e.getState==`function`)}var He=class extends ze{getState;scopes=m();handler;constructor(e,t,n={}){let r=n.getState??Ue(t);super(t=>e(t,r()),t,n),this.handler=e,this.getState=r,g(this.dispatch,this.scopes.signal,``),this.plugins.handle=e=>{this.scopes.size&&this.scopes.sync(this.getState()),this.applyOwned(e)}}initPlugins(e){try{super.initPlugins(e)}catch(e){throw this.scopes.rollback(),e}}dispatchReply(e,t){let n={id:e.id,[Be]:{message:e,context:t}};this.dispatch(n)}handleMessage(e){let t=e[Be]?.message??e,n=e[Be]?.context??{};if(n.signal?.aborted)return;let r=this.plugins.inject(t),i=this.getState();this.scopes.sync(i),n.signal?.aborted||this.runHandler(r,i,n)}runHandler(e,t,n){let r=this.handler,i=d(()=>r(e,t),{plugins:this.plugins.registry});for(let e of i)this.applyOwned(p(e),f(e))}applyOwned(e,t,n=this.handle){let r=this.plugins.registry[e.plugin];if(!r)throw Error(`pavlus: no plugin "${e.plugin}" for effect "${e.type}"`);let i=t&&this.scopes.acquire(t),a=i?.signal;if(!a?.aborted)try{n.call(this,r,e,a,i?.scope)}finally{this.scopes.size&&this.scopes.sync(this.getState(),i)}}handle(e,t,n,r){e.handle(t,this.reply(t.plugin,n,r))}reply(e,t=this.scopes.signal,n=``){return t===this.scopes.signal?this.dispatch:g(e=>this.dispatchReply(e,{signal:t}),t,n)}releaseScope=e=>this.scopes.releaseScope(e)};function Ue(e){let t=Ve(e);return()=>t?.getState()}function We(e,t){let n=``;return function(r,i,a,o){if(e.visits.length>=500)return;let s=n;n=s?s+`.`+r:r;let c={kind:`in`,path:n,message:i,state:a};o&&Object.defineProperty(c,"subject",{value:o}),e.visits.push(c);let l=t?.(c),u=t=>{let r=l?l.finish(t):t;return e.visits.push({kind:`out`,path:n,effects:r}),n=s,r};return u.state=l?l.state:a,u}}function Ge(e,t,n){let{subscription:r,type:i,label:a,detail:o}=t;return{type:i,plugin:e,...a!==void 0&&{label:a},...o&&{detail:{...o}},registeredBy:r===!0?n:r}}var Ke=class extends He{onStep;diagnose;sequence=0;step;messageId;constructor(e,t,n={}){super(e,t,n),this.onStep=n.onStep,this.diagnose=n.onDiagnostic,this.plugins.init=(e,t)=>t.init?.(this.reply(e)),this.onStep?.connect?.(this.perform)}runHandler(e,t,n){let{cause:r,event:i}=n,{handler:a,onStep:o}=this,s={kind:`in`,path:``,message:e,state:t},c=o?.trace?{seq:++this.sequence,cause:r,event:i,scopes:[],visits:[s]}:void 0,l=c&&o?.observeHandler?.(s);this.messageId=e.id,this.step=c;try{let r={plugins:this.plugins.registry,visitChild:c&&We(c,o?.observeHandler)},i=d(()=>l?l.finish(a(e,l.state)):a(e,t),r);r.handled===!1&&!i.length&&this.diagnose?.({type:`unhandled-message`,messageId:e.id,...n.source&&{source:n.source}});let s=i.map(p);c&&(c.scopes=i.map(e=>f(e)?.map(e=>e.name).join(`.`)??``),c.visits.push({kind:`out`,path:``,effects:s})),c?o?.(e,s,c):o?.(e,s);for(let e=0;e<i.length;e++)this.applyOwned(s[e],f(i[e]),(t,n,r,i)=>this.handle(t,n,r,i,e))}finally{this.step=void 0,this.messageId=void 0,c?.after?.(t,this.getState())}}handle(e,t,n,r=``,i){let a=i===void 0?void 0:this.step,o=a??{},s=a?{seq:a.seq,index:i,plugin:t.plugin}:this.onStep?.trace?this.onStep.direct?.(t,o):void 0,c=this.reply(t.plugin,n,r,s,t);if(!o.afterEffect)return e.handle(t,c);let l=this.getState();try{e.handle(t,c)}finally{o.afterEffect(s?.index??0,l,this.getState())}}reply(e,t=this.scopes.signal,n=``,r,i){if(!this.onStep?.trace&&!this.diagnose)return super.reply(e,t,n);let a=i?this.messageId:void 0,o=i&&this.diagnose?{plugin:e,type:i.type,scope:n,messageId:a,...typeof i.id==`string`&&{id:i.id}}:void 0,s=this.onStep?.trace?{origin:r}:void 0,c=(n,i)=>{let a={signal:t,source:o};s&&(a.cause=i?.subscription?void 0:r,i&&(a.event=Ge(e,i,r))),this.dispatchReply(n,a)};return v.set(c,{trace:s,messageId:a,diagnose:this.diagnose}),g(c,t,n)}};function qe(e){return new(e.onStep||e.onDiagnostic?Ke:He)(e.app,e.plugins,e)}var F=e=>typeof e==`string`?e===``?[]:e.split(`.`):[...e],Je=e=>typeof e==`object`&&!!e;function I(e,t){let n=e;for(let e of F(t)){if(!Je(n)||!(e in n))return{exists:!1,value:void 0};n=n[e]}return{exists:!0,value:n}}function L(e,t,n){if(t.length===0)return n;let[r,...i]=t,a=Je(e)?e:/^\d+$/.test(String(r))?[]:{},o=a[r],s=L(o,i,n);if(s===o&&r in a)return e;if(Array.isArray(a)){let e=[...a];return e[Number(r)]=s,e}return{...a,[r]:s}}function Ye(e,t){if(t.length===0)return;if(!Je(e))return e;let[n,...r]=t;if(!(n in e))return e;if(r.length===0){if(Array.isArray(e))return e.filter((e,t)=>t!==Number(n));let{[n]:t,...r}=e;return r}let i=e[n],a=Ye(i,r);if(a===i)return e;if(Array.isArray(e)){let t=[...e];return t[Number(n)]=a,t}return{...e,[n]:a}}function Xe(e,t,n){let r=I(e,t).value;return L(e,t,{...Je(r)?r:{},...n})}function Ze(e,t){let n=F(t.path);switch(t.type){case`insert`:case`move`:{let r=I(e,n).value;if(!Array.isArray(r))return e;if(t.type===`insert`){let{index:i,value:a}=t;if(!Number.isInteger(i)||i<0||i>r.length)return e;let o=r.slice();return o.splice(i,0,a),L(e,n,o)}let{from:i,to:a}=t;if(i===a||!Number.isInteger(i)||!Number.isInteger(a)||i<0||a<0||i>=r.length||a>=r.length)return e;let o=r.slice();return o.splice(a,0,o.splice(i,1)[0]),L(e,n,o)}case`set`:return L(e,n,t.value);case`remove`:return Ye(e,n);case`merge`:return Xe(e,n,t.value)}}var R=new WeakMap,z=new WeakMap,Qe=e=>{if(typeof e!=`object`||!e)return!1;if(Array.isArray(e))return!0;let t=Object.getPrototypeOf(e);return t===Object.prototype||t===null},B=e=>typeof e==`object`&&e?R.get(e)??null:null;function $e(e){e.copy===null&&(e.copy=Array.isArray(e.base)?[...e.base]:{...e.base??{}},e.parent!==null&&($e(e.parent),e.parent.fields?.add(String(e.key)),e.parent.copy[e.key]=et(e)))}function et(e){if(e.parent!==null){let t=e.parent.children.get(e.key);if(t!==void 0)return t}let t=new Proxy(e.base,tt);return R.set(t,e),z.has(e.base)||z.set(e.base,e),e.parent?.children.set(e.key,t),t}var tt={get(e,t,n){let r=R.get(n);if(r.copy!==null&&t in r.copy){let e=r.copy[t];return typeof t==`string`&&Qe(e)&&!B(e)?nt(r,t,e):e}let i=Reflect.get(e,t,n);return typeof t==`string`&&Qe(i)&&!B(i)?nt(r,t,i):i},set(e,t,n,r){let i=t,a=R.get(r),o=a.copy!==null&&i in a.copy?a.copy[i]:Reflect.get(e,t,r);return Object.is(o,n)||($e(a),a.fields?.add(String(i)),a.copy[i]=n),!0},deleteProperty(e,t){let n=t,r=z.get(e)??R.get(e);return n in(r.copy??r.base)&&($e(r),r.fields?.add(String(n)),delete r.copy[n]),!0},has(e,t){let n=z.get(e)??R.get(e);return t in(n.copy??n.base)},ownKeys(e){let t=z.get(e)??R.get(e);return Reflect.ownKeys(t.copy??t.base)},getOwnPropertyDescriptor(e,t){let n=z.get(e)??R.get(e),r=Reflect.getOwnPropertyDescriptor(n.copy??n.base,t);return r&&(r.configurable=!0),r}};function nt(e,t,n){let r=et({base:n,parent:e,key:t,copy:null,children:new Map});return e.copy!==null&&(e.copy[t]=r),r}function rt(e){if(e.copy===null)return e.base;let t=e.copy;for(let e of Reflect.ownKeys(t)){let n=B(t[e]);n!==null&&(t[e]=rt(n))}return t}function it(e,t){let n=[];if(e.copy!==null){let r=e.base;for(let i of Reflect.ownKeys(e.copy)){let a=e.copy[i];B(a)?.parent!==e&&(Object.is(r[i],a)||n.push([...t,i].map(String).join(`.`)))}}for(let[r,i]of e.children){let e=R.get(i);e.copy!==null&&n.push(...it(e,[...t,r]))}return n}function at(e){if(e.length===0)return``;let t=e[0].split(`.`);for(let n of e.slice(1)){let e=n.split(`.`),r=0;for(;r<t.length&&r<e.length&&t[r]===e[r];)r++;t.length=r}return t.join(`.`)}function ot(e,t,n){if(!Qe(e))throw Error(`pavlus: produce needs an object or array state`);let r={fields:n,base:e,parent:null,key:``,copy:null,children:new Map};if(t(et(r))!==void 0)throw Error(`pavlus: a produce recipe must not return a value`);let i=it(r,[]);return{next:r.copy===null?e:rt(r),changed:r.copy!==null,paths:i,root:at(i)}}function st(e){let{type:t,path:n}=e;return t===`merge`?{type:t,path:n,keys:Object.keys(e.value)}:t===`move`?{type:t,path:n,from:e.from,to:e.to}:t===`insert`?{type:t,path:n,index:e.index}:{type:t,path:n}}function ct(e,t){let n=F(t.path),r=(e,t)=>({plugin:`store`,type:`set`,path:e,value:t}),i=I(e,n),a=n.length;if(!i.exists){for(a=0;a<n.length&&I(e,n.slice(0,a+1)).exists;)a++;a++}let o=n.slice(0,a-1),s=I(e,o);return a>0&&Array.isArray(s.value)&&(t.type===`remove`||!i.exists)?r(o,s.value):i.exists?r(t.path,i.value):{plugin:`store`,type:`remove`,path:n.slice(0,a)}}function lt(e,t={}){let n=t.now??Date.now,r=t.maxHistory??1e3,i=e,a=[],o,s=(e,s)=>{let c=Ze(i,e);if(c===i)return!1;if(s&&r>0&&(a.push({timestamp:n(),effect:e,restoreEffect:ct(i,e)}),a.length>r&&a.shift()),t.trackChanges){if(!s||o&&o.changes.length>=64)o=void 0;else{o??={prev:i,changes:[]};let t=st(e);o.changes.push(typeof t.path==`string`?t:{...t,path:[...t.path]})}}return i=c,!0},c=()=>{let e=a.pop();return e?(s(e.restoreEffect,!1),!0):!1},l=(e,t,s)=>{let c=F(e.path??``),l=i;for(let e of c){if(!l||typeof l!=`object`||!Object.hasOwn(l,e))return!1;l=l[e]}if(c.length&&l==null)return!1;let{next:u,changed:d,root:f}=ot(l,e.recipe,s);if(!d)return!1;let p=c.length?c:f;return t&&r>0&&(a.push({timestamp:n(),effect:e,restoreEffect:{plugin:`store`,type:`set`,path:p,value:I(i,p).value}}),a.length>r&&a.shift()),o=void 0,i=c.length?Ze(i,{plugin:`store`,type:`set`,path:c,value:u}):u,!0};return{get history(){return a},getState:()=>i,...t.inject&&{injectMessage:()=>i},takeChanges(e,t){let n=o;return o=void 0,n&&n.prev===e&&i===t?n.changes:void 0},handle(e,t){switch(e.type){case`set`:case`merge`:case`insert`:case`move`:case`remove`:case`update`:{let n=i,r=e.type===`update`&&e.onSuccess!==void 0?new Set:void 0;if((e.type===`update`?l(e,!0,r):s(e,!0))&&e.onSuccess!==void 0){let a={prev:n,next:i};e.type===`update`?r?.size&&r.size<=64&&(a.changes=[{type:`update`,path:e.path??[],keys:[...r]}]):a.changes=[st(e)],t({id:e.onSuccess,origin:`store`,payload:a})}return}case`undo`:case`restoreTo`:{let n=i;if(e.type===`undo`)for(let t=0;t<(e.steps??1)&&c();t++);else for(;a.length&&a[a.length-1].timestamp>e.timestamp;)c();n!==i&&e.onSuccess!==void 0&&t({id:e.onSuccess,origin:`store`,payload:{prev:n,next:i}});return}}}}}function ut(e){let{app:n,mount:r,init:i,...a}=e,o=t(n),s=!0,c=qe({...a,app:(e,t)=>s?o(e,t):[]}),l=new Set(Object.values(a.plugins).map(e=>()=>e.dispose?.()));function u(){if(!s)return;s=!1;let e=[];for(let t of[...l].reverse())try{t()}catch(t){e.push(t)}if(l.clear(),e.length===1)throw e[0];if(e.length)throw AggregateError(e,`pavlus: client cleanup failed`)}function d(e){e&&`bindState`in e&&typeof e.bindState==`function`&&e.bindState(c.getState)}Object.hasOwn(a.plugins,`dom`)&&d(a.plugins.dom),c.start();try{if(r!==void 0){let e=N(n);if(!e)throw Error("pavlus: `mount` needs an `app` that is a component with a `view`");if(!Object.hasOwn(a.plugins,`dom`))throw Error("pavlus: `mount` needs the dom plugin (new DomPlugin())");c.perform(S.mount(r,e,{onMounted:`mounted`}))}return i&&c.dispatch(i),{dispatch:c.dispatch,perform(e){s&&c.perform(e)},dispose:u,releaseScope:c.releaseScope,use(e,t){if(!s)throw Error(`pavlus: client unmounted`);e===`dom`&&d(t);let n=c.use(e,t);return s?l.add(n):n(),()=>{l.delete(n),n()}}}}catch(e){try{u()}catch{}throw e}}var dt=(e,t)=>e.path===t.path&&e.search===t.search&&e.hash===t.hash;function ft(e={}){let t=e.window??globalThis.window,n=x(e=>e()),r=()=>({path:t.location.pathname,search:t.location.search,hash:t.location.hash});return{handle(i,a){switch(i.type){case`listen`:{n.remove(a,`popstate`);let e,o=()=>{let t=r();if(e!==void 0&&dt(e,t))return;let n=e===void 0;e=t,a({id:i.onChange,payload:t},y(a)?.trace&&{type:n?`location`:`popstate`,subscription:!n||void 0})};return t.addEventListener(`popstate`,o),n.set(a,`popstate`,()=>t.removeEventListener(`popstate`,o)),o()}case`navigate`:if(e.navigation===`document`){let e=new URL(i.url,t.location.href);if(e.origin!==t.location.origin||e.protocol!==t.location.protocol||![`http:`,`https:`,`file:`].includes(e.protocol))throw Error(`Document navigation must stay on the same origin`);i.replace?t.location.replace(e.href):t.location.assign(e.href);return}return i.replace?t.history.replaceState(null,``,i.url):t.history.pushState(null,``,i.url),t.dispatchEvent(new PopStateEvent(`popstate`));case`back`:return t.history.back();case`forward`:return t.history.forward()}},dispose(){n.dispose()}}}function pt(e,t,n,r=ft()){return ut({mount:e,app:Ne(t),plugins:{dom:new S,store:lt({route:null}),router:r},onStep(e){if(e.id===`paint`){let{next:t}=e.payload;t.route&&n?.(t.route)}}})}function mt(e){let t=-1,n=0;for(;n<e.length;n++){let r=e[n];if(!(r<0)){if(r<t)break;t=r}}if(n===e.length)return null;let r=[],i=new Int32Array(e.length);for(let t=0;t<e.length;t++){let n=e[t];if(n<0)continue;let a=0,o=r.length;for(o&&e[r[o-1]]<n&&(a=o);a<o;){let t=Math.floor((a+o)/2);e[r[t]]<n?a=t+1:o=t}i[t]=a===0?-1:r[a-1],r[a]=t}let a=new Uint8Array(e.length);for(let e=r[r.length-1];e>=0;e=i[e])a[e]=1;return a}function V(e){return e==null||e===!1?``:String(e)}function H(e){let t=e.filter(Boolean).join(` `);return t===``?null:t}function ht(e,t,n){n!==null&&(e[t]=n)}function gt(e,t){return e===t||Array.isArray(e)&&Array.isArray(t)&&e.length===t.length&&e.every((e,n)=>e===t[n])}function _t(e,t){if(typeof e!=`string`&&typeof e!=`number`)return;let n=Number(e);if(Number.isInteger(n)&&n>=0&&n<t&&String(n)===String(e))return n}function vt(e,t){if(t?.type!==`move`)return e;let{from:n,to:r}=t;return e===r?n:n<r&&e>=n&&e<r?e+1:n>r&&e>r&&e<=n?e-1:e}function yt(e,t,n,r,i){if(!e.length)return;let a={keys:Object.create(null),edits:[]},o=e=>e+1<r.length?i(r[e+1],e+1):void 0;for(let s of e){if(!s)return;let c=typeof s.path==`string`?s.path.split(`.`):s.path;if(!Array.isArray(c)||c[0]!==t)return;if(s.type===`remove`){let t=_t(c[1],n.length);return e.length!==1||c.length!==2||t===void 0||n.length!==r.length+1?void 0:(a.structure={type:`remove`,index:t,key:i(n[t],t)},a)}if(s.type===`insert`){let t=s.index;if(e.length!==1||c.length!==1||!Number.isInteger(t)||t<0||t>=r.length||r.length!==n.length+1)return;let l=i(r[t],t);return n.some((e,t)=>i(e,t)===l)?void 0:(a.keys[t]=l,a.structure={type:`insert`,index:t,anchor:o(t)},a)}if(n.length!==r.length)return;if(s.type===`move`){let{from:e,to:t}=s;if(c.length!==1||a.structure||a.edits.length||e===t||!Number.isInteger(e)||!Number.isInteger(t)||e<0||t<0||e>=n.length||t>=r.length)return;let l=i(n[e],e);if(l!==i(r[t],t))return;a.structure={type:`move`,from:e,to:t,key:l,anchor:o(t)};continue}if(s.type!==`set`&&s.type!==`merge`)return;let l=_t(c[1],r.length);if(l===void 0)return;if(a.keys[l]!==void 0)continue;let u=vt(l,a.structure),d=i(r[l],l);if(d!==i(n[u],u))return;a.keys[l]=d,a.edits.push(l)}return a.edits.sort((e,t)=>e-t),a}function bt(e,t,n,r){let i=e.get(t);if(i!==void 0){let e=r===void 0?``:` at line ${r}`;throw Error(`pavlus: duplicate key ${t}${e} (positions ${i+1} and ${n+1})`)}e.set(t,n)}function xt(e,t){let n=new Map;for(let r=0;r<e.length;r++)bt(n,e[r],r,t);return n}function St(e,t,n,r,i,a,o){if(o){let e=o.structure;if(e?.type===`remove`)i.remove(e.key,e.index);else if(e){let t=e.anchor===void 0?r:n(e.anchor);e.type===`insert`?i.insert(e.index,t,e.index):i.move(e.key,t,e.from,e.to+Number(e.from<e.to))}for(let t of o.edits)i.common(vt(t,e),t);return}if(!e.length&&t.length&&i.insertRange)return xt(t,a),i.insertRange(0,t.length,r,0);let s=xt(e,a);if(!t.length&&e.length&&i.clear)return i.clear();if(gt(e,t)){for(let e=0;e<t.length;e++)i.common(e,e);return}let c=xt(t,a);for(let t of e)c.has(t)||i.remove(t,s.get(t));let l=Int32Array.from(t,e=>s.get(e)??-1),u=mt(l);for(let a=t.length-1;a>=0;a--){if(l[a]>=0&&(!u||u[a]))continue;let o=a+1<t.length?n(t[a+1]):r,s=a+1<t.length?l[a+1]:e.length;if(l[a]>=0)i.move(t[a],o,l[a],s);else if(i.insertRange&&a>0&&l[a-1]<0){let e=a+1;for(;a>0&&l[a-1]<0;)a--;i.insertRange(a,e,o,s)}else i.insert(a,o,s)}l.forEach((e,t)=>{e>=0&&i.common(e,t)})}var Ct={embeds:{},outlet:6};function wt(e,t=``,n=``,r){let i=[],a=[],o=[],s=[];s.push({t:`text`,text:`Overview`});let c={},l={click:{id:n+`navigate`,payload:`/`}};o.push({t:`el`,id:t+`2`,tag:`button`,attrs:c,events:l,children:s});let u=[];u.push({t:`text`,text:`Notes`});let d={},f={click:{id:n+`navigate`,payload:`/notes`}};o.push({t:`el`,id:t+`4`,tag:`button`,attrs:d,events:f,children:u}),a.push({t:`el`,tag:`nav`,attrs:{"aria-label":`Book sections`},events:{},children:o}),a.push({t:`marker`,id:t+`6s`});let p=k(r,e);return p&&a.push(...p.view.render(p.state,t+`/6`,n+p.name+`.`,p.component)),a.push({t:`marker`,id:t+`6e`}),i.push({t:`el`,tag:`article`,attrs:{},events:{},children:a}),i}function Tt(e,t,n=``,r=``,i){let a=[];if(e===t)return a;Array.isArray(n)&&n&&(n=``);{let o=k(i,e),s=k(i,t);o?.view!==s?.view||o?.name!==s?.name?(o&&a.push({op:`clear`,from:n+`6s`,to:n+`6e`}),s&&a.push({op:`insert`,before:n+`6e`,nodes:s.view.render(s.state,n+`/6`,r+s.name+`.`,s.component)})):s&&a.push(...s.view.diff(o.state,s.state,n+`/6`,r+s.name+`.`,s.component))}return a}var Et={render:wt,diff:Tt,meta:Ct},Dt={embeds:{},outlet:0};function Ot(e,t=``,n=``,r){let i=[];i.push({t:`marker`,id:t+`0s`});let a=k(r,e);return a&&i.push(...a.view.render(a.state,t+`/0`,n+a.name+`.`,a.component)),i.push({t:`marker`,id:t+`0e`}),i}function kt(e,t,n=``,r=``,i){let a=[];if(e===t)return a;Array.isArray(n)&&n&&(n=``);{let o=k(i,e),s=k(i,t);o?.view!==s?.view||o?.name!==s?.name?(o&&a.push({op:`clear`,from:n+`0s`,to:n+`0e`}),s&&a.push({op:`insert`,before:n+`0e`,nodes:s.view.render(s.state,n+`/0`,r+s.name+`.`,s.component)})):s&&a.push(...s.view.diff(o.state,s.state,n+`/0`,r+s.name+`.`,s.component))}return a}var At={render:Ot,diff:kt,meta:Dt},jt={positional:!0,passive:!0,embeds:{},outlet:!1};function Mt(e,t=``,n=``,r){let i=[],a=[],o=[];o.push({t:`text`,text:`Your shelf`}),a.push({t:`el`,tag:`h3`,attrs:{},events:{},children:o});let s=[];return s.push({t:`text`,text:`Choose a book above to open it.`}),a.push({t:`el`,tag:`p`,attrs:{},events:{},children:s}),i.push({t:`el`,tag:`section`,attrs:{class:`content`},events:{},children:a}),i}function Nt(e,t,n=``,r=``,i){return e===t||Array.isArray(n)&&n&&(n=``),[]}var Pt={render:Mt,diff:Nt,meta:jt},Ft={embeds:{},outlet:6};function It(e,t=``,n=``,r){let i=[],a=[],o=[],s=[];s.push({t:`text`,text:`The Secret Garden`});let c={},l={click:{id:n+`navigate`,payload:`/books/garden`}};o.push({t:`el`,id:t+`2`,tag:`button`,attrs:c,events:l,children:s});let u=[];u.push({t:`text`,text:`The Time Machine`});let d={},f={click:{id:n+`navigate`,payload:`/books/time`}};o.push({t:`el`,id:t+`4`,tag:`button`,attrs:d,events:f,children:u}),a.push({t:`el`,tag:`nav`,attrs:{"aria-label":`Choose a book`},events:{},children:o}),a.push({t:`marker`,id:t+`6s`});let p=k(r,e);return p&&a.push(...p.view.render(p.state,t+`/6`,n+p.name+`.`,p.component)),a.push({t:`marker`,id:t+`6e`}),i.push({t:`el`,tag:`section`,attrs:{class:`library`},events:{},children:a}),i}function Lt(e,t,n=``,r=``,i){let a=[];if(e===t)return a;Array.isArray(n)&&n&&(n=``);{let o=k(i,e),s=k(i,t);o?.view!==s?.view||o?.name!==s?.name?(o&&a.push({op:`clear`,from:n+`6s`,to:n+`6e`}),s&&a.push({op:`insert`,before:n+`6e`,nodes:s.view.render(s.state,n+`/6`,r+s.name+`.`,s.component)})):s&&a.push(...s.view.diff(o.state,s.state,n+`/6`,r+s.name+`.`,s.component))}return a}var Rt={render:It,diff:Lt,meta:Ft},zt={positional:!0,passive:!0,embeds:{},outlet:!1};function Bt(e,t=``,n=``,r){let i=[],a=[],o=[];o.push({t:`text`,text:`Page not found`}),a.push({t:`el`,tag:`h3`,attrs:{},events:{},children:o});let s=[];return s.push({t:`text`,id:t+`4`,text:`No route matches `+V(e.route?.path)}),a.push({t:`el`,tag:`p`,attrs:{},events:{},children:s}),i.push({t:`el`,tag:`section`,attrs:{class:`content`},events:{},children:a}),i}function Vt(e,t,n=``,r=``,i){let a=[];if(e===t)return a;if(Array.isArray(n)&&n&&(n=``),e.route!==t.route){let r=`No route matches `+V(e.route?.path),i=`No route matches `+V(t.route?.path);r!==i&&a.push({op:`text`,at:[0,1,0],id:n+`4`,text:i})}return a}var Ht={render:Bt,diff:Vt,meta:zt},Ut={positional:!0,passive:!0,embeds:{},outlet:!1};function Wt(e,t=``,n=``,r){let i=[],a=[],o=[];if(o.push({t:`text`,id:t+`2`,text:``+V(e.title)}),a.push({t:`el`,tag:`h3`,attrs:{},events:{},children:o}),a.push({t:`marker`,id:t+`3s`}),e.notes){let n=[];n.push({t:`text`,id:t+`5`,text:``+V(e.order)}),a.push({t:`el`,tag:`p`,attrs:{},events:{},children:n});let r=e.notes||[],i=new Map;for(let e=0;e<r.length;e++){let n=r[e],o=String(n?.id);bt(i,o,e,5);let s=t+`#`+o,c=[];c.push({t:`text`,id:s+`8`,text:``+V(n?.text)});let l={};ht(l,`class`,H([`note`,n?.selected?`selected`:``])),a.push({t:`el`,id:s+`7`,tag:`div`,attrs:l,events:{},children:c})}a.push({t:`marker`,id:t+`6e`})}else{let n=[];n.push({t:`text`,id:t+`10`,text:``+V(e.description)}),a.push({t:`el`,tag:`p`,attrs:{},events:{},children:n})}return a.push({t:`marker`,id:t+`3e`}),i.push({t:`el`,tag:`section`,attrs:{class:`content`},events:{},children:a}),i}function Gt(e,t,n=``,r=``,i){let a=[];if(e===t)return a;let o=Array.isArray(n)?n:null;if(o&&(n=``),e.title!==t.title||e.notes!==t.notes||e.order!==t.order||e.description!==t.description){if(e.title!==t.title){let r=``+V(e.title),i=``+V(t.title);r!==i&&a.push({op:`text`,at:[0,0,0],id:n+`2`,text:i})}if(e.notes!==t.notes||e.order!==t.order||e.description!==t.description){let r=+!e.notes,i=+!t.notes;if(r!==i){if(r!==-1&&a.push({op:`clear`,at:[0,1],end:[0,3+(e.notes?2+(e.notes||[]).length*1:1)-1],from:n+`3s`,to:n+`3e`}),i!==-1){let e=[];if(i===0){let r=[];r.push({t:`text`,id:n+`5`,text:``+V(t.order)}),e.push({t:`el`,tag:`p`,attrs:{},events:{},children:r});let i=t.notes||[],a=new Map;for(let t=0;t<i.length;t++){let r=i[t],o=String(r?.id);bt(a,o,t,5);let s=n+`#`+o,c=[];c.push({t:`text`,id:s+`8`,text:``+V(r?.text)});let l={};ht(l,`class`,H([`note`,r?.selected?`selected`:``])),e.push({t:`el`,id:s+`7`,tag:`div`,attrs:l,events:{},children:c})}e.push({t:`marker`,id:n+`6e`})}else if(i===1){let r=[];r.push({t:`text`,id:n+`10`,text:``+V(t.description)}),e.push({t:`el`,tag:`p`,attrs:{},events:{},children:r})}a.push({op:`insert`,at:[0,2],before:n+`3e`,nodes:e})}}else{if(i===0){if(e.order!==t.order){let r=``+V(e.order),i=``+V(t.order);r!==i&&a.push({op:`text`,at:[0,2,0],id:n+`5`,text:i})}if(e.notes!==t.notes){let r=e.notes||[],i=t.notes||[],s=a.length,c=o&&yt(o,`notes`,r,i,(e,t)=>String(e?.id)),l=c?[]:r.map((e,t)=>String(e?.id)),u=c?c.keys:i.map((e,t)=>String(e?.id)),d=e=>n+`#`+e+`7`,f=(e,t)=>{let r=i[e],a=u[e],o=n+`#`+a,s=[];s.push({t:`text`,id:o+`8`,text:``+V(r?.text)});let c={};ht(c,`class`,H([`note`,r?.selected?`selected`:``])),t.push({t:`el`,id:o+`7`,tag:`div`,attrs:c,events:{},children:s})};St(l,u,d,n+`6e`,{remove(e,t){a.push({op:`remove`,at:[0],rows:{first:a.length===s,start:3,width:1,source:t},from:d(e),to:d(e)})},insert(e,t,n){let r=[];f(e,r),a.push({op:`insert`,nodes:r,at:[0],rows:{first:a.length===s,start:3,width:1,before:n},before:t})},move(e,t,n,r){a.push({op:`move`,at:[0],rows:{first:a.length===s,start:3,width:1,source:n,before:r},from:d(e),to:d(e),before:t})},common(e,t){let o=3+t*1+0,s=r[e],c=i[t],l=n+`#`+u[t];if(s!==c){let e=H([`note`,s?.selected?`selected`:``]),t=H([`note`,c?.selected?`selected`:``]);e!==t&&a.push(t===null?{op:`rmAttr`,at:[0,o+0],id:l+`7`,name:`class`}:{op:`attr`,at:[0,o+0],id:l+`7`,name:`class`,value:t});let n=``+V(s?.text),r=``+V(c?.text);n!==r&&a.push({op:`text`,at:[0,o+0,0],id:l+`8`,text:r})}}},5,c)}}if(i===1&&e.description!==t.description){let r=``+V(e.description),i=``+V(t.description);r!==i&&a.push({op:`text`,at:[0,2,0],id:n+`10`,text:i})}}}}return a}var Kt={render:Wt,diff:Gt,meta:Ut},qt=new Map([[`garden`,{title:`The Secret Garden`,description:`Mary explores a hidden garden in Yorkshire.`,place:`Yorkshire`,theme:`Friendship`}],[`time`,{title:`The Time Machine`,description:`A traveller visits the distant future.`,place:`London`,theme:`Time travel`}]]);function Jt(e){let t=e.params.id;return qt.get(t)??{title:`Book ${t}`,description:`This ID matches the pattern but has no catalog entry.`}}var Yt=N(Kt,{select:({route:e})=>Jt(e)}),Xt=N(Kt,{select({route:e}){let t=Jt(e);if(!(`place`in t))return t;let n=new URLSearchParams(e.search).get(`sort`)===`newest`,r=[{id:`setting`,text:`Setting · ${t.place}`},{id:`theme`,text:`Theme · ${t.theme}`}];return n&&r.reverse(),{title:t.title,order:n?`Newest first`:`Oldest first`,notes:r.map(t=>({...t,selected:e.hash===`#`+t.id}))}}}),Zt=class extends P{view=Et;routing={"/":{view:Yt},"/notes":{view:Xt},"*":{view:Ht}}},Qt=class extends P{view=Rt;routing={"/":{view:Pt},"/books/:id":{name:`book`,component:new Zt},"*":{view:Ht}}},$t=class extends P{view=At;routing;constructor(e){super(),this.routing={[e]:{name:`library`,component:new Qt}}}paint(e){let{prev:t,next:n}=e.payload;return[S.update(N(this).diff(t,n))]}},U=e=>document.getElementById(e),en=(e,t=document)=>Array.from(t.querySelectorAll(e));function tn(e){let t=en(`button`,e.querySelector(`.files`)),n=en(`pre`,e),r=e.querySelector(`.copy`),i=0;function a(e){i=e,r.textContent=`Copy`,t.forEach((t,n)=>t.setAttribute(`aria-pressed`,String(e===n))),n.forEach((t,n)=>{t.hidden=e!==n});let a=n[e],o=a.querySelector(`.focus`);a.scrollTop=o?Math.max(0,o.offsetTop-a.clientHeight/3):0,a.scrollLeft=0}t.forEach((e,t)=>{e.onclick=()=>a(t)}),r.onclick=async()=>{let e=n[i];try{await navigator.clipboard.writeText(e.textContent??``),r.textContent=`Copied`}catch{let t=document.createRange();t.selectNodeContents(e);let n=getSelection();n?.removeAllRanges(),n?.addRange(t),r.textContent=`Selected`}},a(0)}var nn=`/guide/routing`,W=location.pathname,G=W.match(/^(.*?)\/guide\/routing(?:\/|$)/),K=!G&&(location.protocol===`file:`||!W.endsWith(`/docs/routing`)),rn=G?G[1]:W.slice(0,W.lastIndexOf(`/`)),q=(K?`/docs`:rn)+nn,an=`/books/garden`;function on(e){let t=e.trim()||`/`,n=t.startsWith(`/`)?t:`/`+t;if(n.startsWith(`//`)||n.includes(`\\`)||/^[a-z]+:/i.test(t))throw Error(`Enter a path such as /books/time.`);let r=new URL(q+n,location.href);if(!r.pathname.startsWith(q+`/`))throw Error(`Keep the path inside the guide.`);try{decodeURIComponent(r.pathname)}catch{throw Error(`Use valid URL encoding in the path.`)}return r.pathname.slice(q.length)+r.search+r.hash}function sn(){if(!K){let e=document.createElement(`base`);e.href=new URL(rn+`/`,location.href).href,document.head.prepend(e)}let e=G?W.slice(q.length)+location.search+location.hash:location.hash.slice(1)||`/books/garden`,t;try{t=on(e)}catch{t=an}let n=K?`#`+t:q+t,r=ft();return new URL(n,location.href).href!==location.href&&(r.init=e=>r.handle({plugin:`router`,type:`navigate`,url:n,replace:!0},e)),K?{...r,handle(e,t){if(e.type===`navigate`)return r.handle({...e,url:`#`+(e.url.slice(q.length)||`/`)},t);if(e.type!==`listen`)return r.handle(e,t);r.handle(e,ee(t,(e,n)=>{let{hash:r}=e.payload,i;try{i=on(r.slice(1))}catch{i=an}let a=new URL(q+i,location.href);t({...e,payload:{path:a.pathname,search:a.search,hash:a.hash}},n)}))}}:r}var J=[[`Path parameter`,`Change just the book ID from garden to time. Keep the same /books/ prefix.`,`/books/time`,`The book changed. The same /books/:id pattern captured time.`],[`Nested page`,`Open Notes for The Time Machine. Add a path segment after the book ID.`,`/books/time/notes`,`Book matched /notes inside its own outlet.`],[`Query string`,`Keep those notes open. Set the sort query parameter to newest.`,`/books/time/notes?sort=newest`,`The same notes page now lists the newest note first.`],[`Fragment`,`Keep the sort order and add the fragment setting to highlight that note.`,`/books/time/notes?sort=newest#setting`,`The hash selects the setting note. The query still controls the order.`],[`Fallback`,`Try an unknown section called reviews under the same book. Remove the query and fragment.`,`/books/time/reviews`,`The book still matches. Its * entry catches the unknown section.`]],Y=U(`suffix`),X=U(`practice`),cn=U(`advance`),ln=U(`hint`),Z=U(`feedback`),un=sn(),dn=new $t(q),Q=``;function fn(e){let t=new URL(q+Q,location.href),n=new URL(q+e,location.href);return t.pathname===n.pathname?t.search===n.search?n.hash?`Add #setting at the end of the URL.`:`Remove the fragment after the path.`:n.search?`The path matches. Add ?sort=newest before the fragment.`:`The path matches. Remove the query string.`:Q.startsWith(`/books/time`)?n.pathname.endsWith(`/time`)?`End the path after the book ID.`:`Check the segment after /books/time/. It should be `+n.pathname.split(`/`).pop()+`.`:`Start with /books/time to select The Time Machine.`}function pn(e=!1){let t=J[X.selectedIndex],n=t&&Q===t[2];Z.classList.toggle(`solved`,!!n),Z.textContent=n?`✓ `+t[3]:t?e?fn(t[2]):`Edit the path and press Enter, or use the live app.`:`Try any book ID, path, query or fragment.`,cn.hidden=!t,cn.textContent=X.selectedIndex===J.length-1?`Explore freely →`:`Next exercise →`}function mn(){let e=J[X.selectedIndex];U(`instruction`).textContent=e?.[1]??`Explore any address under the fixed prefix. Watch the route fields below.`,ln.hidden=!e,Y.value=Q,pn()}function $(e,t){let n=document.createElement(e);return n.textContent=t,n}function hn(e){Q=(e.path.slice(q.length)||`/`)+e.search+e.hash,Y.value=Q;let t=U(`match-list`);t.replaceChildren();let n=dn,r=e;for(let e of[`Guide`,`Library`,`Book`]){if(!n.routing)break;let i=E(n.routing,r);if(!i)break;r=i.route;let a=document.createElement(`div`);if(a.append($(`b`,e),$(`code`,i.pattern),$(`span`,`→`),$(`code`,r.path)),t.append(a),!(i.spec.component instanceof P))break;n=i.spec.component}let i=U(`fields`);i.replaceChildren();for(let[e,t]of[[`base`,r.base],[`path`,r.path],[`params`,JSON.stringify(r.params)],[`search`,r.search],[`hash`,r.hash]])i.append($(`code`,`route.`+e),$(`code`,t||`""`));pn(!0)}U(`prefix`).textContent=q,J.forEach(([e],t)=>X.add(new Option(`${t+1} / ${J.length} · ${e}`))),X.add(new Option(`Free practice`));function gn(){let e=X.selectedIndex;e<J.length&&vn(e===0?an:J[e-1][2]),mn(),Y.focus()}X.onchange=gn,cn.onclick=()=>{X.selectedIndex++,gn()},ln.onclick=()=>{Y.value=J[X.selectedIndex][2],Y.focus(),Y.select()},tn(U(`route-source`));var _n=pt(U(`outlet`),dn,hn,un);if(Q!==`/books/garden`){let e=J.findIndex(e=>e[2]===Q);X.selectedIndex=e<0?J.length:e}function vn(e){let t;try{t=on(e)}catch(e){Z.classList.remove(`solved`),Z.textContent=e.message,Y.focus();return}t===Q?(Y.value=Q,pn(!0)):_n.dispatch({id:`library.navigate`,payload:t})}Y.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&(e.preventDefault(),vn(Y.value))},Y.oninput=()=>{Z.classList.remove(`solved`),Z.textContent=`Press Enter or Go to open this URL.`},U(`address`).onsubmit=e=>{e.preventDefault(),vn(Y.value)},U(`reset-route`).onclick=()=>{X.selectedIndex=0,gn()},mn()})();</script>
+</body>
+</html>

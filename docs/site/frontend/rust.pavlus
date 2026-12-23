@@ -1,0 +1,231 @@
+main.wrap.rust-guide
+  div.rust-intro
+    a(href="docs.html") ← Docs
+    h1 Rust, Wasm and WebSockets
+    p Pavlus can serve a static page, run a live app with cached files or send everything through a socket after the first page load. Follow a Nodum vote in WebSocket mode, then measure the cache on this page.
+    a(href="#modes") Compare delivery modes ↓
+    a(href="#performance") Benchmark TS and Wasm ↓
+  section#delivery(aria-label="Interactive delivery trace")
+  article.rust-notes
+    section#modes
+      h2 How does the code reach the browser?
+      p The application receives a message and returns effects in all three modes. The loader decides where to find the handler, plugins and compiled view.
+      dl.targets
+        dt Static
+        dd This guide loads JavaScript and Wasm files over HTTP. A build manifest names the children each screen can load. Clicks and store updates run locally. No socket or running Rust server is needed.
+        dt Hybrid
+        dd Nodum opens a socket for events, screen names and model changes. The browser fetches code over HTTP when it needs it. Each filename contains a hash of the content, so changing one plugin gives only that file a new URL.
+        dt WebSocket
+        dd Rust sends compressed modules and updates on one connection. The browser reuses code across navigation and reconnects. A page reload starts a fresh session and downloads the modules again.
+    section#cache-demo
+      h2 What did your browser download?
+      p This panel is a static Pavlus app. Choose Show files to load its last child module, files.js. Reload the page and open the list again to see which files your browser reused.
+      div#app
+      div#notice(role="status")
+      small Only this panel’s modules are counted. Transfer sizes come from browser resource timing and include estimated response headers. A cached file can still take time to compile.
+    section#performance
+      h2 Snapshot diff performance
+      p Compare Pavlus TypeScript and Rust-compiled Wasm on the main thread and in Web Workers. Every snapshot contains fresh row objects. The browser loads static files over HTTP and checks that all four paths produce equivalent edits.
+      p Select a row to inspect the timings in milliseconds. Each pair of snapshots moves the last row to the front and renames row 2, then reverses both changes. You can also try a single edit or an unchanged list.
+      div#snapshot-bench(data-wasm=snapshot data-worker=worker)
+      p TypeScript reads objects directly on the main thread. Wasm and both workers receive UTF-8 JSON. Each worker keeps the previous state and returns patches for the main thread to apply.
+      small Each median covers six updates after two warm-ups. Loading, the initial render and DOM work are excluded. For workers, main thread work measures encoding and dispatch. Each chart has its own scale.
+      h3 Where does Wasm spend its time?
+      p For a single keyed ul or ol with one text binding per li, the compiler compares row keys and text directly. A fresh 100,000-row snapshot took 18.9 ms before DOM updates in Chromium on Apple M4. Input preparation and decoding took 13 ms and the diff took 5.2 ms. Each figure is a median of ten updates. More complex templates still use tree comparison.
+      p Use Rust to share the same compiled view between server rendering and browser updates. If your data already lives in JavaScript, TypeScript can skip the JSON round trip. A worker moves parsing and diffing off the main thread, but the browser still encodes the snapshot and applies DOM patches.
+    section#wasm-store
+      h2 Keeping state in a Rust plugin
+      p The store and the compiled view share one Wasm instance. After the initial JSON load, JavaScript passes three positions and the new name. Rust moves the row and edits the text at its new position. These commands produce DOM patches directly. Editing one label skips every other row. Moving a row still shifts the intervening records.
+      small {pluginMachine}
+      div.snapshot-comparison
+        table
+          thead
+            tr
+              th(scope="col") Rows
+              th(scope="col") Full JSON (ms)
+              th(scope="col") Rust store (ms)
+          tbody
+            for sample in pluginTimes key sample.count
+              tr
+                th(scope="row") {sample.count}
+                td {sample.jsonTime}
+                td {sample.pluginTime}
+      small Both paths start with the same local command. The JSON path applies it in JavaScript and sends the entire list to Wasm. Each median covers ten updates after four warm-ups, including DOM changes. A fresh snapshot from an external source still needs decoding.
+    section#frameworks
+      h2 From snapshot to DOM
+      p These recorded tests start with the same fresh snapshots and include DOM updates. Each framework runs in its own Chromium page. Worker times include sending the data, receiving patches and applying them on the main thread.
+      p Select a row count to rank the implementations from fastest to slowest. The default is 100,000 rows.
+      small {machine}
+      for test in comparisons key test.id
+        details.snapshot-comparison(open=test.open)
+          summary {test.label}
+          table.sort-timings
+            thead
+              tr
+                th(scope="col") Framework
+                th(scope="col")
+                  button(type="button") 1,000
+                th(scope="col")
+                  button(type="button") 10,000
+                th(scope="col" aria-sort="ascending")
+                  button(type="button") 100,000
+            tbody
+              for row in test.rows key row.name
+                tr
+                  th(scope="row")
+                    | {row.name}
+                    small {row.version}
+                  for value in row.times key value.size
+                    td(data-ms=value.duration class:fastest=value.fastest) {value.ms}
+      small Columns show row counts. The lowest median in each column is highlighted. Times are in milliseconds and exclude initial mounting, layout and paint. Every update checks the order, text and identity of all rows.
+      p The combined move result mixes both directions. Open the separate directions to see how much the cost can change. Each direction has three samples. All other results have six.
+      a(href="performance.html") Compare snapshot and targeted updates →
+    section#compile
+      h2 One template, two targets
+      p
+        | Nodum’s reply button lives in
+        code
+          |  views/templates/thread.pavlus
+        | . The template names the message and reads the score. The Rust handler decides what a vote means.
+      div.codecard
+        div.codecard-title applications/wasm-suite/views/templates/thread.pavlus
+        pre
+          code
+            for token in binding key token.index
+              span(class=token.kind) {token.text}
+      p
+        | At build time,
+        code
+          |  compile_bundle
+        |  turns the app’s trusted templates and their child views into Rust source. Cargo builds that source twice.
+      dl.targets
+        dt Native Rust
+        dd The HTTP server calls render and converts the tree to HTML. It embeds the same model in the document so the browser starts from the same data.
+        dt WebAssembly
+        dd The browser receives a compiled view for the current screen. It retains the previous snapshot and computes DOM edits. A JavaScript host reads events and applies those edits.
+      p
+        strong Two different comparisons happen on each update.
+        |  Rust compares the old and new page models for each viewer. The socket carries changed fields and list edits. The store plugin applies those changes to the browser’s model. The DOM plugin writes the resulting JSON into the module’s memory. Wasm compares trees locally.
+      p
+        | The experimental Rust compiler supports conditions, keyed loops, property paths and registered child views. The build fixes which views are available. See
+        a(href="docs.html#nested-rows")
+          |  how keyed rows move
+        |  for the idea behind a positional DOM patch.
+    section#handshake
+      h2 What runs before the first click?
+      p
+        | In WebSocket mode the only JavaScript file requested over HTTP is
+        code
+          |  /live.js
+        | . It opens a socket, reports which modules it already has and verifies each incoming file against the hashes embedded in the HTML. The loader imports JavaScript from the verified bytes and compiles Wasm. It processes frames in order so the screen starts only after all its files are ready.
+      ol
+        li The server chooses a screen for the current URL. The first delivery includes the core, a browser session and four plugins for the store, DOM, events and navigation.
+        li The session wraps the current screen’s handler. The core processes messages in order and sends each effect to the plugin named by that effect.
+        li The DOM plugin uses the embedded model to keep matching HTML. If a reply arrived during loading, the server sends a fresh model and the browser catches up.
+      h2 How does a message reach the DOM?
+      p The session turns live.frame into a store effect. After applying it, the store sends store.updated with both snapshots. The session returns a render effect. The core delivers it just like any other effect.
+      div.codecard
+        div.codecard-title framework/rust/live/browser/session.js
+        pre
+          code
+            for token in session key token.index
+              span(class=token.kind) {token.text}
+      p The DOM plugin handles hydration, Wasm calls and patching. Once rendering finishes, the screen receives paint. A message such as vote goes straight to the screen handler with the current model.
+    section#plugins
+      h2 What changes when you open a thread?
+      dl.targets
+        dt Feed
+        dd The first visit to / adds feed.js and feed.wasm. Search and saved topics reuse both files.
+        dt Thread
+        dd Opening a topic adds thread.js, thread.wasm, composer.js and modules.js. The composer listens for typing and Enter. Leaving the thread removes those listeners. Coming back installs the composer from memory.
+        dt New topic
+        dd Opening /new adds ask.js and ask.wasm. The handler can reject an empty title in the browser. Rust validates submissions and writes the topic to SQLite.
+      p
+        | Here is the full thread handler. A typing message returns a socket effect. When a quote appears, the next paint returns a focus effect. The composer knows which field to focus.
+      div.codecard
+        div.codecard-title applications/wasm-suite/browser/thread.js
+        pre
+          code
+            for token in handler key token.index
+              span(class=token.kind) {token.text}
+    section#lazy-children
+      h2 What if you leave while a child loads?
+      p Try Preview under a reply draft. The thread returns a modules.load effect. Rust checks that the current screen declares a child named preview, then identifies preview.js, preview.wasm and panel.js. In hybrid mode the browser fetches these three files over HTTP. In WebSocket mode the socket carries the files too. The draft stays in your browser.
+      div.codecard
+        div.codecard-title applications/wasm-suite/browser/preview.js
+        pre
+          code
+            for token in child key token.index
+              span(class=token.kind) {token.text}
+      p The parent reads the current draft when preview.ready arrives. It passes the draft to the child, which returns an effect for its own panel plugin. The plugin opens a dialog with the child’s Wasm view.
+      dl.targets
+        dt Leave the thread
+        dd Navigation immediately aborts the old scope. Each visit has its own number, even when two visits share a URL. An old reply can fill the code cache, but it cannot open a panel or add a history entry.
+        dt Close a preview
+        dd The parent unloads the child and its plugins. Each load has a unique ticket. If you unload and reopen the same child on the same page, only the new ticket can activate it.
+        dt Return later
+        dd The server confirms that the module belongs to the active page. The browser reuses verified code and creates a fresh plugin and view instance.
+    section#typescript-plugins
+      h2 How does the TypeScript client load plugins?
+      p
+        | The separate TypeScript client in
+        code
+          |  @pavlus/client/live
+        |  lets the server activate optional plugins. A name in a frame selects a loader declared in the browser build. For example, a photo viewer can register a loader for a local gallery module.
+      div.codecard
+        div.codecard-title TypeScript · browser entry
+        pre
+          code
+            for token in loader key token.index
+              span(class=token.kind) {token.text}
+      p
+        | When the server includes
+        code
+          |  {activation}
+        |  in an update, the client imports the chunk, calls the module’s default factory and registers its plugin with
+        code
+          |  app.use()
+        | . A paint effect runs if the gallery is still active. A frame that omits the gallery from its plugin list removes its listeners. A late download can populate the cache, but only the current screen can activate it. Unknown names are ignored.
+    section#reconnect
+      h2 When does the browser need new code?
+      dl.targets
+        dt Navigation
+        dd A link sends a URL. Rust selects a screen, and the loader obtains only missing files before applying the model changes. Switching to Forge opens a new document with its own module list.
+        dt Reconnect
+        dd The browser lists cached filenames in the have field. Rust skips those files when the build matches. A fresh model can still arrive to catch up on missed votes.
+        dt New build
+        dd A change to the loader or the module manifest changes the build ID. If the ID in join is stale, Rust asks the browser to reload the page.
+    section#inspect
+      h2 Inspect a real connection
+      p Nodum defaults to hybrid mode. Run the command below to match the WebSocket trace above. Omit PAVLUS_DELIVERY=websocket to compare the same actions with HTTP requests for the modules.
+      p Use stable Rust, Git and a C toolchain for SQLite. From the repository root, run
+      div.codecard
+        pre
+          code
+            for token in command key token.index
+              span(class=token.kind) {token.text}
+      ol
+        li
+          | Open the
+          a(href="http://127.0.0.1:5210/topic/6-why-does-my-input-lose-focus-after-i-sort-rows")
+            |  local Nodum thread
+          | . In browser developer tools, open Network, filter for WebSockets and reload.
+        li
+          | Select
+          code
+            |  /live
+          |  and inspect Messages. Look for join, a load list, ten binary frames and a screen descriptor. If the model still matches, changes is null. Visit the feed, then return to this topic. The second visit needs no binary frames.
+        li Type a draft and click Preview. Find the module request and its three binary frames. Close Preview and open it again. The ticket changes and the files stay cached.
+        li
+          | Click
+          strong
+            |  Helpful
+          |  on a reply. Match the event’s seq with the response’s ack. The new score arrives in JSON. The browser computes the final class and text edits.
+      p
+        | To check the plugin path, start the Node.js version of Orbit with
+        code
+          |  npm run dev -w orbit
+        |  after installing the workspace dependencies and starting Docker. Open
+        a(href="http://127.0.0.1:5201/")
+          |  the local feed
+        |  and click a photo. Look for gallery in the WebSocket frame and the separate JavaScript request in Network.

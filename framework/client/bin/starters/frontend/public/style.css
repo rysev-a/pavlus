@@ -1,0 +1,35 @@
+body {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  background: #f5f8fe;
+  color: #14274a;
+  font: 600 18px system-ui, sans-serif;
+}
+
+#app > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 32px;
+  border: 1px solid #d5e0f6;
+  border-radius: 16px;
+  background: white;
+}
+
+button {
+  background: #2351de;
+  color: white;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 8px;
+  font: 600 16px system-ui, sans-serif;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #183eaf;
+}

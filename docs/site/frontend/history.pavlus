@@ -1,0 +1,10 @@
+summary
+  | Message trace
+  span#event-count {count}
+div#events
+  for entry in entries key entry.id
+    details
+      summary {entry.label}
+      pre
+        for token in entry.tokens key token.index
+          span(class=token.kind) {token.text}

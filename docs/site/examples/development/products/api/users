@@ -1,0 +1,5 @@
+[
+  { "name": "Maya Chen", "role": "Owner", "status": "Active" },
+  { "name": "Noah Silva", "role": "Editor", "status": "Active" },
+  { "name": "Lina Park", "role": "Viewer", "status": "Invited" }
+]

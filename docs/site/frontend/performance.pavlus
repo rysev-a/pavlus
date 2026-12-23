@@ -1,0 +1,59 @@
+details.bench-notes
+  summary How the tests work
+  h3 Snapshot updates
+  p Each adapter receives a complete array. An edit replaces one object and keeps the other rows by reference. Solid reconciles the array by ID. Pavlus compares keys when the next list has rows.
+  h3 Targeted updates
+  p Each adapter receives a command. An edit supplies the row index and new name. A move supplies the source and destination indices. The timer includes any work to build the next array.
+  p Solid writes directly to the store field. Svelte edits a reactive row. The Angular, React and Vue examples apply the command to an immutable array and render the list again. These choices affect the results.
+  h3 Fresh arrays
+  p Each update replaces every row object, even when the values stay the same. The worker test includes encoding the array, sending it to the worker, receiving patches and applying them to the DOM.
+  p After two warmups, the test measures six updates. Move + edit alternates directions. Each direction has three samples.
+  h3 Why the move direction matters
+  p The React example mounts all rows as one component inside an existing list. This speeds up insertion. When the last row moves to the front, React 19.3.1 keeps that row in place and moves every other row after it. Moving the first row to the end requires just one placement. The Move column measures the first direction. The fresh array test measures both directions.
+  h3 What the test measures
+  p Each production build runs in its own headless Chromium page. A round inserts the selected number of rows, edits the middle name, moves the last row to the front and clears the list. Checks cover count, text, order and DOM node identity after each phase.
+  p Times are medians. Each round averages {edits} individual edits. Timing ends at DOM commit and excludes startup, input preparation, verification, layout and paint. Small differences can vary across runs.
+  ul
+    for run in runsBySize key run.size
+      li {run.size} rows · {run.runs} runs · {run.warmups} warmups
+  h3 Clearing the entire list
+  p When a loop owns all children of its parent, a production build can skip reading the old keys. Pavlus retires the list scope and calls replaceChildren(). Development builds still check discarded keys for duplicates.
+  p Native JavaScript clear times with the same list structure
+  ul
+    for run in runsBySize key run.size
+      li {run.size} rows · {run.native} ms
+  a(href="docs.html#keyed-lists") Inspect the patches for a move and an edit →
+  h3 Run it yourself
+  p Start at the Pavlus repository root with Node.js 24 and npm. These commands run the snapshot and targeted tests for all six frameworks.
+  +{terminal}#terminal
+  p Use{gap}
+    code npm test -- --record
+    |  to replace the saved measurements, then run{gap}
+    code npm run docs:build
+    |  from the root to update this page.
+  a(href="https://github.com/rysev-a/pavlus/tree/main/docs/benchmarks") View benchmark source ↗
+details#list-updates.bench-notes
+  summary Try a keyed list in your browser
+  p Move the last name to the front, then edit it. Each row keeps its ID when it moves. Reset replaces the entire list with the original snapshot.
+  section.preview.codecard.list-demo
+    div.codecard-title Live preview
+    div#app
+  p With applications enabled in the Pavlus Vite plugin, the build generates a switch for the handlers below. Each handler returns effects. The render list adds one dom.commit after the writes, so the view compares the previous and current state once.
+  +{template}#template
+  +{example}#example
+  h3 Handler dependencies
+  p These paths come from compiling this example. At runtime the store records which writes actually changed state.
+  dl.handler-paths
+    for handler in access key handler.id
+      div
+        dt
+          code {handler.id}
+        dd
+          span Reads
+          code {handler.reads}
+        dd
+          span Writes
+          code {handler.writes}
+  p The build also links writes to template expressions. If a form updates user.name, the generated diff can skip user.bio. Replacing user checks both fields. Unknown paths use the full comparison.
+  p For independent keyed rows, a move or removal skips the other rows’ bindings. Insertion checks for duplicate keys. Copying an immutable array still takes time proportional to its length.
+  p If you only have two snapshots, call view.diff(prev, next). When supplying changes, include every write. After a move, use the new positions for edits. An incomplete list of changes can leave stale text on screen.

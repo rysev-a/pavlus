@@ -1,0 +1,11 @@
+match user.role
+  "admin"
+    strong Administrator
+  "moderator"
+    span Moderator
+  "customer"
+    span Customer
+  response.user_role
+    p Same role as {response.name}
+  _
+    p Unknown role

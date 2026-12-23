@@ -1,0 +1,9 @@
+div.column
+  h3
+    | {name}
+    small {count}
+  for row in rows key row.id
+    div(class="row {row.css}")
+      if row.id
+        code #{row.id}
+      b(class:changed={row.changed}) {row.name}

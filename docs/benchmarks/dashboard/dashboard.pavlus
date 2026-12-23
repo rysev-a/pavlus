@@ -1,0 +1,15 @@
+section.traffic
+  div.metrics
+    div Requests
+      b {requests}
+    div Online
+      b {online}
+    div Latency
+      b {latency} ms
+    div Errors
+      b {errors}
+  div.bars
+    for bar in bars key bar.id
+      i(style="height:{bar.height}%")
+  if alert
+    aside High error rate
